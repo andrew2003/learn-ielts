@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Books and audio
+*.pdf
+*.epub
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg
+
+# Rebuildable output and editor files
+node_modules/
+target/
+dist/
+coverage/
+tmp/
+__pycache__/
+.idea/
+.vscode/

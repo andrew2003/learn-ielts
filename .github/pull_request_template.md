@@ -1,0 +1,39 @@
+## Việc gì
+Closes #
+Task: T-_-__ · Yêu cầu: F__-R__
+
+## Thay đổi
+- …
+
+## Ngoài phạm vi, chưa làm
+- …
+
+## Test
+- Tự động (dán kết quả thật): …
+- Ca sai đã test: …
+- [ ] Không xóa, nới hoặc bỏ qua test nào
+
+## Cách thử tay
+1. …
+2. Ca sai: …
+
+## Ảnh màn hình
+(máy tính, điện thoại, rỗng, lỗi, mất mạng; không có nội dung sách)
+
+## Ảnh hưởng
+- [ ] Đổi API/OpenAPI: tương thích ngược? …
+- [ ] Đổi sự kiện: …
+- [ ] Migration: khóa bảng? cách quay lại? đã thử trên bản sao? …
+- [ ] Thêm thư viện: lý do, giấy phép, đã duyệt ở #…
+- [ ] Đụng vùng khóa: được giao ở …
+- [ ] Thay đổi trải nghiệm: đã duyệt ở #…
+
+## Bảo mật và riêng tư
+- [ ] Không có `.env`, khóa, sách, audio, email thật
+- [ ] Đã test người A không xem được của người B (nếu có dữ liệu riêng)
+- [ ] Log không chứa nội dung riêng tư
+
+## Trước khi gộp
+- [ ] Đã `git merge origin/main`, CI xanh lại
+- [ ] Đã đọc lại toàn bộ diff; phần đăng nhập, file, quyền đã soát bảo mật
+- [ ] **Đã thử tay**
