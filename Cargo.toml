@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/common",
+    "crates/test-support",
+    "services/gateway",
+    "services/identity",
+    "services/content",
+    "services/practice",
+    "services/ai-media",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "json"] }
+common = { path = "crates/common" }
+test-support = { path = "crates/test-support" }
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
