@@ -1,0 +1,8 @@
+{
+  "name": "learn-ielts",
+  "private": true,
+  "packageManager": "pnpm@12.19.0",
+  "engines": {
+    "node": "26.13.1"
+  }
+}
