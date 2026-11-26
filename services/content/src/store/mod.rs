@@ -4,10 +4,13 @@
 use common::events::IdGenerator;
 use time::OffsetDateTime;
 
+pub mod complete;
 pub mod files;
 pub mod idempotency;
 pub mod imports;
+pub mod library;
 pub mod objects;
+pub mod sections;
 pub mod tree;
 pub mod uploads;
 

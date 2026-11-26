@@ -601,7 +601,7 @@ async fn every_served_route_is_in_the_contract_and_other_paths_are_a_plain_404()
     }
     let caller = Caller::new();
     for path in [
-        "/api/v1/tests",
+        "/api/v1/tests/x/y",
         "/api/v1/internal",
         "/internal/v1/snapshots",
         "/api/v1/uploads/x/y/z",

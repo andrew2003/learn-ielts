@@ -1,0 +1,326 @@
+//! Reads of finished tests and books. Every statement filters on the caller (`$1`) and on
+//! the `visible!` rule in the SQL itself, so a record of someone else is never fetched and then hidden.
+//! This is the one place that decides who may read a library record: when other people may read
+//! a contributed test, this is the only code that changes.
+
+use std::collections::BTreeMap;
+
+use sqlx::{FromRow, PgPool};
+use time::OffsetDateTime;
+use uuid::Uuid;
+
+use crate::domain::library::{SectionFacts, escape_like};
+use crate::domain::tree::Skill;
+
+/// `visible!`: a test the caller may list: finished, not in the trash, not withdrawn. `$1` is the caller.
+macro_rules! visible {
+    () => {
+        "t.owner_id = $1 AND t.state = 'complete' AND t.deleted_at IS NULL AND t.withdrawn_at IS NULL"
+    };
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestRow {
+    pub id: Uuid,
+    pub title: String,
+    pub source: String,
+    pub trust: String,
+    pub visibility: String,
+    pub created_at: OffsetDateTime,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestSetRow {
+    pub id: Uuid,
+    pub title: String,
+    pub source: String,
+    pub test_count: i64,
+    pub created_at: OffsetDateTime,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum LibraryError {
+    #[error("not found")]
+    NotFound,
+    #[error("the test was withdrawn")]
+    Withdrawn,
+    #[error("database error: {0}")]
+    Database(#[from] sqlx::Error),
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct TestFilter {
+    pub skill: Option<Skill>,
+    pub question_type: Option<String>,
+    /// No topic labels are stored yet, so any topic matches nothing.
+    pub topic: Option<String>,
+    pub source: Option<String>,
+    pub trust: Option<String>,
+    pub title_contains: Option<String>,
+}
+
+type Cursor = Option<(OffsetDateTime, Uuid)>;
+
+#[derive(FromRow)]
+struct RawTest {
+    id: Uuid,
+    title: String,
+    source_kind: String,
+    trust: String,
+    visibility: String,
+    created_at: OffsetDateTime,
+}
+
+impl From<RawTest> for TestRow {
+    fn from(row: RawTest) -> Self {
+        Self {
+            id: row.id,
+            title: row.title,
+            source: row.source_kind,
+            trust: row.trust,
+            visibility: row.visibility,
+            created_at: row.created_at,
+        }
+    }
+}
+
+/// One more row than `limit` is read to know whether there is a next page.
+pub async fn list_tests(
+    pool: &PgPool,
+    caller: Uuid,
+    filter: &TestFilter,
+    limit: i64,
+    after: Cursor,
+) -> Result<Vec<TestRow>, sqlx::Error> {
+    if filter.topic.is_some() {
+        return Ok(Vec::new());
+    }
+    let rows: Vec<RawTest> = sqlx::query_as(concat!(
+        "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at FROM tests t \
+         WHERE ",
+        visible!(),
+        " \
+           AND ($2::text IS NULL OR EXISTS ( \
+                SELECT 1 FROM sections s JOIN section_versions v ON v.section_id = s.id \
+                WHERE s.test_id = t.id AND s.skill = $2 AND v.state = 'complete')) \
+           AND ($3::text IS NULL OR EXISTS ( \
+                SELECT 1 FROM sections s \
+                JOIN LATERAL (SELECT v.id FROM section_versions v \
+                              WHERE v.section_id = s.id AND v.state = 'complete' \
+                              ORDER BY v.number DESC LIMIT 1) newest ON true \
+                JOIN questions q ON q.section_version_id = newest.id \
+                WHERE s.test_id = t.id AND q.question_type = $3)) \
+           AND ($4::text IS NULL OR t.source_kind = $4) \
+           AND ($5::text IS NULL OR t.trust = $5) \
+           AND ($6::text IS NULL OR t.title ILIKE '%' || $6 || '%' ESCAPE '\\') \
+           AND ($7::timestamptz IS NULL OR (t.created_at, t.id) < ($7, $8)) \
+         ORDER BY t.created_at DESC, t.id DESC LIMIT $9"
+    ))
+    .bind(caller)
+    .bind(filter.skill.map(Skill::as_str))
+    .bind(&filter.question_type)
+    .bind(&filter.source)
+    .bind(&filter.trust)
+    .bind(filter.title_contains.as_deref().map(escape_like))
+    .bind(after.map(|(at, _)| at))
+    .bind(after.map(|(_, id)| id))
+    .bind(limit + 1)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(TestRow::from).collect())
+}
+
+/// A finished test of the caller. A withdrawn one answers `Withdrawn`; every other test, and
+/// every test of somebody else, answers `NotFound`.
+pub async fn get_test(pool: &PgPool, caller: Uuid, test_id: Uuid) -> Result<TestRow, LibraryError> {
+    let found: Option<RawTestWithdrawn> = sqlx::query_as(
+        "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at, t.withdrawn_at \
+         FROM tests t \
+         WHERE t.id = $2 AND t.owner_id = $1 AND t.state = 'complete' AND t.deleted_at IS NULL",
+    )
+    .bind(caller)
+    .bind(test_id)
+    .fetch_optional(pool)
+    .await?;
+    let row = found.ok_or(LibraryError::NotFound)?;
+    if row.withdrawn_at.is_some() {
+        return Err(LibraryError::Withdrawn);
+    }
+    Ok(TestRow {
+        id: row.id,
+        title: row.title,
+        source: row.source_kind,
+        trust: row.trust,
+        visibility: row.visibility,
+        created_at: row.created_at,
+    })
+}
+
+#[derive(FromRow)]
+struct RawTestWithdrawn {
+    id: Uuid,
+    title: String,
+    source_kind: String,
+    trust: String,
+    visibility: String,
+    created_at: OffsetDateTime,
+    withdrawn_at: Option<OffsetDateTime>,
+}
+
+#[derive(FromRow)]
+struct RawSet {
+    id: Uuid,
+    title: String,
+    source_kind: String,
+    test_count: i64,
+    created_at: OffsetDateTime,
+}
+
+impl From<RawSet> for TestSetRow {
+    fn from(row: RawSet) -> Self {
+        Self {
+            id: row.id,
+            title: row.title,
+            source: row.source_kind,
+            test_count: row.test_count,
+            created_at: row.created_at,
+        }
+    }
+}
+
+macro_rules! set_columns {
+    () => {
+        concat!(
+            "SELECT ts.id, ts.title, ts.source_kind, ts.created_at, c.n AS test_count \
+             FROM test_sets ts \
+             JOIN LATERAL (SELECT count(*) AS n FROM tests t WHERE t.test_set_id = ts.id AND ",
+            visible!(),
+            ") c ON c.n > 0 "
+        )
+    };
+}
+
+/// A book is listed while it has at least one test the caller may list.
+pub async fn list_test_sets(
+    pool: &PgPool,
+    caller: Uuid,
+    limit: i64,
+    after: Cursor,
+) -> Result<Vec<TestSetRow>, sqlx::Error> {
+    let rows: Vec<RawSet> = sqlx::query_as(concat!(
+        set_columns!(),
+        "WHERE ts.owner_id = $1 AND ts.deleted_at IS NULL \
+           AND ($2::timestamptz IS NULL OR (ts.created_at, ts.id) < ($2, $3)) \
+         ORDER BY ts.created_at DESC, ts.id DESC LIMIT $4"
+    ))
+    .bind(caller)
+    .bind(after.map(|(at, _)| at))
+    .bind(after.map(|(_, id)| id))
+    .bind(limit + 1)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(TestSetRow::from).collect())
+}
+
+/// One book with its tests, by number.
+pub async fn get_test_set(
+    pool: &PgPool,
+    caller: Uuid,
+    set_id: Uuid,
+) -> Result<(TestSetRow, Vec<TestRow>), LibraryError> {
+    let set: RawSet = sqlx::query_as(concat!(
+        set_columns!(),
+        "WHERE ts.id = $2 AND ts.owner_id = $1 AND ts.deleted_at IS NULL"
+    ))
+    .bind(caller)
+    .bind(set_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or(LibraryError::NotFound)?;
+    let tests: Vec<RawTest> = sqlx::query_as(concat!(
+        "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at FROM tests t \
+         WHERE ",
+        visible!(),
+        " AND t.test_set_id = $2 ORDER BY t.number, t.created_at, t.id"
+    ))
+    .bind(caller)
+    .bind(set_id)
+    .fetch_all(pool)
+    .await?;
+    Ok((set.into(), tests.into_iter().map(TestRow::from).collect()))
+}
+
+#[derive(FromRow)]
+struct RawFacts {
+    test_id: Uuid,
+    skill: String,
+    total_questions: i32,
+    numbered_questions: i32,
+    unanswered: i32,
+    ai_only: i32,
+    flagged: i32,
+    parts_without_audio: i32,
+}
+
+/// The facts of the newest complete version of every section of the given tests, in one
+/// statement whatever the number of tests or questions. Sections come in the order listening,
+/// reading, writing, speaking. Ids that are not the caller's give nothing.
+pub async fn section_facts(
+    pool: &PgPool,
+    caller: Uuid,
+    test_ids: &[Uuid],
+) -> Result<BTreeMap<Uuid, Vec<SectionFacts>>, sqlx::Error> {
+    if test_ids.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let rows: Vec<RawFacts> = sqlx::query_as(
+        "WITH newest AS ( \
+             SELECT DISTINCT ON (s.id) s.test_id, s.skill, v.id AS version_id \
+             FROM sections s \
+             JOIN tests t ON t.id = s.test_id \
+             JOIN section_versions v ON v.section_id = s.id \
+             WHERE s.test_id = ANY($2) AND t.owner_id = $1 AND v.state = 'complete' \
+             ORDER BY s.id, v.number DESC), \
+         per_question AS ( \
+             SELECT n.test_id, n.skill, q.id AS question_id, q.number, q.part, \
+                    cardinality(q.flags) > 0 AS flagged, \
+                    EXISTS (SELECT 1 FROM answers a WHERE a.question_id = q.id \
+                            AND a.superseded_at IS NULL) AS answered, \
+                    EXISTS (SELECT 1 FROM answers a WHERE a.question_id = q.id \
+                            AND a.superseded_at IS NULL AND a.source IN ('user', 'original')) AS has_key, \
+                    EXISTS (SELECT 1 FROM section_audio sa WHERE sa.section_version_id = n.version_id \
+                            AND sa.part = q.part) AS has_audio \
+             FROM newest n LEFT JOIN questions q ON q.section_version_id = n.version_id) \
+         SELECT test_id, skill, \
+                count(question_id)::int4 AS total_questions, \
+                (count(DISTINCT number) FILTER (WHERE number BETWEEN 1 AND 40))::int4 AS numbered_questions, \
+                (count(*) FILTER (WHERE question_id IS NOT NULL AND NOT answered))::int4 AS unanswered, \
+                (count(*) FILTER (WHERE question_id IS NOT NULL AND answered AND NOT has_key))::int4 AS ai_only, \
+                (count(*) FILTER (WHERE flagged))::int4 AS flagged, \
+                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio))::int4 AS parts_without_audio \
+         FROM per_question GROUP BY test_id, skill",
+    )
+    .bind(caller)
+    .bind(test_ids)
+    .fetch_all(pool)
+    .await?;
+    let mut by_test: BTreeMap<Uuid, Vec<SectionFacts>> = BTreeMap::new();
+    for row in rows {
+        let Some(skill) = Skill::parse(&row.skill) else {
+            continue;
+        };
+        by_test.entry(row.test_id).or_default().push(SectionFacts {
+            skill,
+            total_questions: row.total_questions,
+            numbered_questions: row.numbered_questions,
+            unanswered: row.unanswered,
+            ai_only: row.ai_only,
+            flagged: row.flagged,
+            parts_without_audio: row.parts_without_audio,
+        });
+    }
+    for list in by_test.values_mut() {
+        list.sort_by_key(|facts| facts.skill);
+    }
+    Ok(by_test)
+}

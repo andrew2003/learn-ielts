@@ -88,6 +88,10 @@ pub struct SectionTree {
     pub missing_numbers: Vec<i32>,
     /// `question_hash` of every question, by number.
     pub question_hashes: BTreeMap<i32, Vec<u8>>,
+    /// Stored ids of `content.groups`, in the same order.
+    pub group_ids: Vec<Uuid>,
+    /// Stored ids of `content.answer_groups`, in the same order.
+    pub answer_group_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -453,7 +457,7 @@ macro_rules! head_query {
     };
 }
 
-async fn locked_head(
+pub(super) async fn locked_head(
     tx: &mut Transaction<'_, Postgres>,
     owner_id: Uuid,
     version_id: Uuid,
@@ -478,21 +482,22 @@ async fn clear_content(
         "DELETE FROM transcripts WHERE section_version_id = $1",
         "DELETE FROM question_groups WHERE section_version_id = $1",
         "DELETE FROM answer_groups WHERE section_version_id = $1",
+        "DELETE FROM section_edit_log WHERE section_version_id = $1",
     ] {
         sqlx::query(sql).bind(version_id).execute(&mut **tx).await?;
     }
     Ok(())
 }
 
-struct AnswerWrite<'a> {
-    source: Source,
-    accepted: &'a [String],
-    note: Option<&'a str>,
-    created_by: Option<Uuid>,
-    answer_group_id: Option<Uuid>,
+pub(super) struct AnswerWrite<'a> {
+    pub source: Source,
+    pub accepted: &'a [String],
+    pub note: Option<&'a str>,
+    pub created_by: Option<Uuid>,
+    pub answer_group_id: Option<Uuid>,
 }
 
-async fn insert_answer(
+pub(super) async fn insert_answer(
     tx: &mut Transaction<'_, Postgres>,
     ctx: Ctx<'_>,
     question_id: Uuid,
@@ -785,7 +790,9 @@ async fn load_tree(pool: &PgPool, head: VersionHead) -> Result<SectionTree, sqlx
     let audio_edits = load_edits(pool, version_id).await?;
     let transcripts = load_transcripts(pool, version_id).await?;
     let answer_group_rows = load_answer_groups(pool, version_id).await?;
-    let (groups, question_hashes) = load_groups(pool, version_id, &answer_group_rows).await?;
+    let (groups, question_hashes, group_ids) =
+        load_groups(pool, version_id, &answer_group_rows).await?;
+    let answer_group_ids = answer_group_rows.iter().map(|row| row.id).collect();
     let answer_groups = answer_group_rows.into_iter().map(|row| row.group).collect();
     let content = SectionContent {
         audio,
@@ -800,6 +807,8 @@ async fn load_tree(pool: &PgPool, head: VersionHead) -> Result<SectionTree, sqlx
         head,
         content,
         question_hashes,
+        group_ids,
+        answer_group_ids,
     })
 }
 
@@ -997,7 +1006,7 @@ async fn load_groups(
     pool: &PgPool,
     version_id: Uuid,
     answer_groups: &[AnswerGroupRow],
-) -> Result<(Vec<Group>, BTreeMap<i32, Vec<u8>>), sqlx::Error> {
+) -> Result<(Vec<Group>, BTreeMap<i32, Vec<u8>>, Vec<Uuid>), sqlx::Error> {
     let group_rows: Vec<GroupRow> = sqlx::query_as(
         "SELECT id, part, position, kind, instruction, shared_text, options, first_question, last_question \
          FROM question_groups WHERE section_version_id = $1 ORDER BY part, position",
@@ -1086,6 +1095,7 @@ async fn load_groups(
             evidence: evidence.remove(&row.id),
         });
     }
+    let group_ids = group_rows.iter().map(|row| row.id).collect();
     let groups = group_rows
         .into_iter()
         .map(|row| Group {
@@ -1100,5 +1110,5 @@ async fn load_groups(
             questions: by_group.remove(&row.id).unwrap_or_default(),
         })
         .collect();
-    Ok((groups, hashes))
+    Ok((groups, hashes, group_ids))
 }

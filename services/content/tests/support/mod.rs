@@ -230,6 +230,10 @@ pub fn put(path: &str) -> Req {
     Req::new("PUT", path)
 }
 
+pub fn patch(path: &str) -> Req {
+    Req::new("PATCH", path)
+}
+
 pub fn delete(path: &str) -> Req {
     Req::new("DELETE", path)
 }
@@ -651,4 +655,356 @@ impl Api {
 
 pub fn common_hash(text: &str) -> Vec<u8> {
     content::domain::canon::hash_json(&serde_json::json!(text))
+}
+
+// ---- finished tests and drafts, for the library, section and complete tests ----
+
+use content::domain::answers::Source;
+use content::domain::tree::{Answer, AudioFile, Group, Question, SectionContent, Skill};
+use content::store::tree::{
+    NewTest, create_test, create_test_set, lock_version, save_section_draft,
+};
+
+/// What a generated Listening section looks like: 40 questions in four parts of ten, each with
+/// an `original` answer unless the spec says otherwise.
+#[derive(Debug, Clone)]
+pub struct TreeSpec {
+    /// Question numbers left out.
+    pub missing: Vec<i32>,
+    /// Questions with no answer at all.
+    pub unanswered: Vec<i32>,
+    /// Questions whose only answer is the AI's.
+    pub ai_only: Vec<i32>,
+    /// Questions with an `original` and an `ai` answer.
+    pub both: Vec<i32>,
+    /// Questions that carry the flag `NEEDS_CHECK_OCR`.
+    pub flagged: Vec<i32>,
+    /// Parts that have an audio file.
+    pub audio_parts: Vec<i32>,
+    pub question_type: &'static str,
+}
+
+impl Default for TreeSpec {
+    fn default() -> Self {
+        Self {
+            missing: Vec::new(),
+            unanswered: Vec::new(),
+            ai_only: Vec::new(),
+            both: Vec::new(),
+            flagged: Vec::new(),
+            audio_parts: vec![1, 2, 3, 4],
+            question_type: "form_completion",
+        }
+    }
+}
+
+fn strings(items: &[&str]) -> Vec<String> {
+    items.iter().map(|item| (*item).to_owned()).collect()
+}
+
+pub fn answer(source: Source, accepted: &[&str]) -> Answer {
+    Answer {
+        source,
+        accepted: strings(accepted),
+        note: None,
+        created_by: None,
+        answer_group: None,
+    }
+}
+
+pub fn listening_content(spec: &TreeSpec, audio: &[(i32, Uuid)]) -> SectionContent {
+    let mut content = SectionContent::default();
+    for (part, file_id) in audio {
+        content.audio.push(AudioFile {
+            part: *part,
+            position: 1,
+            file_id: *file_id,
+            duration_ms: Some(60_000),
+        });
+    }
+    for part in 1..=4 {
+        let first = (part - 1) * 10 + 1;
+        let questions: Vec<Question> = (first..first + 10)
+            .filter(|n| !spec.missing.contains(n))
+            .map(|n| {
+                let original = format!("a{n}");
+                let ai = format!("ai{n}");
+                let answers = if spec.unanswered.contains(&n) {
+                    Vec::new()
+                } else if spec.ai_only.contains(&n) {
+                    vec![answer(Source::Ai, &[ai.as_str()])]
+                } else if spec.both.contains(&n) {
+                    vec![
+                        answer(Source::Original, &[original.as_str()]),
+                        answer(Source::Ai, &[ai.as_str()]),
+                    ]
+                } else {
+                    vec![answer(Source::Original, &[original.as_str()])]
+                };
+                Question {
+                    lineage_id: Uuid::now_v7(),
+                    number: n,
+                    part,
+                    question_type: spec.question_type.to_owned(),
+                    prompt: format!("Question {n}"),
+                    body: serde_json::json!({}),
+                    word_limit: None,
+                    flags: if spec.flagged.contains(&n) {
+                        vec!["NEEDS_CHECK_OCR".to_owned()]
+                    } else {
+                        Vec::new()
+                    },
+                    answers,
+                    evidence: None,
+                }
+            })
+            .collect();
+        content.groups.push(Group {
+            part,
+            position: part,
+            kind: spec.question_type.to_owned(),
+            instruction: "Write ONE WORD.".to_owned(),
+            shared_text: None,
+            options: None,
+            first_question: first,
+            last_question: first + 9,
+            questions,
+        });
+    }
+    content
+}
+
+pub struct Seeded {
+    pub test_id: Uuid,
+    pub version_id: Uuid,
+    pub audio: Vec<Uuid>,
+}
+
+pub struct SeedTest<'a> {
+    pub title: &'a str,
+    pub source_kind: &'a str,
+    pub test_set_id: Option<Uuid>,
+    pub number: Option<i32>,
+    pub import_id: Option<Uuid>,
+    pub spec: &'a TreeSpec,
+}
+
+impl<'a> SeedTest<'a> {
+    pub fn new(title: &'a str, spec: &'a TreeSpec) -> Self {
+        Self {
+            title,
+            source_kind: "user_upload",
+            test_set_id: None,
+            number: None,
+            import_id: None,
+            spec,
+        }
+    }
+}
+
+impl Api {
+    /// A draft Listening section of `owner`.
+    pub async fn seed_draft(&self, owner: Uuid, seed: &SeedTest<'_>) -> Seeded {
+        let mut audio = Vec::new();
+        for part in &seed.spec.audio_parts {
+            audio.push((*part, self.db.insert_audio_file(owner, "part.wav").await));
+        }
+        let content = listening_content(seed.spec, &audio);
+        self.seed_content(owner, seed, &content, audio).await
+    }
+
+    /// A draft Listening section with the given tree.
+    pub async fn seed_content(
+        &self,
+        owner: Uuid,
+        seed: &SeedTest<'_>,
+        content: &SectionContent,
+        audio: Vec<(i32, Uuid)>,
+    ) -> Seeded {
+        let ctx = self.db.ctx();
+        let mut tx = self.db.pool.begin().await.unwrap();
+        let test_id = create_test(
+            &mut tx,
+            ctx,
+            owner,
+            &NewTest {
+                title: seed.title,
+                source_kind: seed.source_kind,
+                test_set_id: seed.test_set_id,
+                number: seed.number,
+            },
+        )
+        .await
+        .unwrap();
+        let saved = save_section_draft(
+            &mut tx,
+            ctx,
+            owner,
+            test_id,
+            Skill::Listening,
+            seed.import_id,
+            content,
+        )
+        .await
+        .unwrap();
+        tx.commit().await.unwrap();
+        Seeded {
+            test_id,
+            version_id: saved.version_id,
+            audio: audio.into_iter().map(|(_, id)| id).collect(),
+        }
+    }
+
+    /// A draft section added to a test that already exists.
+    pub async fn seed_section(
+        &self,
+        owner: Uuid,
+        test_id: Uuid,
+        skill: Skill,
+        import_id: Option<Uuid>,
+        content: &SectionContent,
+    ) -> Uuid {
+        let mut tx = self.db.pool.begin().await.unwrap();
+        let saved = save_section_draft(
+            &mut tx,
+            self.db.ctx(),
+            owner,
+            test_id,
+            skill,
+            import_id,
+            content,
+        )
+        .await
+        .unwrap();
+        tx.commit().await.unwrap();
+        saved.version_id
+    }
+
+    /// A finished test: its section is locked and the test is complete.
+    pub async fn seed_complete(&self, owner: Uuid, seed: &SeedTest<'_>) -> Seeded {
+        let seeded = self.seed_draft(owner, seed).await;
+        let mut tx = self.db.pool.begin().await.unwrap();
+        lock_version(&mut tx, self.db.ctx(), owner, seeded.version_id)
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        sqlx::query("UPDATE tests SET state = 'complete' WHERE id = $1")
+            .bind(seeded.test_id)
+            .execute(&self.db.pool)
+            .await
+            .unwrap();
+        seeded
+    }
+
+    pub async fn seed_set(&self, owner: Uuid, title: &str) -> Uuid {
+        let mut tx = self.db.pool.begin().await.unwrap();
+        let id = create_test_set(&mut tx, self.db.ctx(), owner, title, "user_upload")
+            .await
+            .unwrap();
+        tx.commit().await.unwrap();
+        id
+    }
+
+    /// An import of `owner` that has reached the preview.
+    pub async fn import_in_preview(&self, owner: Caller) -> Uuid {
+        let digest = format!("{}{}", Uuid::now_v7().simple(), Uuid::now_v7().simple());
+        let pdf = self
+            .db
+            .insert_file(owner.user_id, "pdf", "pdf", "t.pdf", &digest[..64])
+            .await;
+        let reply = self.create_import(owner, "test", &[pdf]).await;
+        assert_eq!(reply.status, 202, "{}", reply.text());
+        let id = Uuid::parse_str(reply.json()["id"].as_str().unwrap()).unwrap();
+        sqlx::query("UPDATE imports SET state = 'preview' WHERE id = $1")
+            .bind(id)
+            .execute(&self.db.pool)
+            .await
+            .unwrap();
+        id
+    }
+
+    pub async fn section_get(&self, caller: Caller, import: Uuid, skill: &str) -> Reply {
+        self.send(self.as_user(
+            get(&format!("/api/v1/imports/{import}/sections/{skill}")),
+            caller,
+        ))
+        .await
+    }
+
+    pub async fn section_patch(
+        &self,
+        caller: Caller,
+        import: Uuid,
+        skill: &str,
+        if_match: Option<&str>,
+        ops: &Value,
+    ) -> Reply {
+        self.section_patch_keyed(caller, import, skill, if_match, ops, Uuid::now_v7())
+            .await
+    }
+
+    pub async fn section_patch_keyed(
+        &self,
+        caller: Caller,
+        import: Uuid,
+        skill: &str,
+        if_match: Option<&str>,
+        ops: &Value,
+        key: Uuid,
+    ) -> Reply {
+        let mut request = patch(&format!("/api/v1/imports/{import}/sections/{skill}"))
+            .key(key)
+            .json(&serde_json::json!({"ops": ops}));
+        if let Some(value) = if_match {
+            request = request.header("If-Match", value);
+        }
+        self.send(self.as_user(request, caller)).await
+    }
+
+    pub async fn section_undo(&self, caller: Caller, import: Uuid, skill: &str) -> Reply {
+        self.send(
+            self.as_user(
+                post(&format!("/api/v1/imports/{import}/sections/{skill}/undo"))
+                    .fresh_key()
+                    .json(&serde_json::json!({})),
+                caller,
+            ),
+        )
+        .await
+    }
+
+    pub async fn complete_import(
+        &self,
+        caller: Caller,
+        import: Uuid,
+        confirm: bool,
+        key: Uuid,
+    ) -> Reply {
+        self.send(
+            self.as_user(
+                post(&format!("/api/v1/imports/{import}/complete"))
+                    .key(key)
+                    .json(
+                        &serde_json::json!({"visibility": "private", "confirm_warnings": confirm}),
+                    ),
+                caller,
+            ),
+        )
+        .await
+    }
+}
+
+/// The question `number` of the preview body.
+pub fn question_of(preview: &Value, number: i64) -> Value {
+    preview["questions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|question| question["number"] == number)
+        .cloned()
+        .unwrap_or(Value::Null)
+}
+
+pub fn op_id() -> String {
+    Uuid::now_v7().to_string()
 }
