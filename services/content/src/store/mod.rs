@@ -1,0 +1,19 @@
+//! SQL of this service's own schema. Every function that reads or writes a library record takes
+//! the owner and filters on it in the statement itself: no record is read by its id alone.
+
+use common::events::IdGenerator;
+use time::OffsetDateTime;
+
+pub mod files;
+pub mod idempotency;
+pub mod imports;
+pub mod objects;
+pub mod tree;
+pub mod uploads;
+
+/// The time and the id source of one write, so a test can fix both.
+#[derive(Clone, Copy)]
+pub struct Ctx<'a> {
+    pub now: OffsetDateTime,
+    pub ids: &'a dyn IdGenerator,
+}

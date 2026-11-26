@@ -454,7 +454,7 @@ def run_one_step(part: str, cmd: list[str], number: int | None, deps: Deps) -> t
         stack_deps = dataclasses.replace(deps, out=quiet, err=quiet)
         if run_slot("up", number, stack_deps) != 0:
             return 1, f"the local stack could not start, so this step was not run: {quiet.getvalue().strip()}"
-        wanted = ("TEST_DATABASE_URL", "NATS_URL")
+        wanted = ("TEST_DATABASE_URL", "NATS_URL", "S3_ENDPOINT", "S3_TEST_BUCKET")
         env.update({key: value for key, value in slot.service_env(number).items() if key in wanted})
     try:
         return deps.run_step(cmd, STEP_TIMEOUT_SECONDS[part], env), ""
