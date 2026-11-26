@@ -21,10 +21,979 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to upload a file in parts.
+         * @description Returns one pre-signed address per part. The same file (same sha256) asked again returns the open upload. Duplicate files are not reported here; the duplicate check runs at import and only inside the caller's own files.
+         */
+        post: operations["createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which parts are already uploaded (resume an upload).
+         * @description Part numbers in `parts_done` do not need to be sent again. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getUpload"];
+        put?: never;
+        post?: never;
+        /**
+         * Cancel an upload.
+         * @description An upload already used by an import answers 409 IN_USE. A record that is not the caller's answers 404, never 403.
+         */
+        delete: operations["cancelUpload"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{upload_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join the parts, check the real file type and scan for viruses.
+         * @description If a part is missing the answer is 409 PARTS_MISSING and `errors[]` lists the missing part numbers; this is how an interrupted upload is told to continue. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["completeUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My import drafts.
+         * @description Newest first.
+         */
+        get: operations["listImports"];
+        put?: never;
+        /**
+         * Start an import from uploaded files.
+         * @description The import runs in the background; read progress with `getImport`. The duplicate check only looks inside the caller's own files: a duplicate answers 409 DUPLICATE_IMPORT with `existing_import_id`, the older draft to open. Kind `speaking_set` is built in slice 10 and answers 422 with `errors[]` `{field: kind, code: NOT_AVAILABLE}` until then. A `file_id` that is not the caller's answers 404, never 403; the whole call fails and nothing is created.
+         */
+        post: operations["createImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * State of every step of an import.
+         * @description The `ETag` changes when the state changes. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getImport"];
+        put?: never;
+        post?: never;
+        /**
+         * Drop an import draft.
+         * @description A record that is not the caller's answers 404, never 403.
+         */
+        delete: operations["deleteImport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/detected-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The tests found in a book.
+         * @description Answers 409 NOT_READY until the step has finished. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["listDetectedTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/select-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose the tests to import.
+         * @description Between 1 and 4 tests. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["selectTests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/audio-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Confirm which audio file is which test and part.
+         * @description A part given twice answers 422 PART_DUPLICATED. A record that is not the caller's answers 404, never 403.
+         */
+        put: operations["setAudioMap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/pages/{n}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A page image of the imported file.
+         * @description The link expires; ask again when it does. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getImportPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/sections/{skill}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The split section to preview.
+         * @description The preview belongs to the owner of the draft only, so answers are allowed here. Every mark counts on the source timeline; to play it use the part's `playback` plan. Answers 409 NOT_READY until the section is ready. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getImportSection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a section with a list of operations.
+         * @description Needs `If-Match` with the `ETag` of the last read; a stale value answers 412 PRECONDITION_FAILED. Marks must satisfy 0 <= start_ms < end_ms <= source_duration_ms of the part, else 422 with `errors[]` code MARK_OUT_OF_RANGE or MARK_ORDER; an `insert_silence` with `at_ms` past `source_duration_ms` answers MARK_OUT_OF_RANGE too. Cuts and silences only change the playback plan; they never move a stored mark. A record that is not the caller's answers 404, never 403.
+         */
+        patch: operations["editImportSection"];
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/sections/{skill}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo the last edit of a section.
+         * @description Answers 409 NOTHING_TO_UNDO when there is no edit left. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["undoImportSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run again from a failed step.
+         * @description A step that did not fail answers 409 STEP_NOT_FAILED. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["retryImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish the import and make the tests.
+         * @description Visibility `contribute` is built in slice 5 and answers 422 with `errors[]` `{field: visibility, code: NOT_AVAILABLE}` until then. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["completeImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Test sets I can see.
+         * @description Newest first.
+         */
+        get: operations["listTestSets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/test-sets/{test_set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One test set with its tests.
+         * @description A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getTestSet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search and filter the library.
+         * @description `question_type` and `topic` are plain strings until the fixed lists are published.
+         */
+        get: operations["listTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One test: sections, labels and whether it can be taken as an exam.
+         * @description A withdrawn test answers 410 WITHDRAWN. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getTest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Time-limited links to pages or audio.
+         * @description All items must belong to the caller. If one does not, the whole call answers 404 and no link is returned.
+         */
+        post: operations["createMediaLinks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Snapshot of a section by version, with no answers.
+         * @description For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears).
+         */
+        post: operations["createSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/versions/{version_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Effective answers of a version for one user.
+         * @description For practice, to grade. The user's own corrections win over the original and AI answers.
+         */
+        get: operations["getVersionAnswers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Degrees clockwise.
+         * @enum {integer}
+         */
+        Rotation: 0 | 90 | 180 | 270;
+        /** @description [x0, y0, x1, y1] as fractions of the page image width and height, origin top left. */
+        Bbox: number[];
+        CreateUploadRequest: {
+            filename: string;
+            size_bytes: number;
+            sha256: string;
+            /**
+             * @description More values are added when a task needs them. The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            purpose: "import";
+        };
+        Upload: {
+            /** Format: uuid */
+            upload_id: string;
+            part_size_bytes: number;
+            parts: {
+                n: number;
+                /** Format: uri */
+                url: string;
+            }[];
+            /** Format: date-time */
+            expires_at: string;
+        };
+        UploadState: {
+            /** Format: uuid */
+            upload_id: string;
+            /** @enum {string} */
+            state: "open" | "complete" | "cancelled";
+            part_size_bytes: number;
+            parts_done: number[];
+            /** Format: date-time */
+            expires_at: string;
+        };
+        CompleteUploadRequest: {
+            etags: {
+                n: number;
+                etag: string;
+            }[];
+        };
+        UploadedFile: {
+            /** Format: uuid */
+            file_id: string;
+            /**
+             * @description The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            kind: "pdf" | "word" | "image" | "audio";
+            pages?: number;
+            /**
+             * Format: int32
+             * @description Length of the original audio.
+             */
+            duration_ms?: number;
+        };
+        CreateImportRequest: {
+            /**
+             * @description `speaking_set` is built in slice 10. The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            kind: "test" | "book" | "speaking_set";
+            file_ids: string[];
+            /** Format: uri */
+            youtube_url?: string | null;
+        };
+        /**
+         * @example {
+         *       "id": "0192f2a0-0000-7000-8000-000000000001",
+         *       "kind": "book",
+         *       "state": "aligned",
+         *       "selected_tests": [
+         *         1
+         *       ],
+         *       "steps": [
+         *         {
+         *           "name": "recognized",
+         *           "status": "done",
+         *           "warnings": 3
+         *         },
+         *         {
+         *           "name": "transcribed",
+         *           "status": "failed",
+         *           "code": "STT_PROVIDER_DOWN",
+         *           "retryable": true
+         *         }
+         *       ],
+         *       "sections": {
+         *         "listening": {
+         *           "questions": 40,
+         *           "needs_check": 3
+         *         },
+         *         "reading": {
+         *           "state": "stored_original"
+         *         }
+         *       }
+         *     }
+         */
+        ImportState: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            kind: "test" | "book" | "speaking_set";
+            /**
+             * @description `failed` and `rejected` branch off a step. The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            state: "uploaded" | "checked" | "paged" | "tests_detected" | "tests_selected" | "recognized" | "transcribed" | "aligned" | "preview" | "completed" | "failed" | "rejected";
+            selected_tests: number[];
+            steps: {
+                /** @description The client shows "Other" for an unknown value. */
+                name: string;
+                /**
+                 * @description The client shows "Other" for an unknown value.
+                 * @enum {string}
+                 */
+                status: "pending" | "running" | "done" | "failed" | "skipped";
+                warnings?: number;
+                code?: string;
+                retryable?: boolean;
+            }[];
+            /** @description Keyed by skill. */
+            sections: {
+                [key: string]: {
+                    state?: string;
+                    questions?: number;
+                    needs_check?: number;
+                };
+            };
+        };
+        ImportSummary: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            state: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /** @description A page of drafts. */
+        ImportPage: {
+            items: components["schemas"]["ImportSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        DetectedTestList: {
+            items: {
+                n: number;
+                printed_page: number;
+                skills: ("listening" | "reading" | "writing" | "speaking")[];
+                audio_matched: boolean;
+            }[];
+        };
+        /** @description One recognised word. Times count on the source timeline. */
+        TimedWord: {
+            text: string;
+            /**
+             * Format: int32
+             * @description Source timeline.
+             */
+            start_ms: number;
+            /**
+             * Format: int32
+             * @description Source timeline.
+             */
+            end_ms: number;
+            confidence: number;
+        };
+        /** @description How a part is played. Marks (evidence, sentences, words, cuts, silences) count on the source timeline: the original audio of the part before any cut or silence, files of a part laid end to end in audio-map order. Playing uses this plan: the ordered segments convert a source mark to the time the learner hears (the play timeline). A mark inside a cut-away range has no play time. `play_start_ms`, `play_duration_ms` and `duration_ms` are play times; an edit never moves a stored source mark. */
+        PlaybackPlan: {
+            /**
+             * Format: int32
+             * @description Length of the original audio of the part.
+             */
+            source_duration_ms: number;
+            /**
+             * Format: int32
+             * @description Length of what the learner hears.
+             */
+            play_duration_ms: number;
+            segments: {
+                /** @enum {string} */
+                kind: "audio" | "silence";
+                /**
+                 * Format: int32
+                 * @description Audio only.
+                 */
+                source_start_ms?: number;
+                /**
+                 * Format: int32
+                 * @description Audio only.
+                 */
+                source_end_ms?: number;
+                /**
+                 * Format: int32
+                 * @description Play timeline.
+                 */
+                play_start_ms: number;
+                /**
+                 * Format: int32
+                 * @description Length on the play timeline.
+                 */
+                duration_ms: number;
+            }[];
+        };
+        AnswerGroup: {
+            /** Format: uuid */
+            id: string;
+            questions: number[];
+            accepted_set: string[];
+            /** @enum {string} */
+            order: "any" | "fixed";
+        };
+        /**
+         * @description One question of a draft. Only the owner of the draft sees answers here; the snapshot never carries them.
+         * @example {
+         *       "number": 12,
+         *       "part": 2,
+         *       "question_type": "note_completion",
+         *       "prompt": "The tour starts near the ____",
+         *       "word_limit": {
+         *         "words": 2,
+         *         "numbers": 1
+         *       },
+         *       "answers": {
+         *         "effective": {
+         *           "source": "original",
+         *           "accepted": [
+         *             "library",
+         *             "the library"
+         *           ],
+         *           "group": null
+         *         },
+         *         "ai": null,
+         *         "user": null
+         *       },
+         *       "evidence": {
+         *         "text": "...",
+         *         "start_ms": 184200,
+         *         "end_ms": 188900,
+         *         "align_score": 0.93
+         *       },
+         *       "page_ref": {
+         *         "page": 5,
+         *         "bbox": [
+         *           0.12,
+         *           0.41,
+         *           0.8,
+         *           0.45
+         *         ]
+         *       },
+         *       "flags": [
+         *         "NEEDS_CHECK_OCR"
+         *       ]
+         *     }
+         */
+        PreviewQuestion: {
+            number: number;
+            part: number;
+            /** @description The client shows "Other" for an unknown value. */
+            question_type: string;
+            prompt: string;
+            word_limit?: {
+                words: number;
+                numbers: number;
+            };
+            answers: {
+                effective: {
+                    /**
+                     * @description The client shows "Other" for an unknown value.
+                     * @enum {string}
+                     */
+                    source: "user" | "original" | "ai";
+                    accepted: string[];
+                    group: components["schemas"]["AnswerGroup"] | null;
+                };
+                ai: {
+                    accepted: string[];
+                    note?: string;
+                } | null;
+                user: {
+                    accepted: string[];
+                    note?: string;
+                } | null;
+            };
+            evidence?: {
+                text: string;
+                /**
+                 * Format: int32
+                 * @description Source timeline.
+                 */
+                start_ms: number;
+                /**
+                 * Format: int32
+                 * @description Source timeline.
+                 */
+                end_ms: number;
+                align_score: number;
+            };
+            page_ref?: {
+                page: number;
+                bbox: components["schemas"]["Bbox"];
+            };
+            flags?: string[];
+        };
+        SectionPreview: {
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            /** @description Same value as the ETag. */
+            revision: number;
+            parts: {
+                part: number;
+                playback: components["schemas"]["PlaybackPlan"];
+                groups: {
+                    /** Format: uuid */
+                    id: string;
+                    kind: string;
+                    first_question: number;
+                    last_question: number;
+                    instruction: string;
+                }[];
+            }[];
+            questions: components["schemas"]["PreviewQuestion"][];
+            warnings: {
+                code: string;
+                question?: number;
+            }[];
+        };
+        /**
+         * @description An edit. `set_audio_cut` keeps the range [start_ms, end_ms) of the source timeline and drops the rest from playing; `insert_silence` puts duration_ms of silence at source position at_ms. Both only change the playback plan.
+         * @example {
+         *       "op": "set_answer",
+         *       "op_id": "0192f2a0-0000-7000-8000-000000000001",
+         *       "question": 12,
+         *       "accepted": [
+         *         "library"
+         *       ]
+         *     }
+         * @example {
+         *       "op": "set_audio_cut",
+         *       "op_id": "0192f2a0-0000-7000-8000-000000000002",
+         *       "part": 1,
+         *       "start_ms": 5000,
+         *       "end_ms": 600000
+         *     }
+         * @example {
+         *       "op": "insert_silence",
+         *       "op_id": "0192f2a0-0000-7000-8000-000000000003",
+         *       "part": 1,
+         *       "at_ms": 300000,
+         *       "duration_ms": 3000
+         *     }
+         */
+        Op: components["schemas"]["OpSetAnswer"] | components["schemas"]["OpSetAudioCut"] | components["schemas"]["OpInsertSilence"] | components["schemas"]["OpClearFlag"];
+        OpSetAnswer: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "set_answer";
+            /** Format: uuid */
+            op_id: string;
+            question: number;
+            accepted: string[];
+        };
+        OpSetAudioCut: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "set_audio_cut";
+            /** Format: uuid */
+            op_id: string;
+            part: number;
+            /**
+             * Format: int32
+             * @description Source timeline.
+             */
+            start_ms: number;
+            /**
+             * Format: int32
+             * @description Source timeline.
+             */
+            end_ms: number;
+        };
+        OpInsertSilence: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "insert_silence";
+            /** Format: uuid */
+            op_id: string;
+            part: number;
+            /**
+             * Format: int32
+             * @description Source position where the silence is put.
+             */
+            at_ms: number;
+            /**
+             * Format: int32
+             * @description Length of the silence.
+             */
+            duration_ms: number;
+        };
+        OpClearFlag: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "clear_flag";
+            /** Format: uuid */
+            op_id: string;
+            question: number;
+            flag: string;
+        };
+        TestSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description The client shows "Other" for an unknown value. */
+            source: string;
+            /** @description The client shows "Other" for an unknown value. */
+            trust: string;
+            skills: string[];
+            labels: string[];
+        };
+        TestSetSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            test_count: number;
+            /** @description The client shows "Other" for an unknown value. */
+            source: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        TestSet: components["schemas"]["TestSetSummary"] & {
+            tests: components["schemas"]["TestSummary"][];
+        };
+        /** @description A page of test sets. */
+        TestSetPage: {
+            items: components["schemas"]["TestSetSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        /** @description A page of tests. */
+        TestPage: {
+            items: components["schemas"]["TestSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        TestDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @description The client shows "Other" for an unknown value. */
+            source: string;
+            /** @description The client shows "Other" for an unknown value. */
+            trust: string;
+            labels: string[];
+            /** @enum {string} */
+            visibility: "private" | "contribute";
+            sections: {
+                /** @enum {string} */
+                skill: "listening" | "reading" | "writing" | "speaking";
+                complete: boolean;
+                exam_allowed: boolean;
+                reasons: string[];
+            }[];
+        };
+        /** @description A section by version for practice. It never carries answers, keys, evidence, transcripts or words. Audio times are on the play timeline. */
+        Snapshot: {
+            /** Format: uuid */
+            version_id: string;
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            parts: {
+                part: number;
+                title?: string;
+            }[];
+            audio: {
+                part: number;
+                /** Format: uuid */
+                media_id: string;
+                /**
+                 * Format: int32
+                 * @description Play timeline: what the learner hears.
+                 */
+                duration_ms: number;
+                sha256: string;
+            }[];
+            questions: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                part: number;
+                question_type: string;
+                prompt: string;
+                word_limit?: {
+                    words: number;
+                    numbers: number;
+                };
+                /** @description Exam-safe part of a question group. The accepted set of the group is never in the snapshot; read it with the internal answers call. */
+                group?: {
+                    /** Format: uuid */
+                    id: string;
+                    questions: number[];
+                    /** @enum {string} */
+                    order?: "any" | "fixed";
+                };
+            }[];
+            /** @description Exam rules only (replay, review time, interruption limits). Never answers. */
+            rules?: {
+                replay?: boolean;
+                /** Format: int32 */
+                review_ms?: number;
+                interrupt_limit?: {
+                    count: number;
+                    /** Format: int32 */
+                    total_ms: number;
+                };
+            };
+        };
+        VersionAnswers: {
+            /** Format: uuid */
+            version_id: string;
+            items: {
+                /** Format: uuid */
+                question_id: string;
+                number: number;
+                accepted: string[];
+                group?: components["schemas"]["AnswerGroup"];
+                /**
+                 * @description The client shows "Other" for an unknown value.
+                 * @enum {string}
+                 */
+                source: "user" | "original" | "ai";
+                rule: string;
+            }[];
+        };
         /** @description Error body, served as application/problem+json. */
         Problem: {
             type: string;
@@ -40,10 +1009,89 @@ export interface components {
             }[];
         };
     };
-    responses: never;
+    responses: {
+        /** @description The request is malformed (code BAD_REQUEST). */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description No valid session (code UNAUTHENTICATED). */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The caller may not do this (code FORBIDDEN). */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The record does not exist or is not the caller's (code NOT_FOUND). */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED). */
+        Unprocessable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Too many requests; see the Retry-After header (code RATE_LIMITED). */
+        TooManyRequests: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Unexpected failure (code INTERNAL). */
+        InternalError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The service cannot answer now (code UNAVAILABLE). */
+        ServiceUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: {
         /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
         IdempotencyKey: string;
+        /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+        WebRequest: "ielts-web";
+        /** @description Page size. */
+        Limit: number;
+        /** @description The `next_cursor` of the previous page. */
+        Cursor: string;
     };
     requestBodies: never;
     headers: never;
@@ -72,6 +1120,1988 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    createUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "filename": "cambridge-19.pdf",
+                 *       "size_bytes": 52428800,
+                 *       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 *       "purpose": "import"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description The upload is open. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "upload_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "part_size_bytes": 8388608,
+                     *       "parts": [
+                     *         {
+                     *           "n": 1,
+                     *           "url": "https://files.example.test/u/1"
+                     *         },
+                     *         {
+                     *           "n": 2,
+                     *           "url": "https://files.example.test/u/2"
+                     *         }
+                     *       ],
+                     *       "expires_at": "2026-11-26T08:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Upload"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The file is larger than the limit. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The file is too large.",
+                     *       "status": 413,
+                     *       "code": "FILE_TOO_LARGE",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The file type is not accepted. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This file type is not accepted.",
+                     *       "status": 415,
+                     *       "code": "UNSUPPORTED_FILE_TYPE",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the upload. A record that is not the caller's answers 404. */
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of the upload. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "upload_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "state": "open",
+                     *       "part_size_bytes": 8388608,
+                     *       "parts_done": [
+                     *         1,
+                     *         2
+                     *       ],
+                     *       "expires_at": "2026-11-26T08:00:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["UploadState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    cancelUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the upload. A record that is not the caller's answers 404. */
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The upload is cancelled. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The upload is used by an import. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The file is used by an import.",
+                     *       "status": 409,
+                     *       "code": "IN_USE",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    completeUpload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the upload. A record that is not the caller's answers 404. */
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "etags": [
+                 *         {
+                 *           "n": 1,
+                 *           "etag": "9b2cf535f27731c974343645a3985328"
+                 *         },
+                 *         {
+                 *           "n": 2,
+                 *           "etag": "5d41402abc4b2a76b9719d911017c592"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CompleteUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description The file is stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "file_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "kind": "pdf",
+                     *       "pages": 312
+                     *     }
+                     */
+                    "application/json": components["schemas"]["UploadedFile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A part is missing. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "Some parts are missing.",
+                     *       "status": 409,
+                     *       "code": "PARTS_MISSING",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000",
+                     *       "errors": [
+                     *         {
+                     *           "field": "etags[3]",
+                     *           "code": "MISSING"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The real file type differs from the one declared. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The file is not what its name says.",
+                     *       "status": 415,
+                     *       "code": "TYPE_MISMATCH",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The file cannot be used. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listImports: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of drafts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "kind": "book",
+                     *           "state": "aligned",
+                     *           "created_at": "2026-11-26T08:00:00Z",
+                     *           "updated_at": "2026-11-26T09:00:00Z"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "book",
+                 *       "file_ids": [
+                 *         "0192f2a0-0000-7000-8000-000000000002",
+                 *         "0192f2a0-0000-7000-8000-000000000003"
+                 *       ],
+                 *       "youtube_url": null
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateImportRequest"];
+            };
+        };
+        responses: {
+            /** @description The import was accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "book",
+                     *       "state": "aligned",
+                     *       "selected_tests": [
+                     *         1
+                     *       ],
+                     *       "steps": [
+                     *         {
+                     *           "name": "recognized",
+                     *           "status": "done",
+                     *           "warnings": 3
+                     *         },
+                     *         {
+                     *           "name": "transcribed",
+                     *           "status": "failed",
+                     *           "code": "STT_PROVIDER_DOWN",
+                     *           "retryable": true
+                     *         }
+                     *       ],
+                     *       "sections": {
+                     *         "listening": {
+                     *           "questions": 40,
+                     *           "needs_check": 3
+                     *         },
+                     *         "reading": {
+                     *           "state": "stored_original"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The same files were imported before. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "These files were imported before.",
+                     *       "status": 409,
+                     *       "code": "DUPLICATE_IMPORT",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000",
+                     *       "existing_import_id": "0192f2a0-0000-7000-8000-000000000003"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The files cannot be imported. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The import. */
+            200: {
+                headers: {
+                    /** @description Revision of the import state. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "book",
+                     *       "state": "aligned",
+                     *       "selected_tests": [
+                     *         1
+                     *       ],
+                     *       "steps": [
+                     *         {
+                     *           "name": "recognized",
+                     *           "status": "done",
+                     *           "warnings": 3
+                     *         },
+                     *         {
+                     *           "name": "transcribed",
+                     *           "status": "failed",
+                     *           "code": "STT_PROVIDER_DOWN",
+                     *           "retryable": true
+                     *         }
+                     *       ],
+                     *       "sections": {
+                     *         "listening": {
+                     *           "questions": 40,
+                     *           "needs_check": 3
+                     *         },
+                     *         "reading": {
+                     *           "state": "stored_original"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft is gone. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listDetectedTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tests found. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "n": 1,
+                     *           "printed_page": 8,
+                     *           "skills": [
+                     *             "listening",
+                     *             "reading"
+                     *           ],
+                     *           "audio_matched": true
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DetectedTestList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The detection step has not finished. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The step has not finished yet.",
+                     *       "status": 409,
+                     *       "code": "NOT_READY",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    selectTests: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "tests": [
+                 *         1,
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    tests: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description The choice was accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "book",
+                     *       "state": "aligned",
+                     *       "selected_tests": [
+                     *         1
+                     *       ],
+                     *       "steps": [
+                     *         {
+                     *           "name": "recognized",
+                     *           "status": "done",
+                     *           "warnings": 3
+                     *         },
+                     *         {
+                     *           "name": "transcribed",
+                     *           "status": "failed",
+                     *           "code": "STT_PROVIDER_DOWN",
+                     *           "retryable": true
+                     *         }
+                     *       ],
+                     *       "sections": {
+                     *         "listening": {
+                     *           "questions": 40,
+                     *           "needs_check": 3
+                     *         },
+                     *         "reading": {
+                     *           "state": "stored_original"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    setAudioMap: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "file_id": "0192f2a0-0000-7000-8000-000000000002",
+                 *           "test": 1,
+                 *           "part": 1
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    items: {
+                        /** Format: uuid */
+                        file_id: string;
+                        test: number;
+                        part: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The confirmed map. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "file_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "test": 1,
+                     *           "part": 1
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            file_id: string;
+                            test: number;
+                            part: number;
+                        }[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description A part is given twice. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "A part is given twice.",
+                     *       "status": 422,
+                     *       "code": "PART_DUPLICATED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000",
+                     *       "errors": [
+                     *         {
+                     *           "field": "items[1]",
+                     *           "code": "PART_DUPLICATED"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getImportPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+                /** @description Page number of the imported file, counted from 1. */
+                n: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A link to the page image. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "url": "https://files.example.test/p/5",
+                     *       "expires_at": "2026-11-26T08:00:00Z",
+                     *       "printed_number": "12",
+                     *       "rotation": 0
+                     *     }
+                     */
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        /** Format: date-time */
+                        expires_at: string;
+                        /** @description Number printed on the page, if one was read. */
+                        printed_number: string | null;
+                        rotation: components["schemas"]["Rotation"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getImportSection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+                /** @description Skill of the section. A skill the import does not contain answers 404. */
+                skill: "listening" | "reading" | "writing" | "speaking";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The section preview. */
+            200: {
+                headers: {
+                    /** @description Revision of the section draft. Send it back as If-Match when editing. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "skill": "listening",
+                     *       "revision": 7,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "playback": {
+                     *             "source_duration_ms": 612000,
+                     *             "play_duration_ms": 615000,
+                     *             "segments": [
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 0,
+                     *                 "source_end_ms": 300000,
+                     *                 "play_start_ms": 0,
+                     *                 "duration_ms": 300000
+                     *               },
+                     *               {
+                     *                 "kind": "silence",
+                     *                 "play_start_ms": 300000,
+                     *                 "duration_ms": 3000
+                     *               },
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 300000,
+                     *                 "source_end_ms": 612000,
+                     *                 "play_start_ms": 303000,
+                     *                 "duration_ms": 312000
+                     *               }
+                     *             ]
+                     *           },
+                     *           "groups": [
+                     *             {
+                     *               "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *               "kind": "note_completion",
+                     *               "first_question": 11,
+                     *               "last_question": 16,
+                     *               "instruction": "Write NO MORE THAN TWO WORDS for each answer."
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "number": 12,
+                     *           "part": 2,
+                     *           "question_type": "note_completion",
+                     *           "prompt": "The tour starts near the ____",
+                     *           "word_limit": {
+                     *             "words": 2,
+                     *             "numbers": 1
+                     *           },
+                     *           "answers": {
+                     *             "effective": {
+                     *               "source": "original",
+                     *               "accepted": [
+                     *                 "library",
+                     *                 "the library"
+                     *               ],
+                     *               "group": null
+                     *             },
+                     *             "ai": null,
+                     *             "user": null
+                     *           },
+                     *           "evidence": {
+                     *             "text": "...",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900,
+                     *             "align_score": 0.93
+                     *           },
+                     *           "page_ref": {
+                     *             "page": 5,
+                     *             "bbox": [
+                     *               0.12,
+                     *               0.41,
+                     *               0.8,
+                     *               0.45
+                     *             ]
+                     *           },
+                     *           "flags": [
+                     *             "NEEDS_CHECK_OCR"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "warnings": [
+                     *         {
+                     *           "code": "NEEDS_CHECK_OCR",
+                     *           "question": 12
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SectionPreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The section is not ready yet. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The step has not finished yet.",
+                     *       "status": 409,
+                     *       "code": "NOT_READY",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    editImportSection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The ETag of the section as last read. */
+                "If-Match": string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+                /** @description Skill of the section. A skill the import does not contain answers 404. */
+                skill: "listening" | "reading" | "writing" | "speaking";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "op": "set_answer",
+                 *           "op_id": "0192f2a0-0000-7000-8000-000000000001",
+                 *           "question": 12,
+                 *           "accepted": [
+                 *             "library"
+                 *           ]
+                 *         },
+                 *         {
+                 *           "op": "set_audio_cut",
+                 *           "op_id": "0192f2a0-0000-7000-8000-000000000002",
+                 *           "part": 1,
+                 *           "start_ms": 5000,
+                 *           "end_ms": 600000
+                 *         },
+                 *         {
+                 *           "op": "insert_silence",
+                 *           "op_id": "0192f2a0-0000-7000-8000-000000000003",
+                 *           "part": 1,
+                 *           "at_ms": 300000,
+                 *           "duration_ms": 3000
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    ops: components["schemas"]["Op"][];
+                };
+            };
+        };
+        responses: {
+            /** @description The section after the edit. */
+            200: {
+                headers: {
+                    /** @description Revision of the section draft. Send it back as If-Match when editing. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "skill": "listening",
+                     *       "revision": 7,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "playback": {
+                     *             "source_duration_ms": 612000,
+                     *             "play_duration_ms": 598000,
+                     *             "segments": [
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 5000,
+                     *                 "source_end_ms": 300000,
+                     *                 "play_start_ms": 0,
+                     *                 "duration_ms": 295000
+                     *               },
+                     *               {
+                     *                 "kind": "silence",
+                     *                 "play_start_ms": 295000,
+                     *                 "duration_ms": 3000
+                     *               },
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 300000,
+                     *                 "source_end_ms": 600000,
+                     *                 "play_start_ms": 298000,
+                     *                 "duration_ms": 300000
+                     *               }
+                     *             ]
+                     *           },
+                     *           "groups": [
+                     *             {
+                     *               "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *               "kind": "note_completion",
+                     *               "first_question": 11,
+                     *               "last_question": 16,
+                     *               "instruction": "Write NO MORE THAN TWO WORDS for each answer."
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "number": 12,
+                     *           "part": 2,
+                     *           "question_type": "note_completion",
+                     *           "prompt": "The tour starts near the ____",
+                     *           "word_limit": {
+                     *             "words": 2,
+                     *             "numbers": 1
+                     *           },
+                     *           "answers": {
+                     *             "effective": {
+                     *               "source": "original",
+                     *               "accepted": [
+                     *                 "library",
+                     *                 "the library"
+                     *               ],
+                     *               "group": null
+                     *             },
+                     *             "ai": null,
+                     *             "user": null
+                     *           },
+                     *           "evidence": {
+                     *             "text": "...",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900,
+                     *             "align_score": 0.93
+                     *           },
+                     *           "page_ref": {
+                     *             "page": 5,
+                     *             "bbox": [
+                     *               0.12,
+                     *               0.41,
+                     *               0.8,
+                     *               0.45
+                     *             ]
+                     *           },
+                     *           "flags": [
+                     *             "NEEDS_CHECK_OCR"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "warnings": [
+                     *         {
+                     *           "code": "NEEDS_CHECK_OCR",
+                     *           "question": 12
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SectionPreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The section changed since it was read. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The section changed; read it again.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An operation is invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    undoImportSection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+                /** @description Skill of the section. A skill the import does not contain answers 404. */
+                skill: "listening" | "reading" | "writing" | "speaking";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The section after the undo. */
+            200: {
+                headers: {
+                    /** @description Revision of the section draft. Send it back as If-Match when editing. */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "skill": "listening",
+                     *       "revision": 7,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "playback": {
+                     *             "source_duration_ms": 612000,
+                     *             "play_duration_ms": 615000,
+                     *             "segments": [
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 0,
+                     *                 "source_end_ms": 300000,
+                     *                 "play_start_ms": 0,
+                     *                 "duration_ms": 300000
+                     *               },
+                     *               {
+                     *                 "kind": "silence",
+                     *                 "play_start_ms": 300000,
+                     *                 "duration_ms": 3000
+                     *               },
+                     *               {
+                     *                 "kind": "audio",
+                     *                 "source_start_ms": 300000,
+                     *                 "source_end_ms": 612000,
+                     *                 "play_start_ms": 303000,
+                     *                 "duration_ms": 312000
+                     *               }
+                     *             ]
+                     *           },
+                     *           "groups": [
+                     *             {
+                     *               "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *               "kind": "note_completion",
+                     *               "first_question": 11,
+                     *               "last_question": 16,
+                     *               "instruction": "Write NO MORE THAN TWO WORDS for each answer."
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "number": 12,
+                     *           "part": 2,
+                     *           "question_type": "note_completion",
+                     *           "prompt": "The tour starts near the ____",
+                     *           "word_limit": {
+                     *             "words": 2,
+                     *             "numbers": 1
+                     *           },
+                     *           "answers": {
+                     *             "effective": {
+                     *               "source": "original",
+                     *               "accepted": [
+                     *                 "library",
+                     *                 "the library"
+                     *               ],
+                     *               "group": null
+                     *             },
+                     *             "ai": null,
+                     *             "user": null
+                     *           },
+                     *           "evidence": {
+                     *             "text": "...",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900,
+                     *             "align_score": 0.93
+                     *           },
+                     *           "page_ref": {
+                     *             "page": 5,
+                     *             "bbox": [
+                     *               0.12,
+                     *               0.41,
+                     *               0.8,
+                     *               0.45
+                     *             ]
+                     *           },
+                     *           "flags": [
+                     *             "NEEDS_CHECK_OCR"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "warnings": [
+                     *         {
+                     *           "code": "NEEDS_CHECK_OCR",
+                     *           "question": 12
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SectionPreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description There is nothing to undo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "There is nothing to undo.",
+                     *       "status": 409,
+                     *       "code": "NOTHING_TO_UNDO",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    retryImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "step": "transcribed",
+                 *       "skill": "listening"
+                 *     }
+                 */
+                "application/json": {
+                    step: string;
+                    /** @enum {string} */
+                    skill?: "listening" | "reading" | "writing" | "speaking";
+                };
+            };
+        };
+        responses: {
+            /** @description The retry was accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "book",
+                     *       "state": "aligned",
+                     *       "selected_tests": [
+                     *         1
+                     *       ],
+                     *       "steps": [
+                     *         {
+                     *           "name": "recognized",
+                     *           "status": "done",
+                     *           "warnings": 3
+                     *         },
+                     *         {
+                     *           "name": "transcribed",
+                     *           "status": "failed",
+                     *           "code": "STT_PROVIDER_DOWN",
+                     *           "retryable": true
+                     *         }
+                     *       ],
+                     *       "sections": {
+                     *         "listening": {
+                     *           "questions": 40,
+                     *           "needs_check": 3
+                     *         },
+                     *         "reading": {
+                     *           "state": "stored_original"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The step did not fail. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This step did not fail.",
+                     *       "status": 409,
+                     *       "code": "STEP_NOT_FAILED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    completeImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "visibility": "private",
+                 *       "confirm_warnings": true
+                 *     }
+                 */
+                "application/json": {
+                    /** @enum {string} */
+                    visibility: "private" | "contribute";
+                    confirm_warnings: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The tests were made. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "test_ids": [
+                     *         "0192f2a0-0000-7000-8000-000000000001"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        test_ids: string[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The import cannot be finished. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listTestSets: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of test sets. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "title": "Cambridge 19",
+                     *           "test_count": 4,
+                     *           "source": "user_import",
+                     *           "created_at": "2026-11-26T08:00:00Z"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestSetPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getTestSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the test set. A record the caller may not see answers 404. */
+                test_set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "title": "Cambridge 19",
+                     *       "test_count": 1,
+                     *       "source": "user_import",
+                     *       "created_at": "2026-11-26T08:00:00Z",
+                     *       "tests": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "title": "Test 1",
+                     *           "source": "user_import",
+                     *           "trust": "unverified",
+                     *           "skills": [
+                     *             "listening",
+                     *             "reading"
+                     *           ],
+                     *           "labels": [
+                     *             "private"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestSet"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listTests: {
+        parameters: {
+            query?: {
+                skill?: "listening" | "reading" | "writing" | "speaking";
+                question_type?: string;
+                topic?: string;
+                /** @description The client shows "Other" for an unknown value. */
+                source?: string;
+                /** @description The client shows "Other" for an unknown value. */
+                trust?: string;
+                /** @description Words to look for in the title. */
+                q?: string;
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of tests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "title": "Test 1",
+                     *           "source": "user_import",
+                     *           "trust": "unverified",
+                     *           "skills": [
+                     *             "listening",
+                     *             "reading"
+                     *           ],
+                     *           "labels": [
+                     *             "private"
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the test. A record the caller may not see answers 404. */
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "title": "Test 1",
+                     *       "source": "user_import",
+                     *       "trust": "unverified",
+                     *       "labels": [
+                     *         "private"
+                     *       ],
+                     *       "visibility": "private",
+                     *       "sections": [
+                     *         {
+                     *           "skill": "listening",
+                     *           "complete": true,
+                     *           "exam_allowed": true,
+                     *           "reasons": []
+                     *         },
+                     *         {
+                     *           "skill": "reading",
+                     *           "complete": false,
+                     *           "exam_allowed": false,
+                     *           "reasons": [
+                     *             "MISSING_ANSWERS"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The test was withdrawn. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This test was withdrawn.",
+                     *       "status": 410,
+                     *       "code": "WITHDRAWN",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createMediaLinks: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "type": "audio",
+                 *           "id": "0192f2a0-0000-7000-8000-000000000001"
+                 *         },
+                 *         {
+                 *           "type": "page",
+                 *           "id": "0192f2a0-0000-7000-8000-000000000002"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    items: {
+                        /** @enum {string} */
+                        type: "page" | "audio";
+                        /** Format: uuid */
+                        id: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description One link per item, in the same order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "url": "https://files.example.test/a/1",
+                     *           "expires_at": "2026-11-26T08:00:00Z"
+                     *         },
+                     *         {
+                     *           "url": "https://files.example.test/p/2",
+                     *           "expires_at": "2026-11-26T08:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        items: {
+                            /** Format: uri */
+                            url: string;
+                            /** Format: date-time */
+                            expires_at: string;
+                        }[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createSnapshot: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "section_id": "0192f2a0-0000-7000-8000-000000000001"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: uuid */
+                    section_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The snapshot. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *       "skill": "listening",
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "title": "Part 1"
+                     *         }
+                     *       ],
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "duration_ms": 615000,
+                     *           "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "number": 12,
+                     *           "part": 2,
+                     *           "question_type": "note_completion",
+                     *           "prompt": "The tour starts near the ____",
+                     *           "word_limit": {
+                     *             "words": 2,
+                     *             "numbers": 1
+                     *           }
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "timer_minutes": 30
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Snapshot"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getVersionAnswers: {
+        parameters: {
+            query: {
+                /** @description The user the answers are for. */
+                user_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description Id of a test version. */
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The effective answers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "items": [
+                     *         {
+                     *           "question_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "number": 12,
+                     *           "accepted": [
+                     *             "library",
+                     *             "the library"
+                     *           ],
+                     *           "source": "original",
+                     *           "rule": "exact_case_insensitive"
+                     *         },
+                     *         {
+                     *           "question_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "number": 13,
+                     *           "accepted": [
+                     *             "north",
+                     *             "south"
+                     *           ],
+                     *           "group": {
+                     *             "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *             "questions": [
+                     *               13,
+                     *               14
+                     *             ],
+                     *             "accepted_set": [
+                     *               "north",
+                     *               "south"
+                     *             ],
+                     *             "order": "any"
+                     *           },
+                     *           "source": "user",
+                     *           "rule": "exact_case_insensitive"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["VersionAnswers"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
 }

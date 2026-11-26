@@ -102,7 +102,7 @@ describe("contract files", () => {
       };
       expect(doc.info.version, file).toBe("0.1.0");
       expect(Object.keys(doc.paths), file).toContain("/health");
-      if (!["identity.yaml", "gateway.yaml"].includes(file)) {
+      if (!["identity.yaml", "gateway.yaml", "content.yaml"].includes(file)) {
         expect(Object.keys(doc.paths), file).toEqual(["/health"]);
       }
       expect(doc.components.parameters.IdempotencyKey, file).toMatchObject({
@@ -433,5 +433,404 @@ describe("t1_21_create_gateway_client_accepts_fetch", () => {
     expect(seen).toEqual(["http://gateway.test/api/v1/meta"]);
 
     expect(typeof createGatewayClient("http://gateway.test").GET).toBe("function");
+  });
+});
+
+const CONTENT_L1 = [
+  "GET /health",
+  "POST /api/v1/uploads",
+  "GET /api/v1/uploads/{upload_id}",
+  "POST /api/v1/uploads/{upload_id}/complete",
+  "DELETE /api/v1/uploads/{upload_id}",
+  "POST /api/v1/imports",
+  "GET /api/v1/imports",
+  "GET /api/v1/imports/{import_id}",
+  "GET /api/v1/imports/{import_id}/detected-tests",
+  "POST /api/v1/imports/{import_id}/select-tests",
+  "PUT /api/v1/imports/{import_id}/audio-map",
+  "GET /api/v1/imports/{import_id}/pages/{n}",
+  "GET /api/v1/imports/{import_id}/sections/{skill}",
+  "PATCH /api/v1/imports/{import_id}/sections/{skill}",
+  "POST /api/v1/imports/{import_id}/sections/{skill}/undo",
+  "POST /api/v1/imports/{import_id}/retry",
+  "POST /api/v1/imports/{import_id}/complete",
+  "DELETE /api/v1/imports/{import_id}",
+  "GET /api/v1/test-sets",
+  "GET /api/v1/test-sets/{test_set_id}",
+  "GET /api/v1/tests",
+  "GET /api/v1/tests/{test_id}",
+  "POST /api/v1/media/links",
+  "POST /internal/v1/snapshots",
+  "GET /internal/v1/versions/{version_id}/answers",
+];
+
+const CONTENT_ERROR_CODES = [
+  "DUPLICATE_IMPORT",
+  "TYPE_MISMATCH",
+  "FILE_TOO_LARGE",
+  "PART_DUPLICATED",
+  "STEP_NOT_FAILED",
+  "WARNINGS_NOT_CONFIRMED",
+  "COPYRIGHT_BLOCKED",
+  "PRECONDITION_FAILED",
+  "NOT_READY",
+  "IN_USE",
+  "FILE_CORRUPT",
+  "FILE_INFECTED",
+  "WITHDRAWN",
+  "MARK_OUT_OF_RANGE",
+  "MARK_ORDER",
+  "PARTS_MISSING",
+  "NOT_AVAILABLE",
+  "NOTHING_TO_UNDO",
+  "UNSUPPORTED_FILE_TYPE",
+  "NO_USABLE_FILE",
+  "NOT_READY",
+];
+
+type Json = Record<string, unknown>;
+type ContentDoc = Doc & { components: Doc["components"] & Record<string, Json> };
+
+function contentDoc(): ContentDoc {
+  return docOf("content");
+}
+
+function contentOp(id: string): Json {
+  const found = operations(contentDoc()).find((o) => o.op["operationId"] === id);
+  if (found === undefined) throw new Error(`no operation ${id}`);
+  return found.op;
+}
+
+function asJson(value: unknown): Json {
+  return (value ?? {}) as Json;
+}
+
+/** Paths of every open object (no listed properties, or extra keys allowed) under a schema. */
+function openObjects(doc: ContentDoc, schema: unknown): string[] {
+  const open: string[] = [];
+  const seen = new Set<string>();
+  const walk = (node: unknown, path: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => {
+        walk(item, `${path}/${String(index)}`);
+      });
+      return;
+    }
+    if (typeof node !== "object" || node === null) return;
+    const object = node as Json;
+    const ref = object["$ref"];
+    if (typeof ref === "string") {
+      if (seen.has(ref)) return;
+      seen.add(ref);
+      let target: unknown = doc;
+      for (const part of ref.replace(/^#\//, "").split("/")) target = asJson(target)[part];
+      walk(target, ref);
+      return;
+    }
+    if (
+      object["type"] === "object" &&
+      (object["properties"] === undefined || object["additionalProperties"] === true)
+    ) {
+      open.push(path);
+    }
+    for (const [key, value] of Object.entries(object)) {
+      if (key === "properties") {
+        for (const [name, child] of Object.entries(asJson(value))) walk(child, `${path}/${name}`);
+      } else if (key === "items" || key === "allOf" || key === "oneOf" || key === "anyOf") {
+        walk(value, `${path}/${key}`);
+      }
+    }
+  };
+  walk(schema, "");
+  return open;
+}
+
+/** Every property name reachable from a schema, following `$ref`s at any depth. */
+function propertyNames(doc: ContentDoc, schema: unknown, seen = new Set<string>()): string[] {
+  const names: string[] = [];
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (typeof node !== "object" || node === null) return;
+    const object = node as Json;
+    const ref = object["$ref"];
+    if (typeof ref === "string") {
+      if (seen.has(ref)) return;
+      seen.add(ref);
+      let target: unknown = doc;
+      for (const part of ref.replace(/^#\//, "").split("/")) target = asJson(target)[part];
+      walk(target);
+      return;
+    }
+    for (const [key, value] of Object.entries(object)) {
+      if (key === "properties") {
+        names.push(...Object.keys(asJson(value)));
+        for (const [name, child] of Object.entries(asJson(value))) {
+          // word_limit is the question's own limit {words, numbers}, not recognised words.
+          if (name !== "word_limit") walk(child);
+        }
+      } else if (key !== "example" && key !== "examples") {
+        walk(value);
+      }
+    }
+  };
+  walk(schema);
+  return names;
+}
+
+function exampleNamesAndCodes(op: Json): string {
+  return JSON.stringify(op["responses"]);
+}
+
+describe("t1_23 content contract", () => {
+  it("t1_23_content_l1_paths_exact", () => {
+    const found = operations(contentDoc())
+      .map((o) => o.label)
+      .sort();
+
+    expect(found).toEqual([...CONTENT_L1].sort());
+    const text = readSpec("content");
+    for (const left of [
+      "/taxonomy",
+      "/composites",
+      "/content-reports",
+      "/admin/",
+      "/files/{slot}",
+    ]) {
+      expect(text, left).not.toContain(left);
+    }
+  });
+
+  it("t1_23_every_operation_has_example_and_error_codes", () => {
+    const doc = contentDoc();
+    for (const { label, path, op } of operations(doc)) {
+      if (path === "/health") continue;
+      const body = asJson(asJson(asJson(op["requestBody"])["content"])["application/json"]);
+      if (op["requestBody"] !== undefined) {
+        expect("example" in body || "examples" in body, `${label} request example`).toBe(true);
+      }
+      for (const [status, response] of Object.entries(asJson(op["responses"]))) {
+        if (!status.startsWith("2")) continue;
+        const json = asJson(asJson(asJson(response)["content"])["application/json"]);
+        if (Object.keys(json).length > 0) {
+          expect("example" in json || "examples" in json, `${label} ${status} example`).toBe(true);
+        }
+      }
+      const problems = Object.entries(asJson(op["responses"])).filter(([status]) =>
+        /^[45]/.test(status),
+      );
+      expect(problems.length, label).toBeGreaterThan(0);
+    }
+    const all = JSON.stringify(doc.paths);
+    for (const code of CONTENT_ERROR_CODES) {
+      expect(all, code).toContain(`"code":"${code}"`);
+    }
+    expect(all).toContain('"existing_import_id"');
+  });
+
+  it("t1_23_every_write_has_key_and_csrf_header_internal_only_key", () => {
+    for (const { label, path, method, op } of operations(contentDoc())) {
+      if (!WRITES.includes(method)) continue;
+      const refs = JSON.stringify(op["parameters"] ?? []);
+      expect(refs, label).toContain("#/components/parameters/IdempotencyKey");
+      if (path.startsWith("/internal/")) {
+        expect(refs, label).not.toContain("WebRequest");
+      } else {
+        expect(refs, label).toContain("#/components/parameters/WebRequest");
+      }
+    }
+    expect(JSON.stringify(contentOp("createSnapshot")["parameters"])).not.toContain("WebRequest");
+  });
+
+  it("t1_23_security_per_group", () => {
+    for (const { label, path, op } of operations(contentDoc())) {
+      if (path === "/health") continue;
+      const security = op["security"] as Json[] | undefined;
+      if (path.startsWith("/internal/")) {
+        expect(security, label).toEqual([{ serviceToken: [] }]);
+      } else {
+        expect(security, label).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+      }
+    }
+  });
+
+  it("t1_23_edit_section_requires_if_match", () => {
+    const edit = contentOp("editImportSection");
+    const header = (edit["parameters"] as Json[]).find((p) => p["name"] === "If-Match");
+    expect(header).toMatchObject({ in: "header", required: true });
+    expect(Object.keys(asJson(edit["responses"]))).toContain("412");
+    const get = asJson(asJson(contentOp("getImportSection")["responses"])["200"]);
+    expect(Object.keys(asJson(get["headers"]))).toContain("ETag");
+  });
+
+  it("t1_23_audio_times_are_integer_ms", () => {
+    const doc = contentDoc();
+    const found: string[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+        return;
+      }
+      if (typeof node !== "object" || node === null) return;
+      for (const [key, value] of Object.entries(node as Json)) {
+        if (key === "properties") {
+          for (const [name, spec] of Object.entries(asJson(value))) {
+            if (name.endsWith("_ms")) {
+              expect(spec, name).toMatchObject({ type: "integer", format: "int32", minimum: 0 });
+              found.push(name);
+            }
+          }
+        }
+        if (key !== "example" && key !== "examples") walk(value);
+      }
+    };
+    walk(doc);
+    for (const name of ["start_ms", "end_ms", "at_ms", "duration_ms", "source_start_ms"]) {
+      expect(found, name).toContain(name);
+    }
+    const evidence = asJson(asJson(doc.components["schemas"])["PreviewQuestion"]);
+    const example = asJson(asJson(evidence["example"])["evidence"]);
+    expect(Number.isInteger(example["start_ms"])).toBe(true);
+    expect(Number.isInteger(example["end_ms"])).toBe(true);
+    const op = asJson(asJson(asJson(doc.components["schemas"])["Op"])["examples"]);
+    expect(JSON.stringify(op)).not.toMatch(/_ms":\s*\d+\.\d/);
+  });
+
+  it("t1_23_playback_plan_fixes_the_timeline", () => {
+    const schemas = asJson(contentDoc().components["schemas"]);
+    const plan = asJson(schemas["PlaybackPlan"]);
+    expect(plan["required"]).toEqual(
+      expect.arrayContaining(["source_duration_ms", "play_duration_ms", "segments"]),
+    );
+    const segment = asJson(asJson(asJson(plan["properties"])["segments"])["items"]);
+    expect(segment["required"]).toEqual(
+      expect.arrayContaining(["kind", "play_start_ms", "duration_ms"]),
+    );
+    expect(asJson(asJson(segment["properties"])["kind"])["enum"]).toEqual(["audio", "silence"]);
+    expect(String(plan["description"])).toMatch(/source/);
+    expect(String(plan["description"])).toMatch(/play/);
+  });
+
+  it("t1_23_snapshot_has_no_answers", () => {
+    const doc = contentDoc();
+    const names = propertyNames(doc, { $ref: "#/components/schemas/Snapshot" });
+
+    expect(names.length).toBeGreaterThan(5);
+    for (const banned of [
+      "accepted",
+      "accepted_set",
+      "answers",
+      "answer_key",
+      "evidence",
+      "transcript",
+      "words",
+    ]) {
+      expect(names, banned).not.toContain(banned);
+    }
+    expect(openObjects(doc, { $ref: "#/components/schemas/Snapshot" })).toEqual([]);
+  });
+
+  it("t1_23_create_import_answers_404_for_a_foreign_file", () => {
+    const op = contentOp("createImport");
+    expect(asJson(op["responses"])["404"]).toBeDefined();
+    expect(String(op["description"])).toMatch(/file_id/);
+    expect(String(op["description"])).toMatch(/404, never 403/);
+  });
+
+  it("t1_23_house_rule_ms_integer_rejects_bad_specs", () => {
+    const withSchema = (schema: string, extra = "") =>
+      contractFrom(
+        "m.yaml",
+        `openapi: 3.1.0
+info:
+  title: Test
+  version: 0.1.0
+paths: {}
+components:
+  schemas:
+${schema}${extra}`,
+      );
+    const bad = [
+      withSchema(
+        "    Mark:\n      type: object\n      properties:\n        start_ms:\n          type: number\n          minimum: 0\n",
+      ),
+      withSchema(
+        "    Mark:\n      type: object\n      properties:\n        start_ms:\n          type: string\n",
+      ),
+      withSchema(
+        "    Mark:\n      type: object\n      properties:\n        start_ms:\n          type: integer\n",
+      ),
+      withSchema(
+        "    List:\n      type: array\n      items:\n        type: object\n        properties:\n          end_ms:\n            type: integer\n            minimum: -1\n",
+      ),
+      withSchema(
+        '    Mark:\n      type: object\n      properties:\n        at_ms:\n          $ref: "#/components/schemas/Loose"\n',
+        "    Loose:\n      type: number\n",
+      ),
+    ];
+    for (const contract of bad) {
+      const found = checkHouseRules([contract]).filter((v) => v.rule === "ms-integer");
+      expect(found.length).toBe(1);
+      expect(found[0]?.file).toBe("m.yaml");
+      expect(found[0]?.message).toMatch(/_ms|start_ms|end_ms|at_ms/);
+    }
+    const good = withSchema(
+      '    Mark:\n      type: object\n      properties:\n        start_ms:\n          $ref: "#/components/schemas/Ms"\n',
+      "    Ms:\n      type: integer\n      format: int32\n      minimum: 0\n",
+    );
+    expect(checkHouseRules([good])).toEqual([]);
+  });
+
+  it("t1_23_house_rules_pass_for_all_six_files", () => {
+    const contracts = readContracts();
+    expect(contracts).toHaveLength(6);
+    expect(checkHouseRules(contracts)).toEqual([]);
+  });
+
+  it("t1_23_enums_are_complete_and_path_params_typed", () => {
+    const doc = contentDoc();
+    const parameters = new Map<string, Json>();
+    for (const { op, path } of operations(doc)) {
+      for (const parameter of (op["parameters"] ?? []) as Json[]) {
+        if (parameter["in"] === "path")
+          parameters.set(`${path}:${String(parameter["name"])}`, parameter);
+      }
+    }
+    for (const [key, parameter] of parameters) {
+      const schema = asJson(parameter["schema"]);
+      if (key.endsWith("_id")) expect(schema["format"], key).toBe("uuid");
+      if (key.endsWith(":n")) expect(schema, key).toMatchObject({ type: "integer", minimum: 1 });
+      if (key.endsWith(":skill")) {
+        expect(schema["enum"], key).toEqual(["listening", "reading", "writing", "speaking"]);
+      }
+    }
+    expect(parameters.size).toBeGreaterThan(10);
+    const state = asJson(
+      asJson(asJson(asJson(doc.components["schemas"])["ImportState"])["properties"])["state"],
+    );
+    expect(state["enum"]).toEqual([
+      "uploaded",
+      "checked",
+      "paged",
+      "tests_detected",
+      "tests_selected",
+      "recognized",
+      "transcribed",
+      "aligned",
+      "preview",
+      "completed",
+      "failed",
+      "rejected",
+    ]);
+    expect(exampleNamesAndCodes(contentOp("createImport"))).toContain("NOT_AVAILABLE");
+  });
+
+  it("t1_23_app_client_has_content_calls_and_no_internal", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/tests/{test_id}");
+    expectTypeOf<"/internal/v1/snapshots">().not.toExtend<keyof AppPaths>();
+    expectTypeOf<"/internal/v1/versions/{version_id}/answers">().not.toExtend<keyof AppPaths>();
   });
 });

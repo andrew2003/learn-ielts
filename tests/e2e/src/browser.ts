@@ -92,9 +92,30 @@ export async function askForCode(page: Page, label: string): Promise<AskedCode> 
   return { email, code, challengeId: answer.challenge_id };
 }
 
+/**
+ * Types a code, presses verify and waits for the answer. The verify button drops a press while the
+ * previous check is still running, so the next attempt waits until the button is no longer busy.
+ */
 export async function typeCode(page: Page, code: string): Promise<void> {
+  const verify = page.getByRole("button", { name: auth.verify, exact: true });
+  await expect(verify).not.toHaveAttribute("aria-busy", "true");
   await page.getByLabel(auth.codeLabel, { exact: true }).fill(code);
-  await page.getByRole("button", { name: auth.verify, exact: true }).click();
+  const answered = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/v1/auth/otp/verify") && response.request().method() === "POST",
+  );
+  await verify.click();
+  await answered;
+}
+
+const SLOW_VERIFY_MS = 700;
+
+/** Holds every code check for a moment, as a slow server would, so a test cannot outrun the previous answer. */
+export async function slowDownVerify(page: Page): Promise<void> {
+  await page.route("**/api/v1/auth/otp/verify", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, SLOW_VERIFY_MS));
+    await route.continue();
+  });
 }
 
 /** The same code with its first digit changed: never right, and never a fixed guess that could be right. */

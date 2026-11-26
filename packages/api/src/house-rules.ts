@@ -1,6 +1,12 @@
 export interface RuleViolation {
   file: string;
-  rule: "path-prefix" | "idempotency-key" | "problem-json" | "uuid-path-parameter" | "operation-id";
+  rule:
+    | "path-prefix"
+    | "idempotency-key"
+    | "problem-json"
+    | "uuid-path-parameter"
+    | "operation-id"
+    | "ms-integer";
   message: string;
 }
 
@@ -85,6 +91,48 @@ function hasIdempotencyKey(owners: JsonObject[]): boolean {
   });
 }
 
+const MS_SUFFIX = /_ms$/;
+const EXAMPLE_KEYS = ["example", "examples", "default", "enum", "const"];
+
+/** Walks every schema of the document and reports a `*_ms` property that is not a whole number of at least 0. */
+function msViolations(document: unknown): string[] {
+  const found: string[] = [];
+  const walk = (node: unknown, where: string): void => {
+    if (Array.isArray(node)) {
+      (node as unknown[]).forEach((item, index) => {
+        walk(item, `${where}/${String(index)}`);
+      });
+      return;
+    }
+    if (!isObject(node)) {
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (EXAMPLE_KEYS.includes(key)) {
+        continue;
+      }
+      if (key === "properties" && isObject(value)) {
+        for (const [name, spec] of Object.entries(value)) {
+          if (!MS_SUFFIX.test(name)) {
+            continue;
+          }
+          const schema = resolve(document, spec);
+          const minimum = isObject(schema) ? schema["minimum"] : undefined;
+          const isWholeNumber = isObject(schema) && schema["type"] === "integer";
+          if (!isWholeNumber || typeof minimum !== "number" || minimum < 0) {
+            found.push(
+              `${where}/properties/${name}: a time in milliseconds must be type: integer with a minimum of 0 or more`,
+            );
+          }
+        }
+      }
+      walk(value, `${where}/${key}`);
+    }
+  };
+  walk(document, "#");
+  return found;
+}
+
 export function checkHouseRules(contracts: readonly Contract[]): RuleViolation[] {
   const violations: RuleViolation[] = [];
   const operationIds = new Map<string, string>();
@@ -92,6 +140,9 @@ export function checkHouseRules(contracts: readonly Contract[]): RuleViolation[]
     const add = (rule: RuleViolation["rule"], message: string): void => {
       violations.push({ file, rule, message });
     };
+    for (const message of msViolations(document)) {
+      add("ms-integer", message);
+    }
     for (const { path, method, operation, pathItem } of operationsOf(document)) {
       const label = `${method.toUpperCase()} ${path}`;
       if (

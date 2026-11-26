@@ -9,6 +9,7 @@ import {
   finishSignIn,
   newEnglishContext,
   signInInBrowser,
+  slowDownVerify,
   statusWithCookie,
   test,
   typeCode,
@@ -39,6 +40,7 @@ test("f10_r03_wrong_code_then_right_code_signs_in", async ({ page, watcher }) =>
 
 test("f10_r03_five_wrong_codes_lock_the_right_one_too", async ({ page, context, watcher }) => {
   watcher.watch(page, [401, 422, 429]);
+  await slowDownVerify(page);
   const { code, challengeId } = await askForCode(page, "lock");
   const wrong = wrongCodeFor(code);
   for (let attempt = 1; attempt < LOCK_AFTER; attempt += 1) {
