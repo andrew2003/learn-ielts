@@ -19,7 +19,133 @@ paths:
                   status:
                     type: string
                     enum: [ok]
+  /ready:
+    get:
+      operationId: gatewayReady
+      summary: Readiness check for the monitoring network only; never exposed to users.
+      security: []
+      responses:
+        "200":
+          description: Every check passed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, checks]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  checks:
+                    type: object
+                    additionalProperties:
+                      type: string
+                      enum: [ok, fail]
+        "503":
+          description: At least one check failed; errors[] lists them as field = check name, code = FAILED.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: Not ready
+                status: 503
+                code: NOT_READY
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+                errors:
+                  - field: identity
+                    code: FAILED
+  /api/v1/meta:
+    get:
+      operationId: getMeta
+      summary: Server time, minimum app version, maintenance state and feature flags.
+      security: []
+      responses:
+        "200":
+          description: Public metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [server_time, min_app_version, maintenance, flags]
+                properties:
+                  server_time:
+                    type: string
+                    format: date-time
+                  min_app_version:
+                    type: string
+                  maintenance:
+                    type: object
+                    required: [enabled]
+                    properties:
+                      enabled:
+                        type: boolean
+                      retry_after_seconds:
+                        type: integer
+                  flags:
+                    type: object
+                    additionalProperties:
+                      type: boolean
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/events:
+    get:
+      operationId: streamEvents
+      summary: Server-sent events telling the app that something is new.
+      description: |
+        Event names: `job.completed`, `job.failed`, `job.progressed`, `import.updated`, `session.revoked`;
+        the `data` of each is the matching `Sse*` schema. A heartbeat comes every 20 seconds. After
+        `Last-Event-ID` the last 15 minutes are replayed. At most 5 streams per user (more answers 429).
+        Only the caller's events are sent. A message says "something is new" plus an id; the app then calls
+        the API for the content.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The event stream.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ielts_at
+    bearerAuth:
+      type: http
+      scheme: bearer
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: ielts_rt
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Auth
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -29,7 +155,154 @@ components:
       schema:
         type: string
         format: uuid
+    WebRequest:
+      name: X-Requested-With
+      in: header
+      required: true
+      description: Fixed value that the web app sends on every write; the gateway rejects a write without it.
+      schema:
+        type: string
+        enum: [ielts-web]
+  responses:
+    BadRequest:
+      description: The request is malformed (code BAD_REQUEST).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: No valid session (code UNAUTHENTICATED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: The caller may not do this (code FORBIDDEN).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The record does not exist or is not the caller's (code NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unprocessable:
+      description: A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Too many requests; see the Retry-After header (code RATE_LIMITED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Unexpected failure (code INTERNAL).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The service cannot answer now (code UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UpgradeRequired:
+      description: |
+        The app is older than the minimum version (426, code APP_TOO_OLD). The gateway answers this for
+        routes of other services too.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: App too old
+            status: 426
+            code: APP_TOO_OLD
+            trace_id: 0192f3c0-0000-7000-8000-000000000000
+    AdminLockedStartup:
+      description: |
+        503 with code ADMIN_LOCKED_STARTUP and `Retry-After: 5` while the admin account is being prepared.
+        The gateway answers this for routes of other services too.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            example: 5
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Admin locked during startup
+            status: 503
+            code: ADMIN_LOCKED_STARTUP
+            trace_id: 0192f3c0-0000-7000-8000-000000000000
   schemas:
+    SseJobCompleted:
+      type: object
+      required: [job_id, kind, resource]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        resource:
+          $ref: "#/components/schemas/SseResource"
+    SseJobFailed:
+      type: object
+      required: [job_id, kind, code, resource]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        code:
+          type: string
+        resource:
+          $ref: "#/components/schemas/SseResource"
+    SseJobProgressed:
+      type: object
+      required: [job_id, kind, progress]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        progress:
+          type: number
+    SseImportUpdated:
+      type: object
+      required: [import_id, step, status]
+      properties:
+        import_id:
+          type: string
+          format: uuid
+        step:
+          type: string
+        status:
+          type: string
+    SseSessionRevoked:
+      type: object
+      description: No fields; the app signs the user out.
+    SseResource:
+      type: object
+      required: [type, id]
+      properties:
+        type:
+          type: string
+        id:
+          type: string
     Problem:
       type: object
       description: Error body, served as application/problem+json.

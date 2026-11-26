@@ -12,9 +12,9 @@ API contracts and the TypeScript client generated from them.
 ## Rules
 
 - Never edit `src/generated/` by hand. Prettier and ESLint skip it on purpose.
-- The app only calls the gateway: `createGatewayClient(baseUrl)`.
+- The app only calls the gateway: `createGatewayClient(baseUrl)`. Its paths (`AppPaths`) are the gateway's own routes plus the public identity routes; `/internal/v1/**` is not callable.
 - House rules are tested in `src/house-rules.ts`: paths start with `/api/v1/`, `/api/v1/admin/` or
-  `/internal/v1/` (only `/health` is exempt); every write references `IdempotencyKey`; every `4xx`
+  `/internal/v1/` (only `/health` and `/ready` are exempt); every write references `IdempotencyKey`; every `4xx`
   and `5xx` response is `application/problem+json`; path parameters named `*_id` are `format: uuid`;
   `operationId` values are camelCase and unique across all files.
 

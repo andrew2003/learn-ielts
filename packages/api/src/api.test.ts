@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { generatedFilePath, specFilePath } from "./files.ts";
 import { describeDrift, generateTypes } from "./generate.ts";
 import { checkHouseRules, type Contract } from "./house-rules.ts";
+import { createGatewayClient, type AppPaths } from "./index.ts";
 import { API_SERVICES, type ApiService } from "./services.ts";
 
 function readSpec(service: ApiService): string {
@@ -100,7 +101,10 @@ describe("contract files", () => {
         };
       };
       expect(doc.info.version, file).toBe("0.1.0");
-      expect(Object.keys(doc.paths), file).toEqual(["/health"]);
+      expect(Object.keys(doc.paths), file).toContain("/health");
+      if (!["identity.yaml", "gateway.yaml"].includes(file)) {
+        expect(Object.keys(doc.paths), file).toEqual(["/health"]);
+      }
       expect(doc.components.parameters.IdempotencyKey, file).toMatchObject({
         name: "Idempotency-Key",
         in: "header",
@@ -270,5 +274,149 @@ describe("house rules", () => {
 `;
 
     expect(checkHouseRules([contractFrom("g.yaml", withResponses)])).toEqual([]);
+  });
+});
+
+type Doc = {
+  paths: Record<string, Record<string, Record<string, unknown>>>;
+  components: { schemas: Record<string, { properties?: Record<string, unknown> }> };
+};
+
+function docOf(service: ApiService): Doc {
+  return parse(readSpec(service)) as Doc;
+}
+
+const WRITES = ["post", "put", "patch", "delete"];
+
+function operations(
+  doc: Doc,
+): { label: string; path: string; method: string; op: Record<string, unknown> }[] {
+  return Object.entries(doc.paths).flatMap(([path, item]) =>
+    Object.entries(item)
+      .filter(([method]) => ["get", ...WRITES].includes(method))
+      .map(([method, op]) => ({ label: `${method.toUpperCase()} ${path}`, path, method, op })),
+  );
+}
+
+describe("slice 1 contract", () => {
+  it("t1_12_identity_l1_paths_exact", () => {
+    const found = operations(docOf("identity"))
+      .map((o) => o.label)
+      .sort();
+
+    expect(found).toEqual(
+      [
+        "GET /health",
+        "POST /api/v1/auth/otp",
+        "POST /api/v1/auth/otp/verify",
+        "POST /api/v1/auth/refresh",
+        "POST /api/v1/auth/logout",
+        "GET /api/v1/me",
+        "PATCH /api/v1/me",
+        "GET /api/v1/me/devices",
+        "DELETE /api/v1/me/devices/{device_id}",
+        "GET /internal/v1/jwks",
+        "GET /internal/v1/sessions/revoked",
+      ].sort(),
+    );
+  });
+
+  it("t1_12_gateway_own_paths_exact", () => {
+    expect(Object.keys(docOf("gateway").paths).sort()).toEqual(
+      ["/api/v1/events", "/api/v1/meta", "/health", "/ready"].sort(),
+    );
+  });
+
+  it("t1_12_every_write_has_idempotency_key_and_csrf_header", () => {
+    for (const service of ["identity", "gateway"] as const) {
+      for (const { label, path, method, op } of operations(docOf(service))) {
+        if (!WRITES.includes(method)) continue;
+        const refs = JSON.stringify(op["parameters"] ?? []);
+        expect(refs, `${service} ${label}`).toContain("#/components/parameters/IdempotencyKey");
+        if (!path.startsWith("/internal/")) {
+          expect(refs, `${service} ${label}`).toContain("#/components/parameters/WebRequest");
+        }
+      }
+    }
+  });
+
+  it("t1_12_documented_error_codes_present", () => {
+    const identity = readSpec("identity");
+    const gateway = readSpec("gateway");
+    for (const code of [
+      "OTP_RATE_LIMITED",
+      "OTP_INVALID",
+      "OTP_EXPIRED",
+      "OTP_LOCKED",
+      "REFRESH_REUSED",
+      "PRECONDITION_FAILED",
+    ]) {
+      expect(identity, code).toContain(code);
+    }
+    for (const code of ["NOT_READY", "APP_TOO_OLD", "ADMIN_LOCKED_STARTUP"]) {
+      expect(gateway, code).toContain(code);
+    }
+  });
+
+  it("t1_12_no_secret_in_session_schema", () => {
+    const schemas = docOf("identity").components.schemas;
+    for (const name of ["Session", "Me", "Device"]) {
+      for (const property of Object.keys(schemas[name]?.properties ?? {})) {
+        expect(property, name).not.toMatch(/token|password|^code$/i);
+      }
+    }
+    expect(readSpec("identity")).not.toMatch(/access_token|refresh_token/);
+  });
+
+  it("t1_12_otp_request_and_verify_have_no_auth", () => {
+    const publicIds = ["requestOtp", "verifyOtp"];
+    for (const { label, path, op } of operations(docOf("identity"))) {
+      if (path === "/health") continue;
+      const id = op["operationId"] as string;
+      const security = op["security"] as Record<string, unknown>[] | undefined;
+      if (publicIds.includes(id)) {
+        expect(security, label).toEqual([]);
+      } else if (path.startsWith("/internal/")) {
+        expect(security, label).toEqual([{ serviceToken: [] }]);
+      } else if (id === "refreshSession") {
+        expect(security, label).toEqual([{ refreshCookie: [] }]);
+      } else {
+        expect(security?.length ?? 0, label).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("t1_12_device_path_param_is_uuid", () => {
+    const op = docOf("identity").paths["/api/v1/me/devices/{device_id}"]?.["delete"] as {
+      operationId: string;
+      parameters: { name: string; in: string; schema: { format: string } }[];
+    };
+    const parameter = op.parameters.find((p) => p.in === "path");
+
+    expect(op.operationId).toBe("revokeMyDevice");
+    expect(parameter?.name).toBe("device_id");
+    expect(parameter?.schema.format).toBe("uuid");
+  });
+
+  it("t1_12_ready_exempt_from_prefix_rule", () => {
+    const get = (path: string) => spec(path, GOOD_GET.replace("thing_id", "x"));
+    const rules = (path: string) =>
+      checkHouseRules([contractFrom("r.yaml", get(path))]).map((v) => v.rule);
+
+    expect(rules("/ready")).toEqual([]);
+    expect(rules("/readyz")).toContain("path-prefix");
+    expect(rules("/status")).toContain("path-prefix");
+  });
+
+  it("t1_12_app_client_types", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/auth/otp");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/me");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/meta");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/events");
+    expectTypeOf<keyof AppPaths>().not.toEqualTypeOf<never>();
+    expectTypeOf<"/internal/v1/jwks">().not.toExtend<keyof AppPaths>();
+
+    const client = createGatewayClient("http://localhost:8080");
+    expect(typeof client.GET).toBe("function");
   });
 });
