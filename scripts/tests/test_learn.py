@@ -195,6 +195,22 @@ class DevTest(unittest.TestCase):
         self.assertIn("ready", out)
         self.assertIn("http://127.0.0.1:8280", out)
 
+    def test_t1_15_learn_dev_passes_database_urls(self):
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        admin_url = learn.slot.service_env(2)["DATABASE_URL"]
+        by_name = {Path(child.cmd[0]).name: child for child in h.children if "vite" not in " ".join(child.cmd)}
+        identity = by_name["identity"].env
+        pg = admin_url.split("@")[1]
+        self.assertEqual(identity["DATABASE_URL"], f"postgres://identity:identity_dev@{pg}")
+        self.assertEqual(identity["DATABASE_ADMIN_URL"], admin_url)
+        self.assertNotIn("learn_ielts:", identity["DATABASE_URL"])
+        self.assertEqual(by_name["ai-media"].env["DATABASE_URL"], f"postgres://ai_media:ai_media_dev@{pg}")
+        self.assertNotIn("DATABASE_ADMIN_URL", by_name["gateway"].env)
+        self.assertEqual(by_name["gateway"].env["DATABASE_URL"], admin_url)
+
     def test_t1_06_dev_port_taken_starts_nothing(self):
         holder = socket.socket()
         self.addCleanup(holder.close)

@@ -46,7 +46,23 @@ pub struct Process {
 
 impl Process {
     pub fn start(exe: &str, bind: Bind<'_>) -> io::Result<Self> {
+        Self::spawn(Command::new(exe), bind)
+    }
+
+    /// Starts with command-line `args` and exactly the environment `env`: nothing is inherited,
+    /// so the settings of the machine running the test cannot leak into the process.
+    pub fn start_with_env(
+        exe: &str,
+        bind: Bind<'_>,
+        args: &[&str],
+        env: &[(&str, &str)],
+    ) -> io::Result<Self> {
         let mut command = Command::new(exe);
+        command.args(args).env_clear().envs(env.iter().copied());
+        Self::spawn(command, bind)
+    }
+
+    fn spawn(mut command: Command, bind: Bind<'_>) -> io::Result<Self> {
         match bind {
             Bind::Unset => command.env_remove(BIND_ADDR_VAR),
             Bind::Value(value) => command.env(BIND_ADDR_VAR, value),
@@ -229,6 +245,32 @@ pub fn request(addr: SocketAddr, method: &str, path: &str) -> io::Result<Respons
         "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
     );
     stream.write_all(request.as_bytes())?;
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw)?;
+    parse_response(&String::from_utf8_lossy(&raw))
+}
+
+/// One raw HTTP/1.1 request with headers and a body, `Connection: close`.
+pub fn request_with_body(
+    addr: SocketAddr,
+    method: &str,
+    path: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> io::Result<Response> {
+    let mut stream = TcpStream::connect_timeout(&addr, TIMEOUT)?;
+    stream.set_read_timeout(Some(TIMEOUT))?;
+    stream.set_write_timeout(Some(TIMEOUT))?;
+    let mut head = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: close\r\nContent-Length: {}\r\n",
+        body.len()
+    );
+    for (name, value) in headers {
+        head.push_str(&format!("{name}: {value}\r\n"));
+    }
+    head.push_str("\r\n");
+    stream.write_all(head.as_bytes())?;
+    stream.write_all(body.as_bytes())?;
     let mut raw = Vec::new();
     stream.read_to_end(&mut raw)?;
     parse_response(&String::from_utf8_lossy(&raw))
