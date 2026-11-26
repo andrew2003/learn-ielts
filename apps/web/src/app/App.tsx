@@ -8,9 +8,10 @@ import { ApiProvider } from "../api/context";
 import { createApiClient } from "../api/client";
 import type { ApiClient } from "../api/client";
 import { markSignedOut } from "../api/session";
-import { detectLanguage, i18n } from "../i18n/setup";
+import { i18n } from "../i18n/setup";
 import type { Language } from "../i18n/setup";
 import { APP_VERSION } from "./app-name";
+import { AccountPreferencesSync } from "./AccountPreferencesSync";
 import { createAppRouter } from "./router";
 import { SettingsProvider } from "./settings";
 import type { FontScale, Theme } from "./settings";
@@ -42,13 +43,14 @@ export function App({ router, client, queryClient, language, fontScale, theme }:
   return (
     <I18nextProvider i18n={i18n}>
       <SettingsProvider
-        initialLanguage={language ?? detectLanguage(navigator.language)}
+        {...(language === undefined ? {} : { initialLanguage: language })}
         {...(fontScale === undefined ? {} : { initialFontScale: fontScale })}
         {...(theme === undefined ? {} : { initialTheme: theme })}
       >
         <QueryClientProvider client={state.queries}>
           <ApiProvider api={state.api}>
             <ToastProvider>
+              <AccountPreferencesSync />
               <RouterProvider router={state.router} />
             </ToastProvider>
           </ApiProvider>

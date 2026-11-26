@@ -10,6 +10,7 @@ import {
   LoadingState,
   Notice,
   OfflineBanner,
+  SegmentedControl,
   Table,
   TextField,
 } from "@learn-ielts/ui";
@@ -58,20 +59,22 @@ export function DevComponentsPage() {
   const toast = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [fieldValue, setFieldValue] = useState("");
+  const [segment, setSegment] = useState<"one" | "two">("one");
 
   const { setLanguage, setFontScale, setTheme } = settings;
+  // The query parameters are for looking and screenshots: applied to this page, never saved.
   useEffect(() => {
     const lang = params.get("lang");
     const scale = toScale(params.get("scale"));
     const theme = params.get("theme");
     if (isLanguage(lang)) {
-      setLanguage(lang);
+      setLanguage(lang, { remember: false });
     }
     if (scale !== null) {
       setFontScale(scale);
     }
     if (isTheme(theme)) {
-      setTheme(theme);
+      setTheme(theme, { remember: false });
     }
   }, [params, setLanguage, setFontScale, setTheme]);
 
@@ -177,6 +180,20 @@ export function DevComponentsPage() {
           <Button disabled>{t("buttonDisabled")}</Button>
           <Button loading>{t("buttonLoading")}</Button>
         </div>
+      </section>
+
+      <section aria-labelledby="dc-segmented">
+        <h2 id="dc-segmented">{t("segmented")}</h2>
+        <SegmentedControl
+          name="dc-segment"
+          label={t("segmentedLabel")}
+          value={segment}
+          onChange={setSegment}
+          options={[
+            { value: "one", label: t("segmentedOne") },
+            { value: "two", label: t("segmentedTwo"), icon: "sun" },
+          ]}
+        />
       </section>
 
       <section aria-labelledby="dc-fields">

@@ -62,5 +62,15 @@
   },
   "toast": {
     "close": "Close message"
+  },
+  "preferences": {
+    "language": "Language",
+    "languageVi": "Tiếng Việt",
+    "languageEn": "English",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Follow the device",
+    "notSaved": "Saved on this device only; it could not be saved to your account."
   }
 }

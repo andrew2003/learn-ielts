@@ -9,6 +9,8 @@ export { ICON_NAMES, Icon } from "./Icon";
 export type { IconName, IconProps } from "./Icon";
 export { Notice } from "./Notice";
 export type { NoticeKind, NoticeProps } from "./Notice";
+export { SegmentedControl } from "./SegmentedControl";
+export type { SegmentedControlProps, SegmentedOption } from "./SegmentedControl";
 export { Table } from "./Table";
 export type { TableColumn, TableProps } from "./Table";
 export { TextField } from "./TextField";

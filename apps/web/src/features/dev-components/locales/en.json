@@ -62,5 +62,9 @@
   "tableRowName": "Practice Reading passage about the history of cartography and its modern uses",
   "tableRowNote": "A long note that would normally push the table wider than a phone screen so the area scrolls.",
   "tableRowBand": "6.5 (estimate)",
-  "traceLabel": "Error code"
+  "traceLabel": "Error code",
+  "segmented": "Segmented control",
+  "segmentedLabel": "Sample choice",
+  "segmentedOne": "One",
+  "segmentedTwo": "Two"
 }

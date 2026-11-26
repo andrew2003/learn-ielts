@@ -6,6 +6,7 @@ import type { MouseEvent } from "react";
 import { APP_NAME } from "./app-name";
 import { DESKTOP_MENU, PHONE_BAR } from "./nav-config";
 import type { NavItem } from "./nav-config";
+import { PreferenceSwitches } from "./PreferenceSwitches";
 import { RouteErrorBoundary } from "./RouteErrorBoundary";
 import { useOnlineStatus } from "./useOnlineStatus";
 
@@ -40,10 +41,13 @@ export function AppShell() {
       {online ? null : <OfflineBanner>{t("states.offline")}</OfflineBanner>}
       <header className="shell__header">
         <span className="shell__brand">{APP_NAME}</span>
-        <Link to="/account" className="shell-link shell__account">
-          <Icon name="account" />
-          <span className="shell-link__label">{t("menu.account")}</span>
-        </Link>
+        <div className="shell__tools">
+          <PreferenceSwitches />
+          <Link to="/account" className="shell-link shell__account">
+            <Icon name="account" />
+            <span className="shell-link__label">{t("menu.account")}</span>
+          </Link>
+        </div>
       </header>
       <nav className="shell__menu" aria-label={t("nav.main")}>
         <ul>

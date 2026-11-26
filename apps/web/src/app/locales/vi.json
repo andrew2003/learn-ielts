@@ -62,5 +62,15 @@
   },
   "toast": {
     "close": "Đóng thông báo"
+  },
+  "preferences": {
+    "language": "Ngôn ngữ",
+    "languageVi": "Tiếng Việt",
+    "languageEn": "English",
+    "theme": "Giao diện",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "themeSystem": "Theo thiết bị",
+    "notSaved": "Chỉ lưu trên thiết bị này; chưa lưu được vào tài khoản của bạn."
   }
 }
