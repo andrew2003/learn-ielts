@@ -33,7 +33,7 @@ export const DEFAULT_ME: Me = {
   roles: ["learner"],
   groups: [],
   tz: "Asia/Ho_Chi_Minh",
-  locale: "vi",
+  locale: "en",
 };
 
 export function makeDevice(index: number, overrides: Partial<Device> = {}): Device {
@@ -75,6 +75,7 @@ export class FakeGateway {
     { status: number; body: unknown; headers: Record<string, string> }
   >();
   private otpCounter = 0;
+  private readonly delays = new Map<string, number[]>();
 
   constructor(options: FakeGatewayOptions = {}) {
     this.me = options.me ?? DEFAULT_ME;
@@ -88,6 +89,11 @@ export class FakeGateway {
   /** Queue outcomes for an endpoint, for example `script("POST /api/v1/auth/otp/verify", "network")`. */
   script(endpoint: string, ...outcomes: Outcome[]): void {
     this.scripts.set(endpoint, [...(this.scripts.get(endpoint) ?? []), ...outcomes]);
+  }
+
+  /** Delay the next answers of an endpoint, one value in milliseconds per call. */
+  delayNext(endpoint: string, ...milliseconds: number[]): void {
+    this.delays.set(endpoint, [...(this.delays.get(endpoint) ?? []), ...milliseconds]);
   }
 
   count(endpoint: string): number {
@@ -107,10 +113,11 @@ export class FakeGateway {
     const key = request.headers.get("Idempotency-Key");
     this.calls.push({ method, path: url.pathname, headers: request.headers, body, key });
 
-    if (this.delayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
-    }
     const endpoint = `${method} ${url.pathname}`;
+    const wait = this.delays.get(endpoint)?.shift() ?? this.delayMs;
+    if (wait > 0) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
     const isWrite = method !== "GET";
     if (isWrite) {
       if (request.headers.get("X-Requested-With") !== "ielts-web") {
@@ -234,6 +241,18 @@ export class FakeGateway {
       }
       case "GET /api/v1/me":
         return this.authed() ?? this.respond(200, this.me);
+      case "PATCH /api/v1/me": {
+        const denied = this.authed();
+        if (denied !== null) {
+          return denied;
+        }
+        const locale = (body as { locale?: unknown } | null)?.locale;
+        if (locale !== "vi" && locale !== "en") {
+          return this.fail(422, "VALIDATION_FAILED");
+        }
+        this.me = { ...this.me, locale };
+        return this.respond(200, this.me);
+      }
       case "GET /api/v1/me/devices": {
         const denied = this.authed();
         if (denied !== null) {

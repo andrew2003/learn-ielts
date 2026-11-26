@@ -38,6 +38,7 @@ export interface ApiClient {
     key: string,
   ) => Promise<Session>;
   getMe: () => Promise<Me>;
+  updateMe: (body: { locale: "vi" | "en" }, key: string) => Promise<Me>;
   logout: (key: string) => Promise<void>;
   listDevices: (cursor: string | null) => Promise<DevicePage>;
   revokeDevice: (deviceId: string, key: string) => Promise<void>;
@@ -133,6 +134,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         }),
       ),
     getMe: () => unwrap(raw.GET("/api/v1/me")),
+    updateMe: (body, key) =>
+      unwrap(raw.PATCH("/api/v1/me", { params: { header: write(key) }, body })),
     logout: (key) => unwrap(raw.POST("/api/v1/auth/logout", { params: { header: write(key) } })),
     listDevices: (cursor) =>
       unwrap(
