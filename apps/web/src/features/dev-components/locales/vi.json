@@ -62,5 +62,9 @@
   "tableRowName": "Bài đọc luyện tập về lịch sử bản đồ học và những ứng dụng hiện đại của nó",
   "tableRowNote": "Một ghi chú dài, thường làm bảng rộng hơn màn hình điện thoại nên vùng bảng phải cuộn ngang.",
   "tableRowBand": "6,5 (ước tính)",
-  "traceLabel": "Mã lỗi"
+  "traceLabel": "Mã lỗi",
+  "segmented": "Nút chọn một trong nhiều",
+  "segmentedLabel": "Lựa chọn mẫu",
+  "segmentedOne": "Một",
+  "segmentedTwo": "Hai"
 }

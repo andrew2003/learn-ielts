@@ -1,8 +1,12 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 
+import { deviceStorage, initialLanguage } from "../app/preferences";
+
 export type Language = "vi" | "en";
 export const LANGUAGES: readonly Language[] = ["vi", "en"];
+/** Language codes shown on the switch; they are codes, not translatable text. */
+export const LANGUAGE_CODES: Record<Language, string> = { vi: "VI", en: "EN" };
 
 type Dictionary = Record<string, unknown>;
 
@@ -31,10 +35,6 @@ export const LOCALE_FILES: LocaleFile[] = Object.entries(modules).flatMap(([path
   return parsed === null ? [] : [{ path, content, ...parsed }];
 });
 
-export function detectLanguage(navigatorLanguage: string | undefined): Language {
-  return navigatorLanguage?.toLowerCase().startsWith("en") === true ? "en" : "vi";
-}
-
 let strictMissingKeys = false;
 
 /** Tests turn this on so a screen that uses a missing key fails. */
@@ -54,7 +54,10 @@ export const i18n = i18next.createInstance();
 
 void i18n.use(initReactI18next).init({
   resources,
-  lng: detectLanguage(typeof navigator === "undefined" ? undefined : navigator.language),
+  lng: initialLanguage(
+    deviceStorage(),
+    typeof navigator === "undefined" ? undefined : navigator.language,
+  ),
   fallbackLng: false,
   ns: Object.keys(resources["en"] ?? {}),
   defaultNS: "app",

@@ -15,11 +15,14 @@ import {
   Library,
   LogOut,
   Mic,
+  Monitor,
   MonitorSmartphone,
+  Moon,
   NotebookPen,
   PenLine,
   RefreshCw,
   SpellCheck,
+  Sun,
   TriangleAlert,
   User,
   WifiOff,
@@ -53,6 +56,9 @@ const ICONS = {
   copy: Copy,
   copied: Check,
   refresh: RefreshCw,
+  sun: Sun,
+  moon: Moon,
+  monitor: Monitor,
 } as const satisfies Record<string, ComponentType<{ size?: number; strokeWidth?: number }>>;
 
 export type IconName = keyof typeof ICONS;

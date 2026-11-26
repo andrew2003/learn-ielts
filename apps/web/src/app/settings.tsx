@@ -1,41 +1,77 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { i18n } from "../i18n/setup";
 import type { Language } from "../i18n/setup";
+import { deviceStorage, initialLanguage, initialTheme, writePreferences } from "./preferences";
 
 export type FontScale = 90 | 100 | 115 | 130;
 export type Theme = "light" | "dark" | "system";
 export const FONT_SCALES: readonly FontScale[] = [90, 100, 115, 130];
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
+export interface SetOptions {
+  /** Save on this device. Default true; the preview page passes false. */
+  remember?: boolean;
+  /** False when the value comes from the account and not from the user. */
+  chosen?: boolean;
+}
+
 export interface Settings {
   language: Language;
-  setLanguage: (language: Language) => void;
+  setLanguage: (language: Language, options?: SetOptions) => void;
+  /** Counts the language choices the user made in this page load; 0 means none yet. */
+  languageChoices: number;
   fontScale: FontScale;
   setFontScale: (scale: FontScale) => void;
   theme: Theme;
-  setTheme: (theme: Theme) => void;
+  setTheme: (theme: Theme, options?: SetOptions) => void;
 }
 
 const SettingsContext = createContext<Settings | null>(null);
 
 export interface SettingsProviderProps {
-  initialLanguage: Language;
+  initialLanguage?: Language;
   initialFontScale?: FontScale;
   initialTheme?: Theme;
   children: ReactNode;
 }
 
 export function SettingsProvider({
-  initialLanguage,
+  initialLanguage: languageProp,
   initialFontScale = 100,
-  initialTheme = "system",
+  initialTheme: themeProp,
   children,
 }: SettingsProviderProps) {
-  const [language, setLanguage] = useState<Language>(initialLanguage);
+  const [language, setLanguageState] = useState<Language>(() => {
+    const start =
+      languageProp ??
+      initialLanguage(
+        deviceStorage(),
+        typeof navigator === "undefined" ? undefined : navigator.language,
+      );
+    void i18n.changeLanguage(start);
+    return start;
+  });
   const [fontScale, setFontScale] = useState<FontScale>(initialFontScale);
-  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [theme, setThemeState] = useState<Theme>(() => themeProp ?? initialTheme(deviceStorage()));
+  const [languageChoices, setLanguageChoices] = useState(0);
+
+  const setLanguage = useCallback((next: Language, options: SetOptions = {}) => {
+    setLanguageState(next);
+    if (options.remember ?? true) {
+      writePreferences(deviceStorage(), { language: next });
+    }
+    if ((options.chosen ?? true) && (options.remember ?? true)) {
+      setLanguageChoices((count) => count + 1);
+    }
+  }, []);
+  const setTheme = useCallback((next: Theme, options: SetOptions = {}) => {
+    setThemeState(next);
+    if (options.remember ?? true) {
+      writePreferences(deviceStorage(), { theme: next });
+    }
+  }, []);
 
   useEffect(() => {
     void i18n.changeLanguage(language);
@@ -55,8 +91,16 @@ export function SettingsProvider({
   }, [theme]);
 
   const value = useMemo(
-    () => ({ language, setLanguage, fontScale, setFontScale, theme, setTheme }),
-    [language, fontScale, theme],
+    () => ({
+      language,
+      setLanguage,
+      languageChoices,
+      fontScale,
+      setFontScale,
+      theme,
+      setTheme,
+    }),
+    [language, setLanguage, languageChoices, fontScale, theme, setTheme],
   );
   return <SettingsContext value={value}>{children}</SettingsContext>;
 }

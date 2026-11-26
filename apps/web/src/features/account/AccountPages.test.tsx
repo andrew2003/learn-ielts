@@ -68,7 +68,9 @@ test("f13_r06_devices_list_current_paging_and_empty", async () => {
 });
 
 test("f13_r06_devices_time_follows_app_language", async () => {
-  renderApp({ path: "/account/devices", gateway: gatewayWith(), language: "vi" });
+  const gateway = gatewayWith();
+  gateway.me = { ...gateway.me, locale: "vi" };
+  renderApp({ path: "/account/devices", gateway, language: "vi" });
   const list = await screen.findByRole("list", { name: viText("devices.listLabel", "account") });
   expect(within(list).getAllByText(/08:30/).length).toBeGreaterThan(0);
 });

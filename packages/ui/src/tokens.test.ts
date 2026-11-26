@@ -93,3 +93,26 @@ test("f13_r08_spacing_tokens_are_multiples_of_four_pixels", () => {
     expect((Number(match[1]) * 16) % 4).toBe(0);
   }
 });
+
+test("f13_r08_contrast_of_new_pairs", () => {
+  for (const [name, theme] of [
+    ["light", light],
+    ["dark", dark],
+  ] as const) {
+    expect(TEXT_PAIRS).toContainEqual(["on-primary", "primary"]);
+    expect(
+      ratio(theme["on-primary"] ?? "", theme.primary ?? ""),
+      `${name}: selected switch text`,
+    ).toBeGreaterThanOrEqual(4.5);
+    for (const neighbour of ["bg", "surface"]) {
+      expect(
+        ratio(theme.primary ?? "", theme[neighbour] ?? ""),
+        `${name}: selected switch outline on ${neighbour}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+    expect(
+      ratio(theme.border ?? "", theme.bg ?? ""),
+      `${name}: group border`,
+    ).toBeGreaterThanOrEqual(3);
+  }
+});

@@ -330,3 +330,59 @@
   color: var(--color-bg);
   font-size: 0.9rem;
 }
+
+.ui-segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  min-inline-size: 0;
+}
+.ui-segmented__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ui-segmented__option:first-of-type {
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-end-start-radius: calc(var(--radius) - 1px);
+}
+.ui-segmented__option:last-of-type {
+  border-start-end-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
+}
+.ui-segmented__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-segmented__option[data-selected="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ui-segmented__option:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .ui-segmented__option[data-selected="true"] {
+    outline: 3px solid Highlight;
+  }
+}
