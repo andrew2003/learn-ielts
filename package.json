@@ -9,11 +9,12 @@
   "scripts": {
     "dev": "pnpm --filter @learn-ielts/web dev",
     "build": "pnpm -r --workspace-concurrency=1 build",
-    "lint": "eslint apps packages eslint.config.js --max-warnings 0",
+    "lint": "eslint apps packages tests eslint.config.js --max-warnings 0",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "e2e": "python3 scripts/learn.py e2e",
     "api:generate": "pnpm --filter @learn-ielts/api api:generate"
   },
   "devDependencies": {

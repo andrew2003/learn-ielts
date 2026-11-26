@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - tests/e2e
 overrides:
   minimatch: 9.0.9
 peerDependencyRules:

@@ -22,6 +22,8 @@ node_modules/
 target/
 dist/
 coverage/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
 tmp/
 __pycache__/
 .idea/
