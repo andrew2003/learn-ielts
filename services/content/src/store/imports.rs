@@ -12,6 +12,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::Ctx;
+use crate::domain::audio_names;
 use crate::domain::canon::{hash_json, hex};
 use crate::domain::flow::{
     Action, AudioMapItem, Facts, ImportKind, ORDER, Plan, Status, Step, StepState, WHOLE_IMPORT,
@@ -695,6 +696,99 @@ pub async fn audio_map(
             part,
         })
         .collect())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MapOrigin {
+    Confirmed,
+    Suggested,
+    None,
+}
+
+impl MapOrigin {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Confirmed => "confirmed",
+            Self::Suggested => "suggested",
+            Self::None => "none",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MapFile {
+    pub file_id: Uuid,
+    pub filename: String,
+    pub duration_ms: Option<i32>,
+    pub test: Option<i32>,
+    pub part: Option<i32>,
+    pub origin: MapOrigin,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioMapView {
+    pub confirmed: bool,
+    pub items: Vec<MapFile>,
+}
+
+/// The audio files of the import with their confirmed test and part, or, while nothing is
+/// confirmed, the part their names suggest. Nothing is written.
+pub async fn audio_map_view(
+    pool: &PgPool,
+    owner_id: Uuid,
+    import_id: Uuid,
+) -> Result<AudioMapView, ImportError> {
+    let chosen: Vec<i32> = sqlx::query_scalar(
+        "SELECT selected_tests FROM imports WHERE id = $1 AND owner_id = $2 AND deleted_at IS NULL",
+    )
+    .bind(import_id)
+    .bind(owner_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or(ImportError::NotFound)?;
+    #[derive(sqlx::FromRow)]
+    struct Row {
+        id: Uuid,
+        original_name: String,
+        duration_ms: Option<i32>,
+        audio_test: Option<i32>,
+        audio_part: Option<i32>,
+    }
+    let rows: Vec<Row> = sqlx::query_as(
+        "SELECT f.id, f.original_name, f.duration_ms, i.audio_test, i.audio_part \
+         FROM import_files i JOIN files f ON f.id = i.file_id \
+         WHERE i.import_id = $1 AND f.kind = 'audio' ORDER BY i.slot",
+    )
+    .bind(import_id)
+    .fetch_all(pool)
+    .await?;
+    let confirmed = rows.iter().any(|row| row.audio_test.is_some());
+    let names: Vec<&str> = rows.iter().map(|row| row.original_name.as_str()).collect();
+    let guesses = if confirmed {
+        vec![None; rows.len()]
+    } else {
+        audio_names::suggest(&names, &chosen)
+    };
+    let items = rows
+        .iter()
+        .zip(guesses)
+        .map(|(row, guess)| {
+            let (test, part, origin) = match (row.audio_test.zip(row.audio_part), guess) {
+                (Some((test, part)), _) => (Some(test), Some(part), MapOrigin::Confirmed),
+                (None, Some((test, part))) => (Some(test), Some(part), MapOrigin::Suggested),
+                (None, None) => (None, None, MapOrigin::None),
+            };
+            MapFile {
+                file_id: row.id,
+                filename: row.original_name.clone(),
+                duration_ms: row.duration_ms,
+                test,
+                part,
+                origin,
+            }
+        })
+        .collect();
+    Ok(AudioMapView { confirmed, items })
 }
 
 pub async fn set_audio_map(

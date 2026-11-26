@@ -6,7 +6,7 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get, post, put};
+use axum::routing::{MethodRouter, get, post};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
@@ -59,7 +59,7 @@ fn routes() -> Routes {
         ),
         (
             "/api/v1/imports/{import_id}/audio-map",
-            put(imports::set_audio_map),
+            get(imports::get_audio_map).put(imports::set_audio_map),
         ),
         (
             "/api/v1/imports/{import_id}/retry",

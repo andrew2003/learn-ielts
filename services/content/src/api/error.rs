@@ -205,8 +205,14 @@ pub mod problems {
     /// A list of operations that cannot be applied. A single named reason becomes the code of
     /// the problem; anything else is a plain validation failure.
     pub fn operations(errors: Vec<FieldError>) -> ApiError {
-        const NAMED: [&str; 5] = [
+        const NAMED: [&str; 11] = [
             "NOT_AVAILABLE",
+            "MARK_ORDER",
+            "MARK_OUT_OF_RANGE",
+            "OUT_OF_RANGE",
+            "NO_AUDIO",
+            "TOO_MANY_EDITS",
+            "NO_HINT",
             "UNKNOWN_OP",
             "QUESTION_NOT_FOUND",
             "ANSWER_GROUPED",

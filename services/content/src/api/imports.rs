@@ -320,6 +320,38 @@ fn parse_map(bytes: &[u8]) -> ApiResult<Vec<MapEntry>> {
     Ok(items)
 }
 
+/// `getAudioMap`: the confirmed map, or the suggestions drawn from the file names.
+pub async fn get_audio_map(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let view = imports::audio_map_view(&state.pool, caller.user_id, id).await?;
+    let items: Vec<Value> = view
+        .items
+        .iter()
+        .map(|item| {
+            let mut entry = json!({
+                "file_id": item.file_id,
+                "filename": item.filename,
+                "test": item.test,
+                "part": item.part,
+                "origin": item.origin.as_str(),
+            });
+            if let (Some(duration), Some(map)) = (item.duration_ms, entry.as_object_mut()) {
+                map.insert("duration_ms".to_owned(), json!(duration));
+            }
+            entry
+        })
+        .collect();
+    Ok(Reply::json(
+        StatusCode::OK,
+        json!({"confirmed": view.confirmed, "items": items}),
+    )
+    .into_response())
+}
+
 pub async fn set_audio_map(
     State(state): State<Arc<AppState>>,
     caller: UserCaller,

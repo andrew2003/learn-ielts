@@ -691,6 +691,100 @@ paths:
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/imports/{import_id}/audio-map:
+    get:
+      operationId: getAudioMap
+      summary: Which audio file is which test and part.
+      description: |
+        One item per audio file of the import, in upload order. While nothing is confirmed (`confirmed: false`) a file named `t1_audio1` ... `t1_audio4` (also with `-` or a space, any case, any extension) is suggested as Test 1 Part 1..4 with `origin: suggested`; a name that is not clear, or that two files share, gets `origin: none`. Suggestions are computed on each call and never stored, and the import only follows the confirmed map: confirm with `setAudioMap`, take the confirmation back with `setAudioMap` and an empty `items`. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: import_id
+          in: path
+          required: true
+          description: Id of the import draft. A record that is not the caller's answers 404.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The map as it stands.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - confirmed
+                  - items
+                properties:
+                  confirmed:
+                    type: boolean
+                    description: True when at least one file has a confirmed test and part.
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - file_id
+                        - filename
+                        - test
+                        - part
+                        - origin
+                      properties:
+                        file_id:
+                          type: string
+                          format: uuid
+                        filename:
+                          type: string
+                        duration_ms:
+                          type: integer
+                          format: int32
+                          minimum: 0
+                          description: Left out while the length of the file is not known.
+                        test:
+                          type:
+                            - integer
+                            - "null"
+                          minimum: 1
+                        part:
+                          type:
+                            - integer
+                            - "null"
+                          minimum: 1
+                          maximum: 4
+                        origin:
+                          type: string
+                          enum:
+                            - confirmed
+                            - suggested
+                            - none
+              example:
+                confirmed: false
+                items:
+                  - file_id: 0192f2a0-0000-7000-8000-000000000002
+                    filename: t1_audio1.mp3
+                    duration_ms: 612000
+                    test: 1
+                    part: 1
+                    origin: suggested
+                  - file_id: 0192f2a0-0000-7000-8000-000000000003
+                    filename: intro.mp3
+                    test: null
+                    part: null
+                    origin: none
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
     put:
       operationId: setAudioMap
       summary: Confirm which audio file is which test and part.
@@ -978,6 +1072,12 @@ paths:
                 warnings:
                   - code: NEEDS_CHECK_OCR
                     question: 12
+                  - code: NO_READING_TIME
+                    part: 2
+                    suggestion:
+                      op: insert_silence
+                      at_ms: 12000
+                      duration_ms: 30000
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1010,7 +1110,7 @@ paths:
       operationId: editImportSection
       summary: Edit a section with a list of operations.
       description: |
-        Needs `If-Match` with the `ETag` of the last read; a stale value answers 412 PRECONDITION_FAILED. Marks must satisfy 0 <= start_ms < end_ms <= source_duration_ms of the part, else 422 with `errors[]` code MARK_OUT_OF_RANGE or MARK_ORDER; an `insert_silence` with `at_ms` past `source_duration_ms` answers MARK_OUT_OF_RANGE too. Cuts and silences only change the playback plan; they never move a stored mark. A record that is not the caller's answers 404, never 403.
+        Needs `If-Match` with the `ETag` of the last read; a stale value answers 412 PRECONDITION_FAILED. Marks must satisfy 0 <= start_ms < end_ms <= source_duration_ms of the part, else 422 with `errors[]` code MARK_OUT_OF_RANGE or MARK_ORDER; an `insert_silence` with `at_ms` past `source_duration_ms` answers MARK_OUT_OF_RANGE too. A cut or silence needs a part with an audio file (NO_AUDIO), a silence of 1 to 600000 ms (OUT_OF_RANGE on `duration_ms`) and at most 200 silences per part (TOO_MANY_EDITS). Cuts and silences only change the playback plan; they never move a stored mark. `dismiss_hint` hides a suggestion of `warnings` (NO_HINT when the part has none); undo shows it again. A record that is not the caller's answers 404, never 403.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -1147,6 +1247,12 @@ paths:
                 warnings:
                   - code: NEEDS_CHECK_OCR
                     question: 12
+                  - code: NO_READING_TIME
+                    part: 2
+                    suggestion:
+                      op: insert_silence
+                      at_ms: 12000
+                      duration_ms: 30000
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1185,6 +1291,50 @@ paths:
                     errors:
                       - field: ops[1].end_ms
                         code: MARK_OUT_OF_RANGE
+                silenceOutOfRange:
+                  summary: A silence starts past the end of the audio.
+                  value:
+                    type: about:blank
+                    title: A mark is past the end of the audio.
+                    status: 422
+                    code: MARK_OUT_OF_RANGE
+                    trace_id: 0192f3c0-0000-7000-8000-000000000000
+                    errors:
+                      - field: ops[1].at_ms
+                        code: MARK_OUT_OF_RANGE
+                noAudio:
+                  summary: The part has no audio file.
+                  value:
+                    type: about:blank
+                    title: The part has no audio file.
+                    status: 422
+                    code: NO_AUDIO
+                    trace_id: 0192f3c0-0000-7000-8000-000000000000
+                    errors:
+                      - field: ops[0].part
+                        code: NO_AUDIO
+                tooManyEdits:
+                  summary: A part already has 200 silences.
+                  value:
+                    type: about:blank
+                    title: Too many silences in this part.
+                    status: 422
+                    code: TOO_MANY_EDITS
+                    trace_id: 0192f3c0-0000-7000-8000-000000000000
+                    errors:
+                      - field: ops[0].part
+                        code: TOO_MANY_EDITS
+                noHint:
+                  summary: The part has no such hint to dismiss.
+                  value:
+                    type: about:blank
+                    title: There is no such hint.
+                    status: 422
+                    code: NO_HINT
+                    trace_id: 0192f3c0-0000-7000-8000-000000000000
+                    errors:
+                      - field: ops[0].part
+                        code: NO_HINT
                 order:
                   summary: A mark ends before it starts.
                   value:
@@ -1306,6 +1456,12 @@ paths:
                 warnings:
                   - code: NEEDS_CHECK_OCR
                     question: 12
+                  - code: NO_READING_TIME
+                    part: 2
+                    suggestion:
+                      op: insert_silence
+                      at_ms: 12000
+                      duration_ms: 30000
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2595,7 +2751,10 @@ components:
             - user
           properties:
             effective:
-              type: object
+              type:
+                - object
+                - "null"
+              description: "`null` while no source has an answer for the question."
               required:
                 - source
                 - accepted
@@ -2784,6 +2943,30 @@ components:
                 type: string
               question:
                 type: integer
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              suggestion:
+                type: object
+                description: An operation that answers the warning; send it with an `op_id`.
+                required:
+                  - op
+                  - at_ms
+                  - duration_ms
+                properties:
+                  op:
+                    type: string
+                    enum:
+                      - insert_silence
+                  at_ms:
+                    type: integer
+                    format: int32
+                    minimum: 0
+                  duration_ms:
+                    type: integer
+                    format: int32
+                    minimum: 0
     Op:
       description:
         An edit. `set_audio_cut` keeps the range [start_ms, end_ms) of the source timeline and drops
@@ -2794,6 +2977,7 @@ components:
         - $ref: "#/components/schemas/OpSetAudioCut"
         - $ref: "#/components/schemas/OpInsertSilence"
         - $ref: "#/components/schemas/OpClearFlag"
+        - $ref: "#/components/schemas/OpDismissHint"
       discriminator:
         propertyName: op
         mapping:
@@ -2801,6 +2985,7 @@ components:
           set_audio_cut: "#/components/schemas/OpSetAudioCut"
           insert_silence: "#/components/schemas/OpInsertSilence"
           clear_flag: "#/components/schemas/OpClearFlag"
+          dismiss_hint: "#/components/schemas/OpDismissHint"
       examples:
         - op: set_answer
           op_id: 0192f2a0-0000-7000-8000-000000000001
@@ -2901,6 +3086,30 @@ components:
           format: int32
           minimum: 0
           description: Length of the silence.
+    OpDismissHint:
+      type: object
+      description: Hides a suggestion of `warnings` for a part. Undo shows it again.
+      required:
+        - op
+        - op_id
+        - part
+        - code
+      properties:
+        op:
+          type: string
+          enum:
+            - dismiss_hint
+        op_id:
+          type: string
+          format: uuid
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        code:
+          type: string
+          enum:
+            - NO_READING_TIME
     OpClearFlag:
       type: object
       required:

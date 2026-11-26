@@ -4,6 +4,7 @@ use serde::Serialize;
 use uuid::Uuid;
 
 use super::answers::{Source, effective};
+use super::hints::{NO_READING_TIME, reading_time_hints};
 use super::library::bears_answers;
 use super::playback::{PlaybackPlan, plan};
 use super::tree::{Answer, AnswerGroup, AnswerOrder, Question, SectionContent, Skill, WordLimit};
@@ -27,6 +28,16 @@ pub struct Warning {
     pub question: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub part: Option<i32>,
+    /// An edit that answers the warning, ready to be sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suggestion: Option<Suggestion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Suggestion {
+    pub op: &'static str,
+    pub at_ms: i32,
+    pub duration_ms: i32,
 }
 
 impl Warning {
@@ -53,6 +64,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
                 code: flag.clone(),
                 question: Some(question.number),
                 part: None,
+                suggestion: None,
             });
         }
         if bears_answers(skill) && question.answers.is_empty() {
@@ -61,6 +73,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
                 code: "NO_ANSWER".to_owned(),
                 question: Some(question.number),
                 part: None,
+                suggestion: None,
             });
         }
     }
@@ -70,6 +83,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
             code: "MISSING_QUESTION".to_owned(),
             question: Some(number),
             part: None,
+            suggestion: None,
         });
     }
     list
@@ -168,7 +182,14 @@ pub struct Ids<'a> {
     pub answer_groups: &'a [Uuid],
 }
 
-pub fn build(skill: Skill, revision: i32, content: &SectionContent, ids: Ids<'_>) -> Preview {
+/// `dismissed_hints`: parts whose reading-time suggestion the owner hid.
+pub fn build(
+    skill: Skill,
+    revision: i32,
+    content: &SectionContent,
+    ids: Ids<'_>,
+    dismissed_hints: &[i32],
+) -> Preview {
     let mut parts = Vec::new();
     for part in 1..=4 {
         let has_audio = content.audio.iter().any(|file| file.part == part);
@@ -205,8 +226,29 @@ pub fn build(skill: Skill, revision: i32, content: &SectionContent, ids: Ids<'_>
         revision,
         parts,
         questions,
-        warnings: warnings(skill, content),
+        warnings: all_warnings(skill, content, dismissed_hints),
     }
+}
+
+/// The warnings that need a confirmation, then the suggestions.
+fn all_warnings(skill: Skill, content: &SectionContent, dismissed_hints: &[i32]) -> Vec<Warning> {
+    let mut list = warnings(skill, content);
+    list.extend(
+        reading_time_hints(skill, content, dismissed_hints)
+            .into_iter()
+            .map(|hint| Warning {
+                kind: WarningKind::Hint,
+                code: NO_READING_TIME.to_owned(),
+                question: None,
+                part: Some(hint.part),
+                suggestion: Some(Suggestion {
+                    op: "insert_silence",
+                    at_ms: hint.at_ms,
+                    duration_ms: hint.duration_ms,
+                }),
+            }),
+    );
+    list
 }
 
 fn question_view(question: &Question, content: &SectionContent, ids: Ids<'_>) -> QuestionView {
@@ -362,6 +404,7 @@ mod tests {
             code: "READING_TIME".to_owned(),
             question: None,
             part: Some(2),
+            suggestion: None,
         };
         assert!(!hint.blocks_completion());
         assert_eq!(
@@ -406,7 +449,7 @@ mod tests {
             groups: &[group_id],
             answer_groups: &[answer_group_id],
         };
-        let preview = build(Skill::Listening, 7, &section, ids);
+        let preview = build(Skill::Listening, 7, &section, ids, &[]);
         let value = serde_json::to_value(&preview).unwrap();
         assert_eq!(value["revision"], 7);
         assert_eq!(value["skill"], "listening");
@@ -448,7 +491,7 @@ mod tests {
             groups: &[Uuid::nil()],
             answer_groups: &[],
         };
-        let value = serde_json::to_value(build(Skill::Listening, 1, &section, ids)).unwrap();
+        let value = serde_json::to_value(build(Skill::Listening, 1, &section, ids, &[])).unwrap();
         assert_eq!(
             value["questions"][0]["evidence"],
             json!({"text": "the library", "start_ms": 100, "end_ms": 900, "align_score": 0.5})
