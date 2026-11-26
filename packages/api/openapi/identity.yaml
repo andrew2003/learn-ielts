@@ -19,7 +19,510 @@ paths:
                   status:
                     type: string
                     enum: [ok]
+  /api/v1/auth/otp:
+    post:
+      operationId: requestOtp
+      summary: Ask for a six-digit sign-in code by email.
+      description: |
+        The 202 is identical whether or not the email has an account (F10-R03); a stranger's email gets the
+        same answer and no account is made.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, locale]
+              properties:
+                email:
+                  type: string
+                  format: email
+                locale:
+                  type: string
+                  enum: [vi, en]
+      responses:
+        "202":
+          description: A code was sent if the address can sign in.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [challenge_id, expires_in, resend_after]
+                properties:
+                  challenge_id:
+                    type: string
+                    format: uuid
+                  expires_in:
+                    type: integer
+                    description: Seconds the code stays valid.
+                    example: 600
+                  resend_after:
+                    type: integer
+                    description: Seconds before another code may be asked.
+                    example: 60
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          description: Too many codes asked.
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: Too many codes asked.
+                status: 429
+                code: OTP_RATE_LIMITED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: verifyOtp
+      summary: Exchange the code for a session.
+      description: Errors OTP_INVALID (422), OTP_EXPIRED (410) and OTP_LOCKED (429) are fixed codes.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code, device]
+              properties:
+                challenge_id:
+                  type: string
+                  format: uuid
+                code:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                device:
+                  $ref: "#/components/schemas/DeviceInfo"
+      responses:
+        "200":
+          description: Signed in; tokens are only in Set-Cookie.
+          headers:
+            Set-Cookie:
+              description: |
+                Two cookies, each HttpOnly, Secure, SameSite=Lax. Access cookie `ielts_at` (Path=/) and
+                refresh cookie `ielts_rt` (Path=/api/v1/auth). The body carries no token.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "410":
+          description: The code has expired.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The code has expired.
+                status: 410
+                code: OTP_EXPIRED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "422":
+          description: The code is wrong.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The code is wrong.
+                status: 422
+                code: OTP_INVALID
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "429":
+          description: Too many wrong codes; the challenge is locked.
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: Too many wrong codes; the challenge is locked.
+                status: 429
+                code: OTP_LOCKED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshSession
+      summary: Renew the access cookie with the refresh cookie.
+      description: |
+        A second tab that refreshes within 10 seconds of the first gets the same result and is not treated
+        as theft. A refresh value used again after that revokes the whole session (REFRESH_REUSED).
+      security:
+        - refreshCookie: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: Signed in; tokens are only in Set-Cookie.
+          headers:
+            Set-Cookie:
+              description: |
+                Two cookies, each HttpOnly, Secure, SameSite=Lax. Access cookie `ielts_at` (Path=/) and
+                refresh cookie `ielts_rt` (Path=/api/v1/auth). The body carries no token.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: The refresh value was used before; the session is revoked.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The refresh value was used before; the session is revoked.
+                status: 401
+                code: REFRESH_REUSED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: End the current session.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Signed out; the cookies are cleared.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/me:
+    get:
+      operationId: getMe
+      summary: The signed-in user.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The user.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateMe
+      summary: Change the display name, time zone or language.
+      description: Only the sent fields change. If-Match is optional; the last write per field wins without it.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                tz:
+                  type: string
+                  description: IANA time zone name.
+                locale:
+                  type: string
+                  enum: [vi, en]
+      responses:
+        "200":
+          description: The updated user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "412":
+          description: The user changed since the ETag.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The user changed since the ETag.
+                status: 412
+                code: PRECONDITION_FAILED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/me/devices:
+    get:
+      operationId: listMyDevices
+      summary: Devices signed in to the account.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: One page of devices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor, has_more]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Device"
+                  next_cursor:
+                    type: [string, "null"]
+                  has_more:
+                    type: boolean
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/me/devices/{device_id}:
+    delete:
+      operationId: revokeMyDevice
+      summary: Sign a device out remotely.
+      description: |
+        That device cannot refresh any more; the other devices keep working (F13-R01). A device that is
+        not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: The device is signed out.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/jwks:
+    get:
+      operationId: getJwks
+      summary: Public keys that verify access tokens.
+      security:
+        - serviceToken: []
+      responses:
+        "200":
+          description: A JWK set.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys]
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Jwk"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/sessions/revoked:
+    get:
+      operationId: listRecentlyRevokedSessions
+      summary: Sessions revoked in the last minutes, so the gateway can reject their tokens.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: since_minutes
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 60
+            default: 15
+      responses:
+        "200":
+          description: Revoked sessions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [session_id, user_id, device_id, revoked_at]
+                      properties:
+                        session_id:
+                          type: string
+                          format: uuid
+                        user_id:
+                          type: string
+                          format: uuid
+                        device_id:
+                          type: string
+                          format: uuid
+                        revoked_at:
+                          type: string
+                          format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ielts_at
+    bearerAuth:
+      type: http
+      scheme: bearer
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: ielts_rt
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Auth
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -29,7 +532,153 @@ components:
       schema:
         type: string
         format: uuid
+    WebRequest:
+      name: X-Requested-With
+      in: header
+      required: true
+      description: Fixed value that the web app sends on every write; the gateway rejects a write without it.
+      schema:
+        type: string
+        enum: [ielts-web]
+  responses:
+    BadRequest:
+      description: The request is malformed (code BAD_REQUEST).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: No valid session (code UNAUTHENTICATED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: The caller may not do this (code FORBIDDEN).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The record does not exist or is not the caller's (code NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unprocessable:
+      description: A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Too many requests; see the Retry-After header (code RATE_LIMITED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Unexpected failure (code INTERNAL).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The service cannot answer now (code UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
   schemas:
+    DeviceInfo:
+      type: object
+      required: [name, platform, app_version]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        platform:
+          type: string
+          description: One of web, desktop, ios, android. The client shows "Other" for an unknown value.
+        app_version:
+          type: string
+    Device:
+      type: object
+      required: [id, name, platform, app_version, last_used_at, created_at, current]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        platform:
+          type: string
+        app_version:
+          type: string
+        last_used_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+    Me:
+      type: object
+      required: [id, email, display_name, roles, groups, tz, locale]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type: [string, "null"]
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [learner, moderator, admin]
+        groups:
+          type: array
+          items:
+            type: string
+        tz:
+          type: string
+          description: IANA time zone name.
+        locale:
+          type: string
+          enum: [vi, en]
+    Session:
+      type: object
+      required: [session_id, device_id, access_expires_at, user]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        device_id:
+          type: string
+          format: uuid
+        access_expires_at:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/Me"
+    Jwk:
+      type: object
+      required: [kty, kid, use, alg]
+      additionalProperties: true
+      properties:
+        kty:
+          type: string
+        kid:
+          type: string
+        use:
+          type: string
+        alg:
+          type: string
     Problem:
       type: object
       description: Error body, served as application/problem+json.

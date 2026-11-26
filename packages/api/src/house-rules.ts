@@ -12,7 +12,7 @@ export interface Contract {
 type JsonObject = Record<string, unknown>;
 
 const ALLOWED_PREFIXES = ["/api/v1/", "/api/v1/admin/", "/internal/v1/"];
-const HEALTH_PATH = "/health";
+const EXEMPT_PATHS = ["/health", "/ready"];
 const WRITE_METHODS = ["post", "put", "patch", "delete"];
 const METHODS = ["get", "head", "options", ...WRITE_METHODS, "trace"];
 const IDEMPOTENCY_REF = "#/components/parameters/IdempotencyKey";
@@ -94,10 +94,13 @@ export function checkHouseRules(contracts: readonly Contract[]): RuleViolation[]
     };
     for (const { path, method, operation, pathItem } of operationsOf(document)) {
       const label = `${method.toUpperCase()} ${path}`;
-      if (path !== HEALTH_PATH && !ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+      if (
+        !EXEMPT_PATHS.includes(path) &&
+        !ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))
+      ) {
         add(
           "path-prefix",
-          `${label}: a path must start with /api/v1/, /api/v1/admin/ or /internal/v1/ (only /health is exempt)`,
+          `${label}: a path must start with /api/v1/, /api/v1/admin/ or /internal/v1/ (only /health and /ready are exempt)`,
         );
       }
       if (WRITE_METHODS.includes(method) && !hasIdempotencyKey([pathItem, operation])) {
