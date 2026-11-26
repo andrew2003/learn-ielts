@@ -420,3 +420,18 @@ describe("slice 1 contract", () => {
     expect(typeof client.GET).toBe("function");
   });
 });
+
+describe("t1_21_create_gateway_client_accepts_fetch", () => {
+  it("uses the given fetch and still works with one argument", async () => {
+    const seen: string[] = [];
+    const fake = (input: Request): Promise<Response> => {
+      seen.push(input.url);
+      return Promise.resolve(Response.json({ ok: true }));
+    };
+    const client = createGatewayClient("http://gateway.test", { fetch: fake as typeof fetch });
+    await client.GET("/api/v1/meta");
+    expect(seen).toEqual(["http://gateway.test/api/v1/meta"]);
+
+    expect(typeof createGatewayClient("http://gateway.test").GET).toBe("function");
+  });
+});

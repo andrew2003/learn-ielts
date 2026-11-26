@@ -1,0 +1,22 @@
+{
+  "title": "Đăng nhập",
+  "emailLabel": "Email",
+  "emailHint": "Chúng tôi sẽ gửi mã 6 số qua email.",
+  "emailInvalid": "Nhập địa chỉ email dạng ten@example.com.",
+  "sendCode": "Gửi mã",
+  "sentTo": "Chúng tôi đã gửi mã đến <strong>{{email}}</strong>. Mã có hiệu lực {{minutes}} phút.",
+  "changeEmail": "Đổi email",
+  "codeLabel": "Mã 6 số",
+  "codeHint": "Gõ hoặc dán mã trong email.",
+  "codeShort": "Hãy nhập đủ 6 số.",
+  "verify": "Đăng nhập",
+  "resendIn": "Gửi lại sau {{seconds}} giây",
+  "resend": "Gửi lại",
+  "newCode": "Gửi mã mới",
+  "resendStart": "Bạn có thể xin mã mới sau {{seconds}} giây.",
+  "resendReady": "Bây giờ bạn có thể xin mã mới.",
+  "rateLimited": "Bạn xin mã quá nhiều lần. Thử lại sau {{seconds}} giây.",
+  "expired": "Mã đã hết hạn. Hãy xin mã mới để tiếp tục.",
+  "locked": "Bạn đã nhập sai quá nhiều lần. Hãy xin mã mới để tiếp tục.",
+  "signingOut": "Đang đăng xuất"
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Account",
+  "email": "Email",
+  "displayName": "Display name",
+  "roles": "Roles",
+  "timeZone": "Time zone",
+  "none": "-",
+  "role": {
+    "learner": "Learner",
+    "moderator": "Moderator",
+    "admin": "Admin"
+  },
+  "devicesLink": "Devices",
+  "signOut": "Sign out",
+  "devices": {
+    "title": "Devices",
+    "lead": "Devices that are signed in to your account.",
+    "empty": "No devices are signed in.",
+    "lastUsed": "Last used {{date}}",
+    "current": "This device",
+    "signOutThis": "Sign out this device",
+    "signOutOther": "Sign out",
+    "platform": {
+      "web": "Web",
+      "desktop": "Desktop",
+      "ios": "iOS",
+      "android": "Android",
+      "other": "Other"
+    },
+    "loadMore": "Load more",
+    "confirmTitle": "Sign out this device?",
+    "confirmOther": "{{name}} will need to sign in again. Your other devices stay signed in.",
+    "confirmCurrent": "You will be signed out here and need a new code to come back.",
+    "confirm": "Sign out",
+    "cancel": "Cancel",
+    "closeDialog": "Close",
+    "done": "{{name}} was signed out.",
+    "alreadyOut": "{{name}} was already signed out.",
+    "back": "Back to account",
+    "listLabel": "Signed-in devices"
+  }
+}

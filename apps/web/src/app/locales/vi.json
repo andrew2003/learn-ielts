@@ -1,0 +1,66 @@
+{
+  "skip": "Bỏ qua, đến nội dung chính",
+  "nav": {
+    "main": "Menu chính",
+    "bottom": "Menu nhanh"
+  },
+  "menu": {
+    "home": "Trang chủ",
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking",
+    "exam": "Thi cả đề",
+    "vocabulary": "Từ vựng",
+    "grammar": "Ngữ pháp",
+    "errorBook": "Sổ lỗi",
+    "progress": "Tiến độ",
+    "library": "Kho đề",
+    "practice": "Luyện",
+    "more": "Thêm",
+    "account": "Tài khoản",
+    "signOut": "Đăng xuất"
+  },
+  "page": {
+    "login": "Đăng nhập",
+    "devices": "Thiết bị",
+    "notFound": "Không tìm thấy trang",
+    "components": "Thành phần giao diện"
+  },
+  "soon": {
+    "badge": "Sắp có",
+    "message": "Phần này sắp ra mắt.",
+    "backHome": "Về Trang chủ"
+  },
+  "notFound": {
+    "message": "Chúng tôi không tìm thấy trang này."
+  },
+  "home": {
+    "welcome": "Chào mừng bạn quay lại, {{name}}.",
+    "welcomeAnonymous": "Chào mừng bạn quay lại.",
+    "lead": "Chọn một kỹ năng ở menu để bắt đầu luyện."
+  },
+  "practice": {
+    "lead": "Chọn phần bạn muốn luyện."
+  },
+  "more": {
+    "lead": "Các phần khác của ứng dụng."
+  },
+  "states": {
+    "loading": "Đang tải",
+    "retry": "Thử lại",
+    "systemTitle": "Xin lỗi, hệ thống đang gặp lỗi.",
+    "systemMessage": "Việc bạn làm trên máy này vẫn còn. Hãy thử lại sau ít phút.",
+    "traceId": "Mã lỗi",
+    "copy": "Sao chép",
+    "copied": "Đã chép",
+    "offline": "Mất mạng.",
+    "offlinePending": "Mất mạng. {{count}} việc chờ đồng bộ.",
+    "networkTitle": "Không có kết nối",
+    "networkMessage": "Kiểm tra mạng rồi thử lại. Những gì bạn đã gõ vẫn được giữ.",
+    "boundaryTitle": "Không hiện được trang này."
+  },
+  "toast": {
+    "close": "Đóng thông báo"
+  }
+}
