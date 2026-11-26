@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+# learn-ielts pre-push
+"""Refuse a push to main, a history rewrite, and a push that needs a fetch first."""
+
+import subprocess
+import sys
+
+ZEROS = "0" * 40
+MAIN = "refs/heads/main"
+
+
+def git_ok(*args):
+    return subprocess.run(["git", *args], capture_output=True, check=False).returncode == 0
+
+
+def refusal(line):
+    parts = line.split()
+    if len(parts) != 4:
+        return None
+    _local_ref, local_sha, remote_ref, remote_sha = parts
+    if remote_ref == MAIN:
+        return "Pushing to main is not allowed. Push a feature branch and open a pull request instead."
+    if remote_sha == ZEROS or local_sha == ZEROS:
+        return None
+    if not git_ok("cat-file", "-e", f"{remote_sha}^{{commit}}"):
+        return f"The remote has commits you do not have for {remote_ref}. Run git fetch first, never force."
+    if not git_ok("merge-base", "--is-ancestor", remote_sha, local_sha):
+        return f"This push to {remote_ref} would rewrite history. Never force: fetch, then merge or rebase and push again."
+    return None
+
+
+def main():
+    problems = [message for message in map(refusal, sys.stdin.read().splitlines()) if message]
+    for message in problems:
+        print(f"pre-push: {message}", file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -410,6 +410,17 @@ class SimpleCommandsTest(unittest.TestCase):
         self.assertRegex(out, r"identity\s+down\s+127\.0\.0\.1:8281")
         self.assertRegex(out, r"gateway\s+up\s+127\.0\.0\.1:8280")
 
+    def test_t1_07_hooks_runs_the_installer(self):
+        h = harness(self, step_codes={0: 0})
+        code, _, _ = h.run("hooks")
+        self.assertEqual(code, 0)
+        command = h.steps[0][0]
+        self.assertTrue(command[1].endswith("scripts/install_hooks.py"))
+        self.assertEqual(len(h.steps), 1)
+        h = harness(self, step_codes={0: 1})
+        self.assertEqual(h.run("hooks")[0], 1)
+        self.assertEqual(h.run("hooks", "extra")[0], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
