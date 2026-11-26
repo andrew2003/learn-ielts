@@ -1,5 +1,5 @@
 //! Helpers for tests that start a real service binary and talk to it over HTTP.
-//! Standard library only. Every wait has a timeout; nothing sleeps or polls.
+//! Standard library only (the optional `postgres` feature adds sqlx). Every wait has a timeout; nothing sleeps or polls.
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -7,6 +7,13 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
+
+pub mod env;
+#[cfg(feature = "nats")]
+pub mod nats;
+#[cfg(feature = "postgres")]
+pub mod postgres;
+pub mod temp_dir;
 
 pub const TIMEOUT: Duration = Duration::from_secs(10);
 
