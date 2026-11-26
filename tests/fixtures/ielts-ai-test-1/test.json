@@ -1,0 +1,772 @@
+{
+  "parts": [
+    {
+      "number": 1,
+      "audio_file": "t1_audio1.wav"
+    },
+    {
+      "number": 2,
+      "audio_file": "t1_audio2.wav"
+    },
+    {
+      "number": 3,
+      "audio_file": "t1_audio3.wav"
+    },
+    {
+      "number": 4,
+      "audio_file": "t1_audio4.wav"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g01",
+      "part": 1,
+      "type": "form_completion",
+      "first_question": 1,
+      "last_question": 6,
+      "instruction": "Complete the form below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+      "word_limit": {
+        "max_words": 2,
+        "allow_number": true
+      },
+      "options": null,
+      "shared_text": "HARBOUR ARTS CENTRE: COURSE ENQUIRY FORM"
+    },
+    {
+      "id": "g02",
+      "part": 1,
+      "type": "note_completion",
+      "first_question": 7,
+      "last_question": 10,
+      "instruction": "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.",
+      "word_limit": {
+        "max_words": 1,
+        "allow_number": true
+      },
+      "options": null,
+      "shared_text": "NOTES FOR NEW STUDENTS"
+    },
+    {
+      "id": "g03",
+      "part": 2,
+      "type": "multiple_choice",
+      "first_question": 11,
+      "last_question": 14,
+      "instruction": "Choose the correct letter, A, B or C.",
+      "word_limit": null,
+      "options": null
+    },
+    {
+      "id": "g04",
+      "part": 2,
+      "type": "map_labelling",
+      "first_question": 15,
+      "last_question": 18,
+      "instruction": "Label the map below. Write the correct letter, A-H, next to Questions 15 to 18.",
+      "word_limit": null,
+      "options": [
+        {
+          "letter": "A",
+          "text": "Building A"
+        },
+        {
+          "letter": "B",
+          "text": "Building B"
+        },
+        {
+          "letter": "C",
+          "text": "Building C"
+        },
+        {
+          "letter": "D",
+          "text": "Building D"
+        },
+        {
+          "letter": "E",
+          "text": "Building E"
+        },
+        {
+          "letter": "F",
+          "text": "Building F"
+        },
+        {
+          "letter": "G",
+          "text": "Building G"
+        },
+        {
+          "letter": "H",
+          "text": "Building H"
+        }
+      ],
+      "drawing": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "shape": "label",
+          "x": 50,
+          "y": 8,
+          "text": "SEA",
+          "scale": 3
+        },
+        {
+          "shape": "line",
+          "x1": 0,
+          "y1": 16,
+          "x2": 100,
+          "y2": 16,
+          "arrow": false
+        },
+        {
+          "shape": "line",
+          "x1": 0,
+          "y1": 48,
+          "x2": 100,
+          "y2": 48,
+          "arrow": false
+        },
+        {
+          "shape": "label",
+          "x": 50,
+          "y": 43,
+          "text": "MAIN PATH",
+          "scale": 2
+        },
+        {
+          "shape": "line",
+          "x1": 0,
+          "y1": 88,
+          "x2": 40,
+          "y2": 88,
+          "arrow": false
+        },
+        {
+          "shape": "line",
+          "x1": 60,
+          "y1": 88,
+          "x2": 100,
+          "y2": 88,
+          "arrow": false
+        },
+        {
+          "shape": "label",
+          "x": 50,
+          "y": 94,
+          "text": "ENTRANCE",
+          "scale": 2
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 22,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 17.0,
+          "y": 31,
+          "text": "A",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 32,
+          "y": 22,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 41.0,
+          "y": 31,
+          "text": "B",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 56,
+          "y": 22,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 65.0,
+          "y": 31,
+          "text": "C",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 80,
+          "y": 22,
+          "w": 14,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 87.0,
+          "y": 31,
+          "text": "D",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 56,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 17.0,
+          "y": 65,
+          "text": "E",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 32,
+          "y": 56,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 41.0,
+          "y": 65,
+          "text": "F",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 56,
+          "y": 56,
+          "w": 18,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 65.0,
+          "y": 65,
+          "text": "G",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 80,
+          "y": 56,
+          "w": 14,
+          "h": 18
+        },
+        {
+          "shape": "label",
+          "x": 87.0,
+          "y": 65,
+          "text": "H",
+          "scale": 3
+        }
+      ]
+    },
+    {
+      "id": "g05",
+      "part": 2,
+      "type": "multiple_choice_many",
+      "first_question": 19,
+      "last_question": 20,
+      "instruction": "Choose TWO letters, A-E. Which TWO activities can children do for free? You may answer in either order.",
+      "word_limit": null,
+      "options": [
+        {
+          "letter": "A",
+          "text": "face painting"
+        },
+        {
+          "letter": "B",
+          "text": "building model boats"
+        },
+        {
+          "letter": "C",
+          "text": "sea fishing"
+        },
+        {
+          "letter": "D",
+          "text": "making sand sculptures"
+        },
+        {
+          "letter": "E",
+          "text": "story telling"
+        }
+      ]
+    },
+    {
+      "id": "g06",
+      "part": 3,
+      "type": "short_answer",
+      "first_question": 21,
+      "last_question": 23,
+      "instruction": "Answer the questions below. Write NO MORE THAN THREE WORDS for each answer.",
+      "word_limit": {
+        "max_words": 3,
+        "allow_number": false
+      },
+      "options": null
+    },
+    {
+      "id": "g07",
+      "part": 3,
+      "type": "matching",
+      "first_question": 24,
+      "last_question": 27,
+      "instruction": "What task will each student do? Choose FOUR answers from the box and write the correct letter, A-E, next to Questions 24 to 27. Do not use any letter more than once.",
+      "word_limit": null,
+      "options": [
+        {
+          "letter": "A",
+          "text": "write the introduction"
+        },
+        {
+          "letter": "B",
+          "text": "design the poster"
+        },
+        {
+          "letter": "C",
+          "text": "contact the museum"
+        },
+        {
+          "letter": "D",
+          "text": "edit the recordings"
+        },
+        {
+          "letter": "E",
+          "text": "book the room"
+        }
+      ]
+    },
+    {
+      "id": "g08",
+      "part": 3,
+      "type": "sentence_completion",
+      "first_question": 28,
+      "last_question": 30,
+      "instruction": "Complete the sentences below. Write NO MORE THAN TWO WORDS for each answer.",
+      "word_limit": {
+        "max_words": 2,
+        "allow_number": false
+      },
+      "options": null
+    },
+    {
+      "id": "g09",
+      "part": 4,
+      "type": "table_completion",
+      "first_question": 31,
+      "last_question": 35,
+      "instruction": "Complete the table below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+      "word_limit": {
+        "max_words": 2,
+        "allow_number": true
+      },
+      "options": null,
+      "shared_text": "SEAWEED FARMING SITES\nSite | Depth | Main use | Harvest\nNorth bay | (31) ........ m | food | May\nRocky point | 12 m | (32) ........ | (33) ........\nSandy cove | 20 m | fertiliser | (34) ........\nHarbour wall | 5 m | (35) ........ | August"
+    },
+    {
+      "id": "g10",
+      "part": 4,
+      "type": "diagram_labelling",
+      "first_question": 36,
+      "last_question": 38,
+      "instruction": "Label the diagram below. Choose the correct letter, A-F, for each step.",
+      "word_limit": null,
+      "options": [
+        {
+          "letter": "A",
+          "text": "washing"
+        },
+        {
+          "letter": "B",
+          "text": "drying"
+        },
+        {
+          "letter": "C",
+          "text": "cutting"
+        },
+        {
+          "letter": "D",
+          "text": "grinding"
+        },
+        {
+          "letter": "E",
+          "text": "testing"
+        },
+        {
+          "letter": "F",
+          "text": "storing"
+        }
+      ],
+      "drawing": [
+        {
+          "shape": "rect",
+          "x": 5,
+          "y": 15,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 18,
+          "y": 27,
+          "text": "HARVEST",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 37,
+          "y": 15,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 50,
+          "y": 27,
+          "text": "36",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 69,
+          "y": 15,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 82,
+          "y": 27,
+          "text": "37",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 69,
+          "y": 58,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 82,
+          "y": 70,
+          "text": "38",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 37,
+          "y": 58,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 50,
+          "y": 70,
+          "text": "PACKING",
+          "scale": 3
+        },
+        {
+          "shape": "rect",
+          "x": 5,
+          "y": 58,
+          "w": 26,
+          "h": 24
+        },
+        {
+          "shape": "label",
+          "x": 18,
+          "y": 70,
+          "text": "DELIVERY",
+          "scale": 3
+        },
+        {
+          "shape": "line",
+          "x1": 31,
+          "y1": 27,
+          "x2": 37,
+          "y2": 27,
+          "arrow": true
+        },
+        {
+          "shape": "line",
+          "x1": 63,
+          "y1": 27,
+          "x2": 69,
+          "y2": 27,
+          "arrow": true
+        },
+        {
+          "shape": "line",
+          "x1": 82,
+          "y1": 39,
+          "x2": 82,
+          "y2": 58,
+          "arrow": true
+        },
+        {
+          "shape": "line",
+          "x1": 69,
+          "y1": 70,
+          "x2": 63,
+          "y2": 70,
+          "arrow": true
+        },
+        {
+          "shape": "line",
+          "x1": 37,
+          "y1": 70,
+          "x2": 31,
+          "y2": 70,
+          "arrow": true
+        }
+      ]
+    },
+    {
+      "id": "g11",
+      "part": 4,
+      "type": "note_completion",
+      "first_question": 39,
+      "last_question": 40,
+      "instruction": "Complete the notes below. Write ONE WORD for each answer. You may write the answers in either order.",
+      "word_limit": {
+        "max_words": 1,
+        "allow_number": false
+      },
+      "options": null,
+      "shared_text": "TWO BENEFITS OF SEAWEED FARMING"
+    }
+  ],
+  "items": [
+    {
+      "number": 1,
+      "prompt": "Surname: ........"
+    },
+    {
+      "number": 2,
+      "prompt": "Course: ........ painting"
+    },
+    {
+      "number": 3,
+      "prompt": "Day of class: ........"
+    },
+    {
+      "number": 4,
+      "prompt": "Length of course: ........ weeks"
+    },
+    {
+      "number": 5,
+      "prompt": "Fee: ........ pounds"
+    },
+    {
+      "number": 6,
+      "prompt": "Postcode: ........"
+    },
+    {
+      "number": 7,
+      "prompt": "Bring your own ........ for painting."
+    },
+    {
+      "number": 8,
+      "prompt": "Parking is free after ........ pm."
+    },
+    {
+      "number": 9,
+      "prompt": "Collect a student ........ on the first night."
+    },
+    {
+      "number": 10,
+      "prompt": "The course starts on ........ October."
+    },
+    {
+      "number": 11,
+      "prompt": "Why was the Harbour Festival started?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "to raise money for a new lifeboat"
+        },
+        {
+          "letter": "B",
+          "text": "to celebrate the old fish market"
+        },
+        {
+          "letter": "C",
+          "text": "to attract more visitors in winter"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "prompt": "How many stages are there this year?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "two"
+        },
+        {
+          "letter": "B",
+          "text": "three"
+        },
+        {
+          "letter": "C",
+          "text": "four"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "prompt": "What should visitors do about parking?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "use the shuttle bus from the school"
+        },
+        {
+          "letter": "B",
+          "text": "park at the old fish market"
+        },
+        {
+          "letter": "C",
+          "text": "pay at the machines"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "prompt": "What is new in the food area this year?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "cooking lessons"
+        },
+        {
+          "letter": "B",
+          "text": "a market for local fish"
+        },
+        {
+          "letter": "C",
+          "text": "a tent for children"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "prompt": "Information tent ........"
+    },
+    {
+      "number": 16,
+      "prompt": "First aid post ........"
+    },
+    {
+      "number": 17,
+      "prompt": "Ticket office for boat trips ........"
+    },
+    {
+      "number": 18,
+      "prompt": "Craft stalls ........"
+    },
+    {
+      "number": 19,
+      "prompt": "First free activity for children ........"
+    },
+    {
+      "number": 20,
+      "prompt": "Second free activity for children ........"
+    },
+    {
+      "number": 21,
+      "prompt": "What job does Lena do at weekends? ........"
+    },
+    {
+      "number": 22,
+      "prompt": "What will the group use to collect the stories? ........"
+    },
+    {
+      "number": 23,
+      "prompt": "Where will the final display be? ........"
+    },
+    {
+      "number": 24,
+      "prompt": "Sam ........"
+    },
+    {
+      "number": 25,
+      "prompt": "Priya ........"
+    },
+    {
+      "number": 26,
+      "prompt": "Tom ........"
+    },
+    {
+      "number": 27,
+      "prompt": "Anna ........"
+    },
+    {
+      "number": 28,
+      "prompt": "The group will start by interviewing travellers at the ........"
+    },
+    {
+      "number": 29,
+      "prompt": "All the recordings will be saved on a ........"
+    },
+    {
+      "number": 30,
+      "prompt": "The student's biggest worry is a lack of ........"
+    },
+    {
+      "number": 31,
+      "prompt": "Depth of the north bay in metres: ........"
+    },
+    {
+      "number": 32,
+      "prompt": "Main use of seaweed at Rocky point: ........"
+    },
+    {
+      "number": 33,
+      "prompt": "Harvest month at Rocky point: ........"
+    },
+    {
+      "number": 34,
+      "prompt": "Harvest month at Sandy cove: ........"
+    },
+    {
+      "number": 35,
+      "prompt": "Main use of seaweed at the harbour wall: ........"
+    },
+    {
+      "number": 36,
+      "prompt": "Box 36 ........"
+    },
+    {
+      "number": 37,
+      "prompt": "Box 37 ........"
+    },
+    {
+      "number": 38,
+      "prompt": "Box 38 ........"
+    },
+    {
+      "number": 39,
+      "prompt": "Benefit 1: ........"
+    },
+    {
+      "number": 40,
+      "prompt": "Benefit 2: ........"
+    }
+  ]
+}
