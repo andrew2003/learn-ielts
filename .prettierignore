@@ -8,6 +8,11 @@
 !/apps/**
 !/packages/
 !/packages/**
+!/tests/
+!/tests/e2e/
+!/tests/e2e/**
 node_modules
 dist
 packages/api/src/generated
+tests/e2e/test-results
+tests/e2e/playwright-report

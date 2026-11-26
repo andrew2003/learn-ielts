@@ -457,5 +457,144 @@ class SimpleCommandsTest(unittest.TestCase):
         self.assertEqual(h.run("hooks", "extra")[0], 2)
 
 
+class E2eTest(unittest.TestCase):
+    READY = "Logs: /tmp/x\nready (press Ctrl+C to stop)\n"
+
+    def prepare(self, ready_after_sleeps=1, log_text=None, dies_on_poll=None, **kwargs):
+        h = harness(self, **kwargs)
+        sleeps_seen = []
+
+        def spawn(cmd, env, cwd, log_path):
+            child = FakeChild(cmd, env, log_path, dies_on_poll=dies_on_poll)
+            h.children.append(child)
+            if log_text is not None:
+                Path(log_path).write_text(log_text)
+            child.write_ready = lambda: Path(log_path).write_text(self.READY)
+            return child
+
+        original_sleep = h.sleep
+
+        def sleep(seconds):
+            sleeps_seen.append(seconds)
+            if ready_after_sleeps is not None and len(sleeps_seen) == ready_after_sleeps:
+                h.children[0].write_ready()
+            original_sleep(seconds)
+
+        h.spawn = spawn
+        h.sleep = sleep
+        return h
+
+    def test_e2e_starts_dev_waits_for_the_ready_line_runs_tests_with_the_three_urls_and_stops_dev(self):
+        h = self.prepare(ready_after_sleeps=2)
+        steps_when_ready = []
+        run_step = h.run_step
+
+        def step(cmd, timeout, env):
+            steps_when_ready.append(h.sleeps)
+            return run_step(cmd, timeout, env)
+
+        h.run_step = step
+        code, _, _ = h.run("e2e", "--grep", "wrong")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(h.children), 1)
+        child = h.children[0]
+        self.assertEqual(child.cmd[-2:], [str(ROOT / "scripts" / "learn.py"), "dev"])
+        self.assertEqual(child.env["LEARN_IELTS_SLOT"], "2")
+        self.assertEqual(len(h.steps), 1)
+        command, env = h.steps[0]
+        self.assertEqual(command, ["pnpm", "--filter", "@learn-ielts/e2e", "e2e", "--grep", "wrong"])
+        self.assertEqual(env["GATEWAY_URL"], "http://127.0.0.1:8280")
+        self.assertEqual(env["WEB_URL"], "http://127.0.0.1:5373")
+        self.assertEqual(env["MAILPIT_URL"], learn.slot.service_env(2)["MAILPIT_URL"])
+        self.assertNotIn("LEARN_IELTS_AUTO", env)
+        self.assertGreaterEqual(steps_when_ready[0], 2)
+        self.assertIn("terminate", child.events)
+        self.assertIsNotNone(child.state)
+
+    def test_e2e_stops_dev_when_the_tests_fail(self):
+        h = self.prepare(step_codes={0: 1})
+        code, _, _ = h.run("e2e")
+        self.assertEqual(code, 1)
+        self.assertIn("terminate", h.children[0].events)
+
+    def test_e2e_returns_the_exit_code_of_the_tests(self):
+        h = self.prepare(step_codes={0: 7})
+        self.assertEqual(h.run("e2e")[0], 7)
+
+    def test_e2e_stops_dev_on_interrupt(self):
+        h = self.prepare()
+
+        def interrupted(cmd, timeout, env):
+            raise KeyboardInterrupt
+
+        h.run_step = interrupted
+        code, _, _ = h.run("e2e")
+        self.assertEqual(code, 130)
+        self.assertIn("terminate", h.children[0].events)
+
+    def test_e2e_stops_dev_when_the_tests_time_out(self):
+        h = self.prepare()
+
+        def slow(cmd, timeout, env):
+            raise subprocess.TimeoutExpired(cmd, timeout)
+
+        h.run_step = slow
+        code, _, err = h.run("e2e")
+        self.assertEqual(code, 124)
+        self.assertIn("1200", err)
+        self.assertIn("terminate", h.children[0].events)
+
+    def test_e2e_kills_a_dev_that_ignores_terminate(self):
+        h = self.prepare()
+        original = h.spawn
+
+        def spawn(cmd, env, cwd, log_path):
+            child = original(cmd, env, cwd, log_path)
+            child.terminate = lambda: child.events.append("terminate")
+            return child
+
+        h.spawn = spawn
+        h.run("e2e")
+        self.assertIn("kill", h.children[0].events)
+
+    def test_e2e_fails_with_the_log_tail_when_dev_exits_before_ready(self):
+        h = self.prepare(
+            ready_after_sleeps=None, log_text="Port 8280 (gateway) is already in use\n", dies_on_poll=2
+        )
+        code, _, err = h.run("e2e")
+        self.assertEqual(code, 1)
+        self.assertIn("Port 8280 (gateway) is already in use", err)
+        self.assertEqual(h.steps, [])
+
+    def test_e2e_gives_up_after_the_start_deadline(self):
+        h = self.prepare(ready_after_sleeps=None, log_text="Building the services...\n")
+        code, _, err = h.run("e2e")
+        self.assertEqual(code, 1)
+        self.assertIn("did not become ready", err)
+        self.assertIn("Building the services", err)
+        self.assertGreaterEqual(h.now, learn.E2E_START_SECONDS)
+        self.assertLess(h.now, learn.E2E_START_SECONDS + 5)
+        self.assertEqual(h.steps, [])
+        self.assertIn("terminate", h.children[0].events)
+
+    def test_e2e_rejects_slot_8_and_9(self):
+        for bad in ("8", "9", "x"):
+            with self.subTest(slot=bad):
+                h = self.prepare(environ={"LEARN_IELTS_SLOT": bad})
+                code, _, err = h.run("e2e")
+                self.assertEqual(code, 2)
+                self.assertIn("0 to 7", err)
+                self.assertEqual(h.children, [])
+                self.assertEqual(h.steps, [])
+
+    def test_usage_lists_e2e(self):
+        h = harness(self)
+        _, _, err = h.run()
+        self.assertRegex(err, r"(?m)^  e2e\b")
+
+    def test_e2e_is_not_a_part_of_check(self):
+        self.assertNotIn("e2e", learn.CHECK_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -60,6 +60,13 @@ READY_DEADLINE_SECONDS = 60
 POLL_INTERVAL_SECONDS = 0.5
 MONITOR_INTERVAL_SECONDS = 1.0
 STOP_GRACE_SECONDS = 10
+E2E_START_SECONDS = BUILD_TIMEOUT_SECONDS + READY_DEADLINE_SECONDS
+E2E_TIMEOUT_SECONDS = 1200
+# `dev` needs up to STOP_GRACE_SECONDS to stop its own children, so it gets twice that before a kill.
+E2E_STOP_GRACE_SECONDS = 2 * STOP_GRACE_SECONDS
+READY_LINE = "ready (press Ctrl+C to stop)"
+INTERRUPTED_EXIT = 130
+TIMED_OUT_EXIT = 124
 STEP_TIMEOUT_SECONDS = {"rust": 3600, "web": 900, "scripts": 900, "infra": 1800}
 
 CHECK_STEPS: dict[str, list[list[str]]] = {
@@ -104,6 +111,7 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   env                     print the variables and URLs of your slot
   check [rust|web|scripts|infra]   run the checks (all of them when no part is given)
   seed                    check the test accounts (storing them comes with the identity service)
+  e2e [playwright args]   start the stack, run the end-to-end tests (API and Chrome), stop the stack
   hooks                   install the pre-push hook (no push to main, no forced push)
   backup                  [--slot N] [--dest DIR] [--key-file FILE] [--allow-same-drive]
   backup verify ARCHIVE   [--slot N] [--key-file FILE]
@@ -279,11 +287,11 @@ def web_command(port: int) -> list[str]:
     ]  # fmt: skip
 
 
-def stop_children(children: list[tuple[str, object]], deps: Deps) -> None:
+def stop_children(children: list[tuple[str, object]], deps: Deps, grace: float = STOP_GRACE_SECONDS) -> None:
     for _, child in children:
         if child.poll() is None:
             child.terminate()
-    deadline = deps.clock() + STOP_GRACE_SECONDS
+    deadline = deps.clock() + grace
     for _, child in children:
         if child.poll() is None:
             child.wait(max(deadline - deps.clock(), 0.1))
@@ -292,11 +300,15 @@ def stop_children(children: list[tuple[str, object]], deps: Deps) -> None:
             child.wait(STOP_GRACE_SECONDS)
 
 
-def log_tail(path: Path, lines: int = 15) -> str:
+def log_text(path: Path) -> str:
     try:
-        return "\n".join(path.read_text(errors="replace").splitlines()[-lines:])
+        return path.read_text(errors="replace")
     except OSError:
         return ""
+
+
+def log_tail(path: Path, lines: int = 15) -> str:
+    return "\n".join(log_text(path).splitlines()[-lines:])
 
 
 def wait_for_apps(targets: dict[str, str], children: list, logs: dict[str, Path], deps: Deps) -> None:
@@ -382,6 +394,47 @@ def cmd_dev(deps: Deps) -> int:
         return 0
     finally:
         stop_children(children, deps)
+
+
+def wait_for_ready_line(child: object, log_path: Path, deps: Deps) -> None:
+    deadline = deps.clock() + E2E_START_SECONDS
+    while True:
+        if READY_LINE in log_text(log_path):
+            return
+        if child.poll() is not None:
+            raise Failure(f"The stack stopped while starting. Its log:\n{log_tail(log_path)}")
+        if deps.clock() >= deadline:
+            raise Failure(
+                f"The stack did not become ready within {E2E_START_SECONDS} s. Its log:\n{log_tail(log_path)}"
+            )
+        deps.sleep(POLL_INTERVAL_SECONDS)
+
+
+def cmd_e2e(arguments: list[str], deps: Deps) -> int:
+    number = slot_from_environment(deps, DEV_SLOTS)
+    log_dir = deps.log_dir or Path(tempfile.mkdtemp(prefix=f"learn-ielts-e2e-s{number}-"))
+    log_path = log_dir / "e2e-dev.log"
+    dev_env = {**deps.environ, "LEARN_IELTS_SLOT": str(number)}
+    print(f"Starting the stack of slot {number} for the end-to-end tests...", file=deps.out)
+    child = deps.spawn([sys.executable, str(deps.root / "scripts" / "learn.py"), "dev"], dev_env, deps.root, log_path)
+    try:
+        wait_for_ready_line(child, log_path, deps)
+        command = ["pnpm", "--filter", "@learn-ielts/e2e", "e2e", *arguments]
+        print(f"Running: {' '.join(command)}", file=deps.out)
+        try:
+            return deps.run_step(command, E2E_TIMEOUT_SECONDS, service_environment(number, deps.environ))
+        except subprocess.TimeoutExpired:
+            print(f"The end-to-end tests ran longer than {E2E_TIMEOUT_SECONDS} s and were stopped.", file=deps.err)
+            return TIMED_OUT_EXIT
+        except FileNotFoundError as problem:
+            print(f"program not found: {problem.filename}", file=deps.err)
+            return 127
+    except KeyboardInterrupt:
+        print("Interrupted. Stopping the stack...", file=deps.err)
+        return INTERRUPTED_EXIT
+    finally:
+        stop_children([("dev", child)], deps, E2E_STOP_GRACE_SECONDS)
+        print(f"Stack stopped. Logs: {log_dir}", file=deps.out)
 
 
 def check_parts(arguments: list[str]) -> list[str]:
@@ -497,6 +550,8 @@ def dispatch(argv: list[str], deps: Deps) -> int:
         return simple[command](deps)
     if command == "check":
         return cmd_check(rest, deps)
+    if command == "e2e":
+        return cmd_e2e(rest, deps)
     if command in learn_backup.COMMANDS:
         return learn_backup.main(argv, deps.backup_deps())
     raise Usage(f"Unknown command {command!r}.\n{USAGE}")
