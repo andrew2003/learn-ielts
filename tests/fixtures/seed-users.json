@@ -1,0 +1,27 @@
+{
+  "label": "AI composed",
+  "note": "Fictional test accounts for local development. The .test domain never receives mail.",
+  "accounts": [
+    {
+      "key": "learner_a",
+      "email": "learner-a@example.test",
+      "display_name": "Learner A",
+      "role": "learner",
+      "locale": "vi"
+    },
+    {
+      "key": "learner_b",
+      "email": "learner-b@example.test",
+      "display_name": "Learner B",
+      "role": "learner",
+      "locale": "vi"
+    },
+    {
+      "key": "admin_main",
+      "email": "admin@example.test",
+      "display_name": "Admin Main",
+      "role": "admin",
+      "locale": "vi"
+    }
+  ]
+}

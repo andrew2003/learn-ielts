@@ -10,6 +10,16 @@ tokio.workspace = true
 serde.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+sqlx.workspace = true
+async-nats.workspace = true
+uuid.workspace = true
+time.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+futures-util.workspace = true
+
+[dev-dependencies]
+test-support = { workspace = true, features = ["postgres", "nats"] }
 
 [lints]
 workspace = true

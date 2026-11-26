@@ -3,9 +3,11 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import unittest
 from collections import namedtuple
 from pathlib import Path
+from unittest import mock
 
 LOCAL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LOCAL))
@@ -299,6 +301,45 @@ class ComposeFileTest(unittest.TestCase):
         for limit in ("512m", "128m", "64m"):
             self.assertIn(limit, self.text)
         self.assertNotRegex(self.text, r"(?i)api_key|anthropic")
+
+
+class OddHttpAnswerTest(unittest.TestCase):
+    def test_t1_06_slot_status_odd_http_answer(self):
+        server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        server.bind(("127.0.0.1", 0))
+        server.listen(5)
+        server.settimeout(5)
+        port = server.getsockname()[1]
+        stop = threading.Event()
+
+        def answer_garbage():
+            while not stop.is_set():
+                try:
+                    conn, _ = server.accept()
+                except OSError:
+                    return
+                with conn:
+                    conn.settimeout(2)
+                    try:
+                        conn.recv(1024)
+                        conn.sendall(b"this is not http\r\n\r\n")
+                    except OSError:
+                        pass
+
+        thread = threading.Thread(target=answer_garbage, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(server.close)
+        self.addCleanup(stop.set)
+        url = f"http://127.0.0.1:{port}/"
+        self.assertFalse(slot.probe_http(url))
+        down = subprocess.CompletedProcess([], 1, "", "")
+        deps, out, err = make_deps(FakeRunner({"pg_isready": down}), probe=slot.probe_http)
+        with mock.patch.object(slot, "health_urls", return_value={"nats": url, "s3": url, "mailpit": url}):
+            code = slot.main(["status", "2"], deps)
+        self.assertEqual(code, 1)
+        self.assertIn("down", out.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
 
 
 if __name__ == "__main__":
