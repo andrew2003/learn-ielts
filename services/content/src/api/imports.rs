@@ -1,0 +1,466 @@
+//! Imports: start one, read its state, choose tests, confirm the audio map, run a step again.
+
+use std::sync::Arc;
+
+use axum::body::Body;
+use axum::extract::{Path, State};
+use axum::http::{HeaderMap, StatusCode, Uri, header};
+use axum::response::Response;
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use common::problem::{FieldError, Problem};
+use serde_json::{Value, json};
+use sqlx::PgConnection;
+use time::OffsetDateTime;
+use uuid::Uuid;
+
+use super::body::{FieldReader, parse_id, parse_object, query_pairs, read_body};
+use super::caller::UserCaller;
+use super::error::{ApiError, ApiResult};
+use super::idempotent::{Call, Reply, require_key, run};
+use super::views::rfc3339;
+use crate::app::AppState;
+use crate::domain::flow::ImportKind;
+use crate::store::Ctx;
+use crate::store::imports::{self, ImportEnv, ImportError, ImportView, MapEntry, NewImport};
+
+const DEFAULT_LIMIT: i64 = 20;
+const MAX_LIMIT: i64 = 100;
+
+impl From<ImportError> for ApiError {
+    fn from(error: ImportError) -> Self {
+        match error {
+            ImportError::NotFound => Self::not_found(),
+            ImportError::NoUsableFile => Self::new(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "NO_USABLE_FILE",
+                "None of the files can be used.",
+            ),
+            ImportError::Duplicate { existing } => Self::new(
+                StatusCode::CONFLICT,
+                "DUPLICATE_IMPORT",
+                "These files were imported before.",
+            )
+            .with_member("existing_import_id", json!(existing)),
+            ImportError::NotAvailable => Self::with_errors(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "NOT_AVAILABLE",
+                "This kind is not available yet.",
+                vec![FieldError::new("kind", "NOT_AVAILABLE")],
+            ),
+            ImportError::Validation(errors) => Self::from(Problem::validation(errors)),
+            ImportError::PartDuplicated(errors) => Self::with_errors(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "PART_DUPLICATED",
+                "A part is given twice.",
+                errors,
+            ),
+            ImportError::NotReady => Self::new(
+                StatusCode::CONFLICT,
+                "NOT_READY",
+                "The step has not finished yet.",
+            ),
+            ImportError::StepNotFailed => Self::new(
+                StatusCode::CONFLICT,
+                "STEP_NOT_FAILED",
+                "This step did not fail.",
+            ),
+            ImportError::Database(error) => Self::from(error),
+            ImportError::Event(error) => Self::from(error),
+        }
+    }
+}
+
+fn env(state: &AppState) -> ImportEnv<'_> {
+    ImportEnv {
+        ctx: Ctx {
+            now: state.clock.now(),
+            ids: state.ids.as_ref(),
+        },
+        outbox: &state.outbox,
+    }
+}
+
+fn state_json(view: &ImportView) -> Value {
+    let steps: Vec<Value> = view
+        .steps
+        .iter()
+        .map(|step| {
+            let mut item = json!({"name": step.step.as_str(), "status": step.status.as_str()});
+            if let Value::Object(map) = &mut item {
+                if step.warnings > 0 {
+                    map.insert("warnings".to_owned(), json!(step.warnings));
+                }
+                if let Some(code) = &step.code {
+                    map.insert("code".to_owned(), json!(code));
+                }
+                if let Some(retryable) = step.retryable {
+                    map.insert("retryable".to_owned(), json!(retryable));
+                }
+            }
+            item
+        })
+        .collect();
+    let sections = match view.listening {
+        Some((questions, needs_check)) => {
+            json!({"listening": {"questions": questions, "needs_check": needs_check}})
+        }
+        None => json!({}),
+    };
+    json!({
+        "id": view.id,
+        "kind": view.kind.as_str(),
+        "state": view.state,
+        "selected_tests": view.selected_tests,
+        "steps": steps,
+        "sections": sections,
+    })
+}
+
+fn etag(view: &ImportView) -> String {
+    format!("W/\"{}\"", view.revision)
+}
+
+fn parse_create(bytes: &[u8]) -> ApiResult<NewImport> {
+    let map = parse_object(bytes, &["kind", "file_ids", "youtube_url"])?;
+    let mut reader = FieldReader::new();
+    let kind = reader.string(&map, "kind");
+    let list = reader.array(&map, "file_ids");
+    let mut file_ids = Vec::new();
+    for (index, item) in list.into_iter().flatten().enumerate() {
+        match item.as_str().and_then(|text| Uuid::parse_str(text).ok()) {
+            Some(id) => file_ids.push(id),
+            None => reader.invalid(&format!("file_ids[{index}]")),
+        }
+    }
+    if list.is_some_and(|items| items.is_empty() || items.len() > 50) {
+        reader.invalid("file_ids");
+    }
+    let youtube_url = match map.get("youtube_url") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(text)) => Some(text.clone()),
+        Some(_) => {
+            reader.invalid("youtube_url");
+            None
+        }
+    };
+    let kind = kind.and_then(ImportKind::parse);
+    if kind.is_none() && map.get("kind").is_some_and(Value::is_string) {
+        reader.invalid("kind");
+    }
+    reader.finish()?;
+    kind.map(|kind| NewImport {
+        kind,
+        file_ids,
+        youtube_url,
+    })
+    .ok_or_else(|| ApiError::from(Problem::bad_request("The body is not valid.")))
+}
+
+/// The `202` answer, read inside the write's transaction so a stored replay never depends on a
+/// read after the commit.
+async fn accepted(conn: &mut PgConnection, owner: Uuid, id: Uuid) -> ApiResult<Reply> {
+    let view = imports::get_import(conn, owner, id).await?;
+    Ok(Reply::json(StatusCode::ACCEPTED, state_json(&view)))
+}
+
+pub async fn create_import(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    let bytes = read_body(body).await?;
+    let owner = caller.user_id;
+    let call = Call {
+        scope: owner,
+        method: "POST",
+        path: uri.path(),
+        headers: &headers,
+        body: &bytes,
+    };
+    run(&state, call, || async {
+        let new = parse_create(&bytes)?;
+        let mut tx = state.pool.begin().await?;
+        let id = imports::create_import(&mut tx, env(&state), owner, &new).await?;
+        let reply = accepted(&mut tx, owner, id).await?;
+        tx.commit().await?;
+        Ok(reply)
+    })
+    .await
+}
+
+pub async fn get_import(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let mut conn = state.pool.acquire().await?;
+    let view = imports::get_import(&mut conn, caller.user_id, id).await?;
+    Ok(Reply::json(StatusCode::OK, state_json(&view))
+        .with_header(header::ETAG, &etag(&view))
+        .into_response())
+}
+
+/// `deleteImport`: the draft goes to the trash.
+pub async fn trash_import(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+    headers: HeaderMap,
+) -> ApiResult<Response> {
+    require_key(&headers)?;
+    let id = parse_id(&import_id)?;
+    imports::delete_import(&state.pool, caller.user_id, id, state.clock.now()).await?;
+    Ok(Reply::empty(StatusCode::NO_CONTENT).into_response())
+}
+
+pub async fn list_detected_tests(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let tests = imports::detected_tests(&state.pool, caller.user_id, id).await?;
+    let items: Vec<Value> = tests
+        .iter()
+        .map(|test| {
+            json!({
+                "n": test.n,
+                "printed_page": test.printed_page,
+                "skills": test.skills,
+                "audio_matched": test.audio_matched,
+            })
+        })
+        .collect();
+    Ok(Reply::json(StatusCode::OK, json!({"items": items})).into_response())
+}
+
+fn parse_tests(bytes: &[u8]) -> ApiResult<Vec<i32>> {
+    let map = parse_object(bytes, &["tests"])?;
+    let mut reader = FieldReader::new();
+    let list = reader.array(&map, "tests");
+    let mut tests = Vec::new();
+    for (index, item) in list.into_iter().flatten().enumerate() {
+        match item
+            .as_i64()
+            .and_then(|n| i32::try_from(n).ok())
+            .filter(|n| *n >= 1)
+        {
+            Some(n) => tests.push(n),
+            None => reader.invalid(&format!("tests[{index}]")),
+        }
+    }
+    if list.is_some_and(|items| items.is_empty() || items.len() > 4) {
+        reader.invalid("tests");
+    }
+    reader.finish()?;
+    Ok(tests)
+}
+
+pub async fn select_tests(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let bytes = read_body(body).await?;
+    let owner = caller.user_id;
+    let call = Call {
+        scope: owner,
+        method: "POST",
+        path: uri.path(),
+        headers: &headers,
+        body: &bytes,
+    };
+    run(&state, call, || async {
+        let tests = parse_tests(&bytes)?;
+        let mut tx = state.pool.begin().await?;
+        imports::select_tests(&mut tx, env(&state), owner, id, &tests).await?;
+        let reply = accepted(&mut tx, owner, id).await?;
+        tx.commit().await?;
+        Ok(reply)
+    })
+    .await
+}
+
+fn parse_map(bytes: &[u8]) -> ApiResult<Vec<MapEntry>> {
+    let map = parse_object(bytes, &["items"])?;
+    let mut reader = FieldReader::new();
+    let list = reader.array(&map, "items");
+    let mut items = Vec::new();
+    for (index, item) in list.into_iter().flatten().enumerate() {
+        let file_id = item
+            .get("file_id")
+            .and_then(Value::as_str)
+            .and_then(|text| Uuid::parse_str(text).ok());
+        let test = item
+            .get("test")
+            .and_then(Value::as_i64)
+            .and_then(|n| i32::try_from(n).ok())
+            .filter(|n| *n >= 1);
+        let part = item
+            .get("part")
+            .and_then(Value::as_i64)
+            .and_then(|n| i32::try_from(n).ok())
+            .filter(|n| (1..=4).contains(n));
+        match (file_id, test, part) {
+            (Some(file_id), Some(test), Some(part)) => items.push(MapEntry {
+                file_id,
+                test,
+                part,
+            }),
+            _ => reader.invalid(&format!("items[{index}]")),
+        }
+    }
+    if list.is_some_and(|items| items.len() > 50) {
+        reader.invalid("items");
+    }
+    reader.finish()?;
+    Ok(items)
+}
+
+pub async fn set_audio_map(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    require_key(&headers)?;
+    let id = parse_id(&import_id)?;
+    let bytes = read_body(body).await?;
+    let items = parse_map(&bytes)?;
+    let mut tx = state.pool.begin().await?;
+    let saved = imports::set_audio_map(&mut tx, env(&state), caller.user_id, id, &items).await?;
+    tx.commit().await?;
+    let confirmed: Vec<Value> = saved
+        .iter()
+        .map(|item| json!({"file_id": item.file_id, "test": item.test, "part": item.part}))
+        .collect();
+    Ok(Reply::json(StatusCode::OK, json!({"items": confirmed})).into_response())
+}
+
+fn parse_retry(bytes: &[u8]) -> ApiResult<(String, Option<String>)> {
+    let map = parse_object(bytes, &["step", "skill"])?;
+    let mut reader = FieldReader::new();
+    let step = reader.string(&map, "step").map(str::to_owned);
+    let skill = match map.get("skill") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(text))
+            if matches!(
+                text.as_str(),
+                "listening" | "reading" | "writing" | "speaking"
+            ) =>
+        {
+            Some(text.clone())
+        }
+        Some(_) => {
+            reader.invalid("skill");
+            None
+        }
+    };
+    reader.finish()?;
+    step.map(|step| (step, skill))
+        .ok_or_else(|| ApiError::from(Problem::bad_request("The body is not valid.")))
+}
+
+pub async fn retry_import(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let bytes = read_body(body).await?;
+    let owner = caller.user_id;
+    let call = Call {
+        scope: owner,
+        method: "POST",
+        path: uri.path(),
+        headers: &headers,
+        body: &bytes,
+    };
+    run(&state, call, || async {
+        let (step, skill) = parse_retry(&bytes)?;
+        let mut tx = state.pool.begin().await?;
+        imports::retry(&mut tx, env(&state), owner, id, &step, skill.as_deref()).await?;
+        let reply = accepted(&mut tx, owner, id).await?;
+        tx.commit().await?;
+        Ok(reply)
+    })
+    .await
+}
+
+fn encode_cursor(at: OffsetDateTime, id: Uuid) -> String {
+    let micros = at.unix_timestamp_nanos() / 1_000;
+    URL_SAFE_NO_PAD.encode(format!("{micros}.{id}"))
+}
+
+fn decode_cursor(cursor: &str) -> Option<(OffsetDateTime, Uuid)> {
+    let bytes = URL_SAFE_NO_PAD.decode(cursor).ok()?;
+    let text = String::from_utf8(bytes).ok()?;
+    let (micros, id) = text.split_once('.')?;
+    let micros: i128 = micros.parse().ok()?;
+    let at = OffsetDateTime::from_unix_timestamp_nanos(micros.checked_mul(1_000)?).ok()?;
+    Some((at, Uuid::parse_str(id).ok()?))
+}
+
+fn bad_query() -> ApiError {
+    ApiError::from(Problem::bad_request("The query is not valid."))
+}
+
+pub async fn list_imports(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    uri: Uri,
+) -> ApiResult<Response> {
+    let mut limit = DEFAULT_LIMIT;
+    let mut after = None;
+    for (name, value) in query_pairs(&uri) {
+        match name.as_str() {
+            "limit" => {
+                limit = value
+                    .parse::<i64>()
+                    .ok()
+                    .filter(|n| (1..=MAX_LIMIT).contains(n))
+                    .ok_or_else(bad_query)?;
+            }
+            "cursor" => after = Some(decode_cursor(&value).ok_or_else(bad_query)?),
+            _ => {}
+        }
+    }
+    let mut rows = imports::list_imports(&state.pool, caller.user_id, limit, after).await?;
+    let wanted = usize::try_from(limit).unwrap_or(usize::MAX);
+    let has_more = rows.len() > wanted;
+    rows.truncate(wanted);
+    let next_cursor = if has_more {
+        rows.last().map(|row| encode_cursor(row.created_at, row.id))
+    } else {
+        None
+    };
+    let items: Vec<Value> = rows
+        .iter()
+        .map(|row| {
+            json!({
+                "id": row.id,
+                "kind": row.kind,
+                "state": row.state,
+                "created_at": rfc3339(row.created_at),
+                "updated_at": rfc3339(row.updated_at),
+            })
+        })
+        .collect();
+    Ok(Reply::json(
+        StatusCode::OK,
+        json!({"items": items, "next_cursor": next_cursor, "has_more": has_more}),
+    )
+    .into_response())
+}

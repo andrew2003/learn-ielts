@@ -39,6 +39,7 @@ lettre = { version = "=0.11.24", default-features = false, features = ["smtp-tra
 tower = { version = "=0.5.3", features = ["util"] }
 hyper-util = { version = "=0.1.21", default-features = false, features = ["client-legacy", "http1", "tokio"] }
 http-body-util = "=0.1.5"
+aws-sdk-s3 = { version = "=1.162.0", default-features = false, features = ["rt-tokio", "default-https-client", "http-1x", "behavior-version-latest"] }
 common = { path = "crates/common" }
 test-support = { path = "crates/test-support" }
 
