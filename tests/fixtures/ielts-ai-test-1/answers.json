@@ -1,0 +1,1042 @@
+{
+  "answers": [
+    {
+      "number": 1,
+      "kind": "text",
+      "raw": "Fennimore",
+      "variants": [
+        "Fennimore"
+      ],
+      "evidence_sentence_ids": [
+        "p1s05"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  FENNIMORE ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "Fenimore",
+          "reason": "misspelling"
+        },
+        {
+          "given": "Fennimore Smith Jones Brown",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "kind": "text",
+      "raw": "watercolour/watercolor",
+      "variants": [
+        "watercolour",
+        "watercolor"
+      ],
+      "evidence_sentence_ids": [
+        "p1s07"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  WATERCOLOUR ",
+          "reason": "case_and_spaces"
+        },
+        {
+          "given": "watercolor",
+          "reason": "variant"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "watercolur",
+          "reason": "misspelling"
+        },
+        {
+          "given": "oil painting",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "kind": "text",
+      "raw": "Thursday",
+      "variants": [
+        "Thursday"
+      ],
+      "evidence_sentence_ids": [
+        "p1s08"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  THURSDAY ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "Thurday",
+          "reason": "misspelling"
+        },
+        {
+          "given": "Friday",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "kind": "number",
+      "raw": "twelve/12",
+      "variants": [
+        "twelve",
+        "12"
+      ],
+      "evidence_sentence_ids": [
+        "p1s10"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  TWELVE ",
+          "reason": "case_and_spaces"
+        },
+        {
+          "given": "12",
+          "reason": "variant"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "13",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "kind": "number",
+      "raw": "85",
+      "variants": [
+        "85"
+      ],
+      "evidence_sentence_ids": [
+        "p1s12"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  85 ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "58",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "kind": "text",
+      "raw": "HB4 7QL",
+      "variants": [
+        "HB4 7QL"
+      ],
+      "evidence_sentence_ids": [
+        "p1s15"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  HB4  7QL ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "HB4 7QI",
+          "reason": "wrong_answer"
+        },
+        {
+          "given": "HB4 7QL Harbour Road Dover",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "kind": "text",
+      "raw": "brushes",
+      "variants": [
+        "brushes"
+      ],
+      "evidence_sentence_ids": [
+        "p1s16"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  BRUSHES ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "brushs",
+          "reason": "misspelling"
+        },
+        {
+          "given": "your own brushes and paints",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "kind": "number",
+      "raw": "6",
+      "variants": [
+        "6"
+      ],
+      "evidence_sentence_ids": [
+        "p1s17"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  6 ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "7",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "kind": "text",
+      "raw": "card",
+      "variants": [
+        "card"
+      ],
+      "evidence_sentence_ids": [
+        "p1s18"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  CARD ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "cart",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "kind": "number",
+      "raw": "25(th)",
+      "variants": [
+        "25th",
+        "25"
+      ],
+      "evidence_sentence_ids": [
+        "p1s20"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  25TH ",
+          "reason": "case_and_spaces"
+        },
+        {
+          "given": "25",
+          "reason": "variant"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "26th",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p2s03"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "A",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "kind": "letter",
+      "raw": "C",
+      "variants": [
+        "C"
+      ],
+      "evidence_sentence_ids": [
+        "p2s05"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  C ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "B",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "kind": "letter",
+      "raw": "A",
+      "variants": [
+        "A"
+      ],
+      "evidence_sentence_ids": [
+        "p2s07"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  A ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "C",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p2s09"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "A",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "kind": "letter",
+      "raw": "F",
+      "variants": [
+        "F"
+      ],
+      "evidence_sentence_ids": [
+        "p2s11"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  F ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "E",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "kind": "letter",
+      "raw": "G",
+      "variants": [
+        "G"
+      ],
+      "evidence_sentence_ids": [
+        "p2s12"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  G ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "H",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p2s13"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "A",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "kind": "letter",
+      "raw": "D",
+      "variants": [
+        "D"
+      ],
+      "evidence_sentence_ids": [
+        "p2s14"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  D ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "C",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p2s16"
+      ],
+      "either_order_group": "g05_activities",
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "A",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "kind": "letter",
+      "raw": "E",
+      "variants": [
+        "E"
+      ],
+      "evidence_sentence_ids": [
+        "p2s17"
+      ],
+      "either_order_group": "g05_activities",
+      "must_accept": [
+        {
+          "given": "  E ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "B",
+          "reason": "duplicate_in_group"
+        },
+        {
+          "given": "D",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "kind": "text",
+      "raw": "(a) guide/tour guide",
+      "variants": [
+        "a guide",
+        "guide",
+        "tour guide"
+      ],
+      "evidence_sentence_ids": [
+        "p3s05"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  A  GUIDE ",
+          "reason": "case_and_spaces"
+        },
+        {
+          "given": "guide",
+          "reason": "variant"
+        },
+        {
+          "given": "tour guide",
+          "reason": "variant"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "guid",
+          "reason": "misspelling"
+        },
+        {
+          "given": "tour leader",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "kind": "text",
+      "raw": "voice recorders",
+      "variants": [
+        "voice recorders"
+      ],
+      "evidence_sentence_ids": [
+        "p3s07"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  VOICE  RECORDERS ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "voice recordrs",
+          "reason": "misspelling"
+        },
+        {
+          "given": "small voice recorders for old people",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "kind": "text",
+      "raw": "town library",
+      "variants": [
+        "town library"
+      ],
+      "evidence_sentence_ids": [
+        "p3s09"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  TOWN  LIBRARY ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "town libary",
+          "reason": "misspelling"
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "kind": "letter",
+      "raw": "C",
+      "variants": [
+        "C"
+      ],
+      "evidence_sentence_ids": [
+        "p3s11"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  C ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "B",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "kind": "letter",
+      "raw": "A",
+      "variants": [
+        "A"
+      ],
+      "evidence_sentence_ids": [
+        "p3s12"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  A ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "E",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "kind": "letter",
+      "raw": "D",
+      "variants": [
+        "D"
+      ],
+      "evidence_sentence_ids": [
+        "p3s13"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  D ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "C",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p3s14"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "E",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "kind": "text",
+      "raw": "(the) station",
+      "variants": [
+        "the station",
+        "station"
+      ],
+      "evidence_sentence_ids": [
+        "p3s16"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  THE  STATION ",
+          "reason": "case_and_spaces"
+        },
+        {
+          "given": "station",
+          "reason": "variant"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "statoin",
+          "reason": "misspelling"
+        },
+        {
+          "given": "the train station near harbour",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "kind": "text",
+      "raw": "shared drive",
+      "variants": [
+        "shared drive"
+      ],
+      "evidence_sentence_ids": [
+        "p3s18"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  SHARED  DRIVE ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "sharred drive",
+          "reason": "misspelling"
+        },
+        {
+          "given": "shared drive online",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "kind": "text",
+      "raw": "time",
+      "variants": [
+        "time"
+      ],
+      "evidence_sentence_ids": [
+        "p3s20"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  TIME ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "money",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "kind": "number",
+      "raw": "8",
+      "variants": [
+        "8"
+      ],
+      "evidence_sentence_ids": [
+        "p4s04"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  8 ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "18",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "kind": "text",
+      "raw": "animal feed",
+      "variants": [
+        "animal feed"
+      ],
+      "evidence_sentence_ids": [
+        "p4s06"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  ANIMAL  FEED ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "animal food",
+          "reason": "wrong_answer"
+        },
+        {
+          "given": "animal feed for farmers and fish",
+          "reason": "over_word_limit"
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "kind": "text",
+      "raw": "June",
+      "variants": [
+        "June"
+      ],
+      "evidence_sentence_ids": [
+        "p4s07"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  JUNE ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "Juen",
+          "reason": "misspelling"
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "kind": "text",
+      "raw": "September",
+      "variants": [
+        "September"
+      ],
+      "evidence_sentence_ids": [
+        "p4s08"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  SEPTEMBER ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "Septembre",
+          "reason": "misspelling"
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "kind": "text",
+      "raw": "cosmetics",
+      "variants": [
+        "cosmetics"
+      ],
+      "evidence_sentence_ids": [
+        "p4s09"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  COSMETICS ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "cosmetcs",
+          "reason": "misspelling"
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "kind": "letter",
+      "raw": "A",
+      "variants": [
+        "A"
+      ],
+      "evidence_sentence_ids": [
+        "p4s11"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  A ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "D",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "kind": "letter",
+      "raw": "B",
+      "variants": [
+        "B"
+      ],
+      "evidence_sentence_ids": [
+        "p4s12"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  B ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "C",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "kind": "letter",
+      "raw": "D",
+      "variants": [
+        "D"
+      ],
+      "evidence_sentence_ids": [
+        "p4s13"
+      ],
+      "either_order_group": null,
+      "must_accept": [
+        {
+          "given": "  D ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "F",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "kind": "text",
+      "raw": "jobs",
+      "variants": [
+        "jobs"
+      ],
+      "evidence_sentence_ids": [
+        "p4s16"
+      ],
+      "either_order_group": "g11_benefits",
+      "must_accept": [
+        {
+          "given": "  JOBS ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "work",
+          "reason": "wrong_answer"
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "kind": "text",
+      "raw": "oxygen",
+      "variants": [
+        "oxygen"
+      ],
+      "evidence_sentence_ids": [
+        "p4s17"
+      ],
+      "either_order_group": "g11_benefits",
+      "must_accept": [
+        {
+          "given": "  OXYGEN ",
+          "reason": "case_and_spaces"
+        }
+      ],
+      "must_reject": [
+        {
+          "given": "jobs",
+          "reason": "duplicate_in_group"
+        },
+        {
+          "given": "oxigen",
+          "reason": "misspelling"
+        }
+      ]
+    }
+  ]
+}

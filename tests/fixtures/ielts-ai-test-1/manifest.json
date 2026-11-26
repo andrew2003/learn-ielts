@@ -1,0 +1,15 @@
+{
+  "fixture_id": "ielts-ai-test-1",
+  "schema_version": 1,
+  "source_kind": "ai_generated",
+  "label_en": "AI-written",
+  "trust": "unverified",
+  "visibility": "private",
+  "language": "en-GB",
+  "skill": "listening",
+  "author": "AI model, written for task T-1-11",
+  "created": "2026-11-26",
+  "text_origin": "original; no text from any book, past paper or website",
+  "parts": 4,
+  "questions": 40
+}

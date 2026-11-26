@@ -1,0 +1,671 @@
+{
+  "parts": [
+    {
+      "number": 1,
+      "sentences": [
+        {
+          "id": "p1s01",
+          "speaker": "narrator",
+          "text": "Part 1. You will hear a woman phoning an arts centre about an evening course.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s02",
+          "speaker": "A",
+          "text": "Good morning, Harbour Arts Centre, how can I help you?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s03",
+          "speaker": "B",
+          "text": "Hello, I would like to join one of your evening classes.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s04",
+          "speaker": "A",
+          "text": "Of course. Can I take your name first?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s05",
+          "speaker": "B",
+          "text": "My surname is Fennimore, spelled F E double N I M O R E.",
+          "evidence_for": [
+            1
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s06",
+          "speaker": "A",
+          "text": "Thank you. And which class are you interested in?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s07",
+          "speaker": "B",
+          "text": "I would like the watercolour course, the one for beginners.",
+          "evidence_for": [
+            2
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s08",
+          "speaker": "A",
+          "text": "That one runs on Thursday evenings from seven o'clock.",
+          "evidence_for": [
+            3
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s09",
+          "speaker": "B",
+          "text": "How long does the course last?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s10",
+          "speaker": "A",
+          "text": "It lasts twelve weeks, with a short break in the middle.",
+          "evidence_for": [
+            4
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s11",
+          "speaker": "B",
+          "text": "And what is the fee?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s12",
+          "speaker": "A",
+          "text": "The fee is 85 pounds for the whole course, and paper is included.",
+          "evidence_for": [
+            5
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s13",
+          "speaker": "B",
+          "text": "Could I give you my postcode so you can send the forms?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s14",
+          "speaker": "A",
+          "text": "Yes, please go ahead.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s15",
+          "speaker": "B",
+          "text": "It is HB4 7QL.",
+          "evidence_for": [
+            6
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s16",
+          "speaker": "A",
+          "text": "Now a few notes for you. You should bring your own brushes, because we only have a few spares.",
+          "evidence_for": [
+            7
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s17",
+          "speaker": "A",
+          "text": "Parking is free after 6 in the evening, so you can use the harbour car park.",
+          "evidence_for": [
+            8
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s18",
+          "speaker": "A",
+          "text": "On the first night you collect a student card from the front desk.",
+          "evidence_for": [
+            9
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s19",
+          "speaker": "B",
+          "text": "That sounds easy. When does the course begin?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s20",
+          "speaker": "A",
+          "text": "It starts on the 25th of October.",
+          "evidence_for": [
+            10
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p1s21",
+          "speaker": "B",
+          "text": "Wonderful, thank you very much for your help.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p1s22",
+          "speaker": "A",
+          "text": "You are welcome. We look forward to seeing you.",
+          "evidence_for": [],
+          "underlined": false
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "sentences": [
+        {
+          "id": "p2s01",
+          "speaker": "narrator",
+          "text": "Part 2. You will hear a welcome talk about a harbour festival, with a map of the site.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s02",
+          "speaker": "A",
+          "text": "Good morning everyone and welcome to this year's Harbour Festival.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s03",
+          "speaker": "A",
+          "text": "The festival began because the old fish market was closing, and local people wanted to celebrate it.",
+          "evidence_for": [
+            11
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s04",
+          "speaker": "A",
+          "text": "There is a lot to see, so I will start with the music.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s05",
+          "speaker": "A",
+          "text": "In earlier years we had only two stages, but this year there are four.",
+          "evidence_for": [
+            12
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s06",
+          "speaker": "A",
+          "text": "Please do not drive into the site, because the streets are very narrow.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s07",
+          "speaker": "A",
+          "text": "Instead, take the shuttle bus from the school, which runs every ten minutes.",
+          "evidence_for": [
+            13
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s08",
+          "speaker": "A",
+          "text": "Now, the food area has changed a good deal.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s09",
+          "speaker": "A",
+          "text": "The biggest news is a new market where local fishermen sell their catch each morning.",
+          "evidence_for": [
+            14
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s10",
+          "speaker": "A",
+          "text": "Next, let me guide you around the map on your page.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s11",
+          "speaker": "A",
+          "text": "As you come in through the main entrance, the information tent is ahead of you on the left.",
+          "evidence_for": [
+            15
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s12",
+          "speaker": "A",
+          "text": "Opposite it, on the right, is the first aid post.",
+          "evidence_for": [
+            16
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s13",
+          "speaker": "A",
+          "text": "Cross the main path and you will find the ticket office for boat trips above the information tent.",
+          "evidence_for": [
+            17
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s14",
+          "speaker": "A",
+          "text": "The craft stalls are in the top right corner, next to the sea.",
+          "evidence_for": [
+            18
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s15",
+          "speaker": "A",
+          "text": "Finally, a word about activities for children, which are all free.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s16",
+          "speaker": "A",
+          "text": "They can build model boats at the long table near the pier.",
+          "evidence_for": [
+            19
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s17",
+          "speaker": "A",
+          "text": "At noon there is also story telling on the quay, which most children enjoy.",
+          "evidence_for": [
+            20
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p2s18",
+          "speaker": "A",
+          "text": "If you need anything, ask one of our volunteers in a yellow jacket.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p2s19",
+          "speaker": "A",
+          "text": "Thank you for listening, and enjoy the festival.",
+          "evidence_for": [],
+          "underlined": false
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "sentences": [
+        {
+          "id": "p3s01",
+          "speaker": "narrator",
+          "text": "Part 3. You will hear a tutor and a student planning a project about the history of a harbour town.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s02",
+          "speaker": "A",
+          "text": "Hello Lena, thank you for coming. Let us talk about your history project.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s03",
+          "speaker": "B",
+          "text": "Thanks. I have been reading about the harbour and I am really excited.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s04",
+          "speaker": "A",
+          "text": "Remind me, do you have a job as well as your studies?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s05",
+          "speaker": "B",
+          "text": "At weekends I work as a tour guide at the lighthouse.",
+          "evidence_for": [
+            21
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s06",
+          "speaker": "A",
+          "text": "That should help with local knowledge. How will your group collect the stories?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s07",
+          "speaker": "B",
+          "text": "We will use voice recorders to collect the stories from older residents.",
+          "evidence_for": [
+            22
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s08",
+          "speaker": "A",
+          "text": "Good. And where will you show the results at the end?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s09",
+          "speaker": "B",
+          "text": "The final display will be in the town library, for two weeks.",
+          "evidence_for": [
+            23
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s10",
+          "speaker": "A",
+          "text": "Now, let us decide who does which task.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s11",
+          "speaker": "B",
+          "text": "Sam will contact the museum, because his uncle works there.",
+          "evidence_for": [
+            24
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s12",
+          "speaker": "B",
+          "text": "Priya has agreed to write the introduction.",
+          "evidence_for": [
+            25
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s13",
+          "speaker": "B",
+          "text": "Tom is good with computers, so he will edit the recordings.",
+          "evidence_for": [
+            26
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s14",
+          "speaker": "B",
+          "text": "And Anna will design the poster, since she studies art.",
+          "evidence_for": [
+            27
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s15",
+          "speaker": "A",
+          "text": "That sounds fair. Who will you interview first?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s16",
+          "speaker": "B",
+          "text": "We could start by talking to travellers at the station.",
+          "evidence_for": [
+            28
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s17",
+          "speaker": "A",
+          "text": "Sensible. What about storing all the files safely?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s18",
+          "speaker": "B",
+          "text": "Everything will be saved on a shared drive, so nothing gets lost.",
+          "evidence_for": [
+            29
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s19",
+          "speaker": "A",
+          "text": "Do you have any worries about the plan?",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s20",
+          "speaker": "B",
+          "text": "My main worry is that we do not have enough time.",
+          "evidence_for": [
+            30
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p3s21",
+          "speaker": "A",
+          "text": "Then we should begin this week, and meet again on Monday.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p3s22",
+          "speaker": "B",
+          "text": "Agreed. Thank you for your advice.",
+          "evidence_for": [],
+          "underlined": false
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "sentences": [
+        {
+          "id": "p4s01",
+          "speaker": "narrator",
+          "text": "Part 4. You will hear a lecture about farming seaweed, with a table and a diagram.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s02",
+          "speaker": "A",
+          "text": "Good afternoon. Today I will talk about seaweed farming along our coast.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s03",
+          "speaker": "A",
+          "text": "I have chosen four sites, which you can see in the table on your page.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s04",
+          "speaker": "A",
+          "text": "In the north bay the water is only 8 metres deep, which makes the work easy.",
+          "evidence_for": [
+            31
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s05",
+          "speaker": "A",
+          "text": "The crop there is sold as food, and farmers pick it in May.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s06",
+          "speaker": "A",
+          "text": "At Rocky point the crop is mostly used as animal feed.",
+          "evidence_for": [
+            32
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s07",
+          "speaker": "A",
+          "text": "Harvest there takes place in June, when the sea is calm.",
+          "evidence_for": [
+            33
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s08",
+          "speaker": "A",
+          "text": "At Sandy cove the harvest comes later, in September, because the water stays cold.",
+          "evidence_for": [
+            34
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s09",
+          "speaker": "A",
+          "text": "Finally, at the harbour wall the seaweed goes into cosmetics, and the harvest is in August.",
+          "evidence_for": [
+            35
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s10",
+          "speaker": "A",
+          "text": "Now let me explain what happens after the harvest, using the diagram.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s11",
+          "speaker": "A",
+          "text": "After harvest the seaweed is washed in fresh water to remove sand.",
+          "evidence_for": [
+            36
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s12",
+          "speaker": "A",
+          "text": "Then it is dried in the sun for three days.",
+          "evidence_for": [
+            37
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s13",
+          "speaker": "A",
+          "text": "Next, it is ground into a fine powder.",
+          "evidence_for": [
+            38
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s14",
+          "speaker": "A",
+          "text": "Finally it is packed and sent to shops around the country.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s15",
+          "speaker": "A",
+          "text": "To finish, I will mention the benefits of this kind of farming.",
+          "evidence_for": [],
+          "underlined": false
+        },
+        {
+          "id": "p4s16",
+          "speaker": "A",
+          "text": "The first benefit is jobs, because the farms employ many people from nearby villages.",
+          "evidence_for": [
+            39
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s17",
+          "speaker": "A",
+          "text": "The second is oxygen, since the growing plants make large amounts of it.",
+          "evidence_for": [
+            40
+          ],
+          "underlined": true
+        },
+        {
+          "id": "p4s18",
+          "speaker": "A",
+          "text": "Thank you for listening, and please ask questions at the end.",
+          "evidence_for": [],
+          "underlined": false
+        }
+      ]
+    }
+  ]
+}
