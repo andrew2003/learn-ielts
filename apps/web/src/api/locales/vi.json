@@ -1,0 +1,22 @@
+{
+  "error": {
+    "BAD_REQUEST": "Yêu cầu không hợp lệ.",
+    "UNAUTHENTICATED": "Hãy đăng nhập lại.",
+    "FORBIDDEN": "Bạn không có quyền làm việc này.",
+    "NOT_FOUND": "Không tìm thấy.",
+    "VALIDATION_FAILED": "Hãy kiểm tra lại những gì bạn đã gõ.",
+    "RATE_LIMITED": "Quá nhiều yêu cầu. Hãy chờ một lát rồi thử lại.",
+    "INTERNAL": "Hệ thống đang gặp lỗi.",
+    "UNAVAILABLE": "Dịch vụ đang bận. Hãy thử lại sau.",
+    "OTP_INVALID": "Mã chưa đúng. Hãy kiểm tra và thử lại.",
+    "OTP_EXPIRED": "Mã đã hết hạn. Hãy xin mã mới.",
+    "OTP_LOCKED": "Bạn đã nhập sai quá nhiều lần. Hãy xin mã mới.",
+    "OTP_RATE_LIMITED": "Bạn xin mã quá nhiều lần. Hãy chờ rồi xin lại.",
+    "REFRESH_REUSED": "Phiên đã kết thúc. Hãy đăng nhập lại."
+  },
+  "status": {
+    "4xx": "Chưa hoàn thành được yêu cầu.",
+    "5xx": "Hệ thống đang gặp lỗi.",
+    "other": "Đã có lỗi xảy ra."
+  }
+}

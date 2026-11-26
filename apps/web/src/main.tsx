@@ -1,3 +1,6 @@
+import "@learn-ielts/ui/styles.css";
+import "./app/shell.css";
+
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

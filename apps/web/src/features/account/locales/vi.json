@@ -1,0 +1,42 @@
+{
+  "title": "Tài khoản",
+  "email": "Email",
+  "displayName": "Tên hiển thị",
+  "roles": "Vai trò",
+  "timeZone": "Múi giờ",
+  "none": "-",
+  "role": {
+    "learner": "Người học",
+    "moderator": "Người kiểm duyệt",
+    "admin": "Quản trị"
+  },
+  "devicesLink": "Thiết bị",
+  "signOut": "Đăng xuất",
+  "devices": {
+    "title": "Thiết bị",
+    "lead": "Các thiết bị đang đăng nhập tài khoản của bạn.",
+    "empty": "Chưa có thiết bị nào đăng nhập.",
+    "lastUsed": "Dùng lần cuối {{date}}",
+    "current": "Thiết bị này",
+    "signOutThis": "Đăng xuất thiết bị này",
+    "signOutOther": "Đăng xuất",
+    "platform": {
+      "web": "Web",
+      "desktop": "Máy tính",
+      "ios": "iOS",
+      "android": "Android",
+      "other": "Khác"
+    },
+    "loadMore": "Xem thêm",
+    "confirmTitle": "Đăng xuất thiết bị này?",
+    "confirmOther": "{{name}} sẽ phải đăng nhập lại. Các thiết bị khác vẫn đăng nhập.",
+    "confirmCurrent": "Bạn sẽ bị đăng xuất ở đây và cần mã mới để vào lại.",
+    "confirm": "Đăng xuất",
+    "cancel": "Hủy",
+    "closeDialog": "Đóng",
+    "done": "Đã đăng xuất {{name}}.",
+    "alreadyOut": "{{name}} đã được đăng xuất trước đó.",
+    "back": "Về tài khoản",
+    "listLabel": "Thiết bị đã đăng nhập"
+  }
+}
