@@ -41,6 +41,10 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
   {
+    operation: "GET /api/v1/imports/{import_id}/audio-map",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
+  {
     operation: "PUT /api/v1/imports/{import_id}/audio-map",
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },

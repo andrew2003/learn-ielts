@@ -447,6 +447,7 @@ const CONTENT_L1 = [
   "GET /api/v1/imports/{import_id}",
   "GET /api/v1/imports/{import_id}/detected-tests",
   "POST /api/v1/imports/{import_id}/select-tests",
+  "GET /api/v1/imports/{import_id}/audio-map",
   "PUT /api/v1/imports/{import_id}/audio-map",
   "GET /api/v1/imports/{import_id}/pages/{n}",
   "GET /api/v1/imports/{import_id}/sections/{skill}",

@@ -180,7 +180,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Which audio file is which test and part.
+         * @description One item per audio file of the import, in upload order. While nothing is confirmed (`confirmed: false`) a file named `t1_audio1` ... `t1_audio4` (also with `-` or a space, any case, any extension) is suggested as Test 1 Part 1..4 with `origin: suggested`; a name that is not clear, or that two files share, gets `origin: none`. Suggestions are computed on each call and never stored, and the import only follows the confirmed map: confirm with `setAudioMap`, take the confirmation back with `setAudioMap` and an empty `items`. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getAudioMap"];
         /**
          * Confirm which audio file is which test and part.
          * @description A part given twice answers 422 PART_DUPLICATED. A record that is not the caller's answers 404, never 403.
@@ -232,7 +236,7 @@ export interface paths {
         head?: never;
         /**
          * Edit a section with a list of operations.
-         * @description Needs `If-Match` with the `ETag` of the last read; a stale value answers 412 PRECONDITION_FAILED. Marks must satisfy 0 <= start_ms < end_ms <= source_duration_ms of the part, else 422 with `errors[]` code MARK_OUT_OF_RANGE or MARK_ORDER; an `insert_silence` with `at_ms` past `source_duration_ms` answers MARK_OUT_OF_RANGE too. Cuts and silences only change the playback plan; they never move a stored mark. A record that is not the caller's answers 404, never 403.
+         * @description Needs `If-Match` with the `ETag` of the last read; a stale value answers 412 PRECONDITION_FAILED. Marks must satisfy 0 <= start_ms < end_ms <= source_duration_ms of the part, else 422 with `errors[]` code MARK_OUT_OF_RANGE or MARK_ORDER; an `insert_silence` with `at_ms` past `source_duration_ms` answers MARK_OUT_OF_RANGE too. A cut or silence needs a part with an audio file (NO_AUDIO), a silence of 1 to 600000 ms (OUT_OF_RANGE on `duration_ms`) and at most 200 silences per part (TOO_MANY_EDITS). Cuts and silences only change the playback plan; they never move a stored mark. `dismiss_hint` hides a suggestion of `warnings` (NO_HINT when the part has none); undo shows it again. A record that is not the caller's answers 404, never 403.
          */
         patch: operations["editImportSection"];
         trace?: never;
@@ -716,6 +720,7 @@ export interface components {
                 numbers: number;
             };
             answers: {
+                /** @description `null` while no source has an answer for the question. */
                 effective: {
                     /**
                      * @description The client shows "Other" for an unknown value.
@@ -724,7 +729,7 @@ export interface components {
                     source: "user" | "original" | "ai";
                     accepted: string[];
                     group: components["schemas"]["AnswerGroup"] | null;
-                };
+                } | null;
                 ai: {
                     accepted: string[];
                     note?: string;
@@ -775,6 +780,16 @@ export interface components {
             warnings: {
                 code: string;
                 question?: number;
+                part?: number;
+                /** @description An operation that answers the warning; send it with an `op_id`. */
+                suggestion?: {
+                    /** @enum {string} */
+                    op: "insert_silence";
+                    /** Format: int32 */
+                    at_ms: number;
+                    /** Format: int32 */
+                    duration_ms: number;
+                };
             }[];
         };
         /**
@@ -802,7 +817,7 @@ export interface components {
          *       "duration_ms": 3000
          *     }
          */
-        Op: components["schemas"]["OpSetAnswer"] | components["schemas"]["OpSetAudioCut"] | components["schemas"]["OpInsertSilence"] | components["schemas"]["OpClearFlag"];
+        Op: components["schemas"]["OpSetAnswer"] | components["schemas"]["OpSetAudioCut"] | components["schemas"]["OpInsertSilence"] | components["schemas"]["OpClearFlag"] | components["schemas"]["OpDismissHint"];
         OpSetAnswer: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -853,6 +868,19 @@ export interface components {
              * @description Length of the silence.
              */
             duration_ms: number;
+        };
+        /** @description Hides a suggestion of `warnings` for a part. Undo shows it again. */
+        OpDismissHint: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "dismiss_hint";
+            /** Format: uuid */
+            op_id: string;
+            part: number;
+            /** @enum {string} */
+            code: "NO_READING_TIME";
         };
         OpClearFlag: {
             /**
@@ -1823,6 +1851,74 @@ export interface operations {
             503: components["responses"]["ServiceUnavailable"];
         };
     };
+    getAudioMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the import draft. A record that is not the caller's answers 404. */
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The map as it stands. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "confirmed": false,
+                     *       "items": [
+                     *         {
+                     *           "file_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "filename": "t1_audio1.mp3",
+                     *           "duration_ms": 612000,
+                     *           "test": 1,
+                     *           "part": 1,
+                     *           "origin": "suggested"
+                     *         },
+                     *         {
+                     *           "file_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "filename": "intro.mp3",
+                     *           "test": null,
+                     *           "part": null,
+                     *           "origin": "none"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description True when at least one file has a confirmed test and part. */
+                        confirmed: boolean;
+                        items: {
+                            /** Format: uuid */
+                            file_id: string;
+                            filename: string;
+                            /**
+                             * Format: int32
+                             * @description Left out while the length of the file is not known.
+                             */
+                            duration_ms?: number;
+                            test: number | null;
+                            part: number | null;
+                            /** @enum {string} */
+                            origin: "confirmed" | "suggested" | "none";
+                        }[];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     setAudioMap: {
         parameters: {
             query?: never;
@@ -2082,6 +2178,15 @@ export interface operations {
                      *         {
                      *           "code": "NEEDS_CHECK_OCR",
                      *           "question": 12
+                     *         },
+                     *         {
+                     *           "code": "NO_READING_TIME",
+                     *           "part": 2,
+                     *           "suggestion": {
+                     *             "op": "insert_silence",
+                     *             "at_ms": 12000,
+                     *             "duration_ms": 30000
+                     *           }
                      *         }
                      *       ]
                      *     }
@@ -2269,6 +2374,15 @@ export interface operations {
                      *         {
                      *           "code": "NEEDS_CHECK_OCR",
                      *           "question": 12
+                     *         },
+                     *         {
+                     *           "code": "NO_READING_TIME",
+                     *           "part": 2,
+                     *           "suggestion": {
+                     *             "op": "insert_silence",
+                     *             "at_ms": 12000,
+                     *             "duration_ms": 30000
+                     *           }
                      *         }
                      *       ]
                      *     }
@@ -2428,6 +2542,15 @@ export interface operations {
                      *         {
                      *           "code": "NEEDS_CHECK_OCR",
                      *           "question": 12
+                     *         },
+                     *         {
+                     *           "code": "NO_READING_TIME",
+                     *           "part": 2,
+                     *           "suggestion": {
+                     *             "op": "insert_silence",
+                     *             "at_ms": 12000,
+                     *             "duration_ms": 30000
+                     *           }
                      *         }
                      *       ]
                      *     }

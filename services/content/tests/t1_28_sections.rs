@@ -339,7 +339,7 @@ async fn f01_r03_same_idempotency_key_replays_and_same_op_id_is_skipped() {
 }
 
 #[tokio::test]
-async fn f01_r03_ops_not_built_yet_and_unknown_ops_are_refused() {
+async fn f01_r03_unknown_ops_are_refused() {
     let api = Api::with_memory().await;
     let owner = Caller::new();
     let import = api.import_in_preview(owner).await;
@@ -370,16 +370,6 @@ async fn f01_r03_ops_not_built_yet_and_unknown_ops_are_refused() {
         }
     };
 
-    for op in [
-        json!({"op": "set_audio_cut", "op_id": op_id(), "part": 1, "start_ms": 1, "end_ms": 5}),
-        json!({"op": "insert_silence", "op_id": op_id(), "part": 1, "at_ms": 1, "duration_ms": 5}),
-    ] {
-        let reply = patch(json!([op])).await;
-        assert_eq!(reply.status, 422, "{}", reply.text());
-        assert_eq!(reply.code(), "NOT_AVAILABLE");
-        assert_eq!(reply.json()["errors"][0]["field"], "ops[0].op");
-        assert_eq!(reply.json()["errors"][0]["code"], "NOT_AVAILABLE");
-    }
     let unknown = patch(json!([{"op": "nope", "op_id": op_id()}])).await;
     assert_eq!(
         (unknown.status, unknown.code().as_str()),

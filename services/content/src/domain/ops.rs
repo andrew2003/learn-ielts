@@ -21,14 +21,21 @@ pub enum OpKind {
         question: i32,
         flag: String,
     },
-    /// Needs the audio editor; refused until it exists.
-    SetAudioCut,
-    /// Needs the audio editor; refused until it exists.
-    InsertSilence,
-}
-
-impl OpKind {
-    pub fn is_available(&self) -> bool {
-        matches!(self, Self::SetAnswer { .. } | Self::ClearFlag { .. })
-    }
+    /// Keeps `[start_ms, end_ms)` of the source timeline of the part.
+    SetAudioCut {
+        part: i32,
+        start_ms: i32,
+        end_ms: i32,
+    },
+    /// Puts `duration_ms` of silence at the source position `at_ms`.
+    InsertSilence {
+        part: i32,
+        at_ms: i32,
+        duration_ms: i32,
+    },
+    /// Hides a suggestion of the preview for a part.
+    DismissHint {
+        part: i32,
+        code: String,
+    },
 }

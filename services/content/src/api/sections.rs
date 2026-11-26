@@ -16,11 +16,12 @@ use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
 use super::idempotent::{Call, Reply, run};
 use crate::app::AppState;
+use crate::domain::hints::NO_READING_TIME;
 use crate::domain::ops::{MAX_OPS_PER_REQUEST, Op, OpKind};
 use crate::domain::preview::{self, Ids};
 use crate::domain::tree::{Skill, variants_error};
 use crate::store::Ctx;
-use crate::store::sections::{self, SectionError};
+use crate::store::sections::{self, EditRequest, SectionError};
 use crate::store::tree::load_section_version;
 
 const MAX_FLAG_CHARS: usize = 100;
@@ -63,7 +64,14 @@ async fn preview_reply(state: &AppState, owner: Uuid, version_id: Uuid) -> ApiRe
         groups: &tree.group_ids,
         answer_groups: &tree.answer_group_ids,
     };
-    let view = preview::build(tree.head.skill, tree.head.revision, &tree.content, ids);
+    let dismissed = sections::dismissed_hint_parts(&state.pool, version_id).await?;
+    let view = preview::build(
+        tree.head.skill,
+        tree.head.revision,
+        &tree.content,
+        ids,
+        &dismissed,
+    );
     let body = serde_json::to_value(&view).map_err(|error| {
         tracing::error!(error = %error, "cannot write the preview");
         ApiError::from(Problem::internal())
@@ -180,7 +188,14 @@ fn parse_op(index: usize, item: &Value, errors: &mut Vec<FieldError>) -> Option<
                 &["op", "op_id", "part", "start_ms", "end_ms"],
                 errors,
             );
-            Some(OpKind::SetAudioCut)
+            let part = int_field(index, map, "part", 1, 4, errors);
+            let start_ms = int_field(index, map, "start_ms", 0, i64::from(i32::MAX), errors);
+            let end_ms = int_field(index, map, "end_ms", 0, i64::from(i32::MAX), errors);
+            Some(OpKind::SetAudioCut {
+                part: part?,
+                start_ms: start_ms?,
+                end_ms: end_ms?,
+            })
         }
         Some("insert_silence") => {
             op_errors(
@@ -189,7 +204,38 @@ fn parse_op(index: usize, item: &Value, errors: &mut Vec<FieldError>) -> Option<
                 &["op", "op_id", "part", "at_ms", "duration_ms"],
                 errors,
             );
-            Some(OpKind::InsertSilence)
+            let part = int_field(index, map, "part", 1, 4, errors);
+            let at_ms = int_field(index, map, "at_ms", 0, i64::from(i32::MAX), errors);
+            let duration_ms = int_field(index, map, "duration_ms", 0, i64::from(i32::MAX), errors);
+            Some(OpKind::InsertSilence {
+                part: part?,
+                at_ms: at_ms?,
+                duration_ms: duration_ms?,
+            })
+        }
+        Some("dismiss_hint") => {
+            op_errors(index, map, &["op", "op_id", "part", "code"], errors);
+            let part = int_field(index, map, "part", 1, 4, errors);
+            let code = match map.get("code").and_then(Value::as_str) {
+                Some(NO_READING_TIME) => Some(NO_READING_TIME.to_owned()),
+                Some(_) => {
+                    errors.push(FieldError::new(&format!("ops[{index}].code"), "INVALID"));
+                    None
+                }
+                None => {
+                    let code = if map.contains_key("code") {
+                        "INVALID"
+                    } else {
+                        "REQUIRED"
+                    };
+                    errors.push(FieldError::new(&format!("ops[{index}].code"), code));
+                    None
+                }
+            };
+            Some(OpKind::DismissHint {
+                part: part?,
+                code: code?,
+            })
         }
         _ => {
             errors.push(FieldError::new(&format!("ops[{index}].op"), "UNKNOWN_OP"));
@@ -297,7 +343,14 @@ pub async fn edit_section(
             ids: state.ids.as_ref(),
         };
         let mut tx = state.pool.begin().await?;
-        let applied = sections::apply_ops(&mut tx, ctx, owner, id, skill, if_match, &ops).await?;
+        let request = EditRequest {
+            owner,
+            import_id: id,
+            skill,
+            if_match,
+            ops: &ops,
+        };
+        let applied = sections::apply_ops(&mut tx, &state.pool, ctx, request).await?;
         tx.commit().await?;
         preview_reply(&state, owner, applied.version_id).await
     })
@@ -363,11 +416,33 @@ mod tests {
             {"op": "clear_flag", "op_id": id(2), "question": 12, "flag": "NEEDS_CHECK_OCR"},
             {"op": "set_audio_cut", "op_id": id(3), "part": 1, "start_ms": 5000, "end_ms": 600000},
             {"op": "insert_silence", "op_id": id(4), "part": 1, "at_ms": 3, "duration_ms": 4},
+            {"op": "dismiss_hint", "op_id": id(5), "part": 2, "code": "NO_READING_TIME"},
         ]});
         let ops = parse_ops(body.to_string().as_bytes()).unwrap();
-        assert_eq!(ops.len(), 4);
-        assert!(ops[0].kind.is_available() && ops[1].kind.is_available());
-        assert!(!ops[2].kind.is_available() && !ops[3].kind.is_available());
+        assert_eq!(ops.len(), 5);
+        assert_eq!(
+            ops[4].kind,
+            OpKind::DismissHint {
+                part: 2,
+                code: "NO_READING_TIME".to_owned()
+            }
+        );
+        assert_eq!(
+            ops[2].kind,
+            OpKind::SetAudioCut {
+                part: 1,
+                start_ms: 5000,
+                end_ms: 600_000
+            }
+        );
+        assert_eq!(
+            ops[3].kind,
+            OpKind::InsertSilence {
+                part: 1,
+                at_ms: 3,
+                duration_ms: 4
+            }
+        );
     }
 
     #[test]

@@ -117,6 +117,7 @@ const CALLS: readonly Call[] = [
     path: (ids) => `/api/v1/imports/${ids.importId}/select-tests`,
     body: { tests: [1] },
   },
+  { method: "GET", path: (ids) => `/api/v1/imports/${ids.importId}/audio-map` },
   {
     method: "PUT",
     path: (ids) => `/api/v1/imports/${ids.importId}/audio-map`,
