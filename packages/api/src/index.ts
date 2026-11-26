@@ -1,6 +1,7 @@
 import createClient from "openapi-fetch";
 import type { paths as GatewayPaths } from "./generated/gateway.ts";
 import type { paths as IdentityPaths } from "./generated/identity.ts";
+import type { paths as ContentPaths } from "./generated/content.ts";
 
 export type { paths as GatewayPaths } from "./generated/gateway.ts";
 export type { paths as IdentityPaths } from "./generated/identity.ts";
@@ -16,7 +17,13 @@ type PublicIdentityPaths = {
   ]: IdentityPaths[K];
 };
 
-export type AppPaths = GatewayPaths & PublicIdentityPaths;
+type PublicContentPaths = {
+  [
+    K in keyof ContentPaths as K extends `/internal/${string}` ? never : Exclude<K, "/health">
+  ]: ContentPaths[K];
+};
+
+export type AppPaths = GatewayPaths & PublicIdentityPaths & PublicContentPaths;
 
 /** The app only talks to the gateway; it forwards to the right service. */
 export function createGatewayClient(baseUrl: string, options: { fetch?: typeof fetch } = {}) {
