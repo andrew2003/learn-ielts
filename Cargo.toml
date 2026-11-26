@@ -37,6 +37,8 @@ getrandom = "=0.4.3"
 subtle = "=2.6.1"
 lettre = { version = "=0.11.24", default-features = false, features = ["smtp-transport", "tokio1", "builder"] }
 tower = { version = "=0.5.3", features = ["util"] }
+hyper-util = { version = "=0.1.21", default-features = false, features = ["client-legacy", "http1", "tokio"] }
+http-body-util = "=0.1.5"
 common = { path = "crates/common" }
 test-support = { path = "crates/test-support" }
 

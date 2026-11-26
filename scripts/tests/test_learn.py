@@ -211,6 +211,25 @@ class DevTest(unittest.TestCase):
         self.assertNotIn("DATABASE_ADMIN_URL", by_name["gateway"].env)
         self.assertEqual(by_name["gateway"].env["DATABASE_URL"], admin_url)
 
+    def test_t1_16_dev_env_has_service_urls(self):
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(h.children), 6)
+        expected = {
+            "GATEWAY_URL": "http://127.0.0.1:8280",
+            "IDENTITY_URL": "http://127.0.0.1:8281",
+            "CONTENT_URL": "http://127.0.0.1:8282",
+            "PRACTICE_URL": "http://127.0.0.1:8283",
+            "LEARNING_URL": "http://127.0.0.1:8284",
+            "AI_MEDIA_URL": "http://127.0.0.1:8285",
+            "WEB_URL": "http://127.0.0.1:5373",
+        }
+        for child in h.children:
+            for name, url in expected.items():
+                self.assertEqual(child.env[name], url, f"{name} of {child.cmd[0]}")
+
     def test_t1_06_dev_port_taken_starts_nothing(self):
         holder = socket.socket()
         self.addCleanup(holder.close)

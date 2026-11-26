@@ -12,6 +12,7 @@ use crate::logging;
 const BIND_ADDR_VAR: &str = "BIND_ADDR";
 
 /// Initialises logging, binds the address and serves `router` until the process is stopped.
+/// Handlers can read the peer address with `ConnectInfo<SocketAddr>`.
 pub fn run(service: &'static str, default_port: u16, router: Router) -> ExitCode {
     run_with(service, default_port, |_| async move { Ok(router) })
 }
@@ -66,8 +67,11 @@ where
             .map_err(|source| StartupError::Bind { addr, source })?;
         let router = start(bound).await?;
         tracing::info!(service, addr = %bound, "listening");
-        axum::serve(listener, router)
-            .await
-            .map_err(StartupError::Serve)
+        axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .map_err(StartupError::Serve)
     })
 }
