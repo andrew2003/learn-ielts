@@ -15,6 +15,8 @@ pub enum StartupError {
         source: io::Error,
     },
     Serve(io::Error),
+    /// A service could not prepare itself (database, keys, configuration) before serving.
+    Start(String),
 }
 
 impl fmt::Display for StartupError {
@@ -25,6 +27,7 @@ impl fmt::Display for StartupError {
             Self::Runtime(source) => write!(f, "cannot start the async runtime: {source}"),
             Self::Bind { addr, source } => write!(f, "cannot bind {addr}: {source}"),
             Self::Serve(source) => write!(f, "server stopped with an error: {source}"),
+            Self::Start(message) => write!(f, "cannot start: {message}"),
         }
     }
 }
@@ -32,7 +35,7 @@ impl fmt::Display for StartupError {
 impl Error for StartupError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            Self::InvalidBindAddress => None,
+            Self::InvalidBindAddress | Self::Start(_) => None,
             Self::Logging(source) => Some(source.as_ref()),
             Self::Runtime(source) | Self::Serve(source) | Self::Bind { source, .. } => Some(source),
         }

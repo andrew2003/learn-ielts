@@ -244,6 +244,23 @@ def service_environment(number: int, environ: dict[str, str]) -> dict[str, str]:
     return env
 
 
+# Services that own a Postgres schema and the account of the same name (the gateway has none).
+DATABASE_ACCOUNTS = {"identity": "identity", "content": "content", "practice": "practice", "ai-media": "ai_media"}
+
+
+def service_database_environment(name: str, base_env: dict[str, str]) -> dict[str, str]:
+    """The service's own database URL, and the slot's administrator URL so it can make its account."""
+    account = DATABASE_ACCOUNTS.get(name)
+    admin_url = base_env.get("DATABASE_URL")
+    if account is None or not admin_url:
+        return {}
+    parts = urllib.parse.urlsplit(admin_url)
+    return {
+        "DATABASE_ADMIN_URL": admin_url,
+        "DATABASE_URL": f"postgres://{account}:{account}_dev@{parts.hostname}:{parts.port}{parts.path}",
+    }
+
+
 def binary_path(name: str, deps: Deps) -> Path:
     target = Path(deps.environ.get("CARGO_TARGET_DIR") or deps.root / "target")
     return target / "debug" / name
@@ -339,7 +356,7 @@ def cmd_dev(deps: Deps) -> int:
     targets: dict[str, str] = {}
     try:
         for name in SERVICES:
-            env = {**base_env, "BIND_ADDR": f"{LOOPBACK}:{ports[name]}"}
+            env = {**base_env, **service_database_environment(name, base_env), "BIND_ADDR": f"{LOOPBACK}:{ports[name]}"}
             logs[name] = log_dir / f"{name}.log"
             children.append((name, deps.spawn([str(binary_path(name, deps))], env, deps.root, logs[name])))
             targets[name] = probe_url(name, ports[name])
