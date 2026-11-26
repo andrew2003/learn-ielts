@@ -26,3 +26,6 @@ tmp/
 __pycache__/
 .idea/
 .vscode/
+
+# Stray npm lock file: this project uses pnpm
+/package-lock.json
