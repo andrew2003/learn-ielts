@@ -194,6 +194,7 @@ class DockerStackTest(unittest.TestCase):
         self.assertEqual(run("down", B)[0], 0)
         holder = socket.socket()
         self.addCleanup(holder.close)
+        holder.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         holder.bind(("127.0.0.1", slot.ports(B)["s3"]))
         holder.listen()
         code, _, err = run("up", B)
