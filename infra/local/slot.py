@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import http.client
 import socket
 import subprocess
 import sys
@@ -143,7 +144,7 @@ def probe_http(url: str) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=HTTP_TIMEOUT_SECONDS) as response:
             return response.status == 200
-    except (urllib.error.URLError, OSError, ValueError):
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError):
         return False
 
 
