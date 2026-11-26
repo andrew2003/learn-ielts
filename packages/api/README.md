@@ -1,0 +1,24 @@
+# @learn-ielts/api
+
+API contracts and the TypeScript client generated from them.
+
+## Order of work
+
+1. Edit the contract: `openapi/<service>.yaml` is the source of truth.
+2. Run `pnpm api:generate` from the repository root. It rewrites `src/generated/<service>.ts`.
+3. Commit the contract and the generated files on their own, before any code that uses them.
+4. Then write the service code and the app code.
+
+## Rules
+
+- Never edit `src/generated/` by hand. Prettier and ESLint skip it on purpose.
+- The app only calls the gateway: `createGatewayClient(baseUrl)`.
+- House rules are tested in `src/house-rules.ts`: paths start with `/api/v1/`, `/api/v1/admin/` or
+  `/internal/v1/` (only `/health` is exempt); every write references `IdempotencyKey`; every `4xx`
+  and `5xx` response is `application/problem+json`; path parameters named `*_id` are `format: uuid`;
+  `operationId` values are camelCase and unique across all files.
+
+## When the generated client is stale
+
+`pnpm test` generates every file in memory and compares it with the committed one. A stale file
+fails with the name of the file and the line `Run pnpm api:generate`.

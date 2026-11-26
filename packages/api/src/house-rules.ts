@@ -1,0 +1,138 @@
+export interface RuleViolation {
+  file: string;
+  rule: "path-prefix" | "idempotency-key" | "problem-json" | "uuid-path-parameter" | "operation-id";
+  message: string;
+}
+
+export interface Contract {
+  file: string;
+  document: unknown;
+}
+
+type JsonObject = Record<string, unknown>;
+
+const ALLOWED_PREFIXES = ["/api/v1/", "/api/v1/admin/", "/internal/v1/"];
+const HEALTH_PATH = "/health";
+const WRITE_METHODS = ["post", "put", "patch", "delete"];
+const METHODS = ["get", "head", "options", ...WRITE_METHODS, "trace"];
+const IDEMPOTENCY_REF = "#/components/parameters/IdempotencyKey";
+const PROBLEM_JSON = "application/problem+json";
+const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*$/;
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function objectAt(value: unknown, key: string): JsonObject {
+  const found = isObject(value) ? value[key] : undefined;
+  return isObject(found) ? found : {};
+}
+
+/** Follows a local `$ref` such as `#/components/parameters/Name`; other values are returned as they are. */
+function resolve(document: unknown, value: unknown): unknown {
+  if (!isObject(value) || typeof value["$ref"] !== "string") {
+    return value;
+  }
+  let current: unknown = document;
+  for (const part of value["$ref"].replace(/^#\//, "").split("/")) {
+    current = isObject(current) ? current[part] : undefined;
+  }
+  return current;
+}
+
+function operationsOf(
+  document: unknown,
+): { path: string; method: string; operation: JsonObject; pathItem: JsonObject }[] {
+  const found = [];
+  for (const [path, pathItem] of Object.entries(objectAt(document, "paths"))) {
+    if (!isObject(pathItem)) {
+      continue;
+    }
+    for (const method of METHODS) {
+      const operation = pathItem[method];
+      if (isObject(operation)) {
+        found.push({ path, method, operation, pathItem });
+      }
+    }
+  }
+  return found;
+}
+
+function parametersOf(document: unknown, ...owners: JsonObject[]): JsonObject[] {
+  const resolved: JsonObject[] = [];
+  for (const owner of owners) {
+    const list = owner["parameters"];
+    if (!Array.isArray(list)) {
+      continue;
+    }
+    for (const entry of list as unknown[]) {
+      const parameter = resolve(document, entry);
+      if (isObject(parameter)) {
+        resolved.push(parameter);
+      }
+    }
+  }
+  return resolved;
+}
+
+function hasIdempotencyKey(owners: JsonObject[]): boolean {
+  return owners.some((owner) => {
+    const list = owner["parameters"];
+    return (
+      Array.isArray(list) &&
+      (list as unknown[]).some((entry) => isObject(entry) && entry["$ref"] === IDEMPOTENCY_REF)
+    );
+  });
+}
+
+export function checkHouseRules(contracts: readonly Contract[]): RuleViolation[] {
+  const violations: RuleViolation[] = [];
+  const operationIds = new Map<string, string>();
+  for (const { file, document } of contracts) {
+    const add = (rule: RuleViolation["rule"], message: string): void => {
+      violations.push({ file, rule, message });
+    };
+    for (const { path, method, operation, pathItem } of operationsOf(document)) {
+      const label = `${method.toUpperCase()} ${path}`;
+      if (path !== HEALTH_PATH && !ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+        add(
+          "path-prefix",
+          `${label}: a path must start with /api/v1/, /api/v1/admin/ or /internal/v1/ (only /health is exempt)`,
+        );
+      }
+      if (WRITE_METHODS.includes(method) && !hasIdempotencyKey([pathItem, operation])) {
+        add("idempotency-key", `${label}: a write must reference ${IDEMPOTENCY_REF}`);
+      }
+      for (const [status, response] of Object.entries(objectAt(operation, "responses"))) {
+        if (!/^[45]/.test(status)) {
+          continue;
+        }
+        const content = objectAt(resolve(document, response), "content");
+        if (!(PROBLEM_JSON in content) || Object.keys(content).length !== 1) {
+          add("problem-json", `${label}: the ${status} response must use only ${PROBLEM_JSON}`);
+        }
+      }
+      for (const parameter of parametersOf(document, pathItem, operation)) {
+        const name = parameter["name"];
+        if (parameter["in"] === "path" && typeof name === "string" && name.endsWith("_id")) {
+          const schema = resolve(document, parameter["schema"]);
+          if (!isObject(schema) || schema["format"] !== "uuid") {
+            add("uuid-path-parameter", `${label}: path parameter ${name} must have format: uuid`);
+          }
+        }
+      }
+      const operationId = operation["operationId"];
+      if (typeof operationId !== "string" || !CAMEL_CASE.test(operationId)) {
+        add("operation-id", `${label}: operationId must be camelCase`);
+      } else if (operationIds.has(operationId)) {
+        add(
+          "operation-id",
+          `${label}: operationId ${operationId} is already used in ${operationIds.get(operationId) ?? "another file"}`,
+        );
+      } else {
+        operationIds.set(operationId, file);
+      }
+    }
+  }
+  return violations;
+}

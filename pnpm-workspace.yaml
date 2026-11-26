@@ -3,3 +3,6 @@ packages:
   - packages/*
 overrides:
   minimatch: 9.0.9
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: "6"
