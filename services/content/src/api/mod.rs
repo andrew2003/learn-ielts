@@ -15,10 +15,14 @@ use crate::app::AppState;
 
 pub mod body;
 pub mod caller;
+pub mod complete;
 pub mod error;
 pub mod idempotent;
 pub mod imports;
+pub mod library;
 pub mod media;
+pub mod paging;
+pub mod sections;
 pub mod uploads;
 pub mod views;
 
@@ -61,6 +65,25 @@ fn routes() -> Routes {
             "/api/v1/imports/{import_id}/retry",
             post(imports::retry_import),
         ),
+        (
+            "/api/v1/imports/{import_id}/sections/{skill}",
+            get(sections::get_section).patch(sections::edit_section),
+        ),
+        (
+            "/api/v1/imports/{import_id}/sections/{skill}/undo",
+            post(sections::undo_section),
+        ),
+        (
+            "/api/v1/imports/{import_id}/complete",
+            post(complete::complete_import),
+        ),
+        ("/api/v1/test-sets", get(library::list_test_sets)),
+        (
+            "/api/v1/test-sets/{test_set_id}",
+            get(library::get_test_set),
+        ),
+        ("/api/v1/tests", get(library::list_tests)),
+        ("/api/v1/tests/{test_id}", get(library::get_test)),
         ("/api/v1/media/links", post(media::create_media_links)),
         ("/ready", get(ready)),
     ]

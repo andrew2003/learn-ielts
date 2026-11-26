@@ -98,6 +98,7 @@ interface Call {
   method: string;
   path: (ids: Prepared) => string;
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 const CALLS: readonly Call[] = [
@@ -126,6 +127,34 @@ const CALLS: readonly Call[] = [
     path: (ids) => `/api/v1/imports/${ids.importId}/retry`,
     body: { step: "checked" },
   },
+  { method: "GET", path: (ids) => `/api/v1/imports/${ids.importId}/sections/listening` },
+  {
+    method: "PATCH",
+    path: (ids) => `/api/v1/imports/${ids.importId}/sections/listening`,
+    body: {
+      ops: [
+        {
+          op: "set_answer",
+          op_id: "0192f2a0-0000-7000-8000-000000000001",
+          question: 1,
+          accepted: ["stolen"],
+        },
+      ],
+    },
+    headers: { "If-Match": 'W/"1"' },
+  },
+  {
+    method: "POST",
+    path: (ids) => `/api/v1/imports/${ids.importId}/sections/listening/undo`,
+    body: {},
+  },
+  {
+    method: "POST",
+    path: (ids) => `/api/v1/imports/${ids.importId}/complete`,
+    body: { visibility: "private", confirm_warnings: true },
+  },
+  { method: "GET", path: () => `/api/v1/tests/${randomUUID()}` },
+  { method: "GET", path: () => `/api/v1/test-sets/${randomUUID()}` },
 ];
 
 test("f01_r19_matrix_rows_for_content_have_tests", async () => {
@@ -134,7 +163,11 @@ test("f01_r19_matrix_rows_for_content_have_tests", async () => {
   const completeBefore = await uploadOf(userA, prepared.uploadId);
 
   for (const call of CALLS) {
-    const options = { jar: userB.jar, ...(call.body === undefined ? {} : { body: call.body }) };
+    const options = {
+      jar: userB.jar,
+      ...(call.body === undefined ? {} : { body: call.body }),
+      ...(call.headers === undefined ? {} : { headers: call.headers }),
+    };
     const theirs = await userB.client.send(call.method, call.path(prepared), options);
     const missing = await userB.client.send(
       call.method,
@@ -180,6 +213,11 @@ test("f01_r19_matrix_rows_for_content_have_tests", async () => {
   const listOfB = await userB.client.send("GET", "/api/v1/imports", { jar: userB.jar });
   expect(listOfB.status).toBe(200);
   expect(asRecord(listOfB.json, "the list")["items"]).toEqual([]);
+  for (const path of ["/api/v1/tests", "/api/v1/test-sets"]) {
+    const library = await userB.client.send("GET", path, { jar: userB.jar });
+    expect(library.status, path).toBe(200);
+    expect(asRecord(library.json, path)["items"], path).toEqual([]);
+  }
 });
 
 test("f01_r19_content_answers_without_a_session_are_401", async () => {

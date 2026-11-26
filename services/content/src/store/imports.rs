@@ -289,7 +289,7 @@ async fn load_facts(
     })
 }
 
-async fn emit(
+pub(super) async fn emit(
     tx: &mut Transaction<'_, Postgres>,
     env: ImportEnv<'_>,
     owner_id: Uuid,

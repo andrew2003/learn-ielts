@@ -156,4 +156,78 @@ pub mod problems {
             .with_retry_after(retry_after),
         )
     }
+
+    pub fn not_ready() -> ApiError {
+        ApiError::new(
+            StatusCode::CONFLICT,
+            "NOT_READY",
+            "The step has not finished yet.",
+        )
+    }
+
+    pub fn precondition_failed() -> ApiError {
+        ApiError::new(
+            StatusCode::PRECONDITION_FAILED,
+            code::PRECONDITION_FAILED,
+            "The section changed; read it again.",
+        )
+    }
+
+    pub fn nothing_to_undo() -> ApiError {
+        ApiError::new(
+            StatusCode::CONFLICT,
+            "NOTHING_TO_UNDO",
+            "There is nothing to undo.",
+        )
+    }
+
+    pub fn withdrawn() -> ApiError {
+        ApiError::new(StatusCode::GONE, "WITHDRAWN", "This test was withdrawn.")
+    }
+
+    pub fn warnings_not_confirmed() -> ApiError {
+        ApiError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "WARNINGS_NOT_CONFIRMED",
+            "Confirm the warnings first.",
+        )
+    }
+
+    pub fn not_available(field: &str) -> ApiError {
+        ApiError::with_errors(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "NOT_AVAILABLE",
+            "This is not available yet.",
+            vec![FieldError::new(field, "NOT_AVAILABLE")],
+        )
+    }
+
+    /// A list of operations that cannot be applied. A single named reason becomes the code of
+    /// the problem; anything else is a plain validation failure.
+    pub fn operations(errors: Vec<FieldError>) -> ApiError {
+        const NAMED: [&str; 5] = [
+            "NOT_AVAILABLE",
+            "UNKNOWN_OP",
+            "QUESTION_NOT_FOUND",
+            "ANSWER_GROUPED",
+            "DUPLICATE_OP",
+        ];
+        let first = errors.first().map(|error| error.code.clone());
+        let one_reason = first
+            .as_deref()
+            .filter(|code| NAMED.contains(code))
+            .filter(|code| errors.iter().all(|error| error.code == *code));
+        match one_reason {
+            Some(code) => {
+                let code = code.to_owned();
+                ApiError::with_errors(
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    &code,
+                    "An operation cannot be applied.",
+                    errors,
+                )
+            }
+            None => ApiError::from(Problem::validation(errors)),
+        }
+    }
 }

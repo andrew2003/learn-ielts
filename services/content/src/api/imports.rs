@@ -6,26 +6,21 @@ use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::Response;
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::problem::{FieldError, Problem};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
-use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::body::{FieldReader, parse_id, parse_object, query_pairs, read_body};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult};
 use super::idempotent::{Call, Reply, require_key, run};
+use super::paging::{DEFAULT_LIMIT, cut_page, parse_cursor, parse_limit};
 use super::views::rfc3339;
 use crate::app::AppState;
 use crate::domain::flow::ImportKind;
 use crate::store::Ctx;
 use crate::store::imports::{self, ImportEnv, ImportError, ImportView, MapEntry, NewImport};
-
-const DEFAULT_LIMIT: i64 = 20;
-const MAX_LIMIT: i64 = 100;
 
 impl From<ImportError> for ApiError {
     fn from(error: ImportError) -> Self {
@@ -399,24 +394,6 @@ pub async fn retry_import(
     .await
 }
 
-fn encode_cursor(at: OffsetDateTime, id: Uuid) -> String {
-    let micros = at.unix_timestamp_nanos() / 1_000;
-    URL_SAFE_NO_PAD.encode(format!("{micros}.{id}"))
-}
-
-fn decode_cursor(cursor: &str) -> Option<(OffsetDateTime, Uuid)> {
-    let bytes = URL_SAFE_NO_PAD.decode(cursor).ok()?;
-    let text = String::from_utf8(bytes).ok()?;
-    let (micros, id) = text.split_once('.')?;
-    let micros: i128 = micros.parse().ok()?;
-    let at = OffsetDateTime::from_unix_timestamp_nanos(micros.checked_mul(1_000)?).ok()?;
-    Some((at, Uuid::parse_str(id).ok()?))
-}
-
-fn bad_query() -> ApiError {
-    ApiError::from(Problem::bad_request("The query is not valid."))
-}
-
 pub async fn list_imports(
     State(state): State<Arc<AppState>>,
     caller: UserCaller,
@@ -426,26 +403,13 @@ pub async fn list_imports(
     let mut after = None;
     for (name, value) in query_pairs(&uri) {
         match name.as_str() {
-            "limit" => {
-                limit = value
-                    .parse::<i64>()
-                    .ok()
-                    .filter(|n| (1..=MAX_LIMIT).contains(n))
-                    .ok_or_else(bad_query)?;
-            }
-            "cursor" => after = Some(decode_cursor(&value).ok_or_else(bad_query)?),
+            "limit" => limit = parse_limit(&value)?,
+            "cursor" => after = Some(parse_cursor(&value)?),
             _ => {}
         }
     }
-    let mut rows = imports::list_imports(&state.pool, caller.user_id, limit, after).await?;
-    let wanted = usize::try_from(limit).unwrap_or(usize::MAX);
-    let has_more = rows.len() > wanted;
-    rows.truncate(wanted);
-    let next_cursor = if has_more {
-        rows.last().map(|row| encode_cursor(row.created_at, row.id))
-    } else {
-        None
-    };
+    let rows = imports::list_imports(&state.pool, caller.user_id, limit, after).await?;
+    let (rows, next_cursor, has_more) = cut_page(rows, limit, |row| (row.created_at, row.id));
     let items: Vec<Value> = rows
         .iter()
         .map(|row| {

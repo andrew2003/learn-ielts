@@ -45,18 +45,36 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
   { operation: "GET /api/v1/imports/{import_id}/pages/{n}", deferred: "T-1-42" },
-  { operation: "GET /api/v1/imports/{import_id}/sections/{skill}", deferred: "T-1-28" },
-  { operation: "PATCH /api/v1/imports/{import_id}/sections/{skill}", deferred: "T-1-28" },
-  { operation: "POST /api/v1/imports/{import_id}/sections/{skill}/undo", deferred: "T-1-28" },
+  {
+    operation: "GET /api/v1/imports/{import_id}/sections/{skill}",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
+  {
+    operation: "PATCH /api/v1/imports/{import_id}/sections/{skill}",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
+  {
+    operation: "POST /api/v1/imports/{import_id}/sections/{skill}/undo",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
   {
     operation: "POST /api/v1/imports/{import_id}/retry",
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
-  { operation: "POST /api/v1/imports/{import_id}/complete", deferred: "T-1-29" },
+  {
+    operation: "POST /api/v1/imports/{import_id}/complete",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
   {
     operation: "DELETE /api/v1/imports/{import_id}",
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
-  { operation: "GET /api/v1/test-sets/{test_set_id}", deferred: "T-1-27" },
-  { operation: "GET /api/v1/tests/{test_id}", deferred: "T-1-27" },
+  {
+    operation: "GET /api/v1/test-sets/{test_set_id}",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
+  {
+    operation: "GET /api/v1/tests/{test_id}",
+    test: "f01_r19_matrix_rows_for_content_have_tests",
+  },
 ];

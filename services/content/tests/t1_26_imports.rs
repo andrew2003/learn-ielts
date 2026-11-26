@@ -1485,12 +1485,7 @@ async fn the_import_routes_not_built_yet_are_a_plain_404() {
     let api = Api::with_memory().await;
     let owner = Caller::new();
     let book = book_import(&api, owner, 28).await;
-    for (method_get, route) in [
-        (true, path(&book.id, "/pages/1")),
-        (true, path(&book.id, "/sections/listening")),
-        (false, path(&book.id, "/sections/listening/undo")),
-        (false, path(&book.id, "/complete")),
-    ] {
+    for (method_get, route) in [(true, path(&book.id, "/pages/1"))] {
         let request = if method_get {
             get(&route)
         } else {
