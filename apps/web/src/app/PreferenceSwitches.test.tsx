@@ -12,6 +12,7 @@ import { ME_KEY } from "../api/session";
 import { i18n } from "../i18n/setup";
 import { FakeGateway, DEFAULT_ME } from "../test/fake-gateway";
 import { renderApp } from "../test/render-app";
+import { viText } from "../test/vi";
 import { App } from "./App";
 import { AppShell } from "./AppShell";
 import { AuthLayout } from "./AuthLayout";
@@ -33,7 +34,9 @@ test("f10_r13_switches_are_on_every_page_except_exam", async () => {
   for (const path of ["/", "/practice", "/account", "/dev/components", "/nowhere"]) {
     const view = await pageAt(path, signedIn(EN_ME), "en");
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Tiếng Việt" })).toHaveAccessibleName();
+    expect(
+      screen.getByRole("radio", { name: viText("preferences.languageVi", "app") }),
+    ).toHaveAccessibleName();
     expect(screen.getByText("VI")).toBeInTheDocument();
     expect(screen.getByText("EN")).toBeInTheDocument();
     const theme = screen.getByRole("group", { name: "Theme" });
@@ -73,7 +76,7 @@ test("f10_r13_language_switch_changes_text_at_once", async () => {
   const user = userEvent.setup();
   const gateway = signedIn(VI_ME);
   await pageAt("/", gateway, "vi");
-  expect(screen.getByRole("link", { name: "Tài khoản" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: viText("menu.account", "app") })).toBeInTheDocument();
   const header = document.querySelector("header");
 
   await user.click(screen.getByRole("radio", { name: "English" }));
@@ -83,11 +86,15 @@ test("f10_r13_language_switch_changes_text_at_once", async () => {
   expect(document.querySelector("header")).toBe(header);
   expect(document.title).toMatch(/Home/);
 
-  await user.tab();
-  await user.keyboard("{Shift>}{Tab}{/Shift}");
-  screen.getByRole("radio", { name: "English" }).focus();
+  const english = screen.getByRole("radio", { name: "English" });
+  for (let steps = 0; steps < 20 && document.activeElement !== english; steps += 1) {
+    await user.tab();
+  }
+  expect(english).toHaveFocus();
   await user.keyboard("{ArrowLeft}");
-  expect(await screen.findByRole("link", { name: "Tài khoản" })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("link", { name: viText("menu.account", "app") }),
+  ).toBeInTheDocument();
   expect(record().language).toBe("vi");
 });
 
@@ -109,7 +116,7 @@ test("f10_r13_theme_switch_sets_attribute_and_remembers", async () => {
 test("f10_r13_reload_keeps_dark_and_en_without_a_white_frame", async () => {
   const user = userEvent.setup();
   const first = await pageAt("/", signedIn(EN_ME), "vi");
-  await user.click(screen.getByRole("radio", { name: "Tối" }));
+  await user.click(screen.getByRole("radio", { name: viText("preferences.themeDark", "app") }));
   await user.click(screen.getByRole("radio", { name: "English" }));
   first.unmount();
   document.documentElement.removeAttribute("data-theme");
@@ -217,7 +224,7 @@ test("f10_r13_last_click_wins_when_responses_cross", async () => {
   gateway.delayNext("PATCH /api/v1/me", 120, 0);
   const { queryClient } = await pageAt("/", gateway, "vi");
   await user.click(screen.getByRole("radio", { name: "English" }));
-  await user.click(screen.getByRole("radio", { name: "Tiếng Việt" }));
+  await user.click(screen.getByRole("radio", { name: viText("preferences.languageVi", "app") }));
   await waitFor(() => {
     expect(patches(gateway)).toHaveLength(2);
   });
