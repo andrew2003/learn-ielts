@@ -1,0 +1,86 @@
+/* Design tokens. Colour values come from the UI guide; border, focus and skeleton are added here. */
+:root {
+  color-scheme: light dark;
+
+  --color-text: #0a0a0a;
+  --color-text-muted: #404854;
+  --color-bg: #ffffff;
+  --color-surface: #f3f6fa;
+  --color-primary: #0b57b8;
+  --color-on-primary: #ffffff;
+  --color-success: #14653a;
+  --color-danger: #b42318;
+  --color-warning: #8a3b0c;
+  --color-ai: #5b21b6;
+  --color-border: #6b7685;
+  --color-focus: #0b57b8;
+  --color-skeleton: #e1e7ef;
+  --color-overlay: rgb(0 0 0 / 55%);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius: 0.5rem;
+  --tap-target: 2.75rem;
+  --line-height: 1.5;
+  --motion: 150ms;
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --shell-menu-width: 17rem;
+  --shell-bar-height: 4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-text: #f5f7fa;
+    --color-text-muted: #b4bdc9;
+    --color-bg: #0a0a0a;
+    --color-surface: #15181d;
+    --color-primary: #5cb0ff;
+    --color-on-primary: #0a0a0a;
+    --color-success: #6ee7a0;
+    --color-danger: #ff9a8f;
+    --color-warning: #f8c36b;
+    --color-ai: #c4a7ff;
+    --color-border: #7c8798;
+    --color-focus: #5cb0ff;
+    --color-skeleton: #262c35;
+  }
+}
+
+[data-theme="dark"] {
+  --color-text: #f5f7fa;
+  --color-text-muted: #b4bdc9;
+  --color-bg: #0a0a0a;
+  --color-surface: #15181d;
+  --color-primary: #5cb0ff;
+  --color-on-primary: #0a0a0a;
+  --color-success: #6ee7a0;
+  --color-danger: #ff9a8f;
+  --color-warning: #f8c36b;
+  --color-ai: #c4a7ff;
+  --color-border: #7c8798;
+  --color-focus: #5cb0ff;
+  --color-skeleton: #262c35;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

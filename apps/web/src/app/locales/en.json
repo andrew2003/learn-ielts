@@ -1,0 +1,66 @@
+{
+  "skip": "Skip to main content",
+  "nav": {
+    "main": "Main menu",
+    "bottom": "Quick menu"
+  },
+  "menu": {
+    "home": "Home",
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking",
+    "exam": "Full test",
+    "vocabulary": "Vocabulary",
+    "grammar": "Grammar",
+    "errorBook": "Error book",
+    "progress": "Progress",
+    "library": "Library",
+    "practice": "Practice",
+    "more": "More",
+    "account": "Account",
+    "signOut": "Sign out"
+  },
+  "page": {
+    "login": "Sign in",
+    "devices": "Devices",
+    "notFound": "Page not found",
+    "components": "Components"
+  },
+  "soon": {
+    "badge": "Soon",
+    "message": "This part is coming soon.",
+    "backHome": "Back to Home"
+  },
+  "notFound": {
+    "message": "We could not find this page."
+  },
+  "home": {
+    "welcome": "Welcome back, {{name}}.",
+    "welcomeAnonymous": "Welcome back.",
+    "lead": "Pick a skill from the menu to start practising."
+  },
+  "practice": {
+    "lead": "Choose what to practise."
+  },
+  "more": {
+    "lead": "More places in the app."
+  },
+  "states": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "systemTitle": "Sorry, something went wrong on our side.",
+    "systemMessage": "Your work on this device is still here. Try again in a moment.",
+    "traceId": "Error code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "offline": "You are offline.",
+    "offlinePending": "You are offline. {{count}} items are waiting to sync.",
+    "networkTitle": "No connection",
+    "networkMessage": "Check your connection and try again. What you typed is kept.",
+    "boundaryTitle": "This page could not be shown."
+  },
+  "toast": {
+    "close": "Close message"
+  }
+}

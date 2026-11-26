@@ -1,0 +1,22 @@
+{
+  "title": "Sign in",
+  "emailLabel": "Email",
+  "emailHint": "We will email you a 6-digit code.",
+  "emailInvalid": "Enter an email address like name@example.com.",
+  "sendCode": "Send code",
+  "sentTo": "We sent a code to <strong>{{email}}</strong>. It is valid for {{minutes}} minutes.",
+  "changeEmail": "Change email",
+  "codeLabel": "6-digit code",
+  "codeHint": "Type or paste the code from the email.",
+  "codeShort": "Enter all 6 digits.",
+  "verify": "Sign in",
+  "resendIn": "Send again in {{seconds}} s",
+  "resend": "Send again",
+  "newCode": "Send a new code",
+  "resendStart": "You can ask for a new code in {{seconds}} seconds.",
+  "resendReady": "You can ask for a new code now.",
+  "rateLimited": "Too many codes asked. You can try again in {{seconds}} s.",
+  "expired": "This code has expired. Ask for a new code to continue.",
+  "locked": "Too many wrong codes. Ask for a new code to continue.",
+  "signingOut": "Signing out"
+}

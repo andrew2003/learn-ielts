@@ -1,0 +1,22 @@
+{
+  "error": {
+    "BAD_REQUEST": "The request was not valid.",
+    "UNAUTHENTICATED": "Please sign in again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NOT_FOUND": "We could not find it.",
+    "VALIDATION_FAILED": "Please check what you typed.",
+    "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
+    "INTERNAL": "Something went wrong on our side.",
+    "UNAVAILABLE": "The service is busy. Try again soon.",
+    "OTP_INVALID": "That code is not right. Check it and try again.",
+    "OTP_EXPIRED": "That code has expired. Ask for a new one.",
+    "OTP_LOCKED": "Too many wrong codes. Ask for a new code.",
+    "OTP_RATE_LIMITED": "You asked for codes too often. Wait before asking again.",
+    "REFRESH_REUSED": "Your session ended. Please sign in again."
+  },
+  "status": {
+    "4xx": "The request could not be completed.",
+    "5xx": "Something went wrong on our side.",
+    "other": "Something went wrong."
+  }
+}
