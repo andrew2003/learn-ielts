@@ -55,6 +55,7 @@ URL_NAMES = {
 PORT_STEP = 100
 
 BUILD_TIMEOUT_SECONDS = 1800
+HOOKS_TIMEOUT_SECONDS = 60
 READY_DEADLINE_SECONDS = 60
 POLL_INTERVAL_SECONDS = 0.5
 MONITOR_INTERVAL_SECONDS = 1.0
@@ -103,6 +104,7 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   env                     print the variables and URLs of your slot
   check [rust|web|scripts|infra]   run the checks (all of them when no part is given)
   seed                    check the test accounts (storing them comes with the identity service)
+  hooks                   install the pre-push hook (no push to main, no forced push)
   backup                  [--slot N] [--dest DIR] [--key-file FILE] [--allow-same-drive]
   backup verify ARCHIVE   [--slot N] [--key-file FILE]
   restore ARCHIVE         [--slot N] [--key-file FILE] [--files-to DIR]
@@ -456,13 +458,18 @@ def cmd_seed(deps: Deps) -> int:
     return 0
 
 
+def cmd_hooks(deps: Deps) -> int:
+    command = [sys.executable, str(deps.root / "scripts" / "install_hooks.py")]
+    return deps.run_step(command, HOOKS_TIMEOUT_SECONDS, dict(deps.environ))
+
+
 def dispatch(argv: list[str], deps: Deps) -> int:
     if not argv:
         raise Usage(USAGE)
     command, rest = argv[0], argv[1:]
-    if command in ("dev", "stop", "status", "env", "seed") and rest:
+    if command in ("dev", "stop", "status", "env", "seed", "hooks") and rest:
         raise Usage(f"'{command}' takes no arguments.\n{USAGE}")
-    simple = {"dev": cmd_dev, "stop": cmd_stop, "status": cmd_status, "env": cmd_env, "seed": cmd_seed}
+    simple = {"dev": cmd_dev, "stop": cmd_stop, "status": cmd_status, "env": cmd_env, "seed": cmd_seed, "hooks": cmd_hooks}
     if command in simple:
         return simple[command](deps)
     if command == "check":
