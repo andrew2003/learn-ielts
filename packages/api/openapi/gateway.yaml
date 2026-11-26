@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info:
+  title: Gateway API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      operationId: gatewayHealth
+      summary: Liveness check; answers without a database or broker.
+      responses:
+        "200":
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUIDv7 chosen by the caller. Sending the same write again with the same key counts once.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Problem:
+      type: object
+      description: Error body, served as application/problem+json.
+      required: [type, title, status, code, trace_id]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          description: Fixed upper-case code; the app shows its own text for it.
+        detail:
+          type: string
+        trace_id:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, code]
+            properties:
+              field:
+                type: string
+              code:
+                type: string
