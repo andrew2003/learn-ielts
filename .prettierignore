@@ -1,0 +1,12 @@
+*
+!/package.json
+!/pnpm-workspace.yaml
+!/tsconfig.base.json
+!/eslint.config.js
+!/.prettierrc.json
+!/apps/
+!/apps/**
+!/packages/
+!/packages/**
+node_modules
+dist

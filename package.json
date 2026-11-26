@@ -1,8 +1,27 @@
 {
   "name": "learn-ielts",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.19.0",
   "engines": {
     "node": "26.13.1"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @learn-ielts/web dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "lint": "eslint apps packages eslint.config.js --max-warnings 0",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.6",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0"
   }
 }
