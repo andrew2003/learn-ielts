@@ -238,9 +238,15 @@ def cmd_env(deps: Deps) -> int:
     return code
 
 
+def service_urls(number: int) -> dict[str, str]:
+    """`GATEWAY_URL`, `IDENTITY_URL`, ... of the slot: where every app of the slot listens."""
+    return {URL_NAMES[name]: f"http://{LOOPBACK}:{port}" for name, port in app_ports(number).items()}
+
+
 def service_environment(number: int, environ: dict[str, str]) -> dict[str, str]:
     env = {key: value for key, value in environ.items() if key != "LEARN_IELTS_AUTO"}
     env.update(slot.service_env(number))
+    env.update(service_urls(number))
     return env
 
 
