@@ -11,9 +11,9 @@ pub mod headers;
 
 pub use clock::{Clock, IdGenerator, SystemClock, UuidV7Generator};
 pub use consumer::{
-    CONSUMER_ACK_WAIT, ConsumerError, ConsumerSpec, Delivery, EventContext, EventHandler,
-    EventParseError, HandlerError, MAX_DELIVERIES, Outcome, RETRY_DELAYS, ReceivedEvent,
-    ensure_consumer, fetch_and_handle, handle_delivery, run_consumer,
+    CONSUMER_ACK_WAIT, CONSUMER_MAX_DELIVER, ConsumerError, ConsumerSpec, Delivery, EventContext,
+    EventHandler, EventParseError, HandlerError, MAX_DELIVERIES, Outcome, RETRY_DELAYS,
+    ReceivedEvent, ensure_consumer, fetch_and_handle, handle_delivery, retry_delay, run_consumer,
 };
 pub use name::{EventName, EventNameError};
 pub use outbox::{EnqueueError, MAX_EVENT_PAYLOAD_BYTES, NewEvent, Outbox};

@@ -17,6 +17,7 @@ use super::clock::{Clock, IdGenerator, SystemClock, UuidV7Generator};
 use super::headers;
 
 /// A message is handed to the handler at most this many times, then it goes to `dead_letters`.
+/// The application counts deliveries itself (see [`CONSUMER_MAX_DELIVER`]).
 pub const MAX_DELIVERIES: i64 = 5;
 /// Waits before the 2nd, 3rd, 4th and 5th delivery.
 pub const RETRY_DELAYS: [Duration; 4] = [
@@ -26,6 +27,10 @@ pub const RETRY_DELAYS: [Duration; 4] = [
     Duration::from_secs(10 * 60),
 ];
 pub const CONSUMER_ACK_WAIT: Duration = Duration::from_secs(30);
+/// JetStream redelivers without limit. If it stopped after [`MAX_DELIVERIES`], an event whose
+/// deliveries all failed before reaching the handler (database down, dead-letter write failed)
+/// would disappear without a `dead_letters` row.
+pub const CONSUMER_MAX_DELIVER: i64 = -1;
 const MAX_ERROR_TEXT_CHARS: usize = 500;
 
 const INSERT_PROCESSED: &str = "INSERT INTO processed_events (consumer, event_id, processed_at) \
@@ -248,9 +253,6 @@ async fn on_handler_failure(
         .collect();
     let count = delivery.delivery_count.max(1);
     if count < MAX_DELIVERIES {
-        let index = usize::try_from(count - 1)
-            .unwrap_or(0)
-            .min(RETRY_DELAYS.len() - 1);
         tracing::warn!(
             consumer = consumer_name,
             event_id = %event.event_id,
@@ -260,7 +262,7 @@ async fn on_handler_failure(
             "event handler failed, will be delivered again"
         );
         return Ok(Outcome::Retry {
-            delay: RETRY_DELAYS[index],
+            delay: retry_delay(count),
         });
     }
     dead_letter(
@@ -281,6 +283,17 @@ async fn on_handler_failure(
         "event moved to dead letters after the last delivery"
     );
     Ok(Outcome::DeadLettered)
+}
+
+/// Wait before the next delivery after delivery number `delivery_count` failed.
+pub fn retry_delay(delivery_count: i64) -> Duration {
+    let index = usize::try_from(delivery_count.saturating_sub(1)).unwrap_or(0);
+    RETRY_DELAYS[index.min(RETRY_DELAYS.len() - 1)]
+}
+
+/// The same steps as a handler failure, so an outage does not turn into a hot loop.
+fn delay_after_error(delivery_count: i64) -> Duration {
+    retry_delay(delivery_count)
 }
 
 async fn dead_letter(
@@ -335,7 +348,7 @@ pub async fn ensure_consumer(
             durable_name: Some(spec.durable_name.clone()),
             ack_policy: AckPolicy::Explicit,
             ack_wait: CONSUMER_ACK_WAIT,
-            max_deliver: MAX_DELIVERIES,
+            max_deliver: CONSUMER_MAX_DELIVER,
             filter_subject: spec.filter_subject.clone(),
             ..PullConfig::default()
         })
@@ -372,7 +385,9 @@ pub async fn fetch_and_handle<H: EventHandler>(
             Err(error) => {
                 tracing::error!(consumer = consumer_name, error = %error, "event could not be handled");
                 message
-                    .double_ack_with(AckKind::Nak(Some(RETRY_DELAYS[0])))
+                    .double_ack_with(AckKind::Nak(Some(delay_after_error(
+                        delivery.delivery_count,
+                    ))))
                     .await
                     .map_err(|error| ConsumerError::Jetstream(error.to_string()))?;
                 continue;
@@ -441,5 +456,28 @@ pub async fn run_consumer<H: EventHandler>(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn t1_10_retry_delay_follows_the_delivery_count() {
+        let seconds: Vec<u64> = [0, 1, 2, 3, 4, 5, 9]
+            .into_iter()
+            .map(|count| retry_delay(count).as_secs())
+            .collect();
+        assert_eq!(seconds, [5, 5, 30, 120, 600, 600, 600]);
+    }
+
+    #[test]
+    fn t1_10_infrastructure_error_waits_by_delivery_count() {
+        let seconds: Vec<u64> = [1, 2, 3, 4, 5, 6]
+            .into_iter()
+            .map(|count| delay_after_error(count).as_secs())
+            .collect();
+        assert_eq!(seconds, [5, 30, 120, 600, 600, 600]);
     }
 }

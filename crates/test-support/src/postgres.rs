@@ -14,11 +14,20 @@ use crate::env::{MissingEnv, TEST_DATABASE_URL_VAR, test_database_url};
 
 const ROLE_PREFIX_HEX_LEN: usize = 12;
 
-#[derive(Debug)]
 pub enum TestDbError {
     Env(MissingEnv),
     Url(sqlx::Error),
     Database(sqlx::Error),
+}
+
+impl fmt::Debug for TestDbError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Env(error) => fmt::Debug::fmt(error, f),
+            Self::Url(error) => f.debug_tuple("Url").field(error).finish(),
+            Self::Database(error) => f.debug_tuple("Database").field(error).finish(),
+        }
+    }
 }
 
 impl fmt::Display for TestDbError {
@@ -243,6 +252,15 @@ mod tests {
         assert_eq!(percent_encode("abc-1_2.3~"), "abc-1_2.3~");
         assert_eq!(percent_encode("x'; --"), "x%27%3B%20--");
         assert_eq!(percent_encode("@:/"), "%40%3A%2F");
+    }
+
+    #[test]
+    fn t1_08_test_database_error_debug_tells_how_to_start_a_slot() {
+        let error = TestDbError::from(MissingEnv {
+            name: TEST_DATABASE_URL_VAR,
+        });
+        let debug = format!("{error:?}");
+        assert!(debug.contains("slot.py up"), "{debug}");
     }
 
     #[test]

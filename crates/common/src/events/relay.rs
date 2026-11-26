@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use async_nats::HeaderMap;
 use async_nats::jetstream::Context;
+use futures_util::FutureExt;
 use serde_json::Value;
 use sqlx::PgPool;
 use time::OffsetDateTime;
@@ -212,6 +213,9 @@ impl Relay {
                 }
             };
             if more_waiting {
+                if (&mut shutdown).now_or_never().is_some() {
+                    return;
+                }
                 continue;
             }
             tokio::select! {

@@ -12,8 +12,9 @@ use async_nats::ConnectOptions;
 use async_nats::jetstream::{self, Context};
 use common::db::{Service, run_service_migrations};
 use common::events::{
-    ConsumerSpec, EventContext, EventHandler, HandlerError, NewEvent, Outbox, Outcome,
-    ReceivedEvent, Relay, RelayError, StreamSpec, ensure_consumer, ensure_stream, fetch_and_handle,
+    CONSUMER_MAX_DELIVER, ConsumerSpec, EventContext, EventHandler, HandlerError, NewEvent, Outbox,
+    Outcome, ReceivedEvent, Relay, RelayError, StreamSpec, SystemClock, ensure_consumer,
+    ensure_stream, fetch_and_handle,
 };
 use serde_json::{Value, json};
 use sqlx::migrate::Migrator;
@@ -291,6 +292,53 @@ async fn t1_10_event_sent_twice_is_handled_once() {
     let mut consumer = consumer;
     let info = consumer.info().await.unwrap();
     assert_eq!((info.num_ack_pending, info.num_pending), (0, 0));
+}
+
+#[tokio::test]
+async fn t1_10_relay_run_stops_between_full_batches_on_shutdown() {
+    let fixture = fixture(None).await;
+    for label in ["first", "second", "third"] {
+        fixture.enqueue(label).await;
+    }
+    let relay = Relay::new().with_batch_size(1);
+
+    tokio::time::timeout(
+        FETCH_WAIT,
+        relay.run(
+            &fixture.pool,
+            &fixture.jetstream,
+            &SystemClock,
+            std::future::ready(()),
+        ),
+    )
+    .await
+    .unwrap();
+
+    let unpublished: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM outbox_events WHERE published_at IS NULL")
+            .fetch_one(&fixture.pool)
+            .await
+            .unwrap();
+    assert_eq!(unpublished, 2);
+}
+
+#[tokio::test]
+async fn t1_10_consumer_leaves_the_delivery_limit_to_the_application() {
+    let fixture = fixture(None).await;
+    let mut consumer = ensure_consumer(&fixture.jetstream, &fixture.consumer_spec("learning"))
+        .await
+        .unwrap();
+
+    let config = consumer.info().await.unwrap().config.clone();
+
+    // JetStream must never stop redelivering on its own: an event that keeps failing because
+    // the database is down would vanish without a dead letter.
+    assert_eq!(config.max_deliver, CONSUMER_MAX_DELIVER);
+    assert!(
+        config.max_deliver <= 0,
+        "max_deliver = {}",
+        config.max_deliver
+    );
 }
 
 #[tokio::test]

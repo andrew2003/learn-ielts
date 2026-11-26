@@ -6,10 +6,17 @@ use std::fmt;
 pub const TEST_DATABASE_URL_VAR: &str = "TEST_DATABASE_URL";
 pub const NATS_URL_VAR: &str = "NATS_URL";
 
-/// A required variable is missing or empty.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A required variable is missing or empty. `Debug` prints the same hint as `Display`, because
+/// a test that calls `unwrap` shows the `Debug` form.
+#[derive(Clone, PartialEq, Eq)]
 pub struct MissingEnv {
     pub name: &'static str,
+}
+
+impl fmt::Debug for MissingEnv {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self, f)
+    }
 }
 
 impl fmt::Display for MissingEnv {
@@ -55,6 +62,14 @@ mod tests {
         let message = error.to_string();
         assert!(message.contains("slot.py up"), "{message}");
         assert!(message.contains(TEST_DATABASE_URL_VAR), "{message}");
+    }
+
+    #[test]
+    fn t1_08_missing_env_debug_tells_how_to_start_a_slot() {
+        let error = require(TEST_DATABASE_URL_VAR, None).unwrap_err();
+        let debug = format!("{error:?}");
+        assert!(debug.contains("slot.py up"), "{debug}");
+        assert!(debug.contains(TEST_DATABASE_URL_VAR), "{debug}");
     }
 
     #[test]
