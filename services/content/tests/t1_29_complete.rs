@@ -111,6 +111,38 @@ async fn f01_r05_complete_with_missing_question_37_is_incomplete_and_private() {
     assert_eq!(api.events(COMPLETED).await.len(), 1);
 }
 
+/// Every string of `value`, at any depth.
+fn leaf_strings(value: &Value) -> Vec<&str> {
+    match value {
+        Value::String(text) => vec![text.as_str()],
+        Value::Array(items) => items.iter().flat_map(leaf_strings).collect(),
+        Value::Object(fields) => fields.values().flat_map(leaf_strings).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// No answer (`a<n>`) or prompt (`Question <n>`) of the seeded tree is a value of the payload.
+/// Values are compared whole: ids are hex and may contain `a1` by chance.
+fn assert_no_tree_text(payload: &Value) {
+    for text in leaf_strings(payload) {
+        let is_answer = (1..=40).any(|n| text == format!("a{n}"));
+        assert!(
+            !is_answer && !text.contains("Question"),
+            "tree text in the event: {text}"
+        );
+    }
+}
+
+#[test]
+fn f01_r11_ids_that_contain_answer_like_hex_are_not_tree_text() {
+    let id = Uuid::parse_str("019abca1-0000-7000-8000-0000000000a1").unwrap();
+    assert_no_tree_text(&json!({"test_id": id, "skills": ["listening"]}));
+    let leaked = std::panic::catch_unwind(|| assert_no_tree_text(&json!({"x": ["a37"]})));
+    assert!(leaked.is_err(), "an answer value is found");
+    let prompt = std::panic::catch_unwind(|| assert_no_tree_text(&json!({"p": "Question 4"})));
+    assert!(prompt.is_err(), "a prompt value is found");
+}
+
 #[tokio::test]
 async fn f01_r11_complete_emits_one_event_exactly_once() {
     let api = Api::with_memory().await;
@@ -152,8 +184,7 @@ async fn f01_r11_complete_emits_one_event_exactly_once() {
             .await
             .unwrap();
     assert_eq!(user, Some(owner.user_id));
-    let text = events[0].to_string();
-    assert!(!text.contains("a1") && !text.contains("Question"));
+    assert_no_tree_text(&events[0]);
     assert_eq!(
         get_test(&api, owner, test_id).await.json()["labels"],
         json!(["private"])
