@@ -17,16 +17,17 @@ use super::body::{
 };
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
+use super::gate;
 use super::idempotent::{Reply, require_key};
 use super::views;
 use crate::app::AppState;
 use crate::domain::lease;
 use crate::domain::ops::{self, MAX_OPS_SAVE, MAX_OPS_SYNC, MAX_SYNC_ITEMS, Op};
 use crate::store::save::SaveOutcome;
-use crate::store::{attempts, save, snapshots};
+use crate::store::{attempts, clock, save, snapshots};
 
 /// The question ids of the attempt with their kind.
-async fn question_types(
+pub(super) async fn question_types(
     conn: &mut PgConnection,
     attempt_id: Uuid,
 ) -> ApiResult<BTreeMap<Uuid, String>> {
@@ -67,21 +68,18 @@ pub async fn save_responses(
     let ops = ops::parse_ops("ops", map.get("ops"), MAX_OPS_SAVE)
         .map_err(|errors| ApiError::from(Problem::validation(errors)))?;
     let now = state.clock.now();
-    let mut tx = state.pool.begin().await?;
-    let (row, hash) = attempts::lock_owned(&mut tx, caller.user_id, id)
-        .await?
-        .ok_or_else(ApiError::not_found)?;
+    let (mut tx, row, hash) = gate::locked(&state, caller.user_id, id, now).await?;
     if row.state().is_submitted() {
         save::store_aside(&mut tx, id, &ops, now).await?;
         tx.commit().await?;
         return Err(problems::already_submitted());
     }
     if !lease::matches(token, &hash) {
-        return Err(problems::lease_lost());
+        return gate::refuse(tx, problems::lease_lost()).await;
     }
+    clock::alive(&mut tx, row, now).await?;
     let types = question_types(&mut tx, id).await?;
     let outcome = save::apply_ops(&mut tx, id, &types, &ops, now).await?;
-    attempts::touch_lease(&mut tx, id, now).await?;
     tx.commit().await?;
     Ok(Reply::json(StatusCode::OK, outcome_body(&outcome)).into_response())
 }

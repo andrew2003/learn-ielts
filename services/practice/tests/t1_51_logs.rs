@@ -135,6 +135,52 @@ async fn t1_51_lease_token_is_never_stored_logged_or_returned_twice() {
         assert!(!text.contains(&first_token) && !text.contains(&second_token));
     }
 
+    // A whole exam: events, heartbeat, leave, a submit while content is down, then the grade.
+    let runner = Caller::new();
+    let exam = api.started_exam(runner).await;
+    assert_eq!(api.heartbeat(&exam, Some(1_000)).await.status, 200);
+    let answers = [
+        op(&exam.questions[0], 1, json!(SECRET_ANSWER), api.now()),
+        op(&exam.questions[38], 1, json!(["south", "north"]), api.now()),
+    ];
+    assert_eq!(
+        api.save(runner, &exam.id, &exam.token, &answers)
+            .await
+            .status,
+        200
+    );
+    assert_eq!(api.leave(&exam).await.status, 204);
+    api.content
+        .answer_answers(Err(practice::content::ContentError::Unavailable));
+    let submitted = api.submit(&exam, "user", &[]).await;
+    assert_eq!(submitted.json()["state"], "submitted");
+    api.content
+        .answer_answers(Ok(support::answers_body(&exam.snapshot)));
+    api.clock.advance(31);
+    practice::clock::sweeper::run_once(&api.state).await;
+    assert_eq!(
+        api.status_of(runner, &exam.id).await.json()["state"],
+        "graded"
+    );
+    for (table, sql) in [
+        (
+            "attempt_events",
+            "SELECT row_to_json(t)::text FROM attempt_events t",
+        ),
+        (
+            "outbox_events",
+            "SELECT row_to_json(t)::text FROM outbox_events t",
+        ),
+    ] {
+        let dump = sqlx::query_scalar::<_, String>(sql)
+            .fetch_all(&api.db.pool)
+            .await
+            .unwrap()
+            .join("\n");
+        assert!(!dump.contains(&exam.token), "{table} holds a token");
+        assert!(!dump.contains(SECRET_ANSWER), "{table} holds an answer");
+    }
+
     let logs = String::from_utf8(buffer.0.lock().unwrap().clone()).unwrap();
     assert!(!logs.is_empty(), "the capture works: something was logged");
     for (what, value) in [
@@ -143,6 +189,9 @@ async fn t1_51_lease_token_is_never_stored_logged_or_returned_twice() {
         ("token prefix", "ls_"),
         ("answer value", SECRET_ANSWER),
         ("question prompt", "Question 1"),
+        ("exam token", exam.token.as_str()),
+        ("a key", "north"),
+        ("a key", "south"),
         ("hash", &hex(&stored)),
     ] {
         assert!(!logs.contains(value), "{what} is in the logs");

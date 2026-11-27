@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
+use crate::domain::clock::remaining_ms;
 use crate::domain::rules::{LEASE_GONE_AFTER_MS, RULES};
 use crate::domain::snapshot::Snapshot;
 use crate::store::attempts::AttemptRow;
@@ -37,6 +38,42 @@ pub fn status(row: &AttemptRow, now: OffsetDateTime) -> Value {
     });
     if let (Some(at), Some(map)) = (row.submitted_at, body.as_object_mut()) {
         map.insert("submitted_at".to_owned(), json!(timestamp(at)));
+    }
+    if let (Some(map), Some(left)) = (body.as_object_mut(), remaining(row, now)) {
+        map.insert("remaining_ms".to_owned(), json!(left));
+    }
+    if let (Some(map), Some(position)) = (body.as_object_mut(), row.audio_pos_ms) {
+        map.insert("audio_pos_ms".to_owned(), json!(position));
+    }
+    body
+}
+
+/// Time left: only while the exam runs or is paused (frozen at the start of the pause).
+fn remaining(row: &AttemptRow, now: OffsetDateTime) -> Option<i32> {
+    if row.state().is_submitted() {
+        return None;
+    }
+    let deadline = row.deadline_at?;
+    let left = remaining_ms(deadline, row.interrupted_at, now);
+    Some(i32::try_from(left).unwrap_or(i32::MAX))
+}
+
+/// `HeartbeatResult`.
+pub fn heartbeat(row: &AttemptRow, now: OffsetDateTime) -> Value {
+    let mut body = json!({
+        "state": row.state,
+        "server_time": timestamp(now),
+        "flags": row.flags,
+        "interruptions": {
+            "count": row.interruption_count,
+            "total_ms": i32::try_from(row.interrupted_total_ms).unwrap_or(i32::MAX),
+        },
+    });
+    if let (Some(map), Some(left)) = (body.as_object_mut(), remaining(row, now)) {
+        map.insert("remaining_ms".to_owned(), json!(left));
+    }
+    if let (Some(map), Some(position)) = (body.as_object_mut(), row.audio_pos_ms) {
+        map.insert("audio_pos_ms".to_owned(), json!(position));
     }
     body
 }

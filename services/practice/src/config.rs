@@ -1,6 +1,7 @@
 //! Settings from environment variables. Errors name the variable, never its value.
 
 use std::net::SocketAddr;
+use std::time::Duration;
 
 use common::auth::InternalKey;
 
@@ -8,6 +9,12 @@ pub const DATABASE_URL_VAR: &str = "DATABASE_URL";
 pub const DATABASE_ADMIN_URL_VAR: &str = "DATABASE_ADMIN_URL";
 pub const INTERNAL_KEY_VAR: &str = "INTERNAL_AUTH_KEY";
 pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
+pub const NATS_URL_VAR: &str = "NATS_URL";
+pub const CLOCK_SWEEP_MS_VAR: &str = "CLOCK_SWEEP_MS";
+
+/// How often the clock sweeper runs, and the range a setting may take.
+pub const DEFAULT_CLOCK_SWEEP_MS: u64 = 5_000;
+pub const CLOCK_SWEEP_MS_RANGE: std::ops::RangeInclusive<u64> = 50..=60_000;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
@@ -25,6 +32,9 @@ pub struct Config {
     pub internal_key: Option<InternalKey>,
     /// Where `content` is. Without it no attempt can be created.
     pub content_url: Option<String>,
+    /// Where NATS is. Without it events stay in the outbox.
+    pub nats_url: Option<String>,
+    pub clock_sweep: Duration,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -63,6 +73,8 @@ impl Config {
             database_admin_url: present(get(DATABASE_ADMIN_URL_VAR)),
             internal_key,
             content_url: content_url(get)?,
+            nats_url: present(get(NATS_URL_VAR)),
+            clock_sweep: clock_sweep(get)?,
         })
     }
 }
@@ -81,6 +93,18 @@ fn content_url(get: &dyn Fn(&str) -> Option<String>) -> Result<Option<String>, C
     } else {
         Err(ConfigError::Invalid(CONTENT_URL_VAR))
     }
+}
+
+fn clock_sweep(get: &dyn Fn(&str) -> Option<String>) -> Result<Duration, ConfigError> {
+    let Some(text) = present(get(CLOCK_SWEEP_MS_VAR)) else {
+        return Ok(Duration::from_millis(DEFAULT_CLOCK_SWEEP_MS));
+    };
+    text.trim()
+        .parse::<u64>()
+        .ok()
+        .filter(|ms| CLOCK_SWEEP_MS_RANGE.contains(ms))
+        .map(Duration::from_millis)
+        .ok_or(ConfigError::Invalid(CLOCK_SWEEP_MS_VAR))
 }
 
 /// An unset internal key is accepted only on a loopback bind (development: the fixed
@@ -135,6 +159,23 @@ mod tests {
             assert_eq!(
                 config(&[URL, (CONTENT_URL_VAR, bad)]).err(),
                 Some(ConfigError::Invalid(CONTENT_URL_VAR)),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_sweep_period_has_a_default_and_a_range() {
+        assert_eq!(
+            config(&[URL]).unwrap().clock_sweep,
+            Duration::from_millis(5_000)
+        );
+        let set = |value: &'static str| config(&[URL, (CLOCK_SWEEP_MS_VAR, value)]);
+        assert_eq!(set("200").unwrap().clock_sweep, Duration::from_millis(200));
+        for bad in ["49", "60001", "x", "-1"] {
+            assert_eq!(
+                set(bad).err(),
+                Some(ConfigError::Invalid(CLOCK_SWEEP_MS_VAR)),
                 "{bad}"
             );
         }

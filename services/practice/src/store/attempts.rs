@@ -13,7 +13,8 @@ macro_rules! attempt_columns {
          created_at, sound_check_passed_at, audio_ready_at, started_at, audio_ended_at, \
          submitted_at, graded_at, deadline_at, submit_reason, interruption_count, \
          interrupted_total_ms, flags, lease_device_name, lease_claimed_at, lease_last_seen_at, \
-         updated_at"
+         updated_at, interrupted_at, left_at, tab_hidden_since, audio_pos_ms, grade_retry_at, \
+         grade_attempts"
     };
 }
 
@@ -21,6 +22,21 @@ const SELECT_OWNED: &str = concat!(
     "SELECT ",
     attempt_columns!(),
     " FROM attempts WHERE id = $1 AND user_id = $2"
+);
+const SELECT_BY_ID: &str = concat!(
+    "SELECT ",
+    attempt_columns!(),
+    " FROM attempts WHERE id = $1"
+);
+const SELECT_BY_ID_LOCKED: &str = concat!(
+    "SELECT ",
+    attempt_columns!(),
+    " FROM attempts WHERE id = $1 FOR UPDATE"
+);
+const SELECT_BY_ID_SKIP_LOCKED: &str = concat!(
+    "SELECT ",
+    attempt_columns!(),
+    " FROM attempts WHERE id = $1 FOR UPDATE SKIP LOCKED"
 );
 const SELECT_OWNED_LOCKED: &str = concat!(
     "SELECT ",
@@ -56,6 +72,12 @@ pub struct AttemptRow {
     pub lease_claimed_at: OffsetDateTime,
     pub lease_last_seen_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
+    pub interrupted_at: Option<OffsetDateTime>,
+    pub left_at: Option<OffsetDateTime>,
+    pub tab_hidden_since: Option<OffsetDateTime>,
+    pub audio_pos_ms: Option<i32>,
+    pub grade_retry_at: Option<OffsetDateTime>,
+    pub grade_attempts: i32,
 }
 
 impl AttemptRow {
@@ -188,6 +210,41 @@ pub async fn lock_owned(
     Ok(Some((row, hash)))
 }
 
+/// The attempt by id alone. Only for work of the service itself (the sweeper, grading); a
+/// request always goes through [`get_owned`] or [`lock_owned`].
+pub async fn get_by_id(
+    conn: &mut PgConnection,
+    id: Uuid,
+) -> Result<Option<AttemptRow>, sqlx::Error> {
+    sqlx::query_as(SELECT_BY_ID)
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+}
+
+/// Like [`get_by_id`], and the row is locked until the transaction ends.
+pub async fn lock_by_id(
+    conn: &mut PgConnection,
+    id: Uuid,
+) -> Result<Option<AttemptRow>, sqlx::Error> {
+    sqlx::query_as(SELECT_BY_ID_LOCKED)
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+}
+
+/// Like [`lock_by_id`], but a row that someone else holds locked is skipped (`None`): whoever
+/// holds it is settling it.
+pub async fn try_lock_by_id(
+    conn: &mut PgConnection,
+    id: Uuid,
+) -> Result<Option<AttemptRow>, sqlx::Error> {
+    sqlx::query_as(SELECT_BY_ID_SKIP_LOCKED)
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+}
+
 /// A new holder of the lease. The old token stops working with this statement.
 pub async fn set_lease(
     conn: &mut PgConnection,
@@ -285,7 +342,10 @@ fn update_sql(event: Event) -> &'static str {
         Event::Interrupt => update_attempt!(", resume_state = $4"),
         Event::Resume => update_attempt!(", resume_state = NULL"),
         Event::Submit(_) => update_attempt!(", submitted_at = $3, submit_reason = $4"),
-        Event::Expire => update_attempt!(", submitted_at = $3, submit_reason = 'timeout'"),
+        Event::Expire => update_attempt!(
+            ", submitted_at = CASE WHEN started_at IS NULL THEN NULL ELSE $3 END, \
+             submit_reason = CASE WHEN started_at IS NULL THEN NULL ELSE 'timeout' END"
+        ),
         Event::Grade => update_attempt!(", graded_at = $3"),
     }
 }

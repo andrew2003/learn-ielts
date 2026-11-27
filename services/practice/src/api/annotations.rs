@@ -14,9 +14,10 @@ use super::body::{
 };
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
+use super::gate;
 use super::idempotent::{Reply, require_key};
 use crate::app::AppState;
-use crate::domain::{annotations as checks, lease};
+use crate::domain::annotations as checks;
 use crate::store::{annotations, attempts, snapshots};
 
 /// `GET /api/v1/attempts/{attempt_id}/annotations`
@@ -68,22 +69,12 @@ pub async fn put_annotations(
     let items = checks::parse_items(map.get("items"), &questions)
         .map_err(|errors: Vec<FieldError>| ApiError::from(Problem::validation(errors)))?;
     let now = state.clock.now();
-    let mut tx = state.pool.begin().await?;
-    let (row, hash) = attempts::lock_owned(&mut tx, caller.user_id, id)
-        .await?
-        .ok_or_else(ApiError::not_found)?;
-    if row.state().is_submitted() {
-        return Err(problems::already_submitted());
-    }
-    if !lease::matches(token, &hash) {
-        return Err(problems::lease_lost());
-    }
+    let (mut tx, _row) = gate::with_lease(&state, caller.user_id, id, token, now).await?;
     let (_, stored_version) = annotations::get(&mut tx, id).await?;
     if stored_version != version {
         return Err(problems::annotations_outdated());
     }
     let new_version = annotations::replace(&mut tx, id, &items, now).await?;
-    attempts::touch_lease(&mut tx, id, now).await?;
     tx.commit().await?;
     Ok(Reply::json(
         StatusCode::OK,

@@ -1,4 +1,5 @@
-//! The call this service makes to `content`: the snapshot of a section. The attempt code talks
+//! The calls this service makes to `content`: the snapshot of a section and the answers of a
+//! version. The attempt code talks
 //! to the [`Content`] trait, so a test can script the answers.
 
 use futures_util::future::BoxFuture;
@@ -30,6 +31,15 @@ pub trait Content: Send + Sync {
         user_id: Uuid,
         section_id: Uuid,
     ) -> BoxFuture<'a, Result<Value, ContentError>>;
+
+    /// The raw effective answers of a version for one user (to grade). Read into
+    /// `domain::answers::VersionAnswers` by the caller. The reply holds the keys of an exam: it is
+    /// never logged.
+    fn answers<'a>(
+        &'a self,
+        user_id: Uuid,
+        version_id: Uuid,
+    ) -> BoxFuture<'a, Result<Value, ContentError>>;
 }
 
 /// Used when `CONTENT_URL` is not set: every call says content is unavailable.
@@ -40,6 +50,14 @@ impl Content for Unconfigured {
         &'a self,
         _user_id: Uuid,
         _section_id: Uuid,
+    ) -> BoxFuture<'a, Result<Value, ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn answers<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _version_id: Uuid,
     ) -> BoxFuture<'a, Result<Value, ContentError>> {
         Box::pin(async { Err(ContentError::Unavailable) })
     }

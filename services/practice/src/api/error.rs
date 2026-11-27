@@ -24,6 +24,12 @@ impl ApiError {
     }
 
     #[must_use]
+    pub fn with_detail(mut self, detail: &str) -> Self {
+        self.0 = Box::new((*self.0).with_detail(detail));
+        self
+    }
+
+    #[must_use]
     pub fn with_member(mut self, name: &'static str, value: Value) -> Self {
         self.1 = Some((name, value));
         self

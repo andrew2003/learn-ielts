@@ -21,6 +21,7 @@ getrandom.workspace = true
 subtle.workspace = true
 reqwest.workspace = true
 futures-util.workspace = true
+async-nats.workspace = true
 
 [dev-dependencies]
 test-support = { workspace = true, features = ["postgres"] }

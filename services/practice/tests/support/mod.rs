@@ -11,7 +11,7 @@ use common::auth::{InternalClaims, InternalKey, Role};
 use common::db::{
     ProvisionRequest, Service, ServiceCredential, connect_with, provision, run_service_migrations,
 };
-use common::events::{Clock, IdGenerator, UuidV7Generator};
+use common::events::{Clock, IdGenerator, Outbox, UuidV7Generator};
 use practice::app::{AppState, router};
 use practice::content::fake::FakeContent;
 use serde_json::{Value, json};
@@ -69,6 +69,10 @@ impl ManualClock {
     pub fn advance(&self, seconds: i64) {
         let mut now = self.0.lock().unwrap();
         *now += Duration::seconds(seconds);
+    }
+
+    pub fn set(&self, at: OffsetDateTime) {
+        *self.0.lock().unwrap() = at;
     }
 }
 
@@ -204,9 +208,10 @@ impl Api {
         let state = Arc::new(AppState {
             pool: db.pool.clone(),
             clock: clock.clone(),
-            ids,
+            ids: ids.clone(),
             internal_key: internal_key.clone(),
             content: content.clone(),
+            outbox: Outbox::with_sources(Service::Practice, clock.clone(), ids),
         });
         let router = router(state.clone());
         Self {
@@ -466,5 +471,189 @@ pub async fn submit_by_store(api: &Api, attempt_id: &str) {
             .await
             .unwrap();
         tx.commit().await.unwrap();
+    }
+}
+
+/// What content says is right: question `n` is `a{n}`; questions 39 and 40 are an "either
+/// order" group with the set `north`, `south`.
+pub fn answers_body(snapshot: &Value) -> Value {
+    let version_id = snapshot["version_id"].clone();
+    let items: Vec<Value> = snapshot["questions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|question| {
+            let number = question["number"].as_i64().unwrap();
+            let mut item = json!({
+                "question_id": question["id"],
+                "number": number,
+                "accepted": [format!("a{number}")],
+                "source": "original",
+                "rule": "exact_case_insensitive",
+            });
+            if number >= 39 {
+                item["accepted"] = json!([if number == 39 { "north" } else { "south" }]);
+                item["group"] = json!({
+                    "id": Uuid::from_u128(0x39),
+                    "questions": [39, 40],
+                    "accepted_set": ["north", "south"],
+                    "order": "any",
+                });
+            }
+            item
+        })
+        .collect();
+    json!({"version_id": version_id, "items": items})
+}
+
+/// An exam in progress.
+#[derive(Clone)]
+pub struct Exam {
+    pub caller: Caller,
+    pub id: String,
+    pub token: String,
+    pub questions: Vec<String>,
+    pub snapshot: Value,
+    pub audio_total_ms: i64,
+}
+
+impl Exam {
+    pub fn uuid(&self) -> Uuid {
+        Uuid::parse_str(&self.id).unwrap()
+    }
+}
+
+fn rfc3339(at: OffsetDateTime) -> String {
+    at.format(&time::format_description::well_known::Rfc3339)
+        .unwrap()
+}
+
+impl Api {
+    /// An attempt in `sound_check` with content ready to give the keys.
+    pub async fn new_exam(&self, caller: Caller) -> Exam {
+        let section = Uuid::now_v7();
+        let snapshot = self.serve_snapshot(section);
+        self.content.answer_answers(Ok(answers_body(&snapshot)));
+        let created = self.create_exam(caller, section, "Chrome").await;
+        assert_eq!(created.status, 201, "{}", created.text());
+        let body = created.json();
+        let id = body["id"].as_str().unwrap().to_owned();
+        let questions = question_ids(self, caller, &id).await;
+        let audio_total_ms = snapshot["audio"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|audio| audio["duration_ms"].as_i64().unwrap())
+            .sum();
+        Exam {
+            caller,
+            id,
+            token: body["lease_token"].as_str().unwrap().to_owned(),
+            questions,
+            snapshot,
+            audio_total_ms,
+        }
+    }
+
+    /// An attempt in `listening`: the three events sent with seq 1, 2 and 3.
+    pub async fn started_exam(&self, caller: Caller) -> Exam {
+        let exam = self.new_exam(caller).await;
+        for (seq, kind) in [
+            (1, "sound_check_passed"),
+            (2, "audio_ready"),
+            (3, "exam_started"),
+        ] {
+            let reply = self.event(&exam, kind, seq).await;
+            assert_eq!(reply.status, 200, "{kind}: {}", reply.text());
+        }
+        exam
+    }
+
+    pub async fn event(&self, exam: &Exam, kind: &str, seq: i64) -> Reply {
+        self.call(
+            exam.caller,
+            post(&format!("/api/v1/attempts/{}/events", exam.id)).json(&json!({
+                "lease_token": exam.token,
+                "type": kind,
+                "client_ts": rfc3339(self.now()),
+                "seq": seq,
+            })),
+        )
+        .await
+    }
+
+    pub async fn heartbeat(&self, exam: &Exam, position: Option<i64>) -> Reply {
+        let mut body = json!({"lease_token": exam.token});
+        if let Some(position) = position {
+            body["audio_pos_ms"] = json!(position);
+        }
+        self.call(
+            exam.caller,
+            post(&format!("/api/v1/attempts/{}/heartbeat", exam.id)).json(&body),
+        )
+        .await
+    }
+
+    pub async fn leave(&self, exam: &Exam) -> Reply {
+        self.call(
+            exam.caller,
+            post(&format!("/api/v1/attempts/{}/leave", exam.id))
+                .json(&json!({"lease_token": exam.token})),
+        )
+        .await
+    }
+
+    pub async fn submit(&self, exam: &Exam, reason: &str, final_ops: &[Value]) -> Reply {
+        let mut body = json!({"lease_token": exam.token, "reason": reason});
+        if !final_ops.is_empty() {
+            body["final_ops"] = json!(final_ops);
+        }
+        self.call(
+            exam.caller,
+            post(&format!("/api/v1/attempts/{}/submit", exam.id)).json(&body),
+        )
+        .await
+    }
+
+    /// One column of the attempt row, as text.
+    pub async fn column(&self, exam: &Exam, column: &'static str) -> Option<String> {
+        let sql = match column {
+            "left_at" => "SELECT left_at::text FROM attempts WHERE id = $1",
+            "graded_at" => "SELECT graded_at::text FROM attempts WHERE id = $1",
+            "started_at" => "SELECT started_at::text FROM attempts WHERE id = $1",
+            "submitted_at" => "SELECT submitted_at::text FROM attempts WHERE id = $1",
+            "grade_retry_at" => "SELECT grade_retry_at::text FROM attempts WHERE id = $1",
+            other => panic!("no query for the column {other}"),
+        };
+        sqlx::query_scalar(sql)
+            .bind(exam.uuid())
+            .fetch_one(&self.db.pool)
+            .await
+            .unwrap()
+    }
+
+    pub async fn deadline(&self, exam: &Exam) -> OffsetDateTime {
+        sqlx::query_scalar("SELECT deadline_at FROM attempts WHERE id = $1")
+            .bind(exam.uuid())
+            .fetch_one(&self.db.pool)
+            .await
+            .unwrap()
+    }
+
+    pub async fn outbox_names(&self) -> Vec<String> {
+        sqlx::query_scalar("SELECT subject FROM outbox_events ORDER BY created_at, event_id")
+            .fetch_all(&self.db.pool)
+            .await
+            .unwrap()
+    }
+
+    /// A right answer for question `number` (1-based).
+    pub fn right(&self, exam: &Exam, number: usize, seq: i64) -> Value {
+        op(
+            &exam.questions[number - 1],
+            seq,
+            json!(format!("a{number}")),
+            self.now(),
+        )
     }
 }

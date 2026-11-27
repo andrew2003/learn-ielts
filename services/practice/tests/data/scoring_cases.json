@@ -1,0 +1,1764 @@
+[
+ {
+  "name": "trailing space is ignored",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "Library "
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "exact match",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "upper case",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "LIBRARY"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "leading and inner spaces",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "the library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "  the   library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "tab and no-break space",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "the library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "the\tlibrary "
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "misspelt word is wrong with SPELLING",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "libary"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "SPELLING"
+   }
+  }
+ },
+ {
+  "name": "added letter is SPELLING",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "librarry"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "SPELLING"
+   }
+  }
+ },
+ {
+  "name": "plural is not a suffix rule",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "libraries"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "added s is wrong",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "librarys"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "SPELLING"
+   }
+  }
+ },
+ {
+  "name": "completely different word",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "museum"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "blank is EMPTY",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "   "
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "missing answer is EMPTY",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {},
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "null answer is EMPTY",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": null
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "empty list is EMPTY",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": []
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "word to digit",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "2"
+    ]
+   }
+  ],
+  "given": {
+   "1": "two"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "digit to word",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "two"
+    ]
+   }
+  ],
+  "given": {
+   "1": "2"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "twenty-one hyphen",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "21"
+    ]
+   }
+  ],
+  "given": {
+   "1": "twenty-one"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "twenty one two words",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "21"
+    ]
+   }
+  ],
+  "given": {
+   "1": "Twenty One"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "number inside a phrase",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "2 hours"
+    ]
+   }
+  ],
+  "given": {
+   "1": "two hours"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "wrong number",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "21"
+    ]
+   }
+  ],
+  "given": {
+   "1": "22"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "British key American answer",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "colour"
+    ]
+   }
+  ],
+  "given": {
+   "1": "color"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "American key British answer",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "center"
+    ]
+   }
+  ],
+  "given": {
+   "1": "centre"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "spelling variant in a phrase",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "art centre"
+    ]
+   }
+  ],
+  "given": {
+   "1": "Art Center"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "organise organize",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "organise"
+    ]
+   }
+  ],
+  "given": {
+   "1": "organize"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "declared variant",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "the library",
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "declared variant other form",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "the library",
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "The Library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "hyphen is not a space",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "ice-cream"
+    ]
+   }
+  ],
+  "given": {
+   "1": "ice cream"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "SPELLING"
+   }
+  }
+ },
+ {
+  "name": "curly apostrophe",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "o'brien"
+    ]
+   }
+  ],
+  "given": {
+   "1": "O’Brien"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "over the word limit is wrong",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "the big library"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WORD_LIMIT"
+   }
+  }
+ },
+ {
+  "name": "at the word limit is right",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "big library"
+    ],
+    "word_limit": {
+     "words": 2,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "big library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "number token over the limit",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "12"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "12 13"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WORD_LIMIT"
+   }
+  }
+ },
+ {
+  "name": "number token within limit",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "12 may"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 1
+    }
+   }
+  ],
+  "given": {
+   "1": "12 may"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "currency is one number",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "£50"
+    ],
+    "word_limit": {
+     "words": 0,
+     "numbers": 1
+    }
+   }
+  ],
+  "given": {
+   "1": "£50"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "hyphenated word counts as one",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "ice-cream"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "ice-cream"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "key equal to answer is right even over the limit",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "the big old library"
+    ],
+    "word_limit": {
+     "words": 2,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "the big old library"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "over the limit and wrong",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    }
+   }
+  ],
+  "given": {
+   "1": "the museum"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WORD_LIMIT"
+   }
+  }
+ },
+ {
+  "name": "list with one item reads as that string",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": [
+    "Library"
+   ]
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "list with two items is wrong",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": [
+    "library",
+    "museum"
+   ]
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "letter choice is case insensitive",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "B"
+    ]
+   }
+  ],
+  "given": {
+   "1": "b"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "wrong letter choice",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "B"
+    ]
+   }
+  ],
+  "given": {
+   "1": "C"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "short key is never SPELLING",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "cat"
+    ]
+   }
+  ],
+  "given": {
+   "1": "cut"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "key of 8 letters allows two slips",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "museum of art"
+    ]
+   }
+  ],
+  "given": {
+   "1": "museum of ar"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "SPELLING"
+   }
+  }
+ },
+ {
+  "name": "two slips on a 7 letter key is wrong",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "library"
+    ]
+   }
+  ],
+  "given": {
+   "1": "lbray"
+  },
+  "expect": {
+   "1": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "swapped pair in either order",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "south",
+   "14": "north"
+  },
+  "expect": {
+   "13": {
+    "correct": true
+   },
+   "14": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "pair in listed order",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "North",
+   "14": "South"
+  },
+  "expect": {
+   "13": {
+    "correct": true
+   },
+   "14": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "same answer twice counts once",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "north",
+   "14": "north"
+  },
+  "expect": {
+   "13": {
+    "correct": true
+   },
+   "14": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "one right one wrong in a group",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "south",
+   "14": "east"
+  },
+  "expect": {
+   "13": {
+    "correct": true
+   },
+   "14": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "group with one blank",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "north",
+   "14": ""
+  },
+  "expect": {
+   "13": {
+    "correct": true
+   },
+   "14": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "group of three any order",
+  "keys": [
+   {
+    "number": 21,
+    "accepted": [
+     "a"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 22,
+    "accepted": [
+     "c"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 23,
+    "accepted": [
+     "e"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "21": "e",
+   "22": "a",
+   "23": "c"
+  },
+  "expect": {
+   "21": {
+    "correct": true
+   },
+   "22": {
+    "correct": true
+   },
+   "23": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "group of three with a repeat",
+  "keys": [
+   {
+    "number": 21,
+    "accepted": [
+     "a"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 22,
+    "accepted": [
+     "c"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 23,
+    "accepted": [
+     "e"
+    ],
+    "group": {
+     "id": 2,
+     "questions": [
+      21,
+      22,
+      23
+     ],
+     "accepted_set": [
+      "a",
+      "c",
+      "e"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "21": "a",
+   "22": "a",
+   "23": "a"
+  },
+  "expect": {
+   "21": {
+    "correct": true
+   },
+   "22": {
+    "correct": false,
+    "reason": "WRONG"
+   },
+   "23": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "fixed order swapped is wrong",
+  "keys": [
+   {
+    "number": 31,
+    "accepted": [
+     "red"
+    ],
+    "group": {
+     "id": 3,
+     "questions": [
+      31,
+      32
+     ],
+     "accepted_set": [
+      "red",
+      "blue"
+     ],
+     "order": "fixed"
+    }
+   },
+   {
+    "number": 32,
+    "accepted": [
+     "blue"
+    ],
+    "group": {
+     "id": 3,
+     "questions": [
+      31,
+      32
+     ],
+     "accepted_set": [
+      "red",
+      "blue"
+     ],
+     "order": "fixed"
+    }
+   }
+  ],
+  "given": {
+   "31": "blue",
+   "32": "red"
+  },
+  "expect": {
+   "31": {
+    "correct": false,
+    "reason": "WRONG"
+   },
+   "32": {
+    "correct": false,
+    "reason": "WRONG"
+   }
+  }
+ },
+ {
+  "name": "fixed order in order is right",
+  "keys": [
+   {
+    "number": 31,
+    "accepted": [
+     "red"
+    ],
+    "group": {
+     "id": 3,
+     "questions": [
+      31,
+      32
+     ],
+     "accepted_set": [
+      "red",
+      "blue"
+     ],
+     "order": "fixed"
+    }
+   },
+   {
+    "number": 32,
+    "accepted": [
+     "blue"
+    ],
+    "group": {
+     "id": 3,
+     "questions": [
+      31,
+      32
+     ],
+     "accepted_set": [
+      "red",
+      "blue"
+     ],
+     "order": "fixed"
+    }
+   }
+  ],
+  "given": {
+   "31": "Red",
+   "32": "Blue"
+  },
+  "expect": {
+   "31": {
+    "correct": true
+   },
+   "32": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "choose two as a list on one question",
+  "keys": [
+   {
+    "number": 21,
+    "accepted": [
+     "a"
+    ],
+    "group": {
+     "id": 4,
+     "questions": [
+      21,
+      22
+     ],
+     "accepted_set": [
+      "a",
+      "c"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 22,
+    "accepted": [
+     "c"
+    ],
+    "group": {
+     "id": 4,
+     "questions": [
+      21,
+      22
+     ],
+     "accepted_set": [
+      "a",
+      "c"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "21": [
+    "C",
+    "A"
+   ]
+  },
+  "expect": {
+   "21": {
+    "correct": true
+   },
+   "22": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "choose two list with a repeat counts once",
+  "keys": [
+   {
+    "number": 21,
+    "accepted": [
+     "a"
+    ],
+    "group": {
+     "id": 4,
+     "questions": [
+      21,
+      22
+     ],
+     "accepted_set": [
+      "a",
+      "c"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 22,
+    "accepted": [
+     "c"
+    ],
+    "group": {
+     "id": 4,
+     "questions": [
+      21,
+      22
+     ],
+     "accepted_set": [
+      "a",
+      "c"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "21": [
+    "A",
+    "A"
+   ]
+  },
+  "expect": {
+   "21": {
+    "correct": true
+   },
+   "22": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "group spelling slip",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "nort",
+   "14": "south"
+  },
+  "expect": {
+   "13": {
+    "correct": false,
+    "reason": "SPELLING"
+   },
+   "14": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "group answer over the limit",
+  "keys": [
+   {
+    "number": 13,
+    "accepted": [
+     "north"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    },
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 14,
+    "accepted": [
+     "south"
+    ],
+    "word_limit": {
+     "words": 1,
+     "numbers": 0
+    },
+    "group": {
+     "id": 1,
+     "questions": [
+      13,
+      14
+     ],
+     "accepted_set": [
+      "north",
+      "south"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "13": "the north side",
+   "14": "south"
+  },
+  "expect": {
+   "13": {
+    "correct": false,
+    "reason": "WORD_LIMIT"
+   },
+   "14": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "results come back in question order",
+  "keys": [
+   {
+    "number": 3,
+    "accepted": [
+     "c"
+    ]
+   },
+   {
+    "number": 1,
+    "accepted": [
+     "a"
+    ]
+   },
+   {
+    "number": 2,
+    "accepted": [
+     "b"
+    ]
+   }
+  ],
+  "given": {
+   "1": "a",
+   "2": "x",
+   "3": "c"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   },
+   "2": {
+    "correct": false,
+    "reason": "WRONG"
+   },
+   "3": {
+    "correct": true
+   }
+  }
+ },
+ {
+  "name": "ungiven question among given ones",
+  "keys": [
+   {
+    "number": 1,
+    "accepted": [
+     "a"
+    ]
+   },
+   {
+    "number": 2,
+    "accepted": [
+     "b"
+    ]
+   }
+  ],
+  "given": {
+   "1": "a"
+  },
+  "expect": {
+   "1": {
+    "correct": true
+   },
+   "2": {
+    "correct": false,
+    "reason": "EMPTY"
+   }
+  }
+ },
+ {
+  "name": "number words in a group",
+  "keys": [
+   {
+    "number": 5,
+    "accepted": [
+     "2"
+    ],
+    "group": {
+     "id": 5,
+     "questions": [
+      5,
+      6
+     ],
+     "accepted_set": [
+      "2",
+      "3"
+     ],
+     "order": "any"
+    }
+   },
+   {
+    "number": 6,
+    "accepted": [
+     "3"
+    ],
+    "group": {
+     "id": 5,
+     "questions": [
+      5,
+      6
+     ],
+     "accepted_set": [
+      "2",
+      "3"
+     ],
+     "order": "any"
+    }
+   }
+  ],
+  "given": {
+   "5": "three",
+   "6": "two"
+  },
+  "expect": {
+   "5": {
+    "correct": true
+   },
+   "6": {
+    "correct": true
+   }
+  }
+ }
+]

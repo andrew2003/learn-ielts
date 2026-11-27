@@ -3,9 +3,12 @@
 
 pub mod api;
 pub mod app;
+pub mod clock;
 pub mod config;
 pub mod content;
 pub mod domain;
+pub mod grading;
+pub mod scoring;
 pub mod startup;
 pub mod store;
 

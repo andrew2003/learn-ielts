@@ -1,10 +1,13 @@
 //! Preparing the service before it serves: database account, connection, migrations.
 
 use std::str::FromStr;
+use std::sync::Arc;
+use std::time::Duration;
 
 use common::db::{
     ProvisionRequest, Service, ServiceCredential, connect, provision, run_service_migrations,
 };
+use common::events::{Clock, Relay, StreamSpec, ensure_stream};
 use sqlx::postgres::PgConnectOptions;
 use sqlx::{Connection, PgConnection, PgPool};
 
@@ -101,6 +104,39 @@ pub async fn open_database(config: &Config) -> Result<PgPool, BootstrapError> {
             BootstrapError::Migrate
         })?;
     Ok(pool)
+}
+
+const NATS_RETRY: Duration = Duration::from_secs(5);
+
+/// Sends outbox events to NATS when it is there. The service serves without it: events wait in
+/// the outbox and go out when the broker comes back.
+pub fn spawn_event_relay(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    match ensure_stream(&jetstream, &StreamSpec::for_service(Service::Practice))
+                        .await
+                    {
+                        Ok(()) => {
+                            tracing::info!("event relay started");
+                            Relay::new()
+                                .run(&pool, &jetstream, clock.as_ref(), std::future::pending())
+                                .await;
+                        }
+                        Err(error) => tracing::warn!(error = %error, "cannot prepare the stream"),
+                    }
+                }
+                Err(error) => tracing::warn!(error = %error, "NATS is not reachable; events wait"),
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
 }
 
 #[cfg(test)]

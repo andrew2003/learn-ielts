@@ -4,6 +4,7 @@
 use common::events::IdGenerator;
 use time::OffsetDateTime;
 
+pub mod answers;
 pub mod complete;
 pub mod files;
 pub mod idempotency;
