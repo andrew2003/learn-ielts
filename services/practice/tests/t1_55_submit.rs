@@ -564,8 +564,6 @@ fn t1_54_routes_in_contract() {
         .map(str::to_owned)
         .collect();
     let mut contract = contract_paths();
-    // The result call is the one still missing.
-    assert!(contract.remove("/api/v1/attempts/{attempt_id}/result"));
     contract.remove("/health");
     assert_eq!(served, contract);
 }

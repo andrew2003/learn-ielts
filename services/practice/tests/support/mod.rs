@@ -555,6 +555,58 @@ impl Api {
         }
     }
 
+    /// Like `new_exam`, with the snapshot and the keys changed first, and the events to
+    /// `listening` sent.
+    pub async fn started_custom(
+        &self,
+        caller: Caller,
+        edit_snapshot: impl FnOnce(&mut Value),
+        edit_answers: impl FnOnce(&mut Value),
+    ) -> Exam {
+        let section = Uuid::now_v7();
+        let mut snapshot = snapshot_of(section, &[1, 2, 3, 4]);
+        edit_snapshot(&mut snapshot);
+        self.content.answer(Ok(snapshot.clone()));
+        let mut answers = answers_body(&snapshot);
+        edit_answers(&mut answers);
+        self.content.answer_answers(Ok(answers));
+        let created = self.create_exam(caller, section, "Chrome").await;
+        assert_eq!(created.status, 201, "{}", created.text());
+        let body = created.json();
+        let id = body["id"].as_str().unwrap().to_owned();
+        let questions = question_ids(self, caller, &id).await;
+        let exam = Exam {
+            caller,
+            id,
+            token: body["lease_token"].as_str().unwrap().to_owned(),
+            questions,
+            snapshot,
+            audio_total_ms: 4 * 615_000,
+        };
+        for (seq, kind) in [
+            (1, "sound_check_passed"),
+            (2, "audio_ready"),
+            (3, "exam_started"),
+        ] {
+            let reply = self.event(&exam, kind, seq).await;
+            assert_eq!(reply.status, 200, "{kind}: {}", reply.text());
+        }
+        exam
+    }
+
+    /// `GET /api/v1/attempts/{id}/result` as the owner of the exam.
+    pub async fn result(&self, exam: &Exam) -> Reply {
+        self.result_as(exam.caller, &exam.id).await
+    }
+
+    pub async fn result_as(&self, caller: Caller, attempt_id: &str) -> Reply {
+        self.call(
+            caller,
+            get(&format!("/api/v1/attempts/{attempt_id}/result")),
+        )
+        .await
+    }
+
     /// An attempt in `listening`: the three events sent with seq 1, 2 and 3.
     pub async fn started_exam(&self, caller: Caller) -> Exam {
         let exam = self.new_exam(caller).await;

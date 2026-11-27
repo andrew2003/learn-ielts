@@ -5,6 +5,7 @@ pub mod annotations;
 pub mod answers;
 pub mod band;
 pub mod clock;
+pub mod highlights;
 pub mod lease;
 pub mod ops;
 pub mod rules;

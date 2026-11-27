@@ -1,12 +1,14 @@
 //! The effective answers of one version, for grading.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::domain::answers::{Source, effective};
+use crate::domain::playback::{mark_to_play, plan};
+use crate::store::tree::{load_audio, load_edits};
 
 /// One question's effective answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -122,4 +124,67 @@ pub async fn effective_answers(
         })
         .collect();
     Ok((answers, groups))
+}
+
+/// The evidence of a question with its marks on the play timeline.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayEvidence {
+    pub text: String,
+    pub times: Option<(i32, i32)>,
+}
+
+#[derive(sqlx::FromRow)]
+struct EvidenceRow {
+    question_id: Uuid,
+    part: i32,
+    text: String,
+    start_ms: Option<i32>,
+    end_ms: Option<i32>,
+}
+
+/// The evidence of every question of the version, by question id. Three queries whatever the
+/// number of questions: the evidence, the audio files and the edits; a plan is built once per
+/// part. A mark that is cut away entirely keeps its text and has no times.
+pub async fn version_evidence(
+    pool: &PgPool,
+    version_id: Uuid,
+) -> Result<BTreeMap<Uuid, PlayEvidence>, sqlx::Error> {
+    let rows: Vec<EvidenceRow> = sqlx::query_as(
+        "SELECT q.id AS question_id, q.part, e.text, e.start_ms, e.end_ms \
+         FROM question_evidence e JOIN questions q ON q.id = e.question_id \
+         WHERE q.section_version_id = $1",
+    )
+    .bind(version_id)
+    .fetch_all(pool)
+    .await?;
+    if rows.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let audio = load_audio(pool, version_id).await?;
+    let edits = load_edits(pool, version_id).await?;
+    let parts: BTreeSet<i32> = rows.iter().map(|row| row.part).collect();
+    let plans: BTreeMap<i32, _> = parts
+        .into_iter()
+        .map(|part| (part, plan(&audio, &edits, part)))
+        .collect();
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            let times = match (row.start_ms, row.end_ms, plans.get(&row.part)) {
+                (Some(start), Some(end), Some(plan)) => {
+                    mark_to_play(&plan.segments, i64::from(start), i64::from(end)).and_then(
+                        |(from, to)| Some((i32::try_from(from).ok()?, i32::try_from(to).ok()?)),
+                    )
+                }
+                _ => None,
+            };
+            (
+                row.question_id,
+                PlayEvidence {
+                    text: row.text,
+                    times,
+                },
+            )
+        })
+        .collect())
 }

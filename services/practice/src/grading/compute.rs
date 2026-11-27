@@ -85,6 +85,15 @@ pub fn compute(
             if let Some(reason) = result.reason {
                 map.insert("reason".to_owned(), json!(reason.as_str()));
             }
+            if let Some(evidence) = &key.evidence {
+                let mut value = json!({"text": evidence.text});
+                if let (Some((start, end)), Some(fields)) = (evidence.times, value.as_object_mut())
+                {
+                    fields.insert("start_ms".to_owned(), json!(start));
+                    fields.insert("end_ms".to_owned(), json!(end));
+                }
+                map.insert("evidence".to_owned(), value);
+            }
             if let Some(group) = &key.group {
                 map.insert(
                     "group".to_owned(),

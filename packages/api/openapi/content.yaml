@@ -2132,6 +2132,7 @@ paths:
       summary: Effective answers of a version for one user.
       description: |
         For practice, to grade. The user's own corrections win over the original and AI answers.
+        An item carries the `evidence` of the question when it has one, with times on the play timeline.
       security:
         - serviceToken: []
       parameters:
@@ -2166,6 +2167,10 @@ paths:
                       - the library
                     source: original
                     rule: exact_case_insensitive
+                    evidence:
+                      text: The City Library is open to everyone.
+                      start_ms: 184200
+                      end_ms: 188900
                   - question_id: 0192f2a0-0000-7000-8000-000000000003
                     number: 13
                     accepted:
@@ -3632,6 +3637,22 @@ components:
                 description: The client shows "Other" for an unknown value.
               rule:
                 type: string
+              evidence:
+                type: object
+                description: Play timeline. Omitted when the question has no evidence. Both times or none.
+                required:
+                  - text
+                properties:
+                  text:
+                    type: string
+                  start_ms:
+                    type: integer
+                    format: int32
+                    minimum: 0
+                  end_ms:
+                    type: integer
+                    format: int32
+                    minimum: 0
     Problem:
       type: object
       description: Error body, served as application/problem+json.
