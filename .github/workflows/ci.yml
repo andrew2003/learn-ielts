@@ -77,6 +77,10 @@ jobs:
             docker logs s3mock
             exit 1
           fi
+      - name: Build the file sandbox image
+        run: docker build -t learn-ielts/file-sandbox:1 services/ai-media/sandbox
+      - name: Test the file tool
+        run: python3 -I -m unittest discover -s services/ai-media/sandbox/tests -t services/ai-media/sandbox
       - name: Format
         run: cargo fmt --check
       - name: Lint

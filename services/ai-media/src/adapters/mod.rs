@@ -11,6 +11,7 @@ use crate::domain::profile::{
 pub mod claude;
 pub mod fake;
 pub mod llm;
+pub mod object_store;
 pub mod structured;
 pub mod stt;
 pub mod whisper_local;

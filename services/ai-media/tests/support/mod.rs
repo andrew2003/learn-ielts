@@ -2,6 +2,9 @@
 #![allow(dead_code)]
 #![cfg(test)]
 
+pub mod files;
+pub mod pdf;
+
 use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::Duration as StdDuration;

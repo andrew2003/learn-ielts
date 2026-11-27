@@ -129,10 +129,10 @@ export interface components {
         /** @enum {string} */
         JobState: "queued" | "running" | "succeeded" | "failed" | "cancelled";
         /**
-         * @description Why a job failed or was cancelled. A fixed list.
+         * @description Why a job failed or was cancelled. A fixed list. FILE_CORRUPT: the file is not a PDF, cannot be read, or needs a password (permanent). FILE_INFECTED: the virus scan found something (permanent). FILE_TIMEOUT: the file work took too long (retryable). SANDBOX_UNAVAILABLE: the isolated file runner or the virus scanner cannot answer (retryable).
          * @enum {string}
          */
-        JobCode: "PROVIDER_UNAVAILABLE" | "PROVIDER_RATE_LIMITED" | "PROVIDER_TIMEOUT" | "PROVIDER_REJECTED" | "PROVIDER_BAD_REPLY" | "INPUT_INVALID" | "INPUT_TOO_LARGE" | "STT_FAILED" | "STT_TIMEOUT" | "AUDIO_NOT_FOUND" | "CANCELLED" | "LEASE_EXPIRED" | "INTERNAL";
+        JobCode: "PROVIDER_UNAVAILABLE" | "PROVIDER_RATE_LIMITED" | "PROVIDER_TIMEOUT" | "PROVIDER_REJECTED" | "PROVIDER_BAD_REPLY" | "INPUT_INVALID" | "INPUT_TOO_LARGE" | "STT_FAILED" | "STT_TIMEOUT" | "AUDIO_NOT_FOUND" | "CANCELLED" | "LEASE_EXPIRED" | "FILE_CORRUPT" | "FILE_INFECTED" | "FILE_TIMEOUT" | "SANDBOX_UNAVAILABLE" | "INTERNAL";
         JobStatus: {
             /** Format: uuid */
             job_id: string;
