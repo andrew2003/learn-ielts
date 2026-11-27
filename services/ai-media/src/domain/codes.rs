@@ -20,11 +20,15 @@ pub enum JobCode {
     AudioNotFound,
     Cancelled,
     LeaseExpired,
+    FileCorrupt,
+    FileInfected,
+    FileTimeout,
+    SandboxUnavailable,
     Internal,
 }
 
 impl JobCode {
-    pub const ALL: [JobCode; 13] = [
+    pub const ALL: [JobCode; 17] = [
         Self::ProviderUnavailable,
         Self::ProviderRateLimited,
         Self::ProviderTimeout,
@@ -37,6 +41,10 @@ impl JobCode {
         Self::AudioNotFound,
         Self::Cancelled,
         Self::LeaseExpired,
+        Self::FileCorrupt,
+        Self::FileInfected,
+        Self::FileTimeout,
+        Self::SandboxUnavailable,
         Self::Internal,
     ];
 
@@ -54,6 +62,10 @@ impl JobCode {
             Self::AudioNotFound => "AUDIO_NOT_FOUND",
             Self::Cancelled => "CANCELLED",
             Self::LeaseExpired => "LEASE_EXPIRED",
+            Self::FileCorrupt => "FILE_CORRUPT",
+            Self::FileInfected => "FILE_INFECTED",
+            Self::FileTimeout => "FILE_TIMEOUT",
+            Self::SandboxUnavailable => "SANDBOX_UNAVAILABLE",
             Self::Internal => "INTERNAL",
         }
     }
@@ -123,5 +135,17 @@ mod tests {
             );
         }
         assert_eq!(JobCode::parse("MADE_UP"), None);
+    }
+
+    #[test]
+    fn f01_r29_file_codes_are_in_the_list() {
+        for name in [
+            "FILE_CORRUPT",
+            "FILE_INFECTED",
+            "FILE_TIMEOUT",
+            "SANDBOX_UNAVAILABLE",
+        ] {
+            assert!(JobCode::parse(name).is_some(), "{name}");
+        }
     }
 }

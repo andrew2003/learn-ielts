@@ -1,0 +1,41 @@
+//! The handlers of the file and book kinds, and the monitor that ties a running sandbox to its
+//! job.
+
+use futures_util::future::BoxFuture;
+
+use crate::sandbox::Monitor;
+use crate::worker::JobContext;
+
+pub mod detect_tests;
+pub mod page_split;
+
+/// Progress of the tool inside the sandbox fills this part of the job's bar.
+const TOOL_FROM: u8 = 20;
+const TOOL_SPAN: u8 = 70;
+
+/// Cancel and progress of a sandbox run, on behalf of its job.
+pub struct JobMonitor {
+    context: JobContext,
+}
+
+impl JobMonitor {
+    pub fn new(context: JobContext) -> Self {
+        Self { context }
+    }
+}
+
+impl Monitor for JobMonitor {
+    fn cancelled(&self) -> BoxFuture<'_, bool> {
+        Box::pin(async move { self.context.is_cancelled().await })
+    }
+
+    fn progress(&self, percent: u8) -> BoxFuture<'_, ()> {
+        Box::pin(async move {
+            let scaled =
+                u16::from(TOOL_FROM) + u16::from(percent.min(100)) * u16::from(TOOL_SPAN) / 100;
+            self.context
+                .report_progress(u8::try_from(scaled).unwrap_or(TOOL_FROM + TOOL_SPAN))
+                .await;
+        })
+    }
+}

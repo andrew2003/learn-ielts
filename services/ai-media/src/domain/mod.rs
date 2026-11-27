@@ -3,6 +3,8 @@
 pub mod codes;
 pub mod kinds;
 pub mod output;
+pub mod pages;
 pub mod profile;
+pub mod prompts;
 pub mod shape;
 pub mod transcript;

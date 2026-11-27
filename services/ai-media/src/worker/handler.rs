@@ -54,6 +54,8 @@ pub struct JobContext {
     pub kind: String,
     pub input: Value,
     pub profile: Option<ProfileSnapshot>,
+    /// The user the job works for, when it has one.
+    pub user_id: Option<Uuid>,
     /// 1 for the first run.
     pub attempt: u32,
     pub trace_id: String,
@@ -80,6 +82,7 @@ impl JobContext {
             kind: claimed.kind,
             input: claimed.input,
             profile: claimed.profile,
+            user_id: claimed.user_id,
             attempt: u32::try_from(claimed.attempt).unwrap_or(1),
             trace_id: claimed.trace_id,
             holder,
