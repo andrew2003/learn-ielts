@@ -39,7 +39,7 @@ const VOCABULARY = item("/vocabulary", "menu.vocabulary", "vocabulary");
 const GRAMMAR = item("/grammar", "menu.grammar", "grammar");
 const ERROR_BOOK = item("/error-book", "menu.errorBook", "errorBook");
 const PROGRESS = item("/progress", "menu.progress", "progress");
-const LIBRARY = item("/library", "menu.library", "library");
+const LIBRARY = item("/library", "menu.library", "library", "available");
 const PRACTICE = item("/practice", "menu.practice", "practice", "available");
 const MORE = item("/more", "menu.more", "more", "available");
 

@@ -1,8 +1,10 @@
 import { createGatewayClient } from "@learn-ielts/api";
 import type { IdentityComponents } from "@learn-ielts/api";
 
-import { ApiError, NetworkError, toApiError } from "./errors";
+import { contentCalls } from "./content";
+import type { ContentCalls } from "./content";
 import { uuidv7 } from "./uuid";
+import { unwrap } from "./unwrap";
 
 export type Session = IdentityComponents["schemas"]["Session"];
 export type Me = IdentityComponents["schemas"]["Me"];
@@ -31,7 +33,7 @@ export interface ApiClientOptions {
 const WEB_REQUEST = "ielts-web";
 const NO_REFRESH_PATHS = ["/api/v1/auth/otp", "/api/v1/auth/otp/verify", "/api/v1/auth/refresh"];
 
-export interface ApiClient {
+export interface ApiClient extends ContentCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
@@ -42,28 +44,6 @@ export interface ApiClient {
   logout: (key: string) => Promise<void>;
   listDevices: (cursor: string | null) => Promise<DevicePage>;
   revokeDevice: (deviceId: string, key: string) => Promise<void>;
-}
-
-interface Settled<T> {
-  data?: T;
-  error?: unknown;
-  response: Response;
-}
-
-async function unwrap<T>(pending: Promise<Settled<T>>): Promise<T> {
-  let settled: Settled<T>;
-  try {
-    settled = await pending;
-  } catch (cause) {
-    if (cause instanceof ApiError) {
-      throw cause;
-    }
-    throw new NetworkError(cause);
-  }
-  if (settled.response.ok) {
-    return settled.data as T;
-  }
-  throw toApiError(settled.response, settled.error);
 }
 
 export function createApiClient(options: ApiClientOptions): ApiClient {
@@ -119,6 +99,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ({ "Idempotency-Key": key, "X-Requested-With": WEB_REQUEST }) as const;
 
   return {
+    ...contentCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {

@@ -1,0 +1,75 @@
+{
+  "title": "Library",
+  "add": "Add a test",
+  "backToLibrary": "Back to the library",
+  "loadMore": "Load more",
+  "partial": "You can still practise the sections that are complete.",
+  "sets": {
+    "title": "Test sets",
+    "empty": "No test set yet.",
+    "list": "Test sets",
+    "count": "{{count}} tests"
+  },
+  "tests": {
+    "title": "Tests",
+    "empty": "No test yet. Add one to start.",
+    "noMatch": "No test matches.",
+    "list": "Tests"
+  },
+  "filters": {
+    "skill": "Skill",
+    "allSkills": "All skills",
+    "search": "Search by title",
+    "clear": "Clear filters"
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking",
+    "other": "Other"
+  },
+  "source": {
+    "official": "Real test",
+    "practice": "Practice by type",
+    "user_upload": "Uploaded by you",
+    "ai_made": "AI-written",
+    "other": "Other"
+  },
+  "trust": {
+    "official": "Official",
+    "recalled": "Recalled",
+    "unverified": "Unverified",
+    "other": "Other"
+  },
+  "label": {
+    "private": "Private",
+    "contribute": "Shared",
+    "incomplete": "Incomplete",
+    "ai_answers": "AI answers",
+    "needs_check": "Needs check",
+    "other": "Other"
+  },
+  "visibility": {
+    "private": "Only you can see this test.",
+    "contribute": "You offered this test to share."
+  },
+  "sections": {
+    "list": "Sections",
+    "empty": "This test has no sections.",
+    "complete": "Complete",
+    "incomplete": "Incomplete",
+    "exam": "Take as an exam"
+  },
+  "reason": {
+    "MISSING_QUESTIONS": "Some questions are missing.",
+    "MISSING_ANSWERS": "Some answers are missing.",
+    "MISSING_AUDIO": "The audio is missing.",
+    "UNKNOWN": "This section cannot be taken as an exam yet.",
+    "ROOM": "The exam room opens in a later update."
+  },
+  "withdrawn": {
+    "title": "Test withdrawn",
+    "message": "This test was withdrawn."
+  }
+}

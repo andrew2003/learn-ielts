@@ -66,5 +66,17 @@
   "segmented": "Nút chọn một trong nhiều",
   "segmentedLabel": "Lựa chọn mẫu",
   "segmentedOne": "Một",
-  "segmentedTwo": "Hai"
+  "segmentedTwo": "Hai",
+  "progressSection": "Thanh tiến độ, ô chọn và ô tích",
+  "progressLabel": "Đang tải file lên",
+  "progressWorking": "Đang xử lý",
+  "selectLabel": "Phần",
+  "selectHint": "File audio này là phần nào của đề?",
+  "selectOne": "Part 1",
+  "selectTwo": "Part 2",
+  "selectErrorLabel": "Phần (cần sửa)",
+  "selectErrorText": "File khác đã dùng phần này.",
+  "checkboxLabel": "Test 1",
+  "checkboxHint": "Trang in 12",
+  "checkboxOff": "Test 2"
 }

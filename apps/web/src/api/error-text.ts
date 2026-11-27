@@ -19,3 +19,9 @@ export function errorText(t: TFunction, error: unknown): string {
   }
   return t("status.other", { ns: "api" });
 }
+
+/** Text for a bare code (a failed upload row); unknown codes get the general text. */
+export function codeText(t: TFunction, code: string): string {
+  const key = `error.${code}`;
+  return i18n.exists(key, { ns: "api" }) ? t(key, { ns: "api" }) : t("status.other", { ns: "api" });
+}

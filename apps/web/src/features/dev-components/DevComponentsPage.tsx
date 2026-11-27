@@ -2,6 +2,7 @@ import { measureBarCollision } from "../../app/bar-layout";
 import {
   Badge,
   Button,
+  CheckboxField,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -10,7 +11,9 @@ import {
   LoadingState,
   Notice,
   OfflineBanner,
+  ProgressBar,
   SegmentedControl,
+  SelectField,
   Table,
   TextField,
 } from "@learn-ielts/ui";
@@ -209,6 +212,21 @@ export function DevComponentsPage() {
         <TextField label={t("fieldError")} error={t("fieldErrorText")} defaultValue="name@" />
         <TextField label={t("fieldDisabled")} disabled defaultValue="-" />
         <TextField label={t("fieldRequired")} required />
+      </section>
+
+      <section aria-labelledby="dc-progress">
+        <h2 id="dc-progress">{t("progressSection")}</h2>
+        <ProgressBar label={t("progressLabel")} value={60} max={100} />
+        <ProgressBar label={t("progressWorking")} />
+        <SelectField label={t("selectLabel")} hint={t("selectHint")} defaultValue="1">
+          <option value="1">{t("selectOne")}</option>
+          <option value="2">{t("selectTwo")}</option>
+        </SelectField>
+        <SelectField label={t("selectErrorLabel")} error={t("selectErrorText")} defaultValue="1">
+          <option value="1">{t("selectOne")}</option>
+        </SelectField>
+        <CheckboxField label={t("checkboxLabel")} hint={t("checkboxHint")} defaultChecked />
+        <CheckboxField label={t("checkboxOff")} />
       </section>
 
       <section aria-labelledby="dc-notices">

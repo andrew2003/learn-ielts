@@ -66,5 +66,17 @@
   "segmented": "Segmented control",
   "segmentedLabel": "Sample choice",
   "segmentedOne": "One",
-  "segmentedTwo": "Two"
+  "segmentedTwo": "Two",
+  "progressSection": "Progress, choice and tick boxes",
+  "progressLabel": "Uploading the file",
+  "progressWorking": "Working on it",
+  "selectLabel": "Part",
+  "selectHint": "Which part of the test is this audio?",
+  "selectOne": "Part 1",
+  "selectTwo": "Part 2",
+  "selectErrorLabel": "Part (needs a fix)",
+  "selectErrorText": "Another file already has this part.",
+  "checkboxLabel": "Test 1",
+  "checkboxHint": "Printed page 12",
+  "checkboxOff": "Test 2"
 }
