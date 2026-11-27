@@ -23,10 +23,15 @@ import { PageViewer } from "./PageViewer";
 import type { Region } from "./PageViewer";
 import { AudioPanel } from "./AudioPanel";
 import { CheckBar } from "./CheckBar";
+import { FinishBar } from "./FinishBar";
+import type { FinishBlock } from "./FinishBar";
+import { FinishDialog } from "./FinishDialog";
+import { FinishedPanel } from "./FinishedPanel";
 import { QuestionList } from "./QuestionList";
 import { checkItemsOf, stepFrom } from "./check-items";
 import { blocksOf, firstPageOf, known } from "./review-model";
 import { sectionKey } from "./section-key";
+import { useFinish } from "./use-finish";
 import { useMediaQuery } from "./use-media-query";
 import { useSectionEdits } from "./use-section-edits";
 import "./review.css";
@@ -119,6 +124,7 @@ function ReviewBody({ importId, section }: { importId: string; section: SectionP
     online,
   });
   const view = edits.view;
+  const finish = useFinish(importId);
   const [tab, setTab] = useState<View>("split");
   const [pick, setPick] = useState<Pick | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -281,6 +287,28 @@ function ReviewBody({ importId, section }: { importId: string; section: SectionP
     />
   );
 
+  let block: FinishBlock | null = null;
+  if (!online) {
+    block = "offline";
+  } else if (edits.unsent > 0 || edits.save === "saving") {
+    block = "unsaved";
+  } else if (view.questions.length === 0 && items.length === 0) {
+    block = "empty";
+  }
+
+  if (finish.gone) {
+    return <NotFoundPage />;
+  }
+  if (finish.phase === "done") {
+    return (
+      <FinishedPanel
+        importId={importId}
+        testIds={finish.testIds}
+        kept={items.filter((item) => !item.missing).length}
+      />
+    );
+  }
+
   return (
     <Page title={t("title")}>
       {online ? null : <OfflineBanner>{t("states.offline")}</OfflineBanner>}
@@ -303,6 +331,8 @@ function ReviewBody({ importId, section }: { importId: string; section: SectionP
           ]}
         />
       )}
+      <FinishBar count={items.length} block={block} finish={finish} />
+      <FinishDialog count={items.length} finish={finish} />
       <ConfirmDialog
         open={blocker.state === "blocked"}
         onOpenChange={(open) => {

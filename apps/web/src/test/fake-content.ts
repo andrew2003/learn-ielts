@@ -129,6 +129,12 @@ export class FakeContent {
   audioScripts: Failure[] = [];
   detectedScripts: Failure[] = [];
   retryScripts: Failure[] = [];
+  completeScripts: Failure[] = [];
+  /** What a successful `completeImport` makes: the test ids and the import state afterwards. */
+  completeResult: { testIds: string[]; importState: ImportState["state"] } = {
+    testIds: ["0192f3c0-0000-7000-8000-0000000000e1"],
+    importState: "completed",
+  };
   readonly uploads = new Map<string, UploadRecord>();
   readonly imports = new Map<string, ImportRecord>();
   readonly detected = new Map<string, DetectedTests>();
@@ -476,6 +482,15 @@ export class FakeContent {
           ),
         };
         return reply(202, found.state);
+      }
+      if (sub === "complete" && method === "POST") {
+        this.calls.push("completeImport");
+        const scripted = this.nextFailure(this.completeScripts);
+        if (scripted !== null) {
+          return scripted;
+        }
+        found.state = { ...found.state, state: this.completeResult.importState };
+        return reply(200, { test_ids: this.completeResult.testIds });
       }
       if (sub === "audio-map" && method === "GET") {
         this.calls.push("getAudioMap");

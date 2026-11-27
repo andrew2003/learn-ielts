@@ -77,6 +77,7 @@
     "DUPLICATE_QUESTION": "Number found twice",
     "QUESTION_OUT_OF_RANGE": "Number out of range",
     "ANSWER_WITHOUT_QUESTION": "Answer without a question",
+    "NEEDS_CHECK_EVIDENCE": "The time of this sentence may not fit the audio",
     "other": "Needs a check"
   },
   "editor": {
@@ -177,5 +178,53 @@
     "noReadingTime": "This part has no reading time. Add {{seconds}} s here?",
     "add": "Add",
     "notNow": "Not now"
+  },
+  "match": {
+    "badge": "Poor audio match",
+    "line": "The time of this sentence may be wrong. Play it and compare with the page.",
+    "wave": "Poor match"
+  },
+  "finish": {
+    "region": "Finish the import",
+    "button": "Finish",
+    "block": {
+      "unsaved": "Wait until your changes are saved",
+      "offline": "You are offline",
+      "empty": "Nothing was read, so there is nothing to finish."
+    },
+    "title": "Finish the import",
+    "description": "Choose who can use the test, then finish.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Finish the test",
+    "retry": "Try again",
+    "who": "Who can use the test",
+    "private": "Private",
+    "contribute": "Contribute to everyone",
+    "contributeLocked": "Sharing with other learners is not available yet.",
+    "alwaysPrivate": "Your writing and recordings always stay private.",
+    "warning": "Items still to check: {{count}}. They stay labelled \"Needs check\" in the finished test.",
+    "acknowledge": "I understand and want to finish anyway",
+    "problem": {
+      "NOT_AVAILABLE": "This choice is not available yet. The test will be private.",
+      "RETRY": "Could not finish. Try again.",
+      "other": "The test could not be finished. Check the page and try again."
+    },
+    "notice": {
+      "COPYRIGHT_BLOCKED": "This content cannot be added.",
+      "NOT_READY": "The preview is not ready yet. Wait for the steps to finish."
+    },
+    "count": "Still to check: {{count}}"
+  },
+  "finished": {
+    "title": "The test is made",
+    "made": "The test is made.",
+    "kept": "Questions that keep the \"Needs check\" label: {{count}}",
+    "open": "Open the test",
+    "openNth": "Open test {{n}}",
+    "loading": "Checking the import",
+    "more": "More tests of this book wait to be checked.",
+    "moreLink": "Go to the import",
+    "back": "Back to the import list"
   }
 }

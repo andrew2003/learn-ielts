@@ -21,7 +21,7 @@ export interface WaveformProps {
   wave: WaveState;
   cut: Cut;
   silences: readonly Silence[];
-  evidence: Cut | null;
+  evidence: (Cut & { poor?: boolean }) | null;
   playheadMs: number;
   onSeek: (sourceMs: number) => void;
   onCutChange: (cut: Cut) => void;
@@ -186,14 +186,29 @@ export function Waveform({
         />
         {evidence === null ? null : (
           <div
-            className="review-wave__evidence"
+            className={
+              evidence.poor === true
+                ? "review-wave__evidence review-wave__evidence--poor"
+                : "review-wave__evidence"
+            }
             data-testid="wave-evidence"
+            role={evidence.poor === true ? "img" : undefined}
+            aria-label={evidence.poor === true ? t("match.wave") : undefined}
             style={{
               left: share(evidence.start_ms),
               width: share(evidence.end_ms - evidence.start_ms),
             }}
           />
         )}
+        {evidence !== null && evidence.poor === true ? (
+          <span
+            className="review-wave__poor-text"
+            data-testid="wave-poor-text"
+            style={{ left: `min(${share(evidence.start_ms)}, calc(100% - 7.5rem))` }}
+          >
+            {t("match.wave")}
+          </span>
+        ) : null}
         {silences.map((silence, index) => (
           <div
             key={`${String(silence.at_source_ms)}-${String(index)}`}
