@@ -207,5 +207,17 @@
       "none": "Không nhận ra",
       "other": "Khác"
     }
+  },
+  "preview": {
+    "title": "Kiểm tra kết quả đọc",
+    "open": "Mở bản xem trước",
+    "stored": "{{skill}} được giữ nguyên tệp gốc và sẽ được tách sau.",
+    "skill": {
+      "listening": "Nghe",
+      "reading": "Đọc",
+      "writing": "Viết",
+      "speaking": "Nói",
+      "other": "Phần này"
+    }
   }
 }

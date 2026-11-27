@@ -1,0 +1,181 @@
+{
+  "title": "Kiểm tra bản nhập",
+  "states": {
+    "loading": "Đang tải bản xem trước",
+    "notReady": "Bản xem trước chưa sẵn sàng. Hãy đợi các bước chạy xong.",
+    "backToProgress": "Về trang tiến độ nhập",
+    "empty": "Không đọc được gì từ tệp này.",
+    "offline": "Bạn đang offline. Vẫn xem được; các thay đổi sẽ được gửi khi có mạng lại."
+  },
+  "tabs": {
+    "label": "Chế độ xem",
+    "page": "Trang gốc",
+    "split": "Bản đã tách"
+  },
+  "viewer": {
+    "title": "Trang gốc",
+    "scroll": "Ảnh trang. Dùng phím cộng, trừ và số không để phóng to, phím mũi tên để cuộn.",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageLabel": "Trang {{page}}",
+    "pageLabelPrinted": "Trang {{page}} · in là {{printed}}",
+    "zoomOut": "Thu nhỏ",
+    "zoomIn": "Phóng to",
+    "zoomValue": "{{zoom}}%",
+    "fit": "Vừa chiều ngang",
+    "alt": "Trang quét số {{page}} của tệp",
+    "regionOf": "Vùng của câu {{n}}",
+    "noRegion": "Câu này không có vùng trên trang.",
+    "loading": "Đang tải trang",
+    "failed": "Không tải được trang này.",
+    "retry": "Thử lại"
+  },
+  "list": {
+    "part": "Phần {{part}}",
+    "range": "câu {{first}} đến {{last}}"
+  },
+  "card": {
+    "number": "Câu {{n}}",
+    "needsCheck": "Cần kiểm tra",
+    "noAnswer": "Chưa có đáp án",
+    "answers": "Các đáp án chấp nhận của câu {{n}}",
+    "showOnPage": "Xem trên trang",
+    "group": "Đáp án của nhóm này: {{answers}}.",
+    "eitherOrder": "Các đáp án này có thể trả lời theo thứ tự nào cũng được.",
+    "groupedLocked": "Chưa sửa được đáp án của một nhóm ở đây.",
+    "aiWritten": "Do AI viết: hãy kiểm tra trước khi hoàn tất.",
+    "aiSuggests": "AI gợi ý: {{answers}}",
+    "useAi": "Dùng đáp án này",
+    "checkVariants": "Hãy kiểm tra các đáp án được chấp nhận.",
+    "markChecked": "Đánh dấu đã kiểm tra",
+    "edit": "Sửa đáp án",
+    "missing": "Không tìm thấy câu {{n}} trên trang."
+  },
+  "type": {
+    "form_completion": "Điền biểu mẫu",
+    "note_completion": "Điền ghi chú",
+    "multiple_choice": "Trắc nghiệm",
+    "multiple_choice_many": "Chọn nhiều đáp án",
+    "map_labelling": "Ghi nhãn bản đồ",
+    "short_answer": "Trả lời ngắn",
+    "matching": "Nối",
+    "sentence_completion": "Hoàn thành câu",
+    "table_completion": "Điền bảng",
+    "diagram_labelling": "Ghi nhãn sơ đồ",
+    "other": "Khác"
+  },
+  "source": {
+    "user": "Bạn",
+    "original": "Sách",
+    "ai": "Đáp án do AI",
+    "other": "Khác"
+  },
+  "flag": {
+    "NEEDS_CHECK_OCR": "Chữ có thể bị đọc sai",
+    "NO_ANSWER": "Không tìm thấy đáp án",
+    "VARIANTS_TO_APPROVE": "Nhiều đáp án chấp nhận cần duyệt",
+    "DUPLICATE_QUESTION": "Số câu xuất hiện hai lần",
+    "QUESTION_OUT_OF_RANGE": "Số câu ngoài phạm vi",
+    "ANSWER_WITHOUT_QUESTION": "Có đáp án nhưng không có câu hỏi",
+    "other": "Cần kiểm tra"
+  },
+  "editor": {
+    "title": "Sửa đáp án của câu {{n}}",
+    "counter": "{{count}} trên {{max}} đáp án",
+    "variant": "Đáp án {{n}} của câu {{question}}",
+    "remove": "Xóa đáp án {{n}}",
+    "add": "Thêm đáp án",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "problem": {
+      "NONE": "Hãy nhập ít nhất một đáp án.",
+      "TOO_MANY": "Tối đa {{max}} đáp án.",
+      "EMPTY": "Đáp án {{n}} đang trống.",
+      "TOO_LONG": "Đáp án {{n}} dài hơn {{max}} ký tự.",
+      "DUPLICATE": "Đáp án {{n}} trùng với một đáp án trước."
+    }
+  },
+  "save": {
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu",
+    "pending": "Chưa lưu",
+    "pendingOffline": "Chưa lưu: bạn đang offline",
+    "retry": "Thử lại",
+    "undo": "Hoàn tác thay đổi cuối",
+    "nothingToUndo": "Không còn gì để hoàn tác",
+    "undoFailed": "Không hoàn tác được. Hãy thử lại."
+  },
+  "check": {
+    "count": "Mục cần kiểm tra: {{count}}",
+    "none": "Không còn gì cần kiểm tra",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "position": "{{k}} trên {{n}}",
+    "announce": "Mục {{k}} trên {{n}}: câu {{question}}"
+  },
+  "errors": {
+    "MARK_OUT_OF_RANGE": "Một mốc nằm ngoài đoạn audio.",
+    "MARK_ORDER": "Điểm bắt đầu phải đứng trước điểm kết thúc.",
+    "NO_AUDIO": "Phần này chưa có tệp audio.",
+    "OUT_OF_RANGE": "Giá trị nằm ngoài phạm vi.",
+    "TOO_MANY_EDITS": "Phần này đã có quá nhiều đoạn im lặng.",
+    "NO_HINT": "Gợi ý này không còn nữa.",
+    "VALIDATION_FAILED": "Thay đổi không được chấp nhận. Hãy kiểm tra và thử lại.",
+    "ANSWER_GROUPED": "Chưa sửa được đáp án của một nhóm ở đây.",
+    "QUESTION_NOT_FOUND": "Câu hỏi này không còn trong đề nữa.",
+    "other": "Không lưu được thay đổi."
+  },
+  "leave": {
+    "title": "Rời đi mà chưa lưu?",
+    "body": "Một số thay đổi chưa được lưu. Nếu rời đi bây giờ, chúng sẽ được gửi vào lần mở trang này tiếp theo, nhưng chỉ trên thiết bị này.",
+    "close": "Đóng",
+    "confirm": "Rời đi",
+    "cancel": "Ở lại"
+  },
+  "wave": {
+    "cutStart": "Mốc cắt đầu",
+    "cutEnd": "Mốc cắt cuối",
+    "tooLong": "Không hiện sóng âm cho tệp dài.",
+    "unavailable": "Không tải được sóng âm. Bạn vẫn nghe và cắt được.",
+    "silenceMark": "Im lặng {{seconds}} giây tại {{at}}"
+  },
+  "panel": {
+    "title": "Audio",
+    "loading": "Đang tải audio",
+    "parts": "Phần audio",
+    "part": "Phần {{part}}",
+    "noAudio": "Phần này chưa có audio.",
+    "linksFailed": "Không kết nối được tới audio.",
+    "retryLinks": "Thử lại",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "back": "Lùi 5 giây",
+    "forward": "Tiến 5 giây",
+    "time": "{{now}} / {{total}}",
+    "speed": "Tốc độ",
+    "speedOption": "{{value}}×",
+    "tryCut": "Nghe thử đoạn cắt",
+    "stopTrial": "Dừng",
+    "applyCut": "Áp dụng cắt",
+    "resetMarks": "Đặt lại mốc",
+    "cutFact": "Cắt: {{from}} đến {{to}}",
+    "silencesNone": "Đoạn im lặng: không có",
+    "silencesFact": "Đoạn im lặng: {{list}}",
+    "silenceItem": "{{seconds}} giây tại {{at}}",
+    "evidence": "Dẫn chứng: {{text}}",
+    "playEvidence": "Phát dẫn chứng",
+    "stopEvidence": "Dừng",
+    "cutAway": "Câu dẫn chứng của câu {{n}} đã bị cắt khỏi audio.",
+    "silenceForm": "Thêm đoạn im lặng",
+    "silenceSeconds": "Độ dài đoạn im lặng (giây)",
+    "silenceAt": "Vị trí trong audio gốc (giây)",
+    "addSilence": "Thêm đoạn im lặng",
+    "silenceProblem": "Nhập số giây nguyên từ {{min}} đến {{max}}.",
+    "silenceAtProblem": "Vị trí phải nằm trong đoạn audio."
+  },
+  "hint": {
+    "noReadingTime": "Phần này chưa có thời gian đọc đề. Thêm {{seconds}} giây ở đây?",
+    "add": "Thêm",
+    "notNow": "Để sau"
+  }
+}

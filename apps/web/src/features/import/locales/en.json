@@ -207,5 +207,17 @@
       "none": "Not recognised",
       "other": "Other"
     }
+  },
+  "preview": {
+    "title": "Check what was read",
+    "open": "Open preview",
+    "stored": "{{skill}} is kept as the original file and will be split later.",
+    "skill": {
+      "listening": "Listening",
+      "reading": "Reading",
+      "writing": "Writing",
+      "speaking": "Speaking",
+      "other": "This part"
+    }
   }
 }

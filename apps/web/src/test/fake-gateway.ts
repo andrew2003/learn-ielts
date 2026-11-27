@@ -146,7 +146,7 @@ export class FakeGateway {
     const response =
       scripted !== undefined && scripted !== "ok"
         ? this.failWith(scripted)
-        : this.handle(endpoint, url, body);
+        : this.handle(endpoint, url, body, request.headers);
     if (
       isWrite &&
       key !== null &&
@@ -204,7 +204,7 @@ export class FakeGateway {
     };
   }
 
-  private handle(endpoint: string, url: URL, body: unknown): Response {
+  private handle(endpoint: string, url: URL, body: unknown, headers: Headers): Response {
     switch (endpoint) {
       case "POST /api/v1/auth/otp": {
         const email = (body as { email?: unknown } | null)?.email;
@@ -288,6 +288,7 @@ export class FakeGateway {
             url,
             body,
             this.me.id,
+            headers,
           );
           if (answer !== null) {
             return answer;

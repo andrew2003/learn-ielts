@@ -17,6 +17,8 @@ export { SelectField } from "./SelectField";
 export type { SelectFieldProps } from "./SelectField";
 export { SegmentedControl } from "./SegmentedControl";
 export type { SegmentedControlProps, SegmentedOption } from "./SegmentedControl";
+export { Tabs } from "./Tabs";
+export type { TabItem, TabsProps } from "./Tabs";
 export { Table } from "./Table";
 export type { TableColumn, TableProps } from "./Table";
 export { TextField } from "./TextField";

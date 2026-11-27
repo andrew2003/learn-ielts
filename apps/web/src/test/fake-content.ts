@@ -2,6 +2,7 @@ import type { ContentComponents } from "@learn-ielts/api";
 
 import type { AudioMap, AudioMapItem } from "../api/content";
 import { FakeBucket } from "./fake-bucket";
+import { FakeSections } from "./fake-section";
 
 type Schemas = ContentComponents["schemas"];
 type ImportState = Schemas["ImportState"];
@@ -113,6 +114,7 @@ function extensionOf(name: string): string {
 /** In-memory content service for the web tests; it answers like `content.yaml`. */
 export class FakeContent {
   readonly bucket = new FakeBucket();
+  readonly sections = new FakeSections();
   partSize = 8 * MIB;
   /** Pages reported for a finished PDF, by file name. */
   pages = new Map<string, number>();
@@ -155,6 +157,15 @@ export class FakeContent {
     };
     this.imports.set(id, { owner, state: full, createdAt, fileIds: [] });
     return full;
+  }
+
+  /** Hand an import and its section to another user, as when a second person signs in on the device. */
+  giveTo(id: string, owner: string): void {
+    const record = this.imports.get(id);
+    if (record !== undefined) {
+      record.owner = owner;
+    }
+    this.sections.giveTo(id, owner);
   }
 
   setImportState(id: string, patch: Partial<ImportState>): void {
@@ -225,7 +236,13 @@ export class FakeContent {
   }
 
   /** `null` when the path is not a content path. */
-  handle(method: string, url: URL, body: unknown, owner: string): Response | null {
+  handle(
+    method: string,
+    url: URL,
+    body: unknown,
+    owner: string,
+    headers: Headers = new Headers(),
+  ): Response | null {
     const path = url.pathname;
     const record = `${method} ${path}`;
     const unknown = (): Response => failure({ status: 404, code: "NOT_FOUND" });
@@ -485,6 +502,18 @@ export class FakeContent {
         this.audioMaps.set(found.state.id, { confirmed: items.length > 0, items: next });
         return reply(200, { items });
       }
+    }
+
+    const sectionAnswer = this.sections.handle(
+      method,
+      url,
+      body,
+      owner,
+      headers,
+      (importId) => mine(importId) !== undefined,
+    );
+    if (sectionAnswer !== null) {
+      return sectionAnswer;
     }
 
     if (record === "GET /api/v1/test-sets") {

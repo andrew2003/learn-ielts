@@ -21,6 +21,10 @@ export type TestSet = Schemas["TestSet"];
 export type TestSetPage = Schemas["TestSetPage"];
 export type TestPage = Schemas["TestPage"];
 export type TestDetail = Schemas["TestDetail"];
+export type SectionPreview = Schemas["SectionPreview"];
+export type PreviewQuestion = Schemas["PreviewQuestion"];
+export type SectionOp = Schemas["Op"];
+export type PlaybackPlan = Schemas["PlaybackPlan"];
 export type Skill = "listening" | "reading" | "writing" | "speaking";
 
 export interface AudioMapItem {
@@ -41,6 +45,23 @@ export interface AudioMapEntry {
   file_id: string;
   test: number;
   part: number;
+}
+
+export interface PageLink {
+  url: string;
+  expires_at: string;
+  printed_number: string | null;
+  rotation: 0 | 90 | 180 | 270;
+}
+
+export interface MediaLinkItem {
+  type: "page" | "audio";
+  id: string;
+}
+
+export interface MediaLink {
+  url: string;
+  expires_at: string;
 }
 
 export interface TestQuery {
@@ -69,6 +90,17 @@ export interface ContentCalls {
     items: AudioMapEntry[],
     key: string,
   ) => Promise<{ items: AudioMapEntry[] }>;
+  getImportSection: (importId: string, skill: Skill) => Promise<SectionPreview>;
+  editImportSection: (
+    importId: string,
+    skill: Skill,
+    revision: number,
+    ops: SectionOp[],
+    key: string,
+  ) => Promise<SectionPreview>;
+  undoImportSection: (importId: string, skill: Skill, key: string) => Promise<SectionPreview>;
+  getImportPage: (importId: string, page: number) => Promise<PageLink>;
+  createMediaLinks: (items: MediaLinkItem[], key: string) => Promise<MediaLink[]>;
   listTestSets: (cursor: string | null) => Promise<TestSetPage>;
   getTestSet: (setId: string) => Promise<TestSet>;
   listTests: (query: TestQuery, cursor: string | null) => Promise<TestPage>;
@@ -134,6 +166,40 @@ export function contentCalls(raw: Raw, write: WriteHeaders): ContentCalls {
           body: { items },
         }),
       ),
+    getImportSection: (importId, skill) =>
+      unwrap(
+        raw.GET("/api/v1/imports/{import_id}/sections/{skill}", {
+          params: { path: { import_id: importId, skill } },
+        }),
+      ),
+    editImportSection: (importId, skill, revision, ops, key) =>
+      unwrap(
+        raw.PATCH("/api/v1/imports/{import_id}/sections/{skill}", {
+          params: {
+            path: { import_id: importId, skill },
+            header: { ...write(key), "If-Match": `W/"${String(revision)}"` },
+          },
+          body: { ops },
+        }),
+      ),
+    undoImportSection: (importId, skill, key) =>
+      unwrap(
+        raw.POST("/api/v1/imports/{import_id}/sections/{skill}/undo", {
+          params: { path: { import_id: importId, skill }, header: write(key) },
+        }),
+      ),
+    getImportPage: (importId, page) =>
+      unwrap(
+        raw.GET("/api/v1/imports/{import_id}/pages/{n}", {
+          params: { path: { import_id: importId, n: page } },
+        }),
+      ),
+    createMediaLinks: async (items, key) => {
+      const answer = await unwrap(
+        raw.POST("/api/v1/media/links", { params: { header: write(key) }, body: { items } }),
+      );
+      return answer.items;
+    },
     listTestSets: (cursor) =>
       unwrap(raw.GET("/api/v1/test-sets", { params: { query: paging(cursor) } })),
     getTestSet: (setId) =>
