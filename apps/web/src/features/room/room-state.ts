@@ -24,6 +24,8 @@ export interface RoomState {
   holder: { deviceName: string; lastSeenAt: string } | null;
   claiming: boolean;
   claimError: unknown;
+  flags: string[];
+  interruptions: { count: number; total_ms: number } | null;
 }
 
 export const initialState: RoomState = {
@@ -37,6 +39,8 @@ export const initialState: RoomState = {
   holder: null,
   claiming: false,
   claimError: null,
+  flags: [],
+  interruptions: null,
 };
 
 export type RoomAction =
@@ -46,6 +50,8 @@ export type RoomAction =
       remainingMs?: number | undefined;
       audioPosMs?: number | undefined;
       holder?: { deviceName: string; lastSeenAt: string };
+      flags?: string[];
+      interruptions?: { count: number; total_ms: number };
       clockKnown: boolean;
     }
   | { type: "token"; token: string | null }
@@ -74,6 +80,12 @@ export function roomReducer(state: RoomState, action: RoomAction): RoomState {
       }
       if (action.holder !== undefined) {
         next.holder = action.holder;
+      }
+      if (action.flags !== undefined) {
+        next.flags = action.flags;
+      }
+      if (action.interruptions !== undefined) {
+        next.interruptions = action.interruptions;
       }
       if (isClosedState(next.serverState)) {
         next.closed = true;

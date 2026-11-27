@@ -1,10 +1,18 @@
 import { Notice } from "@learn-ielts/ui";
 import { useEffect, useMemo, useRef } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AttemptContent, ResponseValue } from "../../api/practice";
+import { PartTabs } from "./PartTabs";
+import { ChoiceManyBlock } from "./questions/ChoiceManyBlock";
+import { ChoiceQuestion } from "./questions/ChoiceQuestion";
+import { assignPicks, blockOf, optionsOf, picksOf, sameValue } from "./questions/choice-model";
+import type { QuestionGroup } from "./questions/choice-model";
 import { FillQuestion } from "./questions/FillQuestion";
-import { INSTRUCTION_TYPES, isFillType } from "./questions/registry";
+import { GroupHeader } from "./questions/GroupHeader";
+import { INSTRUCTION_TYPES, isFillType, kindOf } from "./questions/registry";
+import { SelectQuestion } from "./questions/SelectQuestion";
 
 type Question = AttemptContent["questions"][number];
 
@@ -16,10 +24,11 @@ export interface FocusRequest {
 export interface PartViewProps {
   part: number;
   questions: Question[];
+  groups: readonly QuestionGroup[] | undefined;
   values: Record<string, ResponseValue>;
   readOnly: boolean;
   focusRequest: FocusRequest | null;
-  onAnswer: (questionId: string, value: string | null) => void;
+  onAnswer: (questionId: string, value: ResponseValue) => void;
   onCommit: (questionId: string) => void;
   onFocusNumber: (number: number) => void;
   /** Enter on the last input of the Part. */
@@ -48,6 +57,7 @@ function runsOf(questions: Question[]): Run[] {
 export function PartView({
   part,
   questions,
+  groups,
   values,
   readOnly,
   focusRequest,
@@ -61,7 +71,11 @@ export function PartView({
     () => questions.filter((q) => q.part === part).sort((a, b) => a.number - b.number),
     [questions, part],
   );
-  const inputs = useRef(new Map<number, HTMLInputElement>());
+  const partGroups = useMemo(
+    () => (groups ?? []).filter((g) => g.part === part).sort((a, b) => a.position - b.position),
+    [groups, part],
+  );
+  const inputs = useRef(new Map<number, HTMLElement>());
   const typed = ordered.filter((q) => isFillType(q.question_type));
 
   useEffect(() => {
@@ -80,73 +94,177 @@ export function PartView({
     }
   };
 
+  const register = (numbers: number[]) => (node: HTMLElement | null) => {
+    for (const number of numbers) {
+      if (node === null) {
+        inputs.current.delete(number);
+      } else {
+        inputs.current.set(number, node);
+      }
+    }
+  };
+
+  const text = (value: ResponseValue | undefined): string | null =>
+    typeof value === "string" && value !== "" ? value : null;
+
+  const renderQuestion = (question: Question): ReactNode => {
+    const kind = kindOf(question.question_type);
+    const options = optionsOf(question, groups);
+    const focus = () => {
+      onFocusNumber(question.number);
+    };
+    if (kind === "fill") {
+      const raw = values[question.id];
+      return (
+        <div onFocusCapture={focus}>
+          <FillQuestion
+            id={question.id}
+            number={question.number}
+            prompt={question.prompt}
+            wordLimit={question.word_limit}
+            value={typeof raw === "string" ? raw : ""}
+            readOnly={readOnly}
+            inputRef={register([question.number])}
+            onChange={(next) => {
+              onAnswer(question.id, next === "" ? null : next);
+            }}
+            onCommit={() => {
+              onCommit(question.id);
+            }}
+            onEnter={() => {
+              goNext(question.number);
+            }}
+          />
+        </div>
+      );
+    }
+    if (kind === "other" || options.length === 0) {
+      return (
+        <div className="room-question room-question--unsupported" data-number={question.number}>
+          <Notice kind="info">
+            {t(kind === "other" ? "unsupported" : "choice.missing", { number: question.number })}
+          </Notice>
+        </div>
+      );
+    }
+    if (kind === "choice") {
+      return (
+        <div onFocusCapture={focus}>
+          <ChoiceQuestion
+            id={question.id}
+            number={question.number}
+            prompt={question.prompt}
+            options={options}
+            value={text(values[question.id])}
+            readOnly={readOnly}
+            firstRef={register([question.number])}
+            onChange={(next) => {
+              onAnswer(question.id, next);
+            }}
+            onCommit={() => {
+              onCommit(question.id);
+            }}
+          />
+        </div>
+      );
+    }
+    if (kind === "choice_many") {
+      const block = blockOf(question, ordered);
+      const numbers = block.map((q) => q.number);
+      return (
+        <div onFocusCapture={focus}>
+          <ChoiceManyBlock
+            from={numbers[0] ?? question.number}
+            to={numbers.at(-1) ?? question.number}
+            prompt={question.prompt}
+            options={options}
+            picks={picksOf(values, block)}
+            readOnly={readOnly}
+            firstRef={register(numbers)}
+            onChange={(letters) => {
+              for (const [id, value] of Object.entries(assignPicks(block, letters))) {
+                if (!sameValue(values[id], value)) {
+                  onAnswer(id, value);
+                }
+              }
+            }}
+            onCommit={() => {
+              for (const member of block) {
+                onCommit(member.id);
+              }
+            }}
+          />
+        </div>
+      );
+    }
+    return (
+      <div onFocusCapture={focus}>
+        <SelectQuestion
+          id={question.id}
+          number={question.number}
+          prompt={question.prompt}
+          options={options}
+          value={text(values[question.id])}
+          readOnly={readOnly}
+          selectRef={register([question.number])}
+          onChange={(next) => {
+            onAnswer(question.id, next);
+          }}
+          onCommit={() => {
+            onCommit(question.id);
+          }}
+        />
+      </div>
+    );
+  };
+
+  const shown = ordered.filter((question) => {
+    if (kindOf(question.question_type) !== "choice_many") {
+      return true;
+    }
+    return blockOf(question, ordered)[0]?.id === question.id;
+  });
+
+  const instructions =
+    partGroups.length > 0 ? (
+      partGroups.map((group) => <GroupHeader key={group.position} group={group} />)
+    ) : (
+      <ul className="room-part__instruction-lines">
+        {runsOf(ordered).map((run) => (
+          <li key={`${String(run.from)}-${run.type}`}>
+            {t(
+              INSTRUCTION_TYPES.has(run.type) ? `instructions.${run.type}` : "instructions.other",
+              {
+                from: run.from,
+                to: run.to,
+              },
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+
+  const list = (
+    <ol className="room-part__questions">
+      {shown.map((question) => (
+        <li key={question.id} className="room-part__item" value={question.number}>
+          {renderQuestion(question)}
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <section className="room-part" aria-labelledby={`room-part-${String(part)}`}>
       <h2 id={`room-part-${String(part)}`} className="room-part__heading">
         {t("part.heading", { part })}
       </h2>
       {ordered.length === 0 ? <p>{t("part.none")}</p> : null}
-      <div className="room-part__body">
-        <ul className="room-part__instructions">
-          {runsOf(ordered).map((run) => (
-            <li key={`${String(run.from)}-${run.type}`}>
-              {t(
-                INSTRUCTION_TYPES.has(run.type) ? `instructions.${run.type}` : "instructions.other",
-                { from: run.from, to: run.to },
-              )}
-            </li>
-          ))}
-        </ul>
-        <ol className="room-part__questions">
-          {ordered.map((question) => {
-            const raw = values[question.id];
-            const value = typeof raw === "string" ? raw : "";
-            return (
-              <li key={question.id} className="room-part__item" value={question.number}>
-                {isFillType(question.question_type) ? (
-                  <div
-                    onFocusCapture={() => {
-                      onFocusNumber(question.number);
-                    }}
-                  >
-                    <FillQuestion
-                      id={question.id}
-                      number={question.number}
-                      prompt={question.prompt}
-                      wordLimit={question.word_limit}
-                      value={value}
-                      readOnly={readOnly}
-                      inputRef={(node) => {
-                        if (node === null) {
-                          inputs.current.delete(question.number);
-                        } else {
-                          inputs.current.set(question.number, node);
-                        }
-                      }}
-                      onChange={(next) => {
-                        onAnswer(question.id, next === "" ? null : next);
-                      }}
-                      onCommit={() => {
-                        onCommit(question.id);
-                      }}
-                      onEnter={() => {
-                        goNext(question.number);
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="room-question room-question--unsupported"
-                    data-number={question.number}
-                  >
-                    <Notice kind="info">{t("unsupported", { number: question.number })}</Notice>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+      <PartTabs
+        instructions={instructions}
+        questions={list}
+        focusNonce={focusRequest?.nonce ?? null}
+      />
     </section>
   );
 }

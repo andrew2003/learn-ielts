@@ -197,3 +197,108 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
+.room-part__questions-column {
+  min-width: 0;
+}
+.room-part__instruction-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.room-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.room-group__heading {
+  margin: 0;
+  font-size: 1rem;
+}
+.room-group__instruction,
+.room-group__text {
+  margin: 0;
+  white-space: pre-line;
+}
+.room-legend {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.room-legend__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.room-legend dt {
+  min-width: 1.5rem;
+  font-weight: 700;
+}
+.room-legend dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-choice {
+  flex-direction: column;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.room-choice__legend {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.room-choice__prompt {
+  margin: 0 0 var(--space-2);
+}
+.room-choice__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.room-choice__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+}
+.room-choice__option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.room-choice__option label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-choice__reminder {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.room-question__select {
+  min-height: var(--tap-target);
+  max-width: 100%;
+  min-width: 0;
+}
+.room-choice__option input:focus-visible,
+.room-question__select:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.room-header__note {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.room-bar__numbers {
+  max-height: 30vh;
+  overflow-y: auto;
+}

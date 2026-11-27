@@ -7,7 +7,7 @@ import { preloadEnv, sha256Hex } from "../features/room/audio/preload";
 import { FakeAudioContext } from "./fake-web-audio";
 import { DEFAULT_ME, FakeGateway } from "./fake-gateway";
 import { ATTEMPT_ID, PART_MS, fillQuestions, mediaId } from "./fake-practice";
-import type { AttemptRecord, FakeAudioPart, FakeQuestion } from "./fake-practice";
+import type { AttemptRecord, FakeAudioPart, FakeGroup, FakeQuestion } from "./fake-practice";
 import { renderApp } from "./render-app";
 
 /** The room code is loaded on first use, which can take a while on a busy machine. */
@@ -69,6 +69,8 @@ export interface RoomOptions {
   /** The tab holds this token; `null` means a tab that never claimed. */
   token?: string | null;
   questions?: FakeQuestion[];
+  groups?: FakeGroup[];
+  interruptLimit?: number;
   reviewMs?: number;
   /** Parts whose download never finishes. */
   slowParts?: number[];
@@ -124,6 +126,8 @@ export function openRoom(options: RoomOptions = {}) {
       ...(options.audioPosMs === undefined ? {} : { audioPosMs: options.audioPosMs }),
       ...(options.reviewMs === undefined ? {} : { reviewMs: options.reviewMs }),
       ...(options.questions === undefined ? {} : { questions: options.questions }),
+      ...(options.groups === undefined ? {} : { groups: options.groups }),
+      ...(options.interruptLimit === undefined ? {} : { interruptLimit: options.interruptLimit }),
       audio,
       token: TOKEN,
     });

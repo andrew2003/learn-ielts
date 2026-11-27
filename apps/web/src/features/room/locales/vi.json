@@ -138,5 +138,33 @@
     "cancel": "Hủy",
     "close": "Đóng"
   },
-  "otherState": "Khác"
+  "otherState": "Khác",
+  "groupHeading": "Câu {{from}} đến {{to}}",
+  "choice": {
+    "number": "Câu {{number}}",
+    "clear": "Xóa đáp án",
+    "manyLegend": "Câu {{from}} đến {{to}}: chọn {{count}} đáp án",
+    "limit": "Bạn chỉ được chọn {{count}} đáp án. Hãy bỏ một đáp án trước.",
+    "missing": "Thiếu các lựa chọn của câu {{number}}"
+  },
+  "matching": {
+    "choose": "Chọn",
+    "legend": "Các lựa chọn"
+  },
+  "picture": {
+    "missing": "Phiên bản này chưa hiện hình"
+  },
+  "tabs": {
+    "label": "Các phần của Part",
+    "questions": "Câu hỏi",
+    "instructions": "Hướng dẫn"
+  },
+  "phone": {
+    "reminder": "Màn hình lớn hơn sẽ dễ làm bài thi hơn"
+  },
+  "interruption": {
+    "label": "Có gián đoạn",
+    "used": "Đã dùng {{count}} trên {{max}} lần tạm dừng",
+    "limit": "Đã hết số lần tạm dừng: nếu mất kết nối lần nữa đồng hồ vẫn chạy"
+  }
 }

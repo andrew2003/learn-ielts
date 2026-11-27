@@ -91,7 +91,7 @@ pub fn created(row: &AttemptRow, snapshot: &Snapshot, token: &str, now: OffsetDa
 
 /// `AttemptContent`: what the learner may see of the exam. No answers, no transcript.
 pub fn content(row: &AttemptRow, snapshot: &Snapshot) -> Value {
-    json!({
+    let mut body = json!({
         "attempt_id": row.id,
         "version_id": snapshot.version_id,
         "section_id": snapshot.section_id,
@@ -100,7 +100,11 @@ pub fn content(row: &AttemptRow, snapshot: &Snapshot) -> Value {
         "audio": snapshot.audio,
         "questions": snapshot.questions,
         "rules": RULES,
-    })
+    });
+    if let (Some(groups), Some(map)) = (&snapshot.question_groups, body.as_object_mut()) {
+        map.insert("question_groups".to_owned(), json!(groups));
+    }
+    body
 }
 
 pub fn current(found: &Current) -> Value {

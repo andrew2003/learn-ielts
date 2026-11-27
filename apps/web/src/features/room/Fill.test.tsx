@@ -96,7 +96,7 @@ describe("fill-in questions", () => {
   test("f02_r12_unsupported_type_shows_a_notice_and_no_input", async () => {
     const user = userEvent.setup();
     const questions = fillQuestions().map((q) =>
-      q.number === 3 ? { ...q, question_type: "multiple_choice" } : q,
+      q.number === 3 ? { ...q, question_type: "flow_chart_completion" } : q,
     );
     await open(questions);
     expect(screen.getByText("Question 3: this question type is not available yet.")).toBeVisible();

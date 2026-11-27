@@ -1334,6 +1334,57 @@ components:
       minLength: 8
       maxLength: 200
       description: Opaque. Tied to one tab. Changes only when the learner presses Continue here.
+    ChoiceOption:
+      type: object
+      additionalProperties: false
+      required:
+        - letter
+        - text
+      properties:
+        letter:
+          type: string
+          minLength: 1
+          maxLength: 8
+        text:
+          type: string
+          maxLength: 1000
+    QuestionGroup:
+      type: object
+      additionalProperties: false
+      required:
+        - position
+        - part
+        - type
+        - first_question
+        - last_question
+        - instruction
+      properties:
+        position:
+          type: integer
+          minimum: 1
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        type:
+          type: string
+        first_question:
+          type: integer
+          minimum: 1
+        last_question:
+          type: integer
+          minimum: 1
+        instruction:
+          type: string
+          maxLength: 4000
+        shared_text:
+          type: string
+          maxLength: 20000
+        options:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/ChoiceOption"
     AttemptContent:
       type: object
       description:
@@ -1431,6 +1482,11 @@ components:
                       format: int32
                       minimum: 0
                       description: Length on the play timeline.
+        question_groups:
+          type: array
+          description: Layout of the question groups (instruction, shared text, choices). Printed question text, never a key.
+          items:
+            $ref: "#/components/schemas/QuestionGroup"
         questions:
           type: array
           items:
@@ -1489,6 +1545,15 @@ components:
                     enum:
                       - any
                       - fixed
+              question_group:
+                type: integer
+                minimum: 1
+                description: The `position` of the question group this question belongs to.
+              options:
+                type: array
+                maxItems: 30
+                items:
+                  $ref: "#/components/schemas/ChoiceOption"
         rules:
           type: object
           description: Exam rules only (replay, review time, interruption limits). Never answers.

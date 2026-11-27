@@ -42,6 +42,8 @@ export interface Reply {
   remaining_ms?: number | undefined;
   audio_pos_ms?: number | undefined;
   lease?: { device_name: string; last_seen_at: string };
+  flags?: string[];
+  interruptions?: { count: number; total_ms: number };
 }
 
 /** What the server made of an exam event. `STOPPED` and `NO_LEASE` never reached it. */
@@ -71,9 +73,11 @@ export interface RoomHandle {
   audioPosMs: number | null;
   claiming: boolean;
   claimError: unknown;
+  flags: string[];
+  interruptions: { count: number; total_ms: number } | null;
   announcement: Announcement | null;
   timeUp: boolean;
-  answer: (questionId: string, value: string | null) => void;
+  answer: (questionId: string, value: ResponseValue) => void;
   commit: (questionId: string) => void;
   commitAll: () => void;
   claim: () => Promise<void>;
@@ -154,6 +158,8 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
         ...(reply.state === undefined ? {} : { state: reply.state }),
         remainingMs: reply.remaining_ms,
         audioPosMs: reply.audio_pos_ms,
+        ...(reply.flags === undefined ? {} : { flags: reply.flags }),
+        ...(reply.interruptions === undefined ? {} : { interruptions: reply.interruptions }),
         clockKnown: reply.server_time !== undefined,
         ...(reply.lease === undefined
           ? {}
@@ -270,7 +276,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
   }, [outbox]);
 
   const answer = useCallback(
-    (questionId: string, value: string | null) => {
+    (questionId: string, value: ResponseValue) => {
       setValues((old) => ({ ...old, [questionId]: value }));
       const ts = new Date(Date.now() + offsetRef.current).toISOString();
       writes.current = writes.current
@@ -316,6 +322,26 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       window.removeEventListener("pagehide", onPageHide);
     };
   }, [holding, outbox, commitAll]);
+
+  // Closing the page tells the server the learner left; a tab switch never does.
+  const leavesOnClose =
+    holding && (phase === "exam" || phase === "review" || phase === "interrupted");
+  useEffect(() => {
+    if (!leavesOnClose) {
+      return undefined;
+    }
+    const onClose = (event: PageTransitionEvent) => {
+      const token = tokenRef.current;
+      if (event.persisted || token === null || leavingRef.current) {
+        return;
+      }
+      void api.leaveAttempt(attemptId, token, uuidv7(), { keepalive: true }).catch(() => undefined);
+    };
+    window.addEventListener("pagehide", onClose);
+    return () => {
+      window.removeEventListener("pagehide", onClose);
+    };
+  }, [leavesOnClose, api, attemptId]);
 
   useEffect(() => {
     if (holding && online) {
@@ -563,6 +589,8 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     audioPosMs: state.audioPosMs,
     claiming: state.claiming,
     claimError: state.claimError,
+    flags: state.flags,
+    interruptions: state.interruptions,
     announcement,
     timeUp: timeUpNow,
     answer,

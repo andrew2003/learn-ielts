@@ -32,7 +32,11 @@ export interface FakeQuestion {
   question_type: string;
   prompt: string;
   word_limit?: { words: number; numbers: number };
+  options?: { letter: string; text: string }[];
+  question_group?: number;
 }
+
+export type FakeGroup = NonNullable<Schemas["AttemptContent"]["question_groups"]>[number];
 
 export interface AttemptRecord {
   id: string;
@@ -46,6 +50,10 @@ export interface AttemptRecord {
   remainingAt: number;
   audioPosMs: number | undefined;
   questions: FakeQuestion[];
+  groups: FakeGroup[] | undefined;
+  flags: string[];
+  interruptions: { count: number; total_ms: number };
+  interruptLimit: number | undefined;
   audio: FakeAudioPart[];
   reviewMs: number;
   responses: Map<string, { value: ResponseValue; seq: number; op_id: string }>;
@@ -66,6 +74,8 @@ export interface SeedOptions {
   owner: string;
   state?: AttemptState;
   questions?: FakeQuestion[];
+  groups?: FakeGroup[];
+  interruptLimit?: number;
   audio?: FakeAudioPart[];
   remainingMs?: number;
   audioPosMs?: number;
@@ -92,6 +102,89 @@ export function fillQuestions(count = 40): FakeQuestion[] {
       word_limit: { words: 2, numbers: 1 },
     };
   });
+}
+
+const LETTERS = ["A", "B", "C", "D", "E"];
+export const choiceOptions = (count: number): { letter: string; text: string }[] =>
+  LETTERS.slice(0, count).map((letter) => ({ letter, text: `Choice ${letter}` }));
+
+/**
+ * A Listening test with one question of each kind: fill-in (1 to 3), one choice (4), choose two
+ * (5 and 6), matching (7 to 9) and a map (10). Questions 11 to 40 are fill-in.
+ */
+export function mixedTest(): { questions: FakeQuestion[]; groups: FakeGroup[] } {
+  const base = fillQuestions();
+  const make = (
+    number: number,
+    type: string,
+    group: number,
+    extra: Partial<FakeQuestion> = {},
+  ): FakeQuestion => ({
+    id: questionId(number),
+    number,
+    part: 1,
+    question_type: type,
+    prompt: `Prompt ${String(number)}`,
+    question_group: group,
+    ...extra,
+  });
+  const questions: FakeQuestion[] = [
+    ...base.slice(0, 3).map((q) => ({ ...q, question_group: 1 })),
+    make(4, "multiple_choice", 2, { options: choiceOptions(3) }),
+    make(5, "multiple_choice_many", 3, { options: choiceOptions(5) }),
+    make(6, "multiple_choice_many", 3, { options: choiceOptions(5) }),
+    make(7, "matching", 4),
+    make(8, "matching", 4),
+    make(9, "matching", 4),
+    make(10, "map_labelling", 5),
+    ...base.slice(10),
+  ];
+  const groups: FakeGroup[] = [
+    {
+      position: 1,
+      part: 1,
+      type: "form_completion",
+      first_question: 1,
+      last_question: 3,
+      instruction: "Complete the form.",
+    },
+    {
+      position: 2,
+      part: 1,
+      type: "multiple_choice",
+      first_question: 4,
+      last_question: 4,
+      instruction: "Choose the correct letter.",
+    },
+    {
+      position: 3,
+      part: 1,
+      type: "multiple_choice_many",
+      first_question: 5,
+      last_question: 6,
+      instruction: "Choose TWO letters.",
+    },
+    {
+      position: 4,
+      part: 1,
+      type: "matching",
+      first_question: 7,
+      last_question: 9,
+      instruction: "Match each item with a letter.",
+      shared_text: "Shared list text",
+      options: choiceOptions(5),
+    },
+    {
+      position: 5,
+      part: 1,
+      type: "map_labelling",
+      first_question: 10,
+      last_question: 10,
+      instruction: "Label the map.",
+      options: choiceOptions(4),
+    },
+  ];
+  return { questions, groups };
 }
 
 export const PART_MS = 60_000;
@@ -154,6 +247,10 @@ export class FakePractice {
       remainingAt: performance.now(),
       audioPosMs: options.audioPosMs,
       questions,
+      groups: options.groups,
+      flags: [],
+      interruptions: { count: 0, total_ms: 0 },
+      interruptLimit: options.interruptLimit,
       audio: options.audio ?? audioParts(),
       reviewMs: options.reviewMs ?? 120_000,
       responses: new Map(),
@@ -246,8 +343,8 @@ export class FakePractice {
         last_seen_at: "2026-11-27T09:05:00Z",
         possibly_gone: false,
       },
-      interruptions: { count: 0, total_ms: 0 },
-      flags: [],
+      interruptions: record.interruptions,
+      flags: record.flags as Schemas["AttemptStatus"]["flags"],
     };
   }
 
@@ -279,10 +376,14 @@ export class FakePractice {
         rejected.push({ op_id: op.op_id, reason: "UNKNOWN_QUESTION" });
         continue;
       }
+      const type = record.questions.find((q) => q.id === op.question_id)?.question_type;
       const validValue =
         op.value === null ||
         typeof op.value === "string" ||
-        (Array.isArray(op.value) && op.value.every((item) => typeof item === "string"));
+        (type === "multiple_choice_many" &&
+          Array.isArray(op.value) &&
+          op.value.length <= 10 &&
+          op.value.every((item) => typeof item === "string" && item.length <= 100));
       if (!validValue || (typeof op.value === "string" && op.value.length > 200)) {
         rejected.push({ op_id: op.op_id, reason: "INVALID_VALUE" });
         continue;
@@ -389,6 +490,8 @@ export class FakePractice {
           state: record.state,
           server_time: new Date(this.serverNow()).toISOString(),
           ...remainingField(this.remaining(record)),
+          flags: record.flags,
+          interruptions: record.interruptions,
         });
       }
       case "POST leave":
@@ -439,7 +542,13 @@ export class FakePractice {
       parts: parts.map((part) => ({ part })),
       audio: record.audio,
       questions: record.questions,
-      rules: { review_ms: record.reviewMs },
+      ...(record.groups === undefined ? {} : { question_groups: record.groups }),
+      rules: {
+        review_ms: record.reviewMs,
+        ...(record.interruptLimit === undefined
+          ? {}
+          : { interrupt_limit: { count: record.interruptLimit, total_ms: 600_000 } }),
+      },
     };
   }
 

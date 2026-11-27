@@ -50,7 +50,12 @@ export interface PracticeCalls {
     body: { lease_token: string; audio_pos_ms?: number },
     options?: SendOptions,
   ) => Promise<HeartbeatResult>;
-  leaveAttempt: (attemptId: string, leaseToken: string, key: string) => Promise<void>;
+  leaveAttempt: (
+    attemptId: string,
+    leaseToken: string,
+    key: string,
+    options?: SendOptions,
+  ) => Promise<void>;
   claimAttempt: (attemptId: string, deviceName: string, key: string) => Promise<AttemptClaimed>;
   saveAttemptResponses: (
     attemptId: string,
@@ -101,11 +106,12 @@ export function practiceCalls(raw: Raw, write: WriteHeaders): PracticeCalls {
           ...keep(options),
         }),
       ),
-    leaveAttempt: (attemptId, leaseToken, key) =>
+    leaveAttempt: (attemptId, leaseToken, key, options) =>
       unwrap(
         raw.POST("/api/v1/attempts/{attempt_id}/leave", {
           params: { path: path(attemptId), header: write(key) },
           body: { lease_token: leaseToken },
+          ...keep(options),
         }),
       ),
     claimAttempt: (attemptId, deviceName, key) =>
