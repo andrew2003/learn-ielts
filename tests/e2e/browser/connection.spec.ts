@@ -27,6 +27,10 @@ const POLL = { timeout: 60_000, intervals: [500] };
 const RESEND_AFTER_MS = 60_000;
 const RESEND_POLL = { timeout: RESEND_AFTER_MS + 15_000, intervals: [1_000] };
 
+const EVENT_REPLY_MS = 15_000;
+const LEASE_LOST = { status: 409, code: "ATTEMPT_LEASE_LOST" } as const;
+const EVENT_SEQ_CONFLICT = { status: 409, code: "EVENT_SEQ_CONFLICT" } as const;
+
 /** The first accepted variant of the fixture's answer: what a learner would type. */
 function answerOf(number: number): string {
   const found = fixtureAnswers().get(number)?.variants[0];
@@ -154,7 +158,7 @@ test.describe("connection", () => {
     browser,
     watcher,
   }) => {
-    watcher.watch(page, [401, 409]);
+    watcher.watch(page, [401, LEASE_LOST]);
     const first = await signInAndStart(page, "device");
     const { attemptId, traffic } = first;
     const savedBefore = traffic.savedCalls;
@@ -166,7 +170,10 @@ test.describe("connection", () => {
     const otherContext = await newEnglishContext(browser);
     try {
       const second = await otherContext.newPage();
-      watcher.watch(second, [401]);
+      // Known bug, reproduced by f02_r10_second_device_exam_events_are_accepted: the device that
+      // took over numbers its exam events from 1 again, so any event it sends (Chrome may report
+      // the tab hidden or shown on its own) is refused. Remove this entry when that test passes.
+      watcher.watch(second, [401, EVENT_SEQ_CONFLICT]);
       const secondTraffic = new TrafficLog();
       secondTraffic.attach(second);
       await expect
@@ -217,6 +224,48 @@ test.describe("connection", () => {
           asRecord(unknown.json, "the problem")["code"],
         );
       }
+    } finally {
+      await otherContext.close();
+    }
+  });
+  // The device that takes over starts its exam event numbers at 1 while the server keeps the
+  // numbers of the first device, so its first event is refused with EVENT_SEQ_CONFLICT. The fix
+  // belongs to the web room or the practice service. When this test runs again it takes one more
+  // sign-in code: raise CODE_BUDGET to 19 (the gateway allows 20 per hour).
+  test.fixme("f02_r10_second_device_exam_events_are_accepted", async ({
+    page,
+    context,
+    browser,
+    watcher,
+  }) => {
+    watcher.watch(page, [401, LEASE_LOST]);
+    const { attemptId } = await signInAndStart(page, "events");
+
+    const otherContext = await newEnglishContext(browser, context);
+    try {
+      const second = await otherContext.newPage();
+      watcher.watch(second, []);
+      await second.goto(`/exam/${attemptId}`);
+      await second.getByRole("button", { name: room.claim.button, exact: true }).click();
+      await expect(second.getByRole("timer")).toHaveText(/\d\d:\d\d/);
+      const proceed = second.getByRole("button", { name: room.start.continue, exact: true });
+      if (await proceed.isVisible()) {
+        await proceed.click();
+      }
+      await expectAnswer(second, 1, "");
+      await expect(second.getByRole("textbox", { name: /^Question 1(?!\d)/ })).toBeEditable();
+      const sent = second.waitForResponse(
+        (response) =>
+          response.url().endsWith(`/api/v1/attempts/${attemptId}/events`) &&
+          response.request().method() === "POST",
+        { timeout: EVENT_REPLY_MS },
+      );
+      // What the room hears when the learner comes back to the tab.
+      await second.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      const reply = await sent;
+      expect(reply.status(), await reply.text()).toBeLessThan(300);
     } finally {
       await otherContext.close();
     }
