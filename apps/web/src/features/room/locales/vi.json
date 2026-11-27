@@ -1,0 +1,142 @@
+{
+  "title": "Nghe",
+  "exit": "Thoát",
+  "exitDialog": {
+    "title": "Rời khỏi bài thi?",
+    "message": "Đồng hồ vẫn chạy khi bạn vắng mặt.",
+    "confirm": "Rời đi",
+    "cancel": "Ở lại",
+    "close": "Đóng"
+  },
+  "main": "Bài thi",
+  "clock": {
+    "label": "Thời gian còn lại",
+    "none": "Đồng hồ chạy khi bài thi bắt đầu",
+    "timeUp": "Hết giờ",
+    "ann10": "Còn 10 phút",
+    "ann5": "Còn 5 phút",
+    "ann1": "Còn 1 phút",
+    "ann30": "Còn 30 giây"
+  },
+  "pending": "Chưa đồng bộ: {{count}}",
+  "offline": {
+    "waiting": "Đang ngoại tuyến. {{count}} đáp án đang chờ đồng bộ.",
+    "saved": "Đang ngoại tuyến. Đáp án của bạn được lưu trên thiết bị này.",
+    "retrying": "Chưa kết nối được máy chủ. {{count}} đáp án đang chờ đồng bộ. Đang thử lại.",
+    "waiting_one": "Đang ngoại tuyến. 1 đáp án đang chờ đồng bộ.",
+    "waiting_other": "Đang ngoại tuyến. {{count}} đáp án đang chờ đồng bộ.",
+    "retrying_one": "Chưa kết nối được máy chủ. 1 đáp án đang chờ đồng bộ. Đang thử lại.",
+    "retrying_other": "Chưa kết nối được máy chủ. {{count}} đáp án đang chờ đồng bộ. Đang thử lại."
+  },
+  "degraded": "Đáp án chỉ được giữ trong tab này. Hãy giữ tab mở cho đến khi đồng bộ xong.",
+  "dropped": "{{count}} đáp án không lưu được vì câu hỏi không còn hợp lệ.",
+  "sendProblem": "Máy chủ không nhận một số đáp án. Chúng vẫn nằm trên thiết bị này.",
+  "answerUpdated": "Một số đáp án đã được cập nhật từ thiết bị khác.",
+  "claim": {
+    "title": "Tiếp tục tại đây",
+    "message": "Bài thi đang mở trên {{device}}, thấy lần cuối lúc {{time}}.",
+    "unknown": "Bài thi đang mở trên một tab hoặc thiết bị khác.",
+    "button": "Tiếp tục tại đây",
+    "busy": "Đang tiếp quản…"
+  },
+  "lost": {
+    "title": "Một tab hoặc thiết bị khác đã tiếp quản bài thi này.",
+    "message": "Bạn không gõ tiếp ở đây được nữa. Các đáp án chưa gửi vẫn được giữ trên thiết bị này.",
+    "continue": "Tiếp tục tại đây",
+    "send": "Gửi đáp án của tôi và rời đi",
+    "failed": "Chưa gửi được đáp án. Hãy kiểm tra kết nối rồi thử lại."
+  },
+  "closed": {
+    "title": "Đã hết giờ hoặc bài thi đã được nộp.",
+    "message": "Bạn không sửa được đáp án nữa.",
+    "back": "Về kho đề"
+  },
+  "review": {
+    "banner": "Bạn có {{minutes}} phút để kiểm tra lại đáp án.",
+    "bannerOne": "Bạn có 1 phút để kiểm tra lại đáp án."
+  },
+  "interrupted": "Mất kết nối. Đồng hồ bài thi đang tạm dừng.",
+  "empty": "Bài thi này chưa có câu hỏi.",
+  "soundCheck": {
+    "title": "Thử âm thanh",
+    "intro": "Hãy đeo tai nghe, phát âm thanh thử và chỉnh âm lượng. Audio chỉ phát một lần và không dừng được.",
+    "test": "Phát âm thanh thử",
+    "volume": "Âm lượng",
+    "confirm": "Tôi nghe được",
+    "confirmed": "Đã xác nhận nghe được",
+    "parts": "Các phần audio",
+    "part": "Phần {{part}}",
+    "ready": "Sẵn sàng",
+    "waiting": "Đang chờ",
+    "percent": "{{percent}}%",
+    "retry": "Thử lại",
+    "continueTitle": "Tiếp tục audio",
+    "continueIntro": "Audio tiếp tục từ chỗ đã dừng."
+  },
+  "start": {
+    "button": "Bắt đầu",
+    "continue": "Tiếp tục",
+    "starting": "Đang bắt đầu…",
+    "offline": "Không có kết nối mạng.",
+    "loading": "Audio vẫn đang tải: Phần {{part}}, {{percent}}%.",
+    "failedPart": "Không tải được Phần {{part}}. Hãy bấm Thử lại.",
+    "confirmFirst": "Hãy phát âm thanh thử và bấm \"Tôi nghe được\".",
+    "refused": "Chưa bắt đầu được bài thi. Hãy thử lại."
+  },
+  "audio": {
+    "error": {
+      "AUDIO_CORRUPT": "Audio của phần này bị hỏng.",
+      "AUDIO_NETWORK": "Không tải được audio.",
+      "AUDIO_UNAVAILABLE": "Audio của phần này không có."
+    },
+    "stuck": "Âm thanh đã dừng. Bấm để tiếp tục",
+    "unsupported": "Trình duyệt này không phát được audio bài thi.",
+    "volume": "Âm lượng"
+  },
+  "part": {
+    "heading": "Phần {{part}}",
+    "none": "Phần này chưa có câu hỏi."
+  },
+  "bar": {
+    "label": "Các câu hỏi",
+    "parts": "Các phần",
+    "part": "Phần {{part}}",
+    "question": "Câu {{number}}",
+    "answered": "Câu {{number}}, đã trả lời"
+  },
+  "fill": {
+    "number": "Câu {{number}}",
+    "hint": "Viết không quá {{words}} và/hoặc {{numbers}}.",
+    "hintWords": "Viết không quá {{words}}.",
+    "word": "{{count}} từ",
+    "words": "{{count}} từ",
+    "numberOne": "{{count}} số",
+    "numbers": "{{count}} số",
+    "overLimit": "Bạn đã viết quá giới hạn từ nên có thể bị tính sai."
+  },
+  "unsupported": "Câu {{number}}: dạng câu hỏi này chưa có.",
+  "instructions": {
+    "form_completion": "Câu {{from}} đến {{to}}: hoàn thành biểu mẫu.",
+    "note_completion": "Câu {{from}} đến {{to}}: hoàn thành ghi chú.",
+    "sentence_completion": "Câu {{from}} đến {{to}}: hoàn thành các câu.",
+    "table_completion": "Câu {{from}} đến {{to}}: hoàn thành bảng.",
+    "short_answer": "Câu {{from}} đến {{to}}: trả lời các câu hỏi.",
+    "other": "Câu {{from}} đến {{to}}"
+  },
+  "storage": {
+    "notPersistent": "Trình duyệt này có thể xóa đáp án đã lưu khi bộ nhớ gần đầy."
+  },
+  "dropped_one": "1 đáp án không lưu được vì câu hỏi không còn hợp lệ.",
+  "dropped_other": "{{count}} đáp án không lưu được vì câu hỏi không còn hợp lệ.",
+  "timeUpNotice": "Đã hết giờ. Đáp án cuối cùng của bạn đang được gửi.",
+  "logoutWarning": {
+    "title": "Một số đáp án chưa được đồng bộ",
+    "message_one": "1 đáp án chưa được đồng bộ. Vẫn đăng xuất?",
+    "message_other": "{{count}} đáp án chưa được đồng bộ. Vẫn đăng xuất?",
+    "message": "{{count}} đáp án chưa được đồng bộ. Vẫn đăng xuất?",
+    "confirm": "Vẫn đăng xuất",
+    "cancel": "Hủy",
+    "close": "Đóng"
+  },
+  "otherState": "Khác"
+}
