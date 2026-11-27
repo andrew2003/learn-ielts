@@ -1,15 +1,18 @@
 import { test as base, expect } from "@playwright/test";
-import type { Browser, BrowserContext, Page } from "@playwright/test";
+import type { Browser, BrowserContext, Page, Response } from "@playwright/test";
 
 import { CookieJar } from "./cookies";
 import { readEnv } from "./env";
+import type { AllowedFailure } from "./failures";
+import { describeFailure, isAllowedFailure, problemCode } from "./failures";
 import { createClient } from "./http";
 import { waitForCode } from "./mail";
 import { PREFERENCES_KEY, account, auth } from "./ui-text";
 import { browserMail, takeCode, uniqueEmail } from "./users";
 
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
-const FAILED_REQUEST = /status of (\d{3})/;
+/** Chrome logs every failed request as a console error; the response listener judges those. */
+const FAILED_REQUEST = /^Failed to load resource: the server responded with a status of \d{3}/;
 
 export async function useEnglish(context: BrowserContext): Promise<void> {
   // The web app ships no favicon yet; Chrome asks for it and logs the 404 as a console error.
@@ -22,19 +25,30 @@ export async function useEnglish(context: BrowserContext): Promise<void> {
   );
 }
 
-/** A second browser profile, for tests where two users are signed in at the same time. */
-export async function newEnglishContext(browser: Browser): Promise<BrowserContext> {
+/**
+ * A second browser profile, for tests where two users are signed in at the same time. With
+ * `cookiesOf` it starts with the cookies of another profile: the same user on a second device.
+ */
+export async function newEnglishContext(
+  browser: Browser,
+  cookiesOf?: BrowserContext,
+): Promise<BrowserContext> {
+  const cookies = cookiesOf === undefined ? undefined : await cookiesOf.cookies();
   const context = await browser.newContext({
     baseURL: readEnv().webUrl,
     viewport: DESKTOP_VIEWPORT,
+    ...(cookies === undefined ? {} : { storageState: { cookies, origins: [] } }),
   });
   await useEnglish(context);
   return context;
 }
 
 export interface Watcher {
-  /** Records every console error and page error, except a failed request whose status is in `allowedStatuses`. */
-  watch(page: Page, allowedStatuses: readonly number[]): void;
+  /**
+   * Records every console error, page error and failed response of the page, except a response
+   * whose status, or status and problem code, is in `allowed`.
+   */
+  watch(page: Page, allowed: readonly AllowedFailure[]): void;
 }
 
 export const test = base.extend<{ watcher: Watcher }>({
@@ -45,23 +59,38 @@ export const test = base.extend<{ watcher: Watcher }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright reads a fixture's dependencies from this destructuring; this one has none.
   watcher: async ({}, use) => {
     const problems: string[] = [];
+    const reading: Promise<void>[] = [];
+    const judge = async (response: Response, allowed: readonly AllowedFailure[]) => {
+      const body = await response.text().catch(() => "");
+      const failure = {
+        status: response.status(),
+        method: response.request().method(),
+        path: new URL(response.url()).pathname,
+        code: problemCode(body),
+      };
+      if (!isAllowedFailure(failure, allowed)) {
+        problems.push(describeFailure(failure));
+      }
+    };
     await use({
-      watch(page, allowedStatuses) {
+      watch(page, allowed) {
         page.on("console", (message) => {
-          if (message.type() !== "error") {
-            return;
+          if (message.type() === "error" && !FAILED_REQUEST.test(message.text())) {
+            problems.push(`console error: ${message.text()}`);
           }
-          const status = FAILED_REQUEST.exec(message.text())?.[1];
-          if (status !== undefined && allowedStatuses.includes(Number(status))) {
-            return;
-          }
-          problems.push(`console error: ${message.text()}`);
         });
         page.on("pageerror", (error) => {
           problems.push(`page error: ${error.message}`);
         });
+        page.on("response", (response) => {
+          // A status allowed whatever its code needs no body: some bodies are never readable.
+          if (response.status() >= 400 && !allowed.includes(response.status())) {
+            reading.push(judge(response, allowed));
+          }
+        });
       },
     });
+    await Promise.all(reading);
     expect(problems).toEqual([]);
   },
 });
@@ -74,9 +103,12 @@ export interface AskedCode {
   challengeId: string;
 }
 
-/** Types a fresh address on `/login`, sends it, and reads the code from the mailbox. */
-export async function askForCode(page: Page, label: string): Promise<AskedCode> {
-  const email = uniqueEmail(label);
+/** Types an address (a fresh one unless given) on `/login`, sends it, and reads the code from the mailbox. */
+export async function askForCode(
+  page: Page,
+  label: string,
+  email: string = uniqueEmail(label),
+): Promise<AskedCode> {
   await page.goto("/login");
   await page.getByLabel(auth.emailLabel, { exact: true }).fill(email);
   takeCode();

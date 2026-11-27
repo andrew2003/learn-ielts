@@ -4,6 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "content"
+path = "src/main.rs"
+
+[[bin]]
+name = "content-seed"
+path = "src/bin/content-seed.rs"
+
 [dependencies]
 common.workspace = true
 axum.workspace = true

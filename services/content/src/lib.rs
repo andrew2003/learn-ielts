@@ -6,6 +6,7 @@ pub mod app;
 pub mod config;
 pub mod domain;
 pub mod driver;
+pub mod seed_cli;
 pub mod startup;
 pub mod store;
 

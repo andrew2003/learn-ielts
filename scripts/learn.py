@@ -410,6 +410,14 @@ def wait_for_ready_line(child: object, log_path: Path, deps: Deps) -> None:
         deps.sleep(POLL_INTERVAL_SECONDS)
 
 
+def e2e_environment(number: int, deps: Deps) -> dict[str, str]:
+    """The Playwright step's environment: the slot, and what the specs need to seed the AI-written test."""
+    env = service_environment(number, deps.environ)
+    env["CONTENT_SEED_BIN"] = str(binary_path("content-seed", deps))
+    env["CONTENT_DATABASE_URL"] = service_database_environment("content", env).get("DATABASE_URL", "")
+    return env
+
+
 def cmd_e2e(arguments: list[str], deps: Deps) -> int:
     number = slot_from_environment(deps, DEV_SLOTS)
     log_dir = deps.log_dir or Path(tempfile.mkdtemp(prefix=f"learn-ielts-e2e-s{number}-"))
@@ -422,7 +430,7 @@ def cmd_e2e(arguments: list[str], deps: Deps) -> int:
         command = ["pnpm", "--filter", "@learn-ielts/e2e", "e2e", *arguments]
         print(f"Running: {' '.join(command)}", file=deps.out)
         try:
-            return deps.run_step(command, E2E_TIMEOUT_SECONDS, service_environment(number, deps.environ))
+            return deps.run_step(command, E2E_TIMEOUT_SECONDS, e2e_environment(number, deps))
         except subprocess.TimeoutExpired:
             print(f"The end-to-end tests ran longer than {E2E_TIMEOUT_SECONDS} s and were stopped.", file=deps.err)
             return TIMED_OUT_EXIT

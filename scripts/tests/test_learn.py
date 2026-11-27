@@ -511,6 +511,16 @@ class E2eTest(unittest.TestCase):
         self.assertIn("terminate", child.events)
         self.assertIsNotNone(child.state)
 
+    def test_learn_e2e_passes_the_seed_variables(self):
+        h = self.prepare()
+        code, _, _ = h.run("e2e")
+        self.assertEqual(code, 0)
+        _, env = h.steps[0]
+        self.assertTrue(env["CONTENT_SEED_BIN"].endswith("/debug/content-seed"), env["CONTENT_SEED_BIN"])
+        admin = learn.slot.service_env(2)["DATABASE_URL"]
+        port_and_path = admin.split("@", 1)[1]
+        self.assertEqual(env["CONTENT_DATABASE_URL"], f"postgres://content:content_dev@{port_and_path}")
+
     def test_e2e_stops_dev_when_the_tests_fail(self):
         h = self.prepare(step_codes={0: 1})
         code, _, _ = h.run("e2e")
