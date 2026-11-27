@@ -3,6 +3,8 @@ import type { IdentityComponents } from "@learn-ielts/api";
 
 import { contentCalls } from "./content";
 import type { ContentCalls } from "./content";
+import { practiceCalls } from "./practice";
+import type { PracticeCalls } from "./practice";
 import { uuidv7 } from "./uuid";
 import { unwrap } from "./unwrap";
 
@@ -33,7 +35,7 @@ export interface ApiClientOptions {
 const WEB_REQUEST = "ielts-web";
 const NO_REFRESH_PATHS = ["/api/v1/auth/otp", "/api/v1/auth/otp/verify", "/api/v1/auth/refresh"];
 
-export interface ApiClient extends ContentCalls {
+export interface ApiClient extends ContentCalls, PracticeCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
@@ -100,6 +102,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     ...contentCalls(raw, write),
+    ...practiceCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {

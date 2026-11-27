@@ -10,6 +10,7 @@ export class ApiError extends Error {
   readonly retryAfterSeconds: number | undefined;
   readonly errors: FieldError[];
   readonly existingImportId: string | undefined;
+  readonly attemptId: string | undefined;
 
   constructor(init: {
     status: number;
@@ -18,6 +19,7 @@ export class ApiError extends Error {
     retryAfterSeconds?: number | undefined;
     errors?: FieldError[] | undefined;
     existingImportId?: string | undefined;
+    attemptId?: string | undefined;
   }) {
     super(`${String(init.status)} ${init.code}`);
     this.name = "ApiError";
@@ -27,6 +29,7 @@ export class ApiError extends Error {
     this.retryAfterSeconds = init.retryAfterSeconds;
     this.errors = init.errors ?? [];
     this.existingImportId = init.existingImportId;
+    this.attemptId = init.attemptId;
   }
 }
 
@@ -42,6 +45,7 @@ interface ProblemBody {
   trace_id?: unknown;
   errors?: unknown;
   existing_import_id?: unknown;
+  attempt_id?: unknown;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -72,5 +76,6 @@ export function toApiError(response: Response, body: unknown): ApiError {
     errors: fieldErrors(problem.errors),
     existingImportId:
       typeof problem.existing_import_id === "string" ? problem.existing_import_id : undefined,
+    attemptId: typeof problem.attempt_id === "string" ? problem.attempt_id : undefined,
   });
 }

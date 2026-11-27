@@ -1,0 +1,457 @@
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Notice,
+  OfflineBanner,
+} from "@learn-ielts/ui";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+
+import { useSession } from "../../api/session";
+import { QueryError } from "../../app/QueryError";
+import { NotFoundPage } from "../coming-soon/NotFoundPage";
+import { Clock } from "./Clock";
+import { PartView } from "./PartView";
+import type { FocusRequest } from "./PartView";
+import { QuestionBar } from "./QuestionBar";
+import { RoomLayout } from "./RoomLayout";
+import { SoundCheck, StartControl, VolumeControl } from "./SoundCheck";
+import { useRoom } from "./useRoom";
+import type { RoomHandle } from "./useRoom";
+import { useRoomAudio } from "./audio/useRoomAudio";
+import { isFillType } from "./questions/registry";
+import { useWakeLock } from "./wake-lock";
+import "./room.css";
+
+const MARK_KEYS = { 600: "clock10", 300: "clock5", 60: "clock1", 30: "clock30s" } as const;
+
+export function RoomPage() {
+  const { attemptId = "" } = useParams();
+  const session = useSession();
+  const userId = session.data?.id;
+  if (userId === undefined) {
+    return null;
+  }
+  return <RoomShell key={`${userId}:${attemptId}`} attemptId={attemptId} userId={userId} />;
+}
+
+function Holder({ room }: { room: RoomHandle }) {
+  const { t, i18n } = useTranslation("room");
+  const holder = room.holder;
+  const time =
+    holder === null
+      ? null
+      : new Intl.DateTimeFormat(i18n.language, { timeStyle: "short" }).format(
+          new Date(holder.lastSeenAt),
+        );
+  return (
+    <p>
+      {holder === null || time === null
+        ? t("claim.unknown")
+        : t("claim.message", { device: holder.deviceName, time })}
+    </p>
+  );
+}
+
+function RoomShell({ attemptId, userId }: { attemptId: string; userId: string }) {
+  const { t } = useTranslation("room");
+  const room = useRoom(attemptId, userId);
+  const content = room.content;
+  const audio = useRoomAudio(room, content);
+  const [manualPart, setManualPart] = useState<number | null>(null);
+  const [followPart, setFollowPart] = useState<number | null>(null);
+  const [currentNumber, setCurrentNumber] = useState<number | null>(null);
+  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
+  const [persistRefused, setPersistRefused] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
+  const nonce = useRef(0);
+  const { phase } = room;
+  const exam = phase === "exam" || phase === "review" || phase === "interrupted";
+  const showBar = exam || phase === "lost";
+  useWakeLock(audio.playing);
+
+  useEffect(() => {
+    const storage = (navigator as { storage?: { persist?: () => Promise<boolean> } }).storage;
+    void storage?.persist?.().then(
+      (granted) => {
+        setPersistRefused(!granted);
+      },
+      () => undefined,
+    );
+  }, []);
+
+  const questions = useMemo(
+    () => [...(content?.questions ?? [])].sort((a, b) => a.number - b.number),
+    [content],
+  );
+  const parts = useMemo(
+    () =>
+      [
+        ...new Set([...(content?.parts ?? []).map((p) => p.part), ...questions.map((q) => q.part)]),
+      ].sort((a, b) => a - b),
+    [content, questions],
+  );
+
+  // The visible Part follows the audio until the learner picks one.
+  useEffect(() => {
+    if (manualPart !== null || !audio.playing) {
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      setFollowPart(audio.playingPart());
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [audio, manualPart]);
+
+  const part = manualPart ?? followPart ?? parts[0] ?? 1;
+
+  const request = useCallback((number: number) => {
+    nonce.current += 1;
+    setFocusRequest({ number, nonce: nonce.current });
+  }, []);
+
+  const selectPart = (next: number) => {
+    room.commitAll();
+    setManualPart(next);
+  };
+
+  const select = (number: number) => {
+    const target = questions.find((q) => q.number === number);
+    if (target === undefined) {
+      return;
+    }
+    if (target.part !== part) {
+      room.commitAll();
+    }
+    setManualPart(target.part);
+    request(number);
+  };
+
+  const nextPart = () => {
+    const next = parts[parts.indexOf(part) + 1];
+    if (next === undefined) {
+      return;
+    }
+    room.commitAll();
+    setManualPart(next);
+    const first = questions.find((q) => q.part === next && isFillType(q.question_type));
+    if (first !== undefined) {
+      request(first.number);
+    }
+  };
+
+  const answered = useMemo(
+    () =>
+      new Set(
+        Object.entries(room.values)
+          .filter(([, value]) => value !== null && value !== "" && value.length > 0)
+          .map(([id]) => id),
+      ),
+    [room.values],
+  );
+
+  const onMark = useCallback(
+    (seconds: number) => {
+      const key = MARK_KEYS[seconds as keyof typeof MARK_KEYS];
+      room.announce(key);
+    },
+    [room.announce],
+  );
+
+  const liveText = (() => {
+    const a = room.announcement;
+    if (a === null) {
+      return "";
+    }
+    switch (a.key) {
+      case "answerUpdated":
+        return t("answerUpdated");
+      case "clock10":
+        return t("clock.ann10");
+      case "clock5":
+        return t("clock.ann5");
+      case "clock1":
+        return t("clock.ann1");
+      case "clock30s":
+        return t("clock.ann30");
+    }
+  })();
+
+  if (room.notFound) {
+    return (
+      <RoomLayout
+        phase="not_found"
+        banner={null}
+        header={<p className="room__title">{t("title")}</p>}
+        footer={null}
+        live={null}
+        dialogs={null}
+      >
+        <NotFoundPage />
+      </RoomLayout>
+    );
+  }
+
+  const offline = !room.online || room.sendFailing;
+  const banner = offline ? (
+    <OfflineBanner>
+      {!room.online
+        ? room.pendingCount > 0
+          ? t("offline.waiting", { count: room.pendingCount })
+          : t("offline.saved")
+        : t("offline.retrying", { count: room.pendingCount })}
+    </OfflineBanner>
+  ) : null;
+
+  const header = (
+    <>
+      <h1 className="room__title">{t("title")}</h1>
+      <Clock base={room.clock} running={phase === "exam" || phase === "review"} onMark={onMark} />
+      {room.pendingCount > 0 ? (
+        <Badge tone="warning">{t("pending", { count: room.pendingCount })}</Badge>
+      ) : null}
+      <Button
+        variant="secondary"
+        onClick={() => {
+          room.askExit(true);
+        }}
+      >
+        {t("exit")}
+      </Button>
+    </>
+  );
+
+  const claimBlock = (
+    <section className="room-panel" aria-labelledby="room-claim-title">
+      <h2 id="room-claim-title">{t("claim.title")}</h2>
+      <Holder room={room} />
+      {room.claimError === null ? null : <QueryError error={room.claimError} />}
+      <Button
+        loading={room.claiming}
+        onClick={() => {
+          void room.claim();
+        }}
+      >
+        {room.claiming ? t("claim.busy") : t("claim.button")}
+      </Button>
+    </section>
+  );
+
+  const lostBlock = (
+    <section className="room-panel" aria-labelledby="room-lost-title">
+      <h2 id="room-lost-title">{t("lost.title")}</h2>
+      <p>{t("lost.message")}</p>
+      {sendFailed ? (
+        <Notice kind="error">
+          <span role="alert">{t("lost.failed")}</span>
+        </Notice>
+      ) : null}
+      <div className="room-panel__actions">
+        <Button
+          loading={room.claiming}
+          onClick={() => {
+            void room.claim();
+          }}
+        >
+          {t("lost.continue")}
+        </Button>
+        <Button
+          variant="secondary"
+          loading={sending}
+          onClick={() => {
+            setSending(true);
+            setSendFailed(false);
+            void room.sendAndLeave().then((ok) => {
+              setSending(false);
+              setSendFailed(!ok);
+            });
+          }}
+        >
+          {t("lost.send")}
+        </Button>
+      </div>
+    </section>
+  );
+
+  const closedBlock = (
+    <section className="room-panel" aria-labelledby="room-closed-title">
+      <h2 id="room-closed-title">{t("closed.title")}</h2>
+      <p>{t("closed.message")}</p>
+      <Link to="/library">{t("closed.back")}</Link>
+    </section>
+  );
+
+  const reviewMinutes = Math.round((content?.rules?.review_ms ?? 120_000) / 60_000);
+  const needsContinue = phase === "exam" && !audio.playing && !audio.ended && !audio.starting;
+
+  const continuePanel = (
+    <section className="room-panel" aria-labelledby="room-continue-title">
+      <h2 id="room-continue-title">{t("soundCheck.continueTitle")}</h2>
+      <p>{t("soundCheck.continueIntro")}</p>
+      <StartControl
+        audio={audio}
+        online={room.online}
+        needsSound={false}
+        label={t("start.continue")}
+        onPress={() => void audio.continueExam()}
+      />
+    </section>
+  );
+
+  let body: React.ReactNode;
+  if (phase === "error" && room.loadError !== null && room.loadError !== undefined) {
+    body = <QueryError error={room.loadError} onRetry={room.retryLoad} />;
+  } else if (phase === "error") {
+    body = <ErrorState kind="system" page title={t("otherState")} />;
+  } else if (phase === "loading") {
+    body = (
+      <LoadingState
+        page
+        label={t("states.loading", { ns: "app" })}
+        retryLabel={t("states.retry", { ns: "app" })}
+      />
+    );
+  } else if (phase === "needs_claim") {
+    body = claimBlock;
+  } else if (phase === "closed") {
+    body = closedBlock;
+  } else if (content === null) {
+    body =
+      room.contentError === null || room.contentError === undefined ? (
+        <LoadingState
+          page
+          label={t("states.loading", { ns: "app" })}
+          retryLabel={t("states.retry", { ns: "app" })}
+        />
+      ) : (
+        <QueryError error={room.contentError} onRetry={room.retryLoad} />
+      );
+  } else if (phase === "sound_check") {
+    body = <SoundCheck audio={audio} online={room.online} onStart={() => void audio.start()} />;
+  } else if (questions.length === 0) {
+    body = <EmptyState message={t("empty")} />;
+  } else {
+    body = (
+      <>
+        {needsContinue ? continuePanel : null}
+        {phase === "lost" ? lostBlock : null}
+        {phase === "review" ? (
+          <Notice kind="info">
+            <span role="status">
+              {reviewMinutes === 1
+                ? t("review.bannerOne")
+                : t("review.banner", { minutes: reviewMinutes })}
+            </span>
+          </Notice>
+        ) : null}
+        {room.timeUp ? (
+          <Notice kind="warning">
+            <span role="status">{t("timeUpNotice")}</span>
+          </Notice>
+        ) : null}
+        {phase === "interrupted" ? (
+          <Notice kind="warning">
+            <span role="status">{t("interrupted")}</span>
+          </Notice>
+        ) : null}
+        {audio.stuck ? (
+          <Button
+            onClick={() => {
+              void audio.resumeSound();
+            }}
+          >
+            {t("audio.stuck")}
+          </Button>
+        ) : null}
+        {phase === "exam" ? <VolumeControl audio={audio} /> : null}
+        <PartView
+          part={part}
+          questions={questions}
+          values={room.values}
+          readOnly={room.readOnly}
+          focusRequest={focusRequest}
+          onAnswer={room.answer}
+          onCommit={room.commit}
+          onFocusNumber={setCurrentNumber}
+          onNextPart={nextPart}
+        />
+      </>
+    );
+  }
+
+  const notices = (
+    <>
+      {room.degraded ? (
+        <Notice kind="warning">
+          <span role="status">{t("degraded")}</span>
+        </Notice>
+      ) : null}
+      {persistRefused ? (
+        <Notice kind="info">
+          <span role="status">{t("storage.notPersistent")}</span>
+        </Notice>
+      ) : null}
+      {room.droppedNotice > 0 ? (
+        <Notice kind="warning">
+          <span role="status">{t("dropped", { count: room.droppedNotice })}</span>
+        </Notice>
+      ) : null}
+      {room.fixableCode === null ? null : (
+        <Notice kind="error">
+          <span role="alert">{t("sendProblem")}</span>
+        </Notice>
+      )}
+    </>
+  );
+
+  return (
+    <RoomLayout
+      phase={phase}
+      banner={banner}
+      header={header}
+      footer={
+        showBar && content !== null ? (
+          <QuestionBar
+            parts={parts}
+            currentPart={part}
+            onPart={selectPart}
+            questions={questions}
+            answered={answered}
+            currentNumber={currentNumber}
+            onSelect={select}
+          />
+        ) : null
+      }
+      live={
+        <div className="ui-visually-hidden" role="status" aria-live="polite">
+          {liveText}
+        </div>
+      }
+      dialogs={
+        <ConfirmDialog
+          open={room.exitAsked}
+          onOpenChange={room.askExit}
+          title={t("exitDialog.title")}
+          description={t("exitDialog.message")}
+          closeLabel={t("exitDialog.close")}
+          confirmLabel={t("exitDialog.confirm")}
+          cancelLabel={t("exitDialog.cancel")}
+          onConfirm={() => {
+            void room.exit();
+          }}
+        />
+      }
+    >
+      {notices}
+      {body}
+    </RoomLayout>
+  );
+}

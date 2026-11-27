@@ -1,0 +1,142 @@
+{
+  "title": "Listening",
+  "exit": "Exit",
+  "exitDialog": {
+    "title": "Leave the exam?",
+    "message": "The clock keeps running while you are away.",
+    "confirm": "Leave",
+    "cancel": "Stay",
+    "close": "Close"
+  },
+  "main": "Exam",
+  "clock": {
+    "label": "Time left",
+    "none": "Clock starts with the exam",
+    "timeUp": "Time is up",
+    "ann10": "10 minutes left",
+    "ann5": "5 minutes left",
+    "ann1": "1 minute left",
+    "ann30": "30 seconds left"
+  },
+  "pending": "Not synced yet: {{count}}",
+  "offline": {
+    "waiting": "Offline. {{count}} answers are waiting to sync.",
+    "saved": "Offline. Your answers are saved on this device.",
+    "retrying": "The server cannot be reached. {{count}} answers are waiting to sync. Trying again.",
+    "waiting_one": "Offline. 1 answer is waiting to sync.",
+    "waiting_other": "Offline. {{count}} answers are waiting to sync.",
+    "retrying_one": "The server cannot be reached. 1 answer is waiting to sync. Trying again.",
+    "retrying_other": "The server cannot be reached. {{count}} answers are waiting to sync. Trying again."
+  },
+  "degraded": "Your answers are only kept in this tab. Keep it open until they are synced.",
+  "dropped": "{{count}} answers could not be saved because the question is no longer valid.",
+  "sendProblem": "Some answers were not accepted by the server. They stay on this device.",
+  "answerUpdated": "Answers were updated from another device.",
+  "claim": {
+    "title": "Continue here",
+    "message": "This exam is open on {{device}}, last seen {{time}}.",
+    "unknown": "This exam is open on another tab or device.",
+    "button": "Continue here",
+    "busy": "Taking over…"
+  },
+  "lost": {
+    "title": "Another tab or device took over this exam.",
+    "message": "You cannot type here any more. Your answers that were not sent are kept on this device.",
+    "continue": "Continue here",
+    "send": "Send my answers and leave",
+    "failed": "The answers could not be sent. Check your connection and try again."
+  },
+  "closed": {
+    "title": "Time is up or the exam was submitted.",
+    "message": "You can no longer change your answers.",
+    "back": "Back to the library"
+  },
+  "review": {
+    "banner": "You have {{minutes}} minutes to check your answers.",
+    "bannerOne": "You have 1 minute to check your answers."
+  },
+  "interrupted": "Connection lost. The exam clock is paused.",
+  "empty": "This exam has no questions.",
+  "soundCheck": {
+    "title": "Sound check",
+    "intro": "Put on your headphones, play the test sound and set the volume. The audio plays once and cannot be paused.",
+    "test": "Play test sound",
+    "volume": "Volume",
+    "confirm": "I can hear the sound",
+    "confirmed": "Sound confirmed",
+    "parts": "Audio parts",
+    "part": "Part {{part}}",
+    "ready": "Ready",
+    "waiting": "Waiting",
+    "percent": "{{percent}}%",
+    "retry": "Retry",
+    "continueTitle": "Continue the audio",
+    "continueIntro": "The audio picks up where it stopped."
+  },
+  "start": {
+    "button": "Start",
+    "continue": "Continue",
+    "starting": "Starting…",
+    "offline": "There is no network connection.",
+    "loading": "Audio is still loading: Part {{part}}, {{percent}}%.",
+    "failedPart": "Part {{part}} could not be loaded. Press Retry.",
+    "confirmFirst": "Play the test sound and press \"I can hear the sound\".",
+    "refused": "The exam could not start. Try again."
+  },
+  "audio": {
+    "error": {
+      "AUDIO_CORRUPT": "The audio of this part is damaged.",
+      "AUDIO_NETWORK": "The audio could not be downloaded.",
+      "AUDIO_UNAVAILABLE": "The audio of this part is not available."
+    },
+    "stuck": "Sound stopped. Press to continue",
+    "unsupported": "This browser cannot play the exam audio.",
+    "volume": "Volume"
+  },
+  "part": {
+    "heading": "Part {{part}}",
+    "none": "This part has no questions."
+  },
+  "bar": {
+    "label": "Questions",
+    "parts": "Parts",
+    "part": "Part {{part}}",
+    "question": "Question {{number}}",
+    "answered": "Question {{number}}, answered"
+  },
+  "fill": {
+    "number": "Question {{number}}",
+    "hint": "Write no more than {{words}} and/or {{numbers}}.",
+    "hintWords": "Write no more than {{words}}.",
+    "word": "{{count}} word",
+    "words": "{{count}} words",
+    "numberOne": "{{count}} number",
+    "numbers": "{{count}} numbers",
+    "overLimit": "This is more than the word limit, so it may be marked wrong."
+  },
+  "unsupported": "Question {{number}}: this question type is not available yet.",
+  "instructions": {
+    "form_completion": "Questions {{from}} to {{to}}: complete the form.",
+    "note_completion": "Questions {{from}} to {{to}}: complete the notes.",
+    "sentence_completion": "Questions {{from}} to {{to}}: complete the sentences.",
+    "table_completion": "Questions {{from}} to {{to}}: complete the table.",
+    "short_answer": "Questions {{from}} to {{to}}: answer the questions.",
+    "other": "Questions {{from}} to {{to}}"
+  },
+  "storage": {
+    "notPersistent": "This browser may remove saved answers when its storage is low."
+  },
+  "dropped_one": "1 answer could not be saved because the question is no longer valid.",
+  "dropped_other": "{{count}} answers could not be saved because the question is no longer valid.",
+  "timeUpNotice": "Time is up. Your last answers are being sent.",
+  "logoutWarning": {
+    "title": "Some answers are not synced yet",
+    "message": "{{count}} answers are not synced yet. Sign out anyway?",
+    "message_one": "1 answer is not synced yet. Sign out anyway?",
+    "message_other": "{{count}} answers are not synced yet. Sign out anyway?",
+    "confirm": "Sign out anyway",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "otherState": "Other"
+}

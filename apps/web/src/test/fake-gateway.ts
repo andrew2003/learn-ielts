@@ -1,6 +1,7 @@
 import type { IdentityComponents } from "@learn-ielts/api";
 
 import { FakeContent } from "./fake-content";
+import { FakePractice } from "./fake-practice";
 
 type Schemas = IdentityComponents["schemas"];
 type Me = Schemas["Me"];
@@ -11,7 +12,11 @@ type Problem = Schemas["Problem"];
 export const RIGHT_CODE = "123456";
 
 export type Outcome =
-  "ok" | "network" | { status: number; code: string; retryAfter?: number; traceId?: string };
+  | "ok"
+  | "network"
+  /** The server does the work and the answer never arrives. */
+  | "reply_lost"
+  | { status: number; code: string; retryAfter?: number; traceId?: string };
 
 export interface RecordedCall {
   method: string;
@@ -64,6 +69,7 @@ export class FakeGateway {
   readonly calls: RecordedCall[] = [];
   readonly keys: string[] = [];
   readonly content = new FakeContent();
+  readonly practice = new FakePractice();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -71,6 +77,8 @@ export class FakeGateway {
   refreshValid = true;
   private hasRefreshCookie: boolean;
   delayMs = 0;
+  /** Every request fails like a cut network. */
+  offline = false;
   private readonly pageSize: number;
   private readonly scripts = new Map<string, Outcome[]>();
   private readonly replays = new Map<
@@ -111,6 +119,9 @@ export class FakeGateway {
     const request = new Request(input, init);
     const url = new URL(request.url);
     const method = request.method;
+    if (this.offline) {
+      throw new TypeError("Failed to fetch");
+    }
     const text = await request.clone().text();
     const body: unknown = text === "" ? null : JSON.parse(text);
     const key = request.headers.get("Idempotency-Key");
@@ -122,10 +133,13 @@ export class FakeGateway {
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
     const isWrite = method !== "GET";
+    const keyless = /\/attempts\/[^/]+\/(events|heartbeat)$/.test(url.pathname);
     if (isWrite) {
       if (request.headers.get("X-Requested-With") !== "ielts-web") {
         return this.fail(400, "BAD_REQUEST");
       }
+    }
+    if (isWrite && !keyless) {
       if (
         key === null ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key)
@@ -144,11 +158,15 @@ export class FakeGateway {
       throw new TypeError("Failed to fetch");
     }
     const response =
-      scripted !== undefined && scripted !== "ok"
+      scripted !== undefined && scripted !== "ok" && scripted !== "reply_lost"
         ? this.failWith(scripted)
         : this.handle(endpoint, url, body, request.headers);
+    if (scripted === "reply_lost") {
+      throw new TypeError("Failed to fetch");
+    }
     if (
       isWrite &&
+      !keyless &&
       key !== null &&
       response.status !== 401 &&
       response.status !== 429 &&
@@ -183,7 +201,7 @@ export class FakeGateway {
     return this.respond(status, problem(status, code), headers);
   }
 
-  private failWith(outcome: Exclude<Outcome, "ok" | "network">): Response {
+  private failWith(outcome: Exclude<Outcome, "ok" | "network" | "reply_lost">): Response {
     return this.respond(
       outcome.status,
       problem(outcome.status, outcome.code, outcome.traceId),
@@ -282,6 +300,15 @@ export class FakeGateway {
           const denied = this.authed();
           if (denied !== null) {
             return denied;
+          }
+          const practiceAnswer = this.practice.handle(
+            endpoint.split(" ")[0] ?? "GET",
+            url,
+            body,
+            this.me.id,
+          );
+          if (practiceAnswer !== null) {
+            return practiceAnswer;
           }
           const answer = this.content.handle(
             endpoint.split(" ")[0] ?? "GET",

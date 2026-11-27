@@ -22,6 +22,19 @@ import { SOON_ROUTES } from "./nav-config";
 
 export const routes: RouteObject[] = [
   {
+    element: (
+      <RequireSession>
+        <Outlet />
+      </RequireSession>
+    ),
+    children: [
+      {
+        path: "/exam/:attemptId",
+        lazy: async () => ({ Component: (await import("../features/room/RoomPage")).RoomPage }),
+      },
+    ],
+  },
+  {
     element: <AuthLayout />,
     children: [{ path: "/login", element: <LoginPage /> }],
   },
