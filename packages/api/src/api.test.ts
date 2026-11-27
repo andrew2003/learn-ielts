@@ -4,7 +4,12 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { generatedFilePath, specFilePath } from "./files.ts";
 import { describeDrift, generateTypes } from "./generate.ts";
 import { checkHouseRules, type Contract } from "./house-rules.ts";
-import { createGatewayClient, type AppPaths, type ContentComponents } from "./index.ts";
+import {
+  createGatewayClient,
+  type AppPaths,
+  type ContentComponents,
+  type PracticeComponents,
+} from "./index.ts";
 import { API_SERVICES, type ApiService } from "./services.ts";
 
 function readSpec(service: ApiService): string {
@@ -102,7 +107,15 @@ describe("contract files", () => {
       };
       expect(doc.info.version, file).toBe("0.1.0");
       expect(Object.keys(doc.paths), file).toContain("/health");
-      if (!["identity.yaml", "gateway.yaml", "content.yaml", "ai-media.yaml"].includes(file)) {
+      if (
+        ![
+          "identity.yaml",
+          "gateway.yaml",
+          "content.yaml",
+          "ai-media.yaml",
+          "practice.yaml",
+        ].includes(file)
+      ) {
         expect(Object.keys(doc.paths), file).toEqual(["/health"]);
       }
       expect(doc.components.parameters.IdempotencyKey, file).toMatchObject({
@@ -836,3 +849,357 @@ ${schema}${extra}`,
     expectTypeOf<"/internal/v1/versions/{version_id}/answers">().not.toExtend<keyof AppPaths>();
   });
 });
+
+const PRACTICE_L1 = [
+  "GET /health",
+  "POST /api/v1/attempts",
+  "GET /api/v1/attempts/{attempt_id}",
+  "GET /api/v1/attempts/{attempt_id}/content",
+  "POST /api/v1/attempts/{attempt_id}/events",
+  "POST /api/v1/attempts/{attempt_id}/heartbeat",
+  "POST /api/v1/attempts/{attempt_id}/leave",
+  "POST /api/v1/attempts/{attempt_id}/claim",
+  "PATCH /api/v1/attempts/{attempt_id}/responses",
+  "GET /api/v1/attempts/{attempt_id}/annotations",
+  "PUT /api/v1/attempts/{attempt_id}/annotations",
+  "POST /api/v1/attempts/{attempt_id}/submit",
+  "GET /api/v1/attempts/{attempt_id}/result",
+  "POST /api/v1/sync/attempts",
+];
+
+const PRACTICE_ERROR_CODES = [
+  "EXAM_NOT_ALLOWED",
+  "PRACTICE_MODE_NOT_AVAILABLE",
+  "ACTIVE_ATTEMPT_EXISTS",
+  "TEST_WITHDRAWN",
+  "INVALID_TRANSITION",
+  "EVENT_SEQ_CONFLICT",
+  "ATTEMPT_LEASE_LOST",
+  "ALREADY_SUBMITTED",
+  "ANNOTATIONS_OUTDATED",
+  "SECTION_LOCKED",
+  "NOT_SUBMITTED",
+];
+
+const LEASE_EXEMPT = [
+  "POST /api/v1/attempts/{attempt_id}/heartbeat",
+  "POST /api/v1/attempts/{attempt_id}/events",
+];
+
+function practiceDoc(): ContentDoc {
+  return docOf("practice");
+}
+
+function practiceOp(id: string): Json {
+  const found = operations(practiceDoc()).find((o) => o.op["operationId"] === id);
+  if (found === undefined) throw new Error(`no operation ${id}`);
+  return found.op;
+}
+
+function practiceSchema(name: string): Json {
+  return asJson(asJson(practiceDoc().components["schemas"])[name]);
+}
+
+function requestSchemaOf(op: Json): unknown {
+  return asJson(asJson(asJson(op["requestBody"])["content"])["application/json"])["schema"];
+}
+
+describe("t1_50 practice contract", () => {
+  it("t1_50_practice_l1_paths_exact", () => {
+    const found = operations(practiceDoc())
+      .map((o) => o.label)
+      .sort();
+
+    expect(found).toEqual([...PRACTICE_L1].sort());
+    const text = readSpec("practice");
+    for (const left of [
+      "/reveal",
+      "/retake",
+      "/history",
+      "/speaking",
+      "/recordings",
+      "/admin",
+      "/internal",
+      "/grades",
+      "/submissions",
+    ]) {
+      expect(text, left).not.toContain(left);
+    }
+  });
+
+  it("t1_50_every_operation_has_example_and_error_codes", () => {
+    const doc = practiceDoc();
+    for (const { label, path, op } of operations(doc)) {
+      if (path === "/health") continue;
+      if (op["requestBody"] !== undefined) {
+        const body = asJson(asJson(asJson(op["requestBody"])["content"])["application/json"]);
+        expect("example" in body || "examples" in body, `${label} request example`).toBe(true);
+      }
+      for (const [status, response] of Object.entries(asJson(op["responses"]))) {
+        if (!status.startsWith("2")) continue;
+        const json = asJson(asJson(asJson(response)["content"])["application/json"]);
+        if (Object.keys(json).length > 0) {
+          expect("example" in json || "examples" in json, `${label} ${status} example`).toBe(true);
+        }
+      }
+    }
+    const all = JSON.stringify(doc.paths);
+    for (const code of PRACTICE_ERROR_CODES) {
+      expect(all, code).toContain(`"code":"${code}"`);
+    }
+    expect(JSON.stringify(practiceOp("createAttempt")["responses"])).toContain(
+      '"field":"target.id"',
+    );
+  });
+
+  it("t1_50_writes_have_key_and_csrf_except_heartbeat_and_events", () => {
+    for (const { label, path, method, op } of operations(practiceDoc())) {
+      if (!WRITES.includes(method)) continue;
+      const refs = JSON.stringify(op["parameters"] ?? []);
+      expect(refs, label).toContain("#/components/parameters/WebRequest");
+      if (LEASE_EXEMPT.includes(label)) {
+        expect(refs, label).not.toContain("IdempotencyKey");
+      } else {
+        expect(refs, `${label} ${path}`).toContain("#/components/parameters/IdempotencyKey");
+      }
+    }
+  });
+
+  it("t1_50_house_rule_exempts_only_two_writes", () => {
+    const write = (method: string): string => `    ${method}:
+      operationId: writeThing
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: ok
+${PROBLEM_RESPONSE}`;
+    const rules = (path: string, method: string): string[] =>
+      checkHouseRules([contractFrom("p.yaml", spec(path, write(method)))]).map((v) => v.rule);
+
+    expect(rules("/api/v1/attempts/{attempt_id}/heartbeat", "post")).toEqual([]);
+    expect(rules("/api/v1/attempts/{attempt_id}/events", "post")).toEqual([]);
+    expect(rules("/api/v1/attempts/{attempt_id}/leave", "post")).toContain("idempotency-key");
+    expect(rules("/api/v1/attempts/{attempt_id}/events", "put")).toContain("idempotency-key");
+    expect(rules("/api/v1/attempts/{attempt_id}/heartbeat", "patch")).toContain("idempotency-key");
+    expect(rules("/api/v1/things/{attempt_id}/heartbeat", "post")).toContain("idempotency-key");
+    expect(checkHouseRules(readContracts())).toEqual([]);
+  });
+
+  it("t1_50_security_every_operation_uses_cookie_or_bearer", () => {
+    for (const { label, path, op } of operations(practiceDoc())) {
+      if (path === "/health") continue;
+      expect(op["security"], label).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+    }
+    expect(readSpec("practice")).not.toContain("serviceToken");
+  });
+
+  it("t1_50_content_has_no_answers_at_any_depth", () => {
+    const doc = practiceDoc();
+    const names = propertyNames(doc, { $ref: "#/components/schemas/AttemptContent" });
+
+    expect(names.length).toBeGreaterThan(10);
+    for (const banned of [
+      "accepted",
+      "accepted_set",
+      "answers",
+      "answer",
+      "answer_key",
+      "evidence",
+      "transcript",
+      "words",
+      "explanation",
+      "key",
+      "value",
+      "correct",
+    ]) {
+      expect(names, banned).not.toContain(banned);
+    }
+  });
+
+  it("t1_50_content_is_compatible_with_content_snapshot", () => {
+    const snapshot = asJson(asJson(asJson(contentDoc().components["schemas"])["Snapshot"]));
+    const content = practiceSchema("AttemptContent");
+    const shape = (node: unknown): unknown => {
+      const object = asJson(node);
+      const properties = asJson(object["properties"]);
+      const items = asJson(object["items"]);
+      return {
+        required: object["required"] ?? null,
+        properties: Object.fromEntries(
+          Object.entries(properties).map(([name, child]) => [name, shape(child)]),
+        ),
+        items: Object.keys(items).length > 0 ? shape(items) : null,
+      };
+    };
+    for (const name of ["parts", "audio", "questions", "rules"]) {
+      const ours = asJson(asJson(content["properties"])[name]);
+      const theirs = asJson(asJson(snapshot["properties"])[name]);
+      expect(shape(ours), name).toEqual(shape(theirs));
+    }
+    expect(content["required"]).toEqual(
+      expect.arrayContaining(["attempt_id", "version_id", "section_id", "skill"]),
+    );
+  });
+
+  it("t1_50_lease_token_only_where_a_lease_is_given_or_sent", () => {
+    const has = (name: string): boolean =>
+      propertyNames(practiceDoc(), { $ref: `#/components/schemas/${name}` }).includes(
+        "lease_token",
+      );
+    expect(has("AttemptCreated")).toBe(true);
+    expect(has("AttemptClaimed")).toBe(true);
+    for (const name of ["AttemptStatus", "AttemptContent", "SaveResult", "AttemptResult"]) {
+      expect(has(name), name).toBe(false);
+    }
+    const getAttempt = JSON.stringify(practiceOp("getAttempt")["responses"]);
+    expect(getAttempt).not.toContain("lease_token");
+    for (const id of [
+      "postAttemptEvent",
+      "sendAttemptHeartbeat",
+      "leaveAttempt",
+      "saveAttemptResponses",
+      "putAttemptAnnotations",
+      "submitAttempt",
+    ]) {
+      expect(propertyNames(practiceDoc(), requestSchemaOf(practiceOp(id))), id).toContain(
+        "lease_token",
+      );
+    }
+  });
+
+  it("t1_50_no_user_id_in_any_request_body", () => {
+    for (const { label, op } of operations(practiceDoc())) {
+      if (op["requestBody"] === undefined) continue;
+      expect(propertyNames(practiceDoc(), requestSchemaOf(op)), label).not.toContain("user_id");
+    }
+  });
+
+  it("t1_50_audio_times_are_integer_ms_and_never_null", () => {
+    const doc = practiceDoc();
+    const found: string[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+        return;
+      }
+      if (typeof node !== "object" || node === null) return;
+      for (const [key, value] of Object.entries(node as Json)) {
+        if (key === "properties") {
+          for (const [name, spec] of Object.entries(asJson(value))) {
+            if (name.endsWith("_ms")) {
+              expect(spec, name).toMatchObject({ type: "integer", format: "int32", minimum: 0 });
+              found.push(name);
+            }
+          }
+        }
+        if (key !== "example" && key !== "examples") walk(value);
+      }
+    };
+    walk(doc);
+    for (const name of [
+      "remaining_ms",
+      "audio_pos_ms",
+      "duration_ms",
+      "start_ms",
+      "end_ms",
+      "total_ms",
+      "review_ms",
+    ]) {
+      expect(found, name).toContain(name);
+    }
+    const status = practiceSchema("AttemptStatus");
+    expect(status["required"]).not.toContain("remaining_ms");
+    expect(status["required"]).not.toContain("audio_pos_ms");
+  });
+
+  it("t1_50_ops_merge_rules_are_in_the_contract", () => {
+    const op = practiceSchema("ResponseOp");
+    expect(op["required"]).toEqual(
+      expect.arrayContaining(["op_id", "seq", "question_id", "value", "client_ts"]),
+    );
+    expect(asJson(asJson(op["properties"])["op_id"])["format"]).toBe("uuid");
+    const rejected = practiceSchema("RejectedOp");
+    expect(asJson(asJson(rejected["properties"])["reason"])["enum"]).toEqual([
+      "STALE",
+      "SEQ_CONFLICT",
+      "FUTURE_TIMESTAMP",
+      "UNKNOWN_QUESTION",
+      "INVALID_VALUE",
+    ]);
+    expect(practiceSchema("SaveResult")["required"]).toEqual(
+      expect.arrayContaining(["applied", "rejected", "version"]),
+    );
+    const description = String(practiceOp("saveAttemptResponses")["description"]);
+    expect(description).toContain("highest `seq`");
+    expect(description).toContain("first received");
+  });
+
+  it("t1_50_states_and_flags_are_complete", () => {
+    expect(practiceSchema("AttemptState")["enum"]).toEqual([
+      "created",
+      "sound_check",
+      "listening",
+      "review_2min",
+      "submitted",
+      "graded",
+      "interrupted",
+      "expired",
+    ]);
+    expect(practiceSchema("AttemptFlag")["enum"]).toEqual([
+      "INTERRUPTED",
+      "INTERRUPT_LIMIT_EXCEEDED",
+      "TIMED_OUT",
+      "INCOMPLETE_TEST",
+    ]);
+    const result = asJson(practiceSchema("AttemptResult")["properties"]);
+    expect(asJson(result["band"])["multipleOf"]).toBe(0.5);
+    expect(asJson(result["band_estimate"])["enum"]).toEqual([true]);
+    const question = asJson(practiceSchema("ResultQuestion")["properties"]);
+    expect(asJson(question["reason"])["enum"]).toEqual([
+      "SPELLING",
+      "WORD_LIMIT",
+      "WRONG",
+      "EMPTY",
+    ]);
+  });
+
+  it("t1_50_path_params_and_active_attempt_problem", () => {
+    for (const { label, op, path } of operations(practiceDoc())) {
+      for (const parameter of (op["parameters"] ?? []) as Json[]) {
+        if (parameter["in"] === "path") {
+          expect(parameter["name"], label).toBe("attempt_id");
+          expect(asJson(parameter["schema"])["format"], `${label} ${path}`).toBe("uuid");
+        }
+      }
+    }
+    const responses = asJson(practiceOp("createAttempt")["responses"]);
+    const schema = JSON.stringify(
+      asJson(asJson(asJson(asJson(responses["409"])["content"])["application/problem+json"]))[
+        "schema"
+      ],
+    );
+    expect(schema).toContain("#/components/schemas/Problem");
+    expect(schema).toContain('"attempt_id":{"type":"string","format":"uuid"}');
+  });
+
+  it("t1_50_result_is_not_cacheable", () => {
+    const ok = asJson(asJson(practiceOp("getAttemptResult")["responses"])["200"]);
+    expect(Object.keys(asJson(ok["headers"]))).toContain("Cache-Control");
+  });
+
+  it("t1_50_app_client_has_practice_calls_and_no_internal", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/attempts");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/attempts/{attempt_id}/responses");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/sync/attempts");
+    expectTypeOf<"/health">().not.toExtend<keyof PublicPracticeCheck>();
+    expectTypeOf<PracticeComponents["schemas"]["AttemptState"]>().toBeString();
+  });
+});
+
+type PublicPracticeCheck = Pick<AppPaths, "/api/v1/attempts">;

@@ -14,26 +14,1089 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
+                required:
+                  - status
                 properties:
                   status:
                     type: string
-                    enum: [ok]
+                    enum:
+                      - ok
+  /api/v1/attempts:
+    post:
+      operationId: createAttempt
+      summary: Create an attempt for a section.
+      security: &id006
+        - cookieAuth: []
+        - bearerAuth: []
+      description:
+        "Creates an attempt in `sound_check` and gives the first `lease_token`. The same `Idempotency-Key`
+        again returns the same attempt and the same token with 200. Slice 1 allows `mode: exam` only;
+        `practice` answers 422 PRACTICE_MODE_NOT_AVAILABLE. A section that is not visible to the caller
+        answers 404, never 403."
+      parameters:
+        - &id009
+          $ref: "#/components/parameters/WebRequest"
+        - &id011
+          $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttemptRequest"
+            example:
+              mode: exam
+              target:
+                type: section
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03
+              options:
+                device_name: Chrome
+      responses:
+        "201":
+          description: The attempt was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptCreated"
+              example:
+                id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02
+                state: sound_check
+                mode: exam
+                server_time: "2026-11-24T02:07:30Z"
+                remaining_ms: 1964000
+                audio_pos_ms: 412000
+                lease: &id001
+                  device_name: Chrome
+                  claimed_at: "2026-11-24T02:00:00Z"
+                  last_seen_at: "2026-11-24T02:07:25Z"
+                  possibly_gone: false
+                interruptions: &id002
+                  count: 0
+                  total_ms: 0
+                flags: &id003 []
+                lease_token: ls_8Kd93mQzV2xLp0aT
+                audio: &id004
+                  - part: 1
+                    media_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04
+                    duration_ms: 421000
+                    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                rules: &id005
+                  replay: false
+                  review_ms: 120000
+                  interrupt_limit:
+                    count: 2
+                    total_ms: 600000
+        "200":
+          description: "The same key was sent again: the same attempt and the same token."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptCreated"
+              example:
+                id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02
+                state: sound_check
+                mode: exam
+                server_time: "2026-11-24T02:07:30Z"
+                remaining_ms: 1964000
+                audio_pos_ms: 412000
+                lease: *id001
+                interruptions: *id002
+                flags: *id003
+                lease_token: ls_8Kd93mQzV2xLp0aT
+                audio: *id004
+                rules: *id005
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The caller already has an open attempt; `attempt_id` is that attempt (code ACTIVE_ATTEMPT_EXISTS).
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Problem"
+                  - type: object
+                    required:
+                      - attempt_id
+                    properties:
+                      attempt_id:
+                        type: string
+                        format: uuid
+              examples:
+                ACTIVE_ATTEMPT_EXISTS:
+                  value:
+                    type: about:blank
+                    title: Active attempt exists
+                    status: 409
+                    code: ACTIVE_ATTEMPT_EXISTS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Continue the open attempt on this device.
+                    attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+        "410": &id008
+          description: The test was withdrawn (code TEST_WITHDRAWN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TEST_WITHDRAWN:
+                  value:
+                    type: about:blank
+                    title: Test withdrawn
+                    status: 410
+                    code: TEST_WITHDRAWN
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: This test is no longer available.
+        "422":
+          description:
+            A field is invalid or the section cannot be taken as an exam (codes VALIDATION_FAILED,
+            EXAM_NOT_ALLOWED, PRACTICE_MODE_NOT_AVAILABLE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_NOT_ALLOWED:
+                  value:
+                    type: about:blank
+                    title: Exam not allowed
+                    status: 422
+                    code: EXAM_NOT_ALLOWED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Part 2 has no audio.
+                    errors:
+                      - field: target.id
+                        code: EXAM_NOT_ALLOWED
+                PRACTICE_MODE_NOT_AVAILABLE:
+                  value:
+                    type: about:blank
+                    title: Practice mode not available
+                    status: 422
+                    code: PRACTICE_MODE_NOT_AVAILABLE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Practice mode comes in a later slice.
+                    errors:
+                      - field: mode
+                        code: PRACTICE_MODE_NOT_AVAILABLE
+                VALIDATION_FAILED:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: options.device_name
+                        code: TOO_LONG
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/attempts/{attempt_id}:
+    get:
+      operationId: getAttempt
+      summary: State, server clock and lease of an attempt.
+      description: The remaining time is counted by the server. `lease_token` is never in this answer.
+      security: *id006
+      parameters:
+        - &id007
+          name: attempt_id
+          in: path
+          required: true
+          description: The attempt; one that is not the caller's answers 404.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The current status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptStatus"
+              example: &id010
+                id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02
+                state: listening
+                mode: exam
+                server_time: "2026-11-24T02:07:30Z"
+                remaining_ms: 1964000
+                audio_pos_ms: 412000
+                lease: *id001
+                interruptions: *id002
+                flags: *id003
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/attempts/{attempt_id}/content:
+    get:
+      operationId: getAttemptContent
+      summary: The exam content of an attempt, without any answer.
+      description:
+        Same shape as the content snapshot. It never carries answers, evidence, transcripts
+        or keys. Audio times are on the play timeline; get audio links with `createMediaLinks` of the
+        content API.
+      security: *id006
+      parameters:
+        - *id007
+      responses:
+        "200":
+          description: The questions of the attempt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptContent"
+              example:
+                attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03
+                skill: listening
+                parts:
+                  - part: 1
+                    title: Part 1
+                audio: *id004
+                questions:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                    number: 12
+                    part: 1
+                    question_type: form_completion
+                    prompt: "Name of the museum: the City ____"
+                    word_limit:
+                      words: 1
+                      numbers: 0
+                rules: *id005
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "410": *id008
+  /api/v1/attempts/{attempt_id}/events:
+    post:
+      operationId: postAttemptEvent
+      summary: Move the attempt to the next step.
+      description:
+        A step of the exam flow. The same `seq` with the same `type` answers 200 with the current
+        status; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT.
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttemptEventRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              type: exam_started
+              client_ts: "2026-11-24T02:03:00Z"
+              seq: 3
+      responses:
+        "200":
+          description: The status after the step.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptStatus"
+              example: *id010
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description:
+            The step cannot be taken (codes INVALID_TRANSITION, EVENT_SEQ_CONFLICT, ATTEMPT_LEASE_LOST,
+            ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                INVALID_TRANSITION:
+                  value:
+                    type: about:blank
+                    title: Invalid transition
+                    status: 409
+                    code: INVALID_TRANSITION
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: exam_started is not allowed from sound_check.
+                EVENT_SEQ_CONFLICT:
+                  value:
+                    type: about:blank
+                    title: Event sequence conflict
+                    status: 409
+                    code: EVENT_SEQ_CONFLICT
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Sequence 3 was used for another type.
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt was submitted.
+  /api/v1/attempts/{attempt_id}/heartbeat:
+    post:
+      operationId: sendAttemptHeartbeat
+      summary: Heartbeat every 10 seconds while online.
+      description:
+        Repeats by design, so it needs no `Idempotency-Key`. Gives the remaining time and the
+        last audio position the server knows.
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              audio_pos_ms: 412000
+      responses:
+        "200":
+          description: The clock after the beat.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResult"
+              example:
+                state: listening
+                server_time: "2026-11-24T02:07:30Z"
+                remaining_ms: 1964000
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description: The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt was submitted.
+  /api/v1/attempts/{attempt_id}/leave:
+    post:
+      operationId: leaveAttempt
+      summary: The learner leaves on purpose.
+      description: The clock keeps running.
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaseRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+      responses:
+        "204":
+          description: Noted.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description:
+            The lease belongs to another tab or device; the client turns read-only, keeps unsent
+            answers and pushes them with `syncAttempts` (code ATTEMPT_LEASE_LOST).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+  /api/v1/attempts/{attempt_id}/claim:
+    post:
+      operationId: claimAttempt
+      summary: "Continue here: take the lease."
+      description:
+        Gives a new `lease_token` to the caller. The old holder gets ATTEMPT_LEASE_LOST on
+        its next call. A tab continues its `seq` from `version + 1`.
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimRequest"
+            example:
+              device_name: Safari on iPad
+      responses:
+        "200":
+          description: The new lease and the newest answers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptClaimed"
+              example:
+                lease_token: ls_Zp41nB7cQe9sYw2Hk
+                state: listening
+                server_time: "2026-11-24T02:09:00Z"
+                remaining_ms: 1894000
+                version: 42
+                responses:
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                    value: library
+                    seq: 41
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e15
+                    value:
+                      - B
+                    seq: 42
+                annotations: &id012
+                  items: &id013
+                    - id: 0192fb00-2222-7000-8000-000000000001
+                      kind: highlight
+                      question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                      start: 4
+                      end: 19
+                  version: 3
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description: The attempt is already submitted (code ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt was submitted; read the result.
+  /api/v1/attempts/{attempt_id}/responses:
+    patch:
+      operationId: saveAttemptResponses
+      summary: Save answers in a batch.
+      description:
+        "Applies answer operations. Operations merge by question, so nothing is lost: for one
+        question the operation with the highest `seq` wins whatever the arrival order. Two different `op_id`
+        with the same `seq` for the same question: the first received wins and the second goes to `rejected`
+        with `current`. The same `seq` on different questions is not a conflict. `version` is the highest
+        `seq` stored for the attempt. An `op_id` already stored counts as applied again. An operation
+        with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. After the attempt is submitted
+        the operations are stored aside, not graded, and the call answers 409 ALREADY_SUBMITTED."
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              ops:
+                - &id014
+                  op_id: 0192fa00-1111-7000-8000-000000000001
+                  seq: 41
+                  question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                  value: library
+                  client_ts: "2026-11-24T02:07:11Z"
+                - &id015
+                  op_id: 0192fa00-1111-7000-8000-000000000002
+                  seq: 42
+                  question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e15
+                  value:
+                    - B
+                  client_ts: "2026-11-24T02:08:02Z"
+      responses:
+        "200":
+          description: Which operations were applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveResult"
+              example:
+                applied:
+                  - 0192fa00-1111-7000-8000-000000000001
+                  - 0192fa00-1111-7000-8000-000000000002
+                rejected: []
+                version: 42
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description: The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The answers were stored aside and not graded.
+  /api/v1/attempts/{attempt_id}/annotations:
+    get:
+      operationId: getAttemptAnnotations
+      summary: Read highlights, notes and marks.
+      description: Needed after a reload and to recover from 412 ANNOTATIONS_OUTDATED.
+      security: *id006
+      parameters:
+        - *id007
+      responses:
+        "200":
+          description: The current list and its version.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Annotations"
+              example: *id012
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: putAttemptAnnotations
+      summary: Replace highlights, notes and marks.
+      description:
+        The whole list is replaced. `version` is the version the client read; an older one
+        answers 412 ANNOTATIONS_OUTDATED (read again with `getAttemptAnnotations`).
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PutAnnotationsRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              version: 3
+              items: *id013
+      responses:
+        "200":
+          description: The saved list.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Annotations"
+              example:
+                items: *id013
+                version: 4
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description: The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt was submitted.
+        "412":
+          description: The list changed since the client read it (code ANNOTATIONS_OUTDATED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ANNOTATIONS_OUTDATED:
+                  value:
+                    type: about:blank
+                    title: Annotations outdated
+                    status: 412
+                    code: ANNOTATIONS_OUTDATED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Read the list again.
+  /api/v1/attempts/{attempt_id}/submit:
+    post:
+      operationId: submitAttempt
+      summary: Submit, or close by time.
+      description:
+        "Needs the lease. A repeat on an attempt already submitted answers 200 with the same
+        body, whatever the key. For Listening the grade is made inside this call, so `getAttemptResult`
+        answers 200 right after. `reason: user` that arrives after the server closed the attempt by time
+        answers 409 SECTION_LOCKED; the result exists."
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              reason: user
+              final_ops:
+                - *id014
+      responses:
+        "200":
+          description: The attempt is submitted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitResult"
+              example:
+                attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                state: graded
+                submitted_at: "2026-11-24T02:40:12Z"
+                reason: user
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description:
+            The attempt cannot be submitted now (codes SECTION_LOCKED, INVALID_TRANSITION,
+            ATTEMPT_LEASE_LOST).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                SECTION_LOCKED:
+                  value:
+                    type: about:blank
+                    title: Section locked
+                    status: 409
+                    code: SECTION_LOCKED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Time is up; the attempt was closed by the server.
+                INVALID_TRANSITION:
+                  value:
+                    type: about:blank
+                    title: Invalid transition
+                    status: 409
+                    code: INVALID_TRANSITION
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The exam has not started.
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+  /api/v1/attempts/{attempt_id}/result:
+    get:
+      operationId: getAttemptResult
+      summary: Result with answers and evidence.
+      description: Only after submission; before that 409 NOT_SUBMITTED. Never cached.
+      security: *id006
+      parameters:
+        - *id007
+      responses:
+        "200":
+          description: The graded result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptResult"
+              example:
+                attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                state: graded
+                raw: 22
+                max: 40
+                band: 5.0
+                band_table_version: 3
+                band_estimate: true
+                flags:
+                  - INTERRUPTED
+                grade_version: 1
+                questions:
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                    number: 12
+                    part: 1
+                    given: libary
+                    correct: false
+                    reason: SPELLING
+                    accepted:
+                      - library
+                    evidence:
+                      text: The City Library is open to everyone.
+                      start_ms: 184200
+                      end_ms: 188900
+                highlighted_words:
+                  - curator
+          headers:
+            Cache-Control:
+              description: Always `private, no-store`.
+              schema:
+                type: string
+                enum:
+                  - private, no-store
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+        "409":
+          description: The attempt is not submitted yet (code NOT_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Not submitted
+                    status: 409
+                    code: NOT_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Submit the attempt first.
+  /api/v1/sync/attempts:
+    post:
+      operationId: syncAttempts
+      summary: Push unsent answers of several attempts.
+      description:
+        "Applies operations of the caller's own attempts by the same merge rules as `saveAttemptResponses`,
+        with no `lease_token`: a tab that lost the lease pushes its unsent answers here. After submission
+        the operations are stored aside, not graded, and the item says `already_submitted`. A foreign
+        or unknown id is `not_found` in its item (never 403) and does not fail the other items."
+      security: *id006
+      parameters:
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncRequest"
+            example:
+              items:
+                - attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                  ops:
+                    - *id014
+                    - *id015
+      responses:
+        "200":
+          description: One result for each item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResult"
+              example:
+                items:
+                  - attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                    status: ok
+                    applied:
+                      - 0192fa00-1111-7000-8000-000000000001
+                      - 0192fa00-1111-7000-8000-000000000002
+                    rejected: []
+                    version: 42
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ielts_at
+    bearerAuth:
+      type: http
+      scheme: bearer
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
       in: header
       required: true
-      description: UUIDv7 chosen by the caller. Sending the same write again with the same key counts once.
+      description:
+        UUIDv7 chosen by the caller. Sending the same write again with the same key counts
+        once.
       schema:
         type: string
         format: uuid
+    WebRequest:
+      name: X-Requested-With
+      in: header
+      required: true
+      description:
+        Fixed value that the web app sends on every write; the gateway rejects a write without
+        it.
+      schema:
+        type: string
+        enum:
+          - ielts-web
+  responses:
+    BadRequest:
+      description: The request is malformed (code BAD_REQUEST).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: No valid session (code UNAUTHENTICATED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: The caller may not do this (code FORBIDDEN).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The record does not exist or is not the caller's (code NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unprocessable:
+      description: A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Too many requests; see the Retry-After header (code RATE_LIMITED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Unexpected failure (code INTERNAL).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The service cannot answer now (code UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
   schemas:
     Problem:
       type: object
       description: Error body, served as application/problem+json.
-      required: [type, title, status, code, trace_id]
+      required:
+        - type
+        - title
+        - status
+        - code
+        - trace_id
       properties:
         type:
           type: string
@@ -52,9 +1115,814 @@ components:
           type: array
           items:
             type: object
-            required: [field, code]
+            required:
+              - field
+              - code
             properties:
               field:
                 type: string
               code:
                 type: string
+    AttemptState:
+      type: string
+      enum:
+        - created
+        - sound_check
+        - listening
+        - review_2min
+        - submitted
+        - graded
+        - interrupted
+        - expired
+      description: The client shows "Other" for a value it does not know (Reading states come later).
+    AttemptMode:
+      type: string
+      enum:
+        - exam
+        - practice
+    AttemptFlag:
+      type: string
+      enum:
+        - INTERRUPTED
+        - INTERRUPT_LIMIT_EXCEEDED
+        - TIMED_OUT
+        - INCOMPLETE_TEST
+      description: The client shows "Other" for an unknown value.
+    Lease:
+      type: object
+      required:
+        - device_name
+        - claimed_at
+        - last_seen_at
+        - possibly_gone
+      properties:
+        device_name:
+          type: string
+        claimed_at: &id016
+          type: string
+          format: date-time
+        last_seen_at: *id016
+        possibly_gone:
+          type: boolean
+          description: True after 60 seconds without a beat; only a hint.
+    AttemptStatus:
+      type: object
+      description: Status of an attempt. It never carries `lease_token`.
+      required:
+        - id
+        - version_id
+        - state
+        - mode
+        - server_time
+        - lease
+        - interruptions
+        - flags
+      properties:
+        id: &id017
+          type: string
+          format: uuid
+        version_id: *id017
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        mode:
+          $ref: "#/components/schemas/AttemptMode"
+        server_time: *id016
+        remaining_ms:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Omitted until the clock runs.
+        audio_pos_ms:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Last audio position the server knows, so playback resumes where it stopped.
+        submitted_at: *id016
+        lease:
+          $ref: "#/components/schemas/Lease"
+        interruptions:
+          type: object
+          required:
+            - count
+            - total_ms
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            total_ms:
+              type: integer
+              format: int32
+              minimum: 0
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptFlag"
+    AttemptAudio:
+      type: object
+      required:
+        - part
+        - media_id
+        - duration_ms
+        - sha256
+      properties:
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        media_id:
+          type: string
+          format: uuid
+        duration_ms:
+          type: integer
+          format: int32
+          minimum: 0
+          description: "Play timeline: what the learner hears."
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+    AttemptRules:
+      type: object
+      description: Exam rules only (replay, review time, interruption limits). Never answers.
+      additionalProperties: false
+      properties:
+        replay:
+          type: boolean
+        review_ms:
+          type: integer
+          format: int32
+          minimum: 0
+        interrupt_limit:
+          type: object
+          additionalProperties: false
+          required:
+            - count
+            - total_ms
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            total_ms:
+              type: integer
+              format: int32
+              minimum: 0
+    AttemptCreated:
+      allOf:
+        - $ref: "#/components/schemas/AttemptStatus"
+        - type: object
+          required:
+            - lease_token
+            - audio
+            - rules
+          properties:
+            lease_token:
+              $ref: "#/components/schemas/LeaseToken"
+            audio:
+              type: array
+              items:
+                $ref: "#/components/schemas/AttemptAudio"
+            rules:
+              $ref: "#/components/schemas/AttemptRules"
+    LeaseToken:
+      type: string
+      minLength: 8
+      maxLength: 200
+      description: Opaque. Tied to one tab. Changes only when the learner presses Continue here.
+    AttemptContent:
+      type: object
+      description:
+        Same shapes as `Snapshot` of the content API. It never carries answers, accepted sets,
+        evidence, transcripts, word data, explanations or keys. Audio times are on the play timeline.
+      required:
+        - attempt_id
+        - version_id
+        - section_id
+        - skill
+        - parts
+        - audio
+        - questions
+      properties:
+        attempt_id: *id017
+        version_id: *id017
+        section_id: *id017
+        skill:
+          type: string
+          enum:
+            - listening
+            - reading
+            - writing
+            - speaking
+        parts:
+          type: array
+          items:
+            type: object
+            required:
+              - part
+            properties:
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              title:
+                type: string
+        audio:
+          type: array
+          items:
+            type: object
+            required:
+              - part
+              - media_id
+              - duration_ms
+              - sha256
+            properties:
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              media_id:
+                type: string
+                format: uuid
+              duration_ms:
+                type: integer
+                format: int32
+                minimum: 0
+                description: "Play timeline: what the learner hears."
+              sha256:
+                type: string
+                pattern: ^[0-9a-f]{64}$
+        questions:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - number
+              - part
+              - question_type
+              - prompt
+            properties:
+              id:
+                type: string
+                format: uuid
+              number:
+                type: integer
+                minimum: 1
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              question_type:
+                type: string
+              prompt:
+                type: string
+              word_limit:
+                type: object
+                required:
+                  - words
+                  - numbers
+                properties:
+                  words:
+                    type: integer
+                  numbers:
+                    type: integer
+              group:
+                type: object
+                description:
+                  Exam-safe part of a question group. The accepted set of the group is never
+                  in the snapshot; read it with the internal answers call.
+                additionalProperties: false
+                required:
+                  - id
+                  - questions
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  questions:
+                    type: array
+                    items:
+                      type: integer
+                      minimum: 1
+                  order:
+                    type: string
+                    enum:
+                      - any
+                      - fixed
+        rules:
+          type: object
+          description: Exam rules only (replay, review time, interruption limits). Never answers.
+          additionalProperties: false
+          properties:
+            replay:
+              type: boolean
+            review_ms:
+              type: integer
+              format: int32
+              minimum: 0
+            interrupt_limit:
+              type: object
+              additionalProperties: false
+              required:
+                - count
+                - total_ms
+              properties:
+                count:
+                  type: integer
+                  minimum: 0
+                total_ms:
+                  type: integer
+                  format: int32
+                  minimum: 0
+    CreateAttemptRequest:
+      type: object
+      required:
+        - mode
+        - target
+        - options
+      properties:
+        mode:
+          $ref: "#/components/schemas/AttemptMode"
+        target:
+          type: object
+          required:
+            - type
+            - id
+          properties:
+            type:
+              type: string
+              enum:
+                - section
+            id: *id017
+        options:
+          type: object
+          required:
+            - device_name
+          properties:
+            device_name:
+              type: string
+              minLength: 1
+              maxLength: 100
+    AttemptEventRequest:
+      type: object
+      required:
+        - lease_token
+        - type
+        - client_ts
+        - seq
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        type:
+          type: string
+          enum:
+            - sound_check_passed
+            - audio_ready
+            - exam_started
+            - audio_ended
+            - tab_hidden
+            - tab_visible
+        client_ts: *id016
+        seq:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Per attempt.
+    HeartbeatRequest:
+      type: object
+      required:
+        - lease_token
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        audio_pos_ms:
+          type: integer
+          format: int32
+          minimum: 0
+    HeartbeatResult:
+      type: object
+      required:
+        - state
+        - server_time
+      properties:
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        server_time: *id016
+        remaining_ms:
+          type: integer
+          format: int32
+          minimum: 0
+    LeaseRequest:
+      type: object
+      required:
+        - lease_token
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+    ClaimRequest:
+      type: object
+      required:
+        - device_name
+      properties:
+        device_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    ResponseValue:
+      description: A string, a list of strings (for choose-two), or null when the answer was cleared.
+      oneOf:
+        - type: string
+          maxLength: 200
+        - type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+        - type: "null"
+    ResponseOp:
+      type: object
+      required:
+        - op_id
+        - seq
+        - question_id
+        - value
+        - client_ts
+      properties:
+        op_id: *id017
+        seq:
+          type: integer
+          format: int32
+          minimum: 1
+        question_id: *id017
+        value:
+          $ref: "#/components/schemas/ResponseValue"
+        client_ts: *id016
+    CurrentResponse:
+      type: object
+      required:
+        - question_id
+        - value
+        - seq
+      properties:
+        question_id: *id017
+        value:
+          $ref: "#/components/schemas/ResponseValue"
+        seq:
+          type: integer
+          format: int32
+          minimum: 1
+    RejectedOp:
+      type: object
+      required:
+        - op_id
+        - reason
+      properties:
+        op_id: *id017
+        reason:
+          type: string
+          enum:
+            - STALE
+            - SEQ_CONFLICT
+            - FUTURE_TIMESTAMP
+            - UNKNOWN_QUESTION
+            - INVALID_VALUE
+        current:
+          $ref: "#/components/schemas/CurrentResponse"
+    SaveRequest:
+      type: object
+      required:
+        - lease_token
+        - ops
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        ops:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ResponseOp"
+    SaveResult:
+      type: object
+      required:
+        - applied
+        - rejected
+        - version
+      properties:
+        applied:
+          type: array
+          items: *id017
+        rejected:
+          type: array
+          items:
+            $ref: "#/components/schemas/RejectedOp"
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+    Annotation:
+      type: object
+      description: "`mark` is the review flag of a question."
+      required:
+        - id
+        - kind
+        - question_id
+      properties:
+        id: *id017
+        kind:
+          type: string
+          enum:
+            - highlight
+            - note
+            - mark
+        question_id: *id017
+        start:
+          type: integer
+          minimum: 0
+          description: Character offset in the prompt (highlight).
+        end:
+          type: integer
+          minimum: 0
+        text:
+          type: string
+          maxLength: 2000
+          description: Text of a note.
+    Annotations:
+      type: object
+      required:
+        - items
+        - version
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Annotation"
+        version:
+          type: integer
+          minimum: 0
+    PutAnnotationsRequest:
+      type: object
+      required:
+        - lease_token
+        - version
+        - items
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        version:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/Annotation"
+    AttemptClaimed:
+      type: object
+      required:
+        - lease_token
+        - state
+        - server_time
+        - version
+        - responses
+        - annotations
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        server_time: *id016
+        remaining_ms:
+          type: integer
+          format: int32
+          minimum: 0
+        version:
+          type: integer
+          format: int32
+          minimum: 0
+        responses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CurrentResponse"
+        annotations:
+          $ref: "#/components/schemas/Annotations"
+    SubmitRequest:
+      type: object
+      required:
+        - lease_token
+        - reason
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        reason:
+          type: string
+          enum:
+            - user
+            - timeout
+        final_ops:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ResponseOp"
+    SubmitResult:
+      type: object
+      required:
+        - attempt_id
+        - state
+        - submitted_at
+        - reason
+      properties:
+        attempt_id: *id017
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        submitted_at: *id016
+        reason:
+          type: string
+          enum:
+            - user
+            - timeout
+        submission_ids:
+          type: array
+          items: *id017
+          description: For Writing and Speaking later.
+    ResultQuestion:
+      type: object
+      required:
+        - question_id
+        - number
+        - part
+        - given
+        - correct
+        - accepted
+      properties:
+        question_id: *id017
+        number:
+          type: integer
+          minimum: 1
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        given:
+          $ref: "#/components/schemas/ResponseValue"
+        correct:
+          type: boolean
+        accepted:
+          type: array
+          items:
+            type: string
+        reason:
+          type: string
+          enum:
+            - SPELLING
+            - WORD_LIMIT
+            - WRONG
+            - EMPTY
+          description: Only when `correct` is false.
+        evidence:
+          type: object
+          required:
+            - text
+            - start_ms
+            - end_ms
+          properties:
+            text:
+              type: string
+            start_ms:
+              type: integer
+              format: int32
+              minimum: 0
+              description: "Play timeline: what the learner hears."
+            end_ms:
+              type: integer
+              format: int32
+              minimum: 0
+        group:
+          type: object
+          description: For "in either order" groups.
+          required:
+            - id
+            - questions
+            - accepted_set
+            - order
+          properties:
+            id: *id017
+            questions:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+            accepted_set:
+              type: array
+              items:
+                type: string
+            order:
+              type: string
+              enum:
+                - any
+                - fixed
+    AttemptResult:
+      type: object
+      description:
+        "No `band` when the test is incomplete (INCOMPLETE_TEST) or has no band table: only
+        the number of right answers. A band is always an estimate. Evidence times are on the play timeline."
+      required:
+        - attempt_id
+        - state
+        - raw
+        - max
+        - flags
+        - grade_version
+        - questions
+      properties:
+        attempt_id: *id017
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        raw:
+          type: integer
+          minimum: 0
+        max:
+          type: integer
+          minimum: 1
+        band:
+          type: number
+          multipleOf: 0.5
+          minimum: 0
+          maximum: 9
+        band_table_version:
+          type: integer
+          minimum: 1
+        band_estimate:
+          type: boolean
+          enum:
+            - true
+          description: Present exactly when `band` is.
+        flags:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttemptFlag"
+        grade_version:
+          type: integer
+          minimum: 1
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultQuestion"
+        highlighted_words:
+          type: array
+          maxItems: 500
+          items:
+            type: string
+    SyncRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - attempt_id
+              - ops
+            properties:
+              attempt_id: *id017
+              ops:
+                type: array
+                minItems: 1
+                maxItems: 200
+                items:
+                  $ref: "#/components/schemas/ResponseOp"
+    SyncResult:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - attempt_id
+              - status
+              - applied
+              - rejected
+            properties:
+              attempt_id: *id017
+              status:
+                type: string
+                enum:
+                  - ok
+                  - already_submitted
+                  - not_found
+              applied:
+                type: array
+                items: *id017
+              rejected:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RejectedOp"
+              version:
+                type: integer
+                format: int32
+                minimum: 0
