@@ -69,7 +69,7 @@ fn present(value: Option<String>) -> Option<String> {
 }
 
 /// The host of `http(s)://host[:port]/...`, without brackets.
-fn host_of(url: &str) -> Option<&str> {
+pub(crate) fn host_of(url: &str) -> Option<&str> {
     let authority = url.split_once("://")?.1.split('/').next()?;
     let host_port = authority
         .rsplit_once('@')
@@ -80,7 +80,7 @@ fn host_of(url: &str) -> Option<&str> {
     host_port.split(':').next()
 }
 
-fn is_loopback_url(url: &str) -> bool {
+pub(crate) fn is_loopback_url(url: &str) -> bool {
     host_of(url).is_some_and(|host| {
         host == "localhost"
             || host

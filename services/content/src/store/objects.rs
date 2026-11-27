@@ -13,6 +13,7 @@ use aws_sdk_s3::config::{
 };
 use aws_sdk_s3::error::ProvideErrorMetadata;
 use aws_sdk_s3::presigning::PresigningConfig;
+use aws_sdk_s3::primitives::ByteStream;
 use aws_sdk_s3::types::{CompletedMultipartUpload, CompletedPart};
 use futures_util::future::BoxFuture;
 
@@ -64,6 +65,8 @@ pub trait ObjectStore: Send + Sync {
         upload_id: &'a str,
     ) -> BoxFuture<'a, ObjectResult<()>>;
     fn read_head<'a>(&'a self, key: &'a str, len: usize) -> BoxFuture<'a, ObjectResult<Vec<u8>>>;
+    /// Writes a whole object in one request. Only for files that are already on this machine.
+    fn put_object<'a>(&'a self, key: &'a str, bytes: Vec<u8>) -> BoxFuture<'a, ObjectResult<()>>;
     fn delete<'a>(&'a self, key: &'a str) -> BoxFuture<'a, ObjectResult<()>>;
     fn presign_get<'a>(
         &'a self,
@@ -274,6 +277,20 @@ impl ObjectStore for S3Store {
                 .await
                 .map_err(|_| ObjectError::Unavailable("read failed".to_owned()))?;
             Ok(bytes.into_bytes().to_vec())
+        })
+    }
+
+    fn put_object<'a>(&'a self, key: &'a str, bytes: Vec<u8>) -> BoxFuture<'a, ObjectResult<()>> {
+        Box::pin(async move {
+            self.client
+                .put_object()
+                .bucket(&self.bucket)
+                .key(key)
+                .body(ByteStream::from(bytes))
+                .send()
+                .await
+                .map_err(|e| classify(&e))?;
+            Ok(())
         })
     }
 
@@ -488,6 +505,13 @@ impl ObjectStore for MemoryStore {
                     .map(|bytes| bytes.iter().take(len).copied().collect())
                     .ok_or(ObjectError::NoSuchKey)
             })
+        })
+    }
+
+    fn put_object<'a>(&'a self, key: &'a str, bytes: Vec<u8>) -> BoxFuture<'a, ObjectResult<()>> {
+        Box::pin(async move {
+            self.with(|state| state.objects.insert(key.to_owned(), bytes));
+            Ok(())
         })
     }
 

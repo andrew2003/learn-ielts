@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 
 import { CODE_BUDGET, CodeBudget, uniqueEmail } from "../src/users";
 
-test("f10_r03_budget_stops_the_thirteenth_code", () => {
+test("f10_r03_budget_stops_the_nineteenth_code", () => {
   const budget = new CodeBudget(CODE_BUDGET);
-  for (let asked = 1; asked <= 12; asked += 1) {
+  for (let asked = 1; asked <= 18; asked += 1) {
     budget.take();
   }
-  expect(CODE_BUDGET).toBe(12);
+  expect(CODE_BUDGET).toBe(18);
   expect(() => {
     budget.take();
   }).toThrow(/budget/i);

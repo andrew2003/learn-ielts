@@ -74,9 +74,12 @@ export interface AskedCode {
   challengeId: string;
 }
 
-/** Types a fresh address on `/login`, sends it, and reads the code from the mailbox. */
-export async function askForCode(page: Page, label: string): Promise<AskedCode> {
-  const email = uniqueEmail(label);
+/** Types an address (a fresh one unless given) on `/login`, sends it, and reads the code from the mailbox. */
+export async function askForCode(
+  page: Page,
+  label: string,
+  email: string = uniqueEmail(label),
+): Promise<AskedCode> {
   await page.goto("/login");
   await page.getByLabel(auth.emailLabel, { exact: true }).fill(email);
   takeCode();
