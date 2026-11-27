@@ -1,7 +1,9 @@
 //! Rules with no database and no network: kinds, profiles, codes, shapes, transcripts.
 
+pub mod answer_key;
 pub mod codes;
 pub mod kinds;
+pub mod listening;
 pub mod output;
 pub mod pages;
 pub mod profile;

@@ -11,7 +11,7 @@ use crate::domain::shape::{Shape, ShapeIssue, parse_model_json};
 
 /// Model calls made for one answer: the first and one more after a wrong shape.
 pub const MAX_CALLS: u32 = 2;
-const ASK_AGAIN: &str = "Your last reply did not fit the required JSON shape. \
+pub const ASK_AGAIN: &str = "Your last reply did not fit the required JSON shape. \
     Reply again with only the JSON value, with no other text.";
 
 #[derive(Debug, Clone, PartialEq)]
