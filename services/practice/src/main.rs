@@ -3,8 +3,9 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use common::error::StartupError;
-use common::events::{SystemClock, UuidV7Generator};
+use common::events::{Outbox, SystemClock, UuidV7Generator};
 use practice::app::{AppState, router};
+use practice::clock::sweeper;
 use practice::config::{Config, resolve_internal_key};
 use practice::content::http::HttpContent;
 use practice::content::{Content, Unconfigured};
@@ -33,12 +34,21 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             Arc::new(Unconfigured)
         }
     };
-    let state = AppState {
+    match config.nats_url.clone() {
+        Some(url) => {
+            startup::spawn_event_relay(pool.clone(), url, clock.clone());
+        }
+        None => tracing::warn!("NATS_URL is not set: events stay in the outbox"),
+    }
+    let ids = Arc::new(UuidV7Generator);
+    let state = Arc::new(AppState {
         pool,
-        clock,
-        ids: Arc::new(UuidV7Generator),
+        clock: clock.clone(),
+        ids: ids.clone(),
         internal_key,
         content,
-    };
-    Ok(router(Arc::new(state)))
+        outbox: Outbox::with_sources(common::db::Service::Practice, clock, ids),
+    });
+    sweeper::spawn(state.clone(), config.clock_sweep);
+    Ok(router(state))
 }

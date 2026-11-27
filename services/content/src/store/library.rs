@@ -175,6 +175,25 @@ pub async fn section_test(
     Ok(row.and_then(|(test_id, skill)| Some((test_id, Skill::parse(&skill)?))))
 }
 
+/// Whether `caller` may read the complete version `version_id`: it belongs to a section of one
+/// of their own tests. A version of someone else's test and one that does not exist are the same.
+pub async fn version_readable(
+    pool: &PgPool,
+    caller: Uuid,
+    version_id: Uuid,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM section_versions v \
+         JOIN sections s ON s.id = v.section_id \
+         JOIN tests t ON t.id = s.test_id \
+         WHERE v.id = $2 AND v.state = 'complete' AND t.owner_id = $1 AND t.deleted_at IS NULL)",
+    )
+    .bind(caller)
+    .bind(version_id)
+    .fetch_one(pool)
+    .await
+}
+
 #[derive(FromRow)]
 struct RawTestWithdrawn {
     id: Uuid,

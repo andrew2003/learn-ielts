@@ -13,6 +13,7 @@ use uuid::Uuid;
 use super::body::{SMALL_BODY_BYTES, parse_id, parse_object, read_body};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
+use super::gate;
 use super::idempotent::{self, Call, Reply};
 use super::views;
 use crate::app::AppState;
@@ -20,7 +21,7 @@ use crate::content::ContentError;
 use crate::domain::lease;
 use crate::domain::snapshot::Snapshot;
 use crate::store::attempts::{self, InsertError, NewAttempt};
-use crate::store::{annotations, save, snapshots};
+use crate::store::{annotations, clock, save, snapshots};
 
 const DEVICE_NAME_MAX: usize = 100;
 
@@ -241,10 +242,10 @@ pub async fn get_attempt(
     Path(attempt_id): Path<String>,
 ) -> ApiResult<Response> {
     let id = parse_id(&attempt_id)?;
-    let row = attempts::get_owned(&mut *state.pool.acquire().await?, caller.user_id, id)
-        .await?
-        .ok_or_else(ApiError::not_found)?;
-    Ok(Reply::json(StatusCode::OK, views::status(&row, state.clock.now())).into_response())
+    let now = state.clock.now();
+    let (tx, row, _hash) = gate::locked(&state, caller.user_id, id, now).await?;
+    tx.commit().await?;
+    Ok(Reply::json(StatusCode::OK, views::status(&row, now)).into_response())
 }
 
 /// `GET /api/v1/attempts/{attempt_id}/content`
@@ -295,14 +296,12 @@ async fn claim(state: &AppState, user_id: Uuid, id: Uuid, bytes: &[u8]) -> ApiRe
     };
     let token = new_token()?;
     let now = state.clock.now();
-    let mut tx = state.pool.begin().await?;
-    let (row, _old_hash) = attempts::lock_owned(&mut tx, user_id, id)
-        .await?
-        .ok_or_else(ApiError::not_found)?;
+    let (mut tx, row, _old_hash) = gate::locked(state, user_id, id, now).await?;
     if row.state().is_submitted() {
-        return Err(problems::already_submitted());
+        return gate::refuse(tx, problems::already_submitted()).await;
     }
     attempts::set_lease(&mut tx, id, &lease::hash(&token), &device_name, now).await?;
+    let row = clock::alive(&mut tx, row, now).await?;
     // A stored reply of an earlier create or claim holds a token that is now dead; forget it so
     // that no live or dead token lingers beyond the newest claim.
     sqlx::query(

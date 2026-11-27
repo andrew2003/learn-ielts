@@ -140,9 +140,10 @@ pub fn next(state: State, event: Event, facts: Facts) -> Result<State, InvalidTr
         (State::Listening | State::Review2Min | State::Interrupted, Event::Submit(_)) => {
             Ok(State::Submitted)
         }
-        (State::Listening | State::Review2Min | State::Interrupted, Event::Expire) => {
-            Ok(State::Expired)
-        }
+        (
+            State::SoundCheck | State::Listening | State::Review2Min | State::Interrupted,
+            Event::Expire,
+        ) => Ok(State::Expired),
         (State::Submitted | State::Expired, Event::Grade) => Ok(State::Graded),
         _ => Err(invalid),
     }
@@ -210,8 +211,8 @@ mod tests {
             },
             Submit(_) => submit(state),
             Expire => match state {
-                Listening | Review2Min | Interrupted => Some(Expired),
-                Created | SoundCheck | Submitted | Graded | Expired => None,
+                SoundCheck | Listening | Review2Min | Interrupted => Some(Expired),
+                Created | Submitted | Graded | Expired => None,
             },
             Grade => match state {
                 Submitted | Expired => Some(Graded),

@@ -17,9 +17,12 @@ pub mod annotations;
 pub mod attempts;
 pub mod body;
 pub mod caller;
+pub mod clock;
 pub mod error;
+pub mod gate;
 pub mod idempotent;
 pub mod responses;
+pub mod submit;
 pub mod views;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
@@ -45,6 +48,19 @@ fn routes() -> Routes {
         (
             "/api/v1/attempts/{attempt_id}/annotations",
             get(annotations::get_annotations).put(annotations::put_annotations),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/events",
+            post(clock::post_event),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/heartbeat",
+            post(clock::heartbeat),
+        ),
+        ("/api/v1/attempts/{attempt_id}/leave", post(clock::leave)),
+        (
+            "/api/v1/attempts/{attempt_id}/submit",
+            post(submit::submit_attempt),
         ),
         ("/api/v1/sync/attempts", post(responses::sync_attempts)),
         ("/ready", get(ready)),

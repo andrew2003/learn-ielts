@@ -92,7 +92,7 @@ export interface paths {
         put?: never;
         /**
          * Move the attempt to the next step.
-         * @description A step of the exam flow. The same `seq` with the same `type` answers 200 with the current status; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT.
+         * @description A step of the exam flow. Needs the lease. `sound_check_passed` and `audio_ready` record the two checks (a repeat changes nothing). `exam_started` needs both, starts the exam and sets the deadline. `audio_ended` moves `listening` to `review_2min` and shortens the deadline to the review time. `tab_hidden` and `tab_visible` only mark the tab (a hidden tab is given 90 seconds of silence before a signal loss instead of 30). The answer is the current `AttemptStatus` with `remaining_ms`. The same `seq` with the same `type` answers 200 with the current status and writes nothing twice; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT. A step the state does not allow answers 409 INVALID_TRANSITION.
          */
         post: operations["postAttemptEvent"];
         delete?: never;
@@ -132,7 +132,7 @@ export interface paths {
         put?: never;
         /**
          * The learner leaves on purpose.
-         * @description The clock keeps running.
+         * @description The clock keeps running and nothing is credited. The server does not require the `Idempotency-Key` here (the call is safe to repeat), because a closing tab sends it with `sendBeacon`, which cannot set headers. A leave on a submitted attempt answers 204 and changes nothing.
          */
         post: operations["leaveAttempt"];
         delete?: never;
@@ -216,7 +216,7 @@ export interface paths {
         put?: never;
         /**
          * Submit, or close by time.
-         * @description Needs the lease. A repeat on an attempt already submitted answers 200 with the same body, whatever the key. For Listening the grade is made inside this call, so `getAttemptResult` answers 200 right after. `reason: user` that arrives after the server closed the attempt by time answers 409 SECTION_LOCKED; the result exists.
+         * @description Needs the lease. A repeat on an attempt already submitted answers 200 with the same body, whatever the key. For Listening the grade is made right after the submit is stored: `state` is `graded` when grading finished, and `submitted` when it is still waiting for the content service (the server grades it later on its own). `reason: timeout` counts as a timeout only in the last 3 seconds before the deadline or after it; earlier it is recorded as `user`. `reason: user` that arrives after the server closed the attempt by time answers 409 SECTION_LOCKED; the result exists.
          */
         post: operations["submitAttempt"];
         delete?: never;
@@ -505,6 +505,17 @@ export interface components {
             server_time: string;
             /** Format: int32 */
             remaining_ms?: number;
+            /**
+             * Format: int32
+             * @description The last audio position the server knows, so playback resumes after an interruption.
+             */
+            audio_pos_ms?: number;
+            flags?: components["schemas"]["AttemptFlag"][];
+            interruptions?: {
+                count: number;
+                /** Format: int32 */
+                total_ms: number;
+            };
         };
         LeaseRequest: {
             lease_token: components["schemas"]["LeaseToken"];

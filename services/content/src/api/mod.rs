@@ -13,6 +13,7 @@ use serde_json::json;
 
 use crate::app::AppState;
 
+pub mod answers;
 pub mod body;
 pub mod caller;
 pub mod complete;
@@ -87,6 +88,10 @@ fn routes() -> Routes {
         ("/api/v1/tests/{test_id}", get(library::get_test)),
         ("/api/v1/media/links", post(media::create_media_links)),
         ("/internal/v1/snapshots", post(snapshots::create_snapshot)),
+        (
+            "/internal/v1/versions/{version_id}/answers",
+            get(answers::get_version_answers),
+        ),
         ("/ready", get(ready)),
     ]
 }

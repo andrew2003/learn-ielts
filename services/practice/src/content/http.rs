@@ -112,4 +112,29 @@ impl Content for HttpContent {
             }
         })
     }
+
+    fn answers<'a>(
+        &'a self,
+        user_id: Uuid,
+        version_id: Uuid,
+    ) -> BoxFuture<'a, Result<Value, ContentError>> {
+        Box::pin(async move {
+            let trace = Uuid::now_v7().to_string();
+            let response = self
+                .http
+                .get(format!(
+                    "{}/internal/v1/versions/{version_id}/answers?user_id={user_id}",
+                    self.base
+                ))
+                .header(INTERNAL_AUTH_HEADER, self.token(&trace)?)
+                .send()
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            match response.status() {
+                StatusCode::OK => read_json(response).await,
+                StatusCode::NOT_FOUND => Err(ContentError::NotFound),
+                _ => Err(ContentError::Unavailable),
+            }
+        })
+    }
 }

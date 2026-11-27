@@ -3,6 +3,11 @@
 
 pub mod annotations;
 pub mod attempts;
+pub mod band_tables;
+pub mod clock;
+pub mod error;
+pub mod events;
+pub mod grades;
 pub mod idempotency;
 pub mod save;
 pub mod snapshots;
