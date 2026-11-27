@@ -156,6 +156,25 @@ pub async fn get_test(pool: &PgPool, caller: Uuid, test_id: Uuid) -> Result<Test
     })
 }
 
+/// The test and the skill of a section of the caller. A section of somebody else's test, a
+/// deleted test and a section that does not exist are all `None`. A withdrawn test is still
+/// found here: [`get_test`] says whether it may be read.
+pub async fn section_test(
+    pool: &PgPool,
+    caller: Uuid,
+    section_id: Uuid,
+) -> Result<Option<(Uuid, Skill)>, sqlx::Error> {
+    let row: Option<(Uuid, String)> = sqlx::query_as(
+        "SELECT s.test_id, s.skill FROM sections s JOIN tests t ON t.id = s.test_id \
+         WHERE s.id = $2 AND t.owner_id = $1 AND t.state = 'complete' AND t.deleted_at IS NULL",
+    )
+    .bind(caller)
+    .bind(section_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.and_then(|(test_id, skill)| Some((test_id, Skill::parse(&skill)?))))
+}
+
 #[derive(FromRow)]
 struct RawTestWithdrawn {
     id: Uuid,
@@ -253,6 +272,7 @@ pub async fn get_test_set(
 #[derive(FromRow)]
 struct RawFacts {
     test_id: Uuid,
+    section_id: Uuid,
     skill: String,
     total_questions: i32,
     numbered_questions: i32,
@@ -275,14 +295,14 @@ pub async fn section_facts(
     }
     let rows: Vec<RawFacts> = sqlx::query_as(
         "WITH newest AS ( \
-             SELECT DISTINCT ON (s.id) s.test_id, s.skill, v.id AS version_id \
+             SELECT DISTINCT ON (s.id) s.test_id, s.id AS section_id, s.skill, v.id AS version_id \
              FROM sections s \
              JOIN tests t ON t.id = s.test_id \
              JOIN section_versions v ON v.section_id = s.id \
              WHERE s.test_id = ANY($2) AND t.owner_id = $1 AND v.state = 'complete' \
              ORDER BY s.id, v.number DESC), \
          per_question AS ( \
-             SELECT n.test_id, n.skill, q.id AS question_id, q.number, q.part, \
+             SELECT n.test_id, n.section_id, n.skill, q.id AS question_id, q.number, q.part, \
                     cardinality(q.flags) > 0 AS flagged, \
                     EXISTS (SELECT 1 FROM answers a WHERE a.question_id = q.id \
                             AND a.superseded_at IS NULL) AS answered, \
@@ -291,14 +311,14 @@ pub async fn section_facts(
                     EXISTS (SELECT 1 FROM section_audio sa WHERE sa.section_version_id = n.version_id \
                             AND sa.part = q.part) AS has_audio \
              FROM newest n LEFT JOIN questions q ON q.section_version_id = n.version_id) \
-         SELECT test_id, skill, \
+         SELECT test_id, section_id, skill, \
                 count(question_id)::int4 AS total_questions, \
                 (count(DISTINCT number) FILTER (WHERE number BETWEEN 1 AND 40))::int4 AS numbered_questions, \
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND NOT answered))::int4 AS unanswered, \
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND answered AND NOT has_key))::int4 AS ai_only, \
                 (count(*) FILTER (WHERE flagged))::int4 AS flagged, \
                 (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio))::int4 AS parts_without_audio \
-         FROM per_question GROUP BY test_id, skill",
+         FROM per_question GROUP BY test_id, section_id, skill",
     )
     .bind(caller)
     .bind(test_ids)
@@ -310,6 +330,7 @@ pub async fn section_facts(
             continue;
         };
         by_test.entry(row.test_id).or_default().push(SectionFacts {
+            section_id: row.section_id,
             skill,
             total_questions: row.total_questions,
             numbered_questions: row.numbered_questions,

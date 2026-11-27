@@ -636,9 +636,15 @@ async fn f01_r05_labels_and_exam_rule_follow_the_section() {
         let body = reply.json();
         assert_eq!(body["labels"], case.labels, "{}", case.title);
         assert_eq!(body["visibility"], "private");
+        let section_id: Uuid = sqlx::query_scalar("SELECT id FROM sections WHERE test_id = $1")
+            .bind(id)
+            .fetch_one(&api.db.pool)
+            .await
+            .unwrap();
         assert_eq!(
             body["sections"],
             json!([{
+                "id": section_id,
                 "skill": "listening",
                 "complete": case.complete,
                 "exam_allowed": case.exam_allowed,

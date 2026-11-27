@@ -353,6 +353,13 @@ impl Api {
         request.header("X-Internal-Auth", &token)
     }
 
+    /// A call from another service, with no user in the token.
+    pub fn as_service(&self, request: Req, issuer: &str) -> Req {
+        let claims = InternalClaims::for_service(issuer, &Uuid::now_v7().to_string(), self.now());
+        let token = self.internal_key.sign(&claims).unwrap();
+        request.header("X-Internal-Auth", &token)
+    }
+
     pub async fn send(&self, request: Req) -> Reply {
         let mut builder = Request::builder().method(request.method).uri(&request.path);
         for (name, value) in &request.headers {

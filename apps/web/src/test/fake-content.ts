@@ -202,7 +202,9 @@ export class FakeContent {
         trust: full.trust,
         labels: full.labels,
         visibility: "private",
-        sections: [{ skill: "listening", complete: true, exam_allowed: true, reasons: [] }],
+        sections: [
+          { id: nextId(), skill: "listening", complete: true, exam_allowed: true, reasons: [] },
+        ],
         ...detail,
       },
     };

@@ -1899,11 +1899,13 @@ paths:
                   - private
                 visibility: private
                 sections:
-                  - skill: listening
+                  - id: 0192f2a0-0000-7000-8000-000000000003
+                    skill: listening
                     complete: true
                     exam_allowed: true
                     reasons: []
-                  - skill: reading
+                  - id: 0192f2a0-0000-7000-8000-000000000004
+                    skill: reading
                     complete: false
                     exam_allowed: false
                     reasons:
@@ -2032,7 +2034,8 @@ paths:
       operationId: createSnapshot
       summary: Snapshot of a section by version, with no answers.
       description: |
-        For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears).
+        For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears); `segments` says how the part is played when it was cut or got a silence.
+        The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
       security:
         - serviceToken: []
       parameters:
@@ -2045,12 +2048,18 @@ paths:
               type: object
               required:
                 - section_id
+                - user_id
               properties:
                 section_id:
                   type: string
                   format: uuid
+                user_id:
+                  type: string
+                  format: uuid
+                  description: The learner the attempt is for. The section must belong to a test this user may read.
             example:
               section_id: 0192f2a0-0000-7000-8000-000000000001
+              user_id: 0192f2a0-0000-7000-8000-000000000009
       responses:
         "200":
           description: The snapshot.
@@ -2071,6 +2080,15 @@ paths:
                     media_id: 0192f2a0-0000-7000-8000-000000000001
                     duration_ms: 615000
                     sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                    segments:
+                      - kind: audio
+                        source_start_ms: 0
+                        source_end_ms: 600000
+                        play_start_ms: 0
+                        duration_ms: 600000
+                      - kind: silence
+                        play_start_ms: 600000
+                        duration_ms: 15000
                 questions:
                   - id: 0192f2a0-0000-7000-8000-000000000001
                     number: 12
@@ -2080,8 +2098,6 @@ paths:
                     word_limit:
                       words: 2
                       numbers: 1
-                rules:
-                  timer_minutes: 30
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -2090,6 +2106,18 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "410":
+          description: The test was withdrawn (code TEST_WITHDRAWN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: Test withdrawn
+                status: 410
+                code: TEST_WITHDRAWN
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
         "422":
           $ref: "#/components/responses/Unprocessable"
         "429":
@@ -3288,11 +3316,16 @@ components:
           items:
             type: object
             required:
+              - id
               - skill
               - complete
               - exam_allowed
               - reasons
             properties:
+              id:
+                type: string
+                format: uuid
+                description: The section to name in `createAttempt` (`target.id`).
               skill:
                 type: string
                 enum:
@@ -3377,6 +3410,41 @@ components:
               sha256:
                 type: string
                 pattern: ^[0-9a-f]{64}$
+              segments:
+                type: array
+                description: How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`.
+                items:
+                  type: object
+                  required:
+                    - kind
+                    - play_start_ms
+                    - duration_ms
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - audio
+                        - silence
+                    source_start_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Audio only.
+                    source_end_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Audio only.
+                    play_start_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Play timeline.
+                    duration_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Length on the play timeline.
         questions:
           type: array
           items:

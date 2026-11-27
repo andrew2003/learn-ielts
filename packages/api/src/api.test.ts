@@ -1202,4 +1202,61 @@ ${PROBLEM_RESPONSE}`;
   });
 });
 
+describe("t1_51 contract additions", () => {
+  it("t1_51_contract_snapshot_has_user_id_410_segments_and_no_timer_in_example", () => {
+    const content = contentDoc();
+    const op = asJson(
+      operations(content).find((o) => o.op["operationId"] === "createSnapshot")?.op,
+    );
+    const request = asJson(requestSchemaOf(op));
+    expect(request["required"]).toEqual(expect.arrayContaining(["section_id", "user_id"]));
+    const responses = asJson(op["responses"]);
+    expect(Object.keys(responses)).toEqual(expect.arrayContaining(["200", "404", "410", "422"]));
+    expect(JSON.stringify(responses["410"])).toContain("TEST_WITHDRAWN");
+    expect(String(op["description"])).toMatch(/MISSING_AUDIO/);
+
+    const segmentNames = (audio: Json): string[] => {
+      const items = asJson(audio["items"]);
+      const segments = asJson(asJson(items["properties"])["segments"]);
+      expect(segments["type"]).toBe("array");
+      expect(asJson(items)["required"]).not.toContain("segments");
+      return Object.keys(asJson(asJson(segments["items"])["properties"])).sort();
+    };
+    const wanted = ["duration_ms", "kind", "play_start_ms", "source_end_ms", "source_start_ms"];
+    const snapshot = asJson(asJson(content.components["schemas"])["Snapshot"]);
+    expect(segmentNames(asJson(asJson(snapshot["properties"])["audio"]))).toEqual(wanted);
+    expect(
+      segmentNames(asJson(asJson(practiceSchema("AttemptContent")["properties"])["audio"])),
+    ).toEqual(wanted);
+    const attemptAudio = practiceSchema("AttemptAudio");
+    expect(Object.keys(asJson(attemptAudio["properties"]))).toContain("segments");
+    const created = asJson(practiceSchema("AttemptCreated")["allOf"]);
+    expect(JSON.stringify(created)).toContain("#/components/schemas/AttemptAudio");
+
+    const ok = asJson(asJson(asJson(asJson(responses["200"])["content"])["application/json"]));
+    expect(JSON.stringify(ok["example"])).not.toContain("timer_minutes");
+    expect(JSON.stringify(ok["example"])).toContain("segments");
+
+    const testDetail = asJson(asJson(content.components["schemas"])["TestDetail"]);
+    const sectionItem = asJson(asJson(asJson(testDetail["properties"])["sections"])["items"]);
+    expect(sectionItem["required"]).toContain("id");
+    expect(asJson(asJson(sectionItem["properties"])["id"])).toMatchObject({
+      type: "string",
+      format: "uuid",
+    });
+    const getTest = asJson(operations(content).find((o) => o.op["operationId"] === "getTest")?.op);
+    const getTestOk = asJson(
+      asJson(asJson(asJson(getTest["responses"])["200"])["content"])["application/json"],
+    );
+    const exampleSections = asJson(getTestOk["example"])["sections"] as Json[];
+    expect(exampleSections.length).toBeGreaterThan(0);
+    for (const section of exampleSections) {
+      expect(typeof asJson(section)["id"]).toBe("string");
+    }
+    expectTypeOf<
+      ContentComponents["schemas"]["TestDetail"]["sections"][number]["id"]
+    >().toEqualTypeOf<string>();
+  });
+});
+
 type PublicPracticeCheck = Pick<AppPaths, "/api/v1/attempts">;

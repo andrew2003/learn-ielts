@@ -344,6 +344,31 @@ export interface components {
              */
             duration_ms: number;
             sha256: string;
+            /** @description How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`. */
+            segments?: {
+                /** @enum {string} */
+                kind: "audio" | "silence";
+                /**
+                 * Format: int32
+                 * @description Audio only.
+                 */
+                source_start_ms?: number;
+                /**
+                 * Format: int32
+                 * @description Audio only.
+                 */
+                source_end_ms?: number;
+                /**
+                 * Format: int32
+                 * @description Play timeline.
+                 */
+                play_start_ms: number;
+                /**
+                 * Format: int32
+                 * @description Length on the play timeline.
+                 */
+                duration_ms: number;
+            }[];
         };
         /** @description Exam rules only (replay, review time, interruption limits). Never answers. */
         AttemptRules: {
@@ -387,6 +412,31 @@ export interface components {
                  */
                 duration_ms: number;
                 sha256: string;
+                /** @description How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`. */
+                segments?: {
+                    /** @enum {string} */
+                    kind: "audio" | "silence";
+                    /**
+                     * Format: int32
+                     * @description Audio only.
+                     */
+                    source_start_ms?: number;
+                    /**
+                     * Format: int32
+                     * @description Audio only.
+                     */
+                    source_end_ms?: number;
+                    /**
+                     * Format: int32
+                     * @description Play timeline.
+                     */
+                    play_start_ms: number;
+                    /**
+                     * Format: int32
+                     * @description Length on the play timeline.
+                     */
+                    duration_ms: number;
+                }[];
             }[];
             questions: {
                 /** Format: uuid */

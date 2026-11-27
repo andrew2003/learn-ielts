@@ -60,7 +60,13 @@ test("t1_43_all_screens_axe_clean_in_every_state", async () => {
       { title: "Cam 19", labels: ["private", "incomplete"] },
       {
         sections: [
-          { skill: "listening", complete: false, exam_allowed: false, reasons: ["MISSING_AUDIO"] },
+          {
+            id: "0192f2a0-0000-7000-8000-0000000000a1",
+            skill: "listening",
+            complete: false,
+            exam_allowed: false,
+            reasons: ["MISSING_AUDIO"],
+          },
         ],
       },
     );
