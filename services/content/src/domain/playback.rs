@@ -112,6 +112,44 @@ pub fn plan(audio: &[AudioFile], edits: &[AudioEdit], part: i32) -> PlaybackPlan
     }
 }
 
+/// Which end of a mark is converted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Edge {
+    Start,
+    End,
+}
+
+/// A time of the source timeline on the play timeline. A start that is cut away or in a gap moves
+/// to the start of the next audio segment, an end to the end of the previous one; on the border
+/// of a silence the start goes after it and the end before it. `None` when nothing is left to
+/// move to.
+pub fn to_play_ms(segments: &[Segment], source_ms: i64, edge: Edge) -> Option<i64> {
+    let audio = || {
+        segments.iter().filter_map(|segment| {
+            Some((
+                segment.source_start_ms?,
+                segment.source_end_ms?,
+                segment.play_start_ms,
+            ))
+        })
+    };
+    match edge {
+        Edge::Start => audio()
+            .find(|(_, end, _)| source_ms < *end)
+            .map(|(start, _, play)| play + (source_ms - start).max(0)),
+        Edge::End => audio()
+            .rfind(|(start, _, _)| *start < source_ms)
+            .map(|(start, end, play)| play + (source_ms.min(end) - start)),
+    }
+}
+
+/// Both ends of a mark on the play timeline, or `None` when the whole mark was cut away.
+pub fn mark_to_play(segments: &[Segment], start_ms: i64, end_ms: i64) -> Option<(i64, i64)> {
+    let start = to_play_ms(segments, start_ms, Edge::Start)?;
+    let end = to_play_ms(segments, end_ms, Edge::End)?;
+    (end > start).then_some((start, end))
+}
+
 #[cfg(test)]
 mod tests {
     use uuid::Uuid;
@@ -315,5 +353,83 @@ mod tests {
                 ]
             })
         );
+    }
+
+    fn marks(files: &[AudioFile], edits: &[AudioEdit], from: i64, to: i64) -> Option<(i64, i64)> {
+        mark_to_play(&plan(files, edits, 1).segments, from, to)
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_identity_without_edits() {
+        let files = [file(1, 1, Some(100_000))];
+        assert_eq!(marks(&files, &[], 10_000, 14_000), Some((10_000, 14_000)));
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_cut_shifts_and_clamps() {
+        let files = [file(1, 1, Some(100_000))];
+        let edits = [cut(1, 1, 5_000, 100_000)];
+        assert_eq!(marks(&files, &edits, 10_000, 14_000), Some((5_000, 9_000)));
+        assert_eq!(marks(&files, &edits, 2_000, 8_000), Some((0, 3_000)));
+        assert_eq!(marks(&files, &edits, 1_000, 4_000), None);
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_cut_tail_clamps_end() {
+        let files = [file(1, 1, Some(100_000))];
+        let edits = [cut(1, 1, 0, 50_000)];
+        assert_eq!(
+            marks(&files, &edits, 40_000, 70_000),
+            Some((40_000, 50_000))
+        );
+        assert_eq!(marks(&files, &edits, 60_000, 70_000), None);
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_silence_shifts_and_grows() {
+        let files = [file(1, 1, Some(100_000))];
+        let edits = [silence(1, 1, 60_000, 10_000)];
+        assert_eq!(
+            marks(&files, &edits, 70_000, 72_000),
+            Some((80_000, 82_000))
+        );
+        assert_eq!(
+            marks(&files, &edits, 50_000, 52_000),
+            Some((50_000, 52_000))
+        );
+        assert_eq!(
+            marks(&files, &edits, 58_000, 62_000),
+            Some((58_000, 72_000))
+        );
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_border_of_a_silence() {
+        let files = [file(1, 1, Some(100_000))];
+        let edits = [silence(1, 1, 60_000, 10_000)];
+        assert_eq!(
+            marks(&files, &edits, 60_000, 65_000),
+            Some((70_000, 75_000))
+        );
+        assert_eq!(
+            marks(&files, &edits, 55_000, 60_000),
+            Some((55_000, 60_000))
+        );
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_files_end_to_end() {
+        let files = [file(1, 1, Some(30_000)), file(1, 2, Some(30_000))];
+        assert_eq!(marks(&files, &[], 31_000, 35_000), Some((31_000, 35_000)));
+        let edits = [cut(1, 1, 10_000, 60_000)];
+        assert_eq!(
+            marks(&files, &edits, 31_000, 35_000),
+            Some((21_000, 25_000))
+        );
+    }
+
+    #[test]
+    fn f02_r10_evidence_to_play_timeline_part_without_audio_has_no_times() {
+        assert_eq!(mark_to_play(&[], 1_000, 2_000), None);
     }
 }

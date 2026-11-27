@@ -812,7 +812,10 @@ async fn load_tree(pool: &PgPool, head: VersionHead) -> Result<SectionTree, sqlx
     })
 }
 
-async fn load_audio(pool: &PgPool, version_id: Uuid) -> Result<Vec<AudioFile>, sqlx::Error> {
+pub(crate) async fn load_audio(
+    pool: &PgPool,
+    version_id: Uuid,
+) -> Result<Vec<AudioFile>, sqlx::Error> {
     let rows: Vec<(i32, i32, Uuid, Option<i32>)> = sqlx::query_as(
         "SELECT part, position, file_id, duration_ms FROM section_audio \
          WHERE section_version_id = $1 ORDER BY part, position",
@@ -831,7 +834,10 @@ async fn load_audio(pool: &PgPool, version_id: Uuid) -> Result<Vec<AudioFile>, s
         .collect())
 }
 
-async fn load_edits(pool: &PgPool, version_id: Uuid) -> Result<Vec<AudioEdit>, sqlx::Error> {
+pub(crate) async fn load_edits(
+    pool: &PgPool,
+    version_id: Uuid,
+) -> Result<Vec<AudioEdit>, sqlx::Error> {
     #[derive(FromRow)]
     struct Row {
         part: i32,

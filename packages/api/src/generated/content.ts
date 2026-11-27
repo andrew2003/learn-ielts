@@ -432,6 +432,7 @@ export interface paths {
         /**
          * Effective answers of a version for one user.
          * @description For practice, to grade. The user's own corrections win over the original and AI answers.
+         *     An item carries the `evidence` of the question when it has one, with times on the play timeline.
          */
         get: operations["getVersionAnswers"];
         put?: never;
@@ -1078,6 +1079,14 @@ export interface components {
                  */
                 source: "user" | "original" | "ai";
                 rule: string;
+                /** @description Play timeline. Omitted when the question has no evidence. Both times or none. */
+                evidence?: {
+                    text: string;
+                    /** Format: int32 */
+                    start_ms?: number;
+                    /** Format: int32 */
+                    end_ms?: number;
+                };
             }[];
         };
         /** @description Error body, served as application/problem+json. */
@@ -3282,7 +3291,12 @@ export interface operations {
                      *             "the library"
                      *           ],
                      *           "source": "original",
-                     *           "rule": "exact_case_insensitive"
+                     *           "rule": "exact_case_insensitive",
+                     *           "evidence": {
+                     *             "text": "The City Library is open to everyone.",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900
+                     *           }
                      *         },
                      *         {
                      *           "question_id": "0192f2a0-0000-7000-8000-000000000003",

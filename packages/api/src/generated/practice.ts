@@ -234,7 +234,10 @@ export interface paths {
         };
         /**
          * Result with answers and evidence.
-         * @description Only after submission; before that 409 NOT_SUBMITTED. Never cached.
+         * @description Only after submission; before that 409 NOT_SUBMITTED, which is also the answer for an attempt that was closed
+         *     before it started ("This attempt has no result"). If the attempt is submitted but not graded yet, the call
+         *     tries to grade it once; when the keys are still not available it answers 503 UNAVAILABLE with `Retry-After`
+         *     and the client asks again. No lease token is needed. Never cached.
          */
         get: operations["getAttemptResult"];
         put?: never;
@@ -648,11 +651,11 @@ export interface components {
                 text: string;
                 /**
                  * Format: int32
-                 * @description Play timeline: what the learner hears.
+                 * @description Play timeline: what the learner hears. Both times or none.
                  */
-                start_ms: number;
+                start_ms?: number;
                 /** Format: int32 */
-                end_ms: number;
+                end_ms?: number;
             };
             /** @description For "in either order" groups. */
             group?: {
@@ -678,9 +681,18 @@ export interface components {
              * @enum {boolean}
              */
             band_estimate?: true;
+            /**
+             * @description Present when the score is under the lowest row of the band table; there is no `band` then.
+             * @enum {string}
+             */
+            band_note?: "BELOW_4";
             flags: components["schemas"]["AttemptFlag"][];
             grade_version: number;
             questions: components["schemas"]["ResultQuestion"][];
+            /**
+             * @description Single words the learner highlighted in the question text during the exam, trimmed of punctuation,
+             *     repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
+             */
             highlighted_words?: string[];
         };
         SyncRequest: {
@@ -1733,9 +1745,11 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description The attempt is not submitted yet (code NOT_SUBMITTED). */
+            /** @description The attempt is not submitted yet, or has no result (code NOT_SUBMITTED). */
             409: {
                 headers: {
+                    /** @description Always `private, no-store`. */
+                    "Cache-Control"?: "private, no-store";
                     [name: string]: unknown;
                 };
                 content: {
@@ -1744,7 +1758,17 @@ export interface operations {
             };
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
-            503: components["responses"]["ServiceUnavailable"];
+            /** @description The result is being prepared (code UNAVAILABLE). Ask again after `Retry-After`. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     syncAttempts: {

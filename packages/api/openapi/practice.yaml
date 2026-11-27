@@ -893,7 +893,11 @@ paths:
     get:
       operationId: getAttemptResult
       summary: Result with answers and evidence.
-      description: Only after submission; before that 409 NOT_SUBMITTED. Never cached.
+      description: |
+        Only after submission; before that 409 NOT_SUBMITTED, which is also the answer for an attempt that was closed
+        before it started ("This attempt has no result"). If the attempt is submitted but not graded yet, the call
+        tries to grade it once; when the keys are still not available it answers 503 UNAVAILABLE with `Retry-After`
+        and the client asks again. No lease token is needed. Never cached.
       security: *id006
       parameters:
         - *id007
@@ -948,9 +952,25 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
-          $ref: "#/components/responses/ServiceUnavailable"
+          description: The result is being prepared (code UNAVAILABLE). Ask again after `Retry-After`.
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
         "409":
-          description: The attempt is not submitted yet (code NOT_SUBMITTED).
+          description: The attempt is not submitted yet, or has no result (code NOT_SUBMITTED).
+          headers:
+            Cache-Control:
+              description: Always `private, no-store`.
+              schema:
+                type: string
+                enum:
+                  - private, no-store
           content:
             application/problem+json:
               schema:
@@ -1950,8 +1970,6 @@ components:
           type: object
           required:
             - text
-            - start_ms
-            - end_ms
           properties:
             text:
               type: string
@@ -1959,7 +1977,7 @@ components:
               type: integer
               format: int32
               minimum: 0
-              description: "Play timeline: what the learner hears."
+              description: "Play timeline: what the learner hears. Both times or none."
             end_ms:
               type: integer
               format: int32
@@ -2024,6 +2042,11 @@ components:
           enum:
             - true
           description: Present exactly when `band` is.
+        band_note:
+          type: string
+          enum:
+            - BELOW_4
+          description: Present when the score is under the lowest row of the band table; there is no `band` then.
         flags:
           type: array
           items:
@@ -2038,6 +2061,9 @@ components:
         highlighted_words:
           type: array
           maxItems: 500
+          description: |
+            Single words the learner highlighted in the question text during the exam, trimmed of punctuation,
+            repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
           items:
             type: string
     SyncRequest:

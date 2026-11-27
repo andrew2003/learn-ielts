@@ -22,6 +22,7 @@ pub mod error;
 pub mod gate;
 pub mod idempotent;
 pub mod responses;
+pub mod result;
 pub mod submit;
 pub mod views;
 
@@ -61,6 +62,10 @@ fn routes() -> Routes {
         (
             "/api/v1/attempts/{attempt_id}/submit",
             post(submit::submit_attempt),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/result",
+            get(result::get_attempt_result),
         ),
         ("/api/v1/sync/attempts", post(responses::sync_attempts)),
         ("/ready", get(ready)),

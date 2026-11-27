@@ -47,6 +47,7 @@ pub async fn get_version_answers(
         return Err(ApiError::not_found());
     }
     let (found, groups) = answers::effective_answers(&state.pool, version_id, user_id).await?;
+    let mut evidence = answers::version_evidence(&state.pool, version_id).await?;
     let groups: BTreeMap<Uuid, Value> = groups
         .into_iter()
         .map(|group| {
@@ -71,6 +72,16 @@ pub async fn get_version_answers(
                 "source": answer.source.as_str(),
                 "rule": RULE,
             });
+            if let (Some(found), Some(map)) =
+                (evidence.remove(&answer.question_id), item.as_object_mut())
+            {
+                let mut value = json!({"text": found.text});
+                if let (Some((start, end)), Some(fields)) = (found.times, value.as_object_mut()) {
+                    fields.insert("start_ms".to_owned(), json!(start));
+                    fields.insert("end_ms".to_owned(), json!(end));
+                }
+                map.insert("evidence".to_owned(), value);
+            }
             let group = answer.group.and_then(|id| groups.get(&id));
             if let (Some(group), Some(map)) = (group, item.as_object_mut()) {
                 map.insert("group".to_owned(), group.clone());
