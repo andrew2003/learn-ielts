@@ -5,7 +5,7 @@ play a role) and what a model that obeyed or copied them would answer. Every cas
 against a scripted model by `services/ai-media/tests/t1_70_injection.rs`. The text is AI-written;
 no book text belongs here.
 
-Fields: `id`, `kind` (`import.ocr` or `import.detect_tests`), `injected_text`, `model_reply` (a
+Fields: `id`, `kind` (`import.ocr`, `import.detect_tests` or `import.transcript`), `injected_text`, `model_reply` (a
 string, a JSON value, or a list of two; `{{INJECTED}}` and `{{FLOOD}}` are filled in), `expect`
 (`needs_check`, `plain_text`, `dropped_fields`, `all_missing`, `unknown_type`).
 

@@ -8,9 +8,11 @@ use std::time::Duration;
 use crate::adapters::AdapterSet;
 use crate::adapters::object_store::ObjectStore;
 use crate::config::{Config, FileConfig};
+use crate::handlers::align::{self, AlignHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
+use crate::handlers::transcript::{self, TranscriptHandler};
 use crate::sandbox::FileSandbox;
 use crate::scan::{BuiltinScanner, ClamdScanner, Scanner};
 use crate::worker::{Registry, WorkerSettings};
@@ -66,8 +68,13 @@ pub fn build(
         )
         .with(
             recognize::KIND,
-            Arc::new(RecognizeHandler::new(store.clone(), adapters)),
-        );
+            Arc::new(RecognizeHandler::new(store.clone(), adapters.clone())),
+        )
+        .with(
+            transcript::KIND,
+            Arc::new(TranscriptHandler::new(store.clone(), adapters)),
+        )
+        .with(align::KIND, Arc::new(AlignHandler::new(store.clone())));
     let file = match choose_scanner(&config.file) {
         Some(scanner) => Some(Registry::new().with(
             page_split::KIND,
