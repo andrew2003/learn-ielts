@@ -102,7 +102,7 @@ describe("contract files", () => {
       };
       expect(doc.info.version, file).toBe("0.1.0");
       expect(Object.keys(doc.paths), file).toContain("/health");
-      if (!["identity.yaml", "gateway.yaml", "content.yaml"].includes(file)) {
+      if (!["identity.yaml", "gateway.yaml", "content.yaml", "ai-media.yaml"].includes(file)) {
         expect(Object.keys(doc.paths), file).toEqual(["/health"]);
       }
       expect(doc.components.parameters.IdempotencyKey, file).toMatchObject({

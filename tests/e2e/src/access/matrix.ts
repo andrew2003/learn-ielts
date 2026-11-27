@@ -81,4 +81,6 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "GET /api/v1/tests/{test_id}",
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
+  { operation: "GET /api/v1/jobs/{job_id}", deferred: "T-1-42" },
+  { operation: "POST /api/v1/jobs/{job_id}/cancel", deferred: "T-1-42" },
 ];
