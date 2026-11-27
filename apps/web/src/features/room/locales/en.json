@@ -138,5 +138,33 @@
     "cancel": "Cancel",
     "close": "Close"
   },
-  "otherState": "Other"
+  "otherState": "Other",
+  "groupHeading": "Questions {{from}} to {{to}}",
+  "choice": {
+    "number": "Question {{number}}",
+    "clear": "Clear answer",
+    "manyLegend": "Questions {{from}} to {{to}}: choose {{count}} answers",
+    "limit": "You can choose only {{count}} answers. Clear one first.",
+    "missing": "The choices for question {{number}} are missing"
+  },
+  "matching": {
+    "choose": "Choose",
+    "legend": "Choices"
+  },
+  "picture": {
+    "missing": "The picture is not shown in this version"
+  },
+  "tabs": {
+    "label": "Part sections",
+    "questions": "Questions",
+    "instructions": "Instructions"
+  },
+  "phone": {
+    "reminder": "A bigger screen is easier for the exam"
+  },
+  "interruption": {
+    "label": "Interrupted",
+    "used": "{{count}} of {{max}} pauses used",
+    "limit": "Pause limit reached: if the connection drops again the clock keeps running"
+  }
 }

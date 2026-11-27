@@ -388,6 +388,20 @@ export interface components {
         };
         /** @description Opaque. Tied to one tab. Changes only when the learner presses Continue here. */
         LeaseToken: string;
+        ChoiceOption: {
+            letter: string;
+            text: string;
+        };
+        QuestionGroup: {
+            position: number;
+            part: number;
+            type: string;
+            first_question: number;
+            last_question: number;
+            instruction: string;
+            shared_text?: string;
+            options?: components["schemas"]["ChoiceOption"][];
+        };
         /** @description Same shapes as `Snapshot` of the content API. It never carries answers, accepted sets, evidence, transcripts, word data, explanations or keys. Audio times are on the play timeline. */
         AttemptContent: {
             /** Format: uuid */
@@ -438,6 +452,8 @@ export interface components {
                     duration_ms: number;
                 }[];
             }[];
+            /** @description Layout of the question groups (instruction, shared text, choices). Printed question text, never a key. */
+            question_groups?: components["schemas"]["QuestionGroup"][];
             questions: {
                 /** Format: uuid */
                 id: string;
@@ -457,6 +473,9 @@ export interface components {
                     /** @enum {string} */
                     order?: "any" | "fixed";
                 };
+                /** @description The `position` of the question group this question belongs to. */
+                question_group?: number;
+                options?: components["schemas"]["ChoiceOption"][];
             }[];
             /** @description Exam rules only (replay, review time, interruption limits). Never answers. */
             rules?: {

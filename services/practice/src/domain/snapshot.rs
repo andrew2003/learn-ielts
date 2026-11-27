@@ -74,6 +74,29 @@ pub struct Group {
     pub order: Option<GroupOrder>,
 }
 
+/// One printed choice. Only these two fields are read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChoiceOption {
+    pub letter: String,
+    pub text: String,
+}
+
+/// The layout of a question group: printed text only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuestionGroup {
+    pub position: u32,
+    pub part: u8,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub first_question: u32,
+    pub last_question: u32,
+    pub instruction: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared_text: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<ChoiceOption>>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Question {
     pub id: Uuid,
@@ -85,6 +108,10 @@ pub struct Question {
     pub word_limit: Option<WordLimit>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<Group>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question_group: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<ChoiceOption>>,
 }
 
 /// What an attempt keeps of a section.
@@ -96,6 +123,8 @@ pub struct Snapshot {
     pub skill: Skill,
     pub parts: Vec<PartInfo>,
     pub audio: Vec<Audio>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question_groups: Option<Vec<QuestionGroup>>,
     pub questions: Vec<Question>,
 }
 

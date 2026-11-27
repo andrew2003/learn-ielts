@@ -24,7 +24,9 @@ import { SoundCheck, StartControl, VolumeControl } from "./SoundCheck";
 import { useRoom } from "./useRoom";
 import type { RoomHandle } from "./useRoom";
 import { useRoomAudio } from "./audio/useRoomAudio";
-import { isFillType } from "./questions/registry";
+import { kindOf } from "./questions/registry";
+import { PHONE_QUERY } from "./PartTabs";
+import { useMediaQuery } from "../import/review/use-media-query";
 import { useWakeLock } from "./wake-lock";
 import "./room.css";
 
@@ -71,6 +73,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const nonce = useRef(0);
+  const phone = useMediaQuery(PHONE_QUERY, false);
   const { phase } = room;
   const exam = phase === "exam" || phase === "review" || phase === "interrupted";
   const showBar = exam || phase === "lost";
@@ -142,7 +145,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
     }
     room.commitAll();
     setManualPart(next);
-    const first = questions.find((q) => q.part === next && isFillType(q.question_type));
+    const first = questions.find((q) => q.part === next && kindOf(q.question_type) !== "other");
     if (first !== undefined) {
       request(first.number);
     }
@@ -152,7 +155,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
     () =>
       new Set(
         Object.entries(room.values)
-          .filter(([, value]) => value !== null && value !== "" && value.length > 0)
+          .filter(([, value]) => value !== null && value.length > 0)
           .map(([id]) => id),
       ),
     [room.values],
@@ -211,12 +214,22 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
     </OfflineBanner>
   ) : null;
 
+  const limit = content?.rules?.interrupt_limit?.count;
+
   const header = (
     <>
       <h1 className="room__title">{t("title")}</h1>
       <Clock base={room.clock} running={phase === "exam" || phase === "review"} onMark={onMark} />
       {room.pendingCount > 0 ? (
         <Badge tone="warning">{t("pending", { count: room.pendingCount })}</Badge>
+      ) : null}
+      {room.flags.includes("INTERRUPTED") ? (
+        <Badge tone="warning">{t("interruption.label")}</Badge>
+      ) : null}
+      {room.flags.includes("INTERRUPTED") && limit !== undefined && room.interruptions !== null ? (
+        <span className="room-header__note">
+          {t("interruption.used", { count: room.interruptions.count, max: limit })}
+        </span>
       ) : null}
       <Button
         variant="secondary"
@@ -335,7 +348,12 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
         <QueryError error={room.contentError} onRetry={room.retryLoad} />
       );
   } else if (phase === "sound_check") {
-    body = <SoundCheck audio={audio} online={room.online} onStart={() => void audio.start()} />;
+    body = (
+      <>
+        {phone ? <Notice kind="info">{t("phone.reminder")}</Notice> : null}
+        <SoundCheck audio={audio} online={room.online} onStart={() => void audio.start()} />
+      </>
+    );
   } else if (questions.length === 0) {
     body = <EmptyState message={t("empty")} />;
   } else {
@@ -357,6 +375,11 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
             <span role="status">{t("timeUpNotice")}</span>
           </Notice>
         ) : null}
+        {room.flags.includes("INTERRUPT_LIMIT_EXCEEDED") ? (
+          <Notice kind="warning">
+            <span role="status">{t("interruption.limit")}</span>
+          </Notice>
+        ) : null}
         {phase === "interrupted" ? (
           <Notice kind="warning">
             <span role="status">{t("interrupted")}</span>
@@ -375,6 +398,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
         <PartView
           part={part}
           questions={questions}
+          groups={content.question_groups}
           values={room.values}
           readOnly={room.readOnly}
           focusRequest={focusRequest}

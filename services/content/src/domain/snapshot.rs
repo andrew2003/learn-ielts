@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
+use serde_json::Value;
 use uuid::Uuid;
 
 use super::playback::{PlaybackPlan, Segment, plan};
@@ -41,6 +42,66 @@ pub struct GroupOut {
     pub order: &'static str,
 }
 
+/// One printed choice: its letter and its text, nothing else.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ChoiceOptionOut {
+    pub letter: String,
+    pub text: String,
+}
+
+/// The layout of a question group: printed text only.
+#[derive(Debug, Serialize)]
+pub struct QuestionGroupOut {
+    pub position: i32,
+    pub part: i32,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub first_question: i32,
+    pub last_question: i32,
+    pub instruction: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shared_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<ChoiceOptionOut>>,
+}
+
+const MAX_OPTIONS: usize = 30;
+const MAX_LETTER_CHARS: usize = 8;
+const MAX_OPTION_TEXT_CHARS: usize = 1000;
+const MAX_INSTRUCTION_CHARS: usize = 4000;
+const MAX_SHARED_TEXT_CHARS: usize = 20000;
+
+/// The valid choices of a stored list: an object with a string `letter` (1 to 8 characters) and
+/// a string `text` (up to 1000 characters). Any other entry is dropped, at most 30 are kept, and
+/// `None` is returned when nothing valid is left. Other keys of an entry are never read.
+pub fn clean_options(value: Option<&Value>) -> Option<Vec<ChoiceOptionOut>> {
+    let list = value?.as_array()?;
+    let clean: Vec<ChoiceOptionOut> = list
+        .iter()
+        .filter_map(|entry| {
+            let letter = entry.get("letter")?.as_str()?;
+            let text = entry.get("text")?.as_str()?;
+            let letter_chars = letter.chars().count();
+            if letter_chars == 0
+                || letter_chars > MAX_LETTER_CHARS
+                || text.chars().count() > MAX_OPTION_TEXT_CHARS
+            {
+                return None;
+            }
+            Some(ChoiceOptionOut {
+                letter: letter.to_owned(),
+                text: text.to_owned(),
+            })
+        })
+        .take(MAX_OPTIONS)
+        .collect();
+    (!clean.is_empty()).then_some(clean)
+}
+
+fn cut(text: &str, max_chars: usize) -> String {
+    text.chars().take(max_chars).collect()
+}
+
 #[derive(Debug, Serialize)]
 pub struct QuestionOut {
     pub id: Uuid,
@@ -52,6 +113,10 @@ pub struct QuestionOut {
     pub word_limit: Option<WordLimitOut>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub group: Option<GroupOut>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub question_group: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<ChoiceOptionOut>>,
 }
 
 #[derive(Debug, Serialize)]
@@ -62,6 +127,8 @@ pub struct SnapshotOut {
     pub skill: &'static str,
     pub parts: Vec<PartOut>,
     pub audio: Vec<AudioOut>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub question_groups: Vec<QuestionGroupOut>,
     pub questions: Vec<QuestionOut>,
 }
 
@@ -83,7 +150,21 @@ pub struct Ids<'a> {
 /// hold together, so nothing is served).
 pub fn build(content: &SectionContent, ids: &Ids<'_>) -> Option<SnapshotOut> {
     let mut questions = Vec::new();
+    let mut question_groups = Vec::new();
     for group in &content.groups {
+        question_groups.push(QuestionGroupOut {
+            position: group.position,
+            part: group.part,
+            kind: group.kind.clone(),
+            first_question: group.first_question,
+            last_question: group.last_question,
+            instruction: cut(&group.instruction, MAX_INSTRUCTION_CHARS),
+            shared_text: group
+                .shared_text
+                .as_deref()
+                .map(|text| cut(text, MAX_SHARED_TEXT_CHARS)),
+            options: clean_options(group.options.as_ref()),
+        });
         for question in &group.questions {
             let answer_group = content
                 .answer_groups
@@ -105,6 +186,8 @@ pub fn build(content: &SectionContent, ids: &Ids<'_>) -> Option<SnapshotOut> {
                     questions: candidate.questions.clone(),
                     order: candidate.order.as_str(),
                 }),
+                question_group: Some(group.position),
+                options: clean_options(question.body.get("options")),
             });
         }
     }
@@ -144,6 +227,49 @@ pub fn build(content: &SectionContent, ids: &Ids<'_>) -> Option<SnapshotOut> {
             })
             .collect(),
         audio,
+        question_groups,
         questions,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn f02_r12_bad_options_are_dropped() {
+        let long_text = "x".repeat(2000);
+        let many: Vec<Value> = (0..40)
+            .map(|n| json!({"letter": format!("L{n}"), "text": "t"}))
+            .collect();
+        let mixed = json!([
+            {"letter": 1, "text": "number letter"},
+            {"letter": "B"},
+            {"letter": "C", "text": long_text},
+            {"letter": "", "text": "empty"},
+            {"letter": "TOOLONGLETTER", "text": "long"},
+            null,
+            "plain string",
+            {"letter": "D", "text": "kept", "answer": "SECRET"},
+        ]);
+        assert_eq!(
+            clean_options(Some(&mixed)),
+            Some(vec![ChoiceOptionOut {
+                letter: "D".to_owned(),
+                text: "kept".to_owned()
+            }])
+        );
+        assert_eq!(
+            clean_options(Some(&json!(many))).unwrap().len(),
+            MAX_OPTIONS
+        );
+        assert_eq!(clean_options(Some(&json!([null, "a", 3]))), None);
+        assert_eq!(clean_options(Some(&json!([]))), None);
+        assert_eq!(clean_options(Some(&json!("A"))), None);
+        assert_eq!(clean_options(Some(&json!({"letter": "A"}))), None);
+        assert_eq!(clean_options(Some(&Value::Null)), None);
+        assert_eq!(clean_options(None), None);
+    }
 }

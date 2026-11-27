@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use support::{Api, Caller, Reply, SeedTest, TreeSpec, get, listening_content, post, sha};
 use uuid::Uuid;
 
-const FORBIDDEN: [&str; 16] = [
+const FORBIDDEN: [&str; 15] = [
     "accepted",
     "accepted_set",
     "answer",
@@ -27,7 +27,6 @@ const FORBIDDEN: [&str; 16] = [
     "ai",
     "key",
     "body",
-    "options",
     "rules",
 ];
 
@@ -137,7 +136,15 @@ fn rich_content(spec: &TreeSpec, audio: &[(i32, Uuid)]) -> SectionContent {
                 bbox: None,
                 sentence_seqs: vec![],
             });
-            question.body = json!({"options": ["SECRETOPTION"]});
+            question.body = json!({
+                "options": [
+                    {"letter": "A", "text": "Printed A", "answer": "SECRETOPTION"},
+                    "SECRETSTRING",
+                ],
+                "answer": "SECRETBODYANSWER",
+                "note": "SECRETNOTE",
+                "evidence": "SECRETBODYEVIDENCE",
+            });
             if question.number == 5 {
                 question.word_limit = Some(WordLimit {
                     words: 2,
@@ -456,4 +463,93 @@ async fn t1_51_get_test_gives_the_section_id() {
     let theirs = fx.api.send(fx.api.as_user(get(&path), stranger)).await;
     assert_eq!(theirs.status, 404);
     assert!(!theirs.text().contains(&fx.section_id.to_string()));
+}
+
+#[tokio::test]
+async fn f02_r12_snapshot_carries_choices_and_layout_but_no_key() {
+    let spec = TreeSpec::default();
+    let fx = finished(&spec).await;
+    let reply = snapshot(&fx.api, fx.section_id, fx.owner.user_id).await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    let body = reply.json();
+    let groups = body["question_groups"].as_array().unwrap();
+    assert_eq!(groups.len(), 4);
+    assert_eq!(groups[0]["position"], 1);
+    assert_eq!(groups[0]["part"], 1);
+    assert_eq!(groups[0]["first_question"], 1);
+    assert_eq!(groups[0]["last_question"], 10);
+    assert_eq!(groups[0]["instruction"], "Write ONE WORD.");
+    assert!(groups[0].get("shared_text").is_none());
+    assert!(groups[0].get("options").is_none());
+    let question = &body["questions"][0];
+    assert_eq!(question["question_group"], 1);
+    assert_eq!(
+        question["options"],
+        json!([{"letter": "A", "text": "Printed A"}])
+    );
+    assert_eq!(body["questions"][39]["question_group"], 4);
+    let text = reply.text();
+    for secret in ["SECRET", "\"note\"", "\"evidence\""] {
+        assert!(!text.contains(secret), "{secret}");
+    }
+    let mut keys = BTreeSet::new();
+    keys_of(&body, &mut keys);
+    for name in FORBIDDEN {
+        assert!(!keys.contains(name), "{name}");
+    }
+}
+
+#[tokio::test]
+async fn f02_r12_group_choices_and_text_are_cleaned() {
+    let spec = TreeSpec::default();
+    let api = Api::with_memory().await;
+    let owner = Caller::new();
+    let mut audio = Vec::new();
+    for part in &spec.audio_parts {
+        audio.push((
+            *part,
+            api.db.insert_audio_file(owner.user_id, "part.wav").await,
+        ));
+    }
+    for (index, (_, file)) in audio.iter().enumerate() {
+        sqlx::query("UPDATE files SET sha256 = $2 WHERE id = $1")
+            .bind(file)
+            .bind(sha(u8::try_from(index).unwrap() + 1))
+            .execute(&api.db.pool)
+            .await
+            .unwrap();
+    }
+    let mut content = listening_content(&spec, &audio);
+    content.groups[0].options = Some(json!([
+        {"letter": "A", "text": "first", "extra": "SECRETEXTRA"},
+        {"letter": "B", "text": "second"},
+    ]));
+    content.groups[0].shared_text = Some("Shared".to_owned());
+    content.groups[0].instruction = "x".repeat(5000);
+    let seed = SeedTest::new("Finished", &spec);
+    let seeded = api
+        .seed_content(owner.user_id, &seed, &content, audio.clone())
+        .await;
+    let mut tx = api.db.pool.begin().await.unwrap();
+    content::store::tree::lock_version(&mut tx, api.db.ctx(), owner.user_id, seeded.version_id)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    sqlx::query("UPDATE tests SET state = 'complete' WHERE id = $1")
+        .bind(seeded.test_id)
+        .execute(&api.db.pool)
+        .await
+        .unwrap();
+    let section = section_of(&api, seeded.test_id).await;
+    let reply = snapshot(&api, section, owner.user_id).await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    let body = reply.json();
+    let group = &body["question_groups"][0];
+    assert_eq!(
+        group["options"],
+        json!([{"letter": "A", "text": "first"}, {"letter": "B", "text": "second"}])
+    );
+    assert_eq!(group["shared_text"], "Shared");
+    assert_eq!(group["instruction"].as_str().unwrap().chars().count(), 4000);
+    assert!(!reply.text().contains("SECRETEXTRA"));
 }
