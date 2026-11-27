@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 
 import { askForCode, expect, finishSignIn, newEnglishContext, test } from "../src/browser";
 import { fixtureAnswers } from "../src/fixture";
+import { AFTER_OWN_SUBMIT } from "../src/failures";
 import { asRecord, textField } from "../src/json";
 import {
   TrafficLog,
@@ -85,7 +86,7 @@ test.describe("connection", () => {
   test.setTimeout(TEST_TIMEOUT_MS);
 
   test("f02_r09_network_cut_at_30s_loses_no_answer", async ({ page, context, watcher }) => {
-    watcher.watch(page, [401]);
+    watcher.watch(page, [401, AFTER_OWN_SUBMIT]);
     const running = await signInAndStart(page, "offline");
     const { attemptId, traffic } = running;
     const savedBefore = traffic.savedCalls;
@@ -133,7 +134,7 @@ test.describe("connection", () => {
 
     await page.close();
     const reopened = await context.newPage();
-    watcher.watch(reopened, [401]);
+    watcher.watch(reopened, [401, AFTER_OWN_SUBMIT]);
     const again = new TrafficLog();
     again.attach(reopened);
     await reopened.goto(`/exam/${attemptId}`);
@@ -173,7 +174,7 @@ test.describe("connection", () => {
       // Known bug, reproduced by f02_r10_second_device_exam_events_are_accepted: the device that
       // took over numbers its exam events from 1 again, so any event it sends (Chrome may report
       // the tab hidden or shown on its own) is refused. Remove this entry when that test passes.
-      watcher.watch(second, [401, EVENT_SEQ_CONFLICT]);
+      watcher.watch(second, [401, EVENT_SEQ_CONFLICT, AFTER_OWN_SUBMIT]);
       const secondTraffic = new TrafficLog();
       secondTraffic.attach(second);
       await expect

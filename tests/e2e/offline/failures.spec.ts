@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { describeFailure, isAllowedFailure, problemCode } from "../src/failures";
+import { AFTER_OWN_SUBMIT, describeFailure, isAllowedFailure, problemCode } from "../src/failures";
 
 const LEASE_LOST = {
   status: 409,
@@ -37,4 +37,11 @@ test("watcher_names_the_call_and_the_code_of_a_failure", () => {
   expect(describeFailure({ ...LEASE_LOST, code: undefined })).toBe(
     "response 409 POST /api/v1/attempts/a/heartbeat (no problem code)",
   );
+});
+
+test("watcher_allows_a_beat_that_crosses_the_own_submit_and_nothing_else", () => {
+  const lateBeat = { ...LEASE_LOST, code: "ALREADY_SUBMITTED" };
+  expect(isAllowedFailure(lateBeat, [401, AFTER_OWN_SUBMIT])).toBe(true);
+  expect(isAllowedFailure(LEASE_LOST, [401, AFTER_OWN_SUBMIT])).toBe(false);
+  expect(isAllowedFailure({ ...lateBeat, status: 422 }, [401, AFTER_OWN_SUBMIT])).toBe(false);
 });

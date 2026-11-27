@@ -9,6 +9,12 @@ export interface FailedResponse {
   code: string | undefined;
 }
 
+/**
+ * The reply to a heartbeat, event or save that was on its way while the page submitted the
+ * attempt itself. The room treats it as "closed"; only pages that submit allow it.
+ */
+export const AFTER_OWN_SUBMIT = { status: 409, code: "ALREADY_SUBMITTED" } as const;
+
 export function isAllowedFailure(
   failure: FailedResponse,
   allowed: readonly AllowedFailure[],
