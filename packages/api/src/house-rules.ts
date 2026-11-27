@@ -21,6 +21,11 @@ const ALLOWED_PREFIXES = ["/api/v1/", "/api/v1/admin/", "/internal/v1/"];
 const EXEMPT_PATHS = ["/health", "/ready"];
 const WRITE_METHODS = ["post", "put", "patch", "delete"];
 const METHODS = ["get", "head", "options", ...WRITE_METHODS, "trace"];
+/** Writes that carry their own sequence number and are repeated on purpose, so they need no key. */
+const IDEMPOTENCY_EXEMPT_WRITES = [
+  "POST /api/v1/attempts/{attempt_id}/heartbeat",
+  "POST /api/v1/attempts/{attempt_id}/events",
+];
 const IDEMPOTENCY_REF = "#/components/parameters/IdempotencyKey";
 const PROBLEM_JSON = "application/problem+json";
 const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*$/;
@@ -154,7 +159,11 @@ export function checkHouseRules(contracts: readonly Contract[]): RuleViolation[]
           `${label}: a path must start with /api/v1/, /api/v1/admin/ or /internal/v1/ (only /health and /ready are exempt)`,
         );
       }
-      if (WRITE_METHODS.includes(method) && !hasIdempotencyKey([pathItem, operation])) {
+      if (
+        WRITE_METHODS.includes(method) &&
+        !IDEMPOTENCY_EXEMPT_WRITES.includes(label) &&
+        !hasIdempotencyKey([pathItem, operation])
+      ) {
         add("idempotency-key", `${label}: a write must reference ${IDEMPOTENCY_REF}`);
       }
       for (const [status, response] of Object.entries(objectAt(operation, "responses"))) {

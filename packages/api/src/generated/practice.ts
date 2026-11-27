@@ -21,6 +21,250 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create an attempt for a section.
+         * @description Creates an attempt in `sound_check` and gives the first `lease_token`. The same `Idempotency-Key` again returns the same attempt and the same token with 200. Slice 1 allows `mode: exam` only; `practice` answers 422 PRACTICE_MODE_NOT_AVAILABLE. A section that is not visible to the caller answers 404, never 403.
+         */
+        post: operations["createAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * State, server clock and lease of an attempt.
+         * @description The remaining time is counted by the server. `lease_token` is never in this answer.
+         */
+        get: operations["getAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The exam content of an attempt, without any answer.
+         * @description Same shape as the content snapshot. It never carries answers, evidence, transcripts or keys. Audio times are on the play timeline; get audio links with `createMediaLinks` of the content API.
+         */
+        get: operations["getAttemptContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move the attempt to the next step.
+         * @description A step of the exam flow. The same `seq` with the same `type` answers 200 with the current status; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT.
+         */
+        post: operations["postAttemptEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heartbeat every 10 seconds while online.
+         * @description Repeats by design, so it needs no `Idempotency-Key`. Gives the remaining time and the last audio position the server knows.
+         */
+        post: operations["sendAttemptHeartbeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The learner leaves on purpose.
+         * @description The clock keeps running.
+         */
+        post: operations["leaveAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Continue here: take the lease.
+         * @description Gives a new `lease_token` to the caller. The old holder gets ATTEMPT_LEASE_LOST on its next call. A tab continues its `seq` from `version + 1`.
+         */
+        post: operations["claimAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save answers in a batch.
+         * @description Applies answer operations. Operations merge by question, so nothing is lost: for one question the operation with the highest `seq` wins whatever the arrival order. Two different `op_id` with the same `seq` for the same question: the first received wins and the second goes to `rejected` with `current`. The same `seq` on different questions is not a conflict. `version` is the highest `seq` stored for the attempt. An `op_id` already stored counts as applied again. An operation with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. After the attempt is submitted the operations are stored aside, not graded, and the call answers 409 ALREADY_SUBMITTED.
+         */
+        patch: operations["saveAttemptResponses"];
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/annotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read highlights, notes and marks.
+         * @description Needed after a reload and to recover from 412 ANNOTATIONS_OUTDATED.
+         */
+        get: operations["getAttemptAnnotations"];
+        /**
+         * Replace highlights, notes and marks.
+         * @description The whole list is replaced. `version` is the version the client read; an older one answers 412 ANNOTATIONS_OUTDATED (read again with `getAttemptAnnotations`).
+         */
+        put: operations["putAttemptAnnotations"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit, or close by time.
+         * @description Needs the lease. A repeat on an attempt already submitted answers 200 with the same body, whatever the key. For Listening the grade is made inside this call, so `getAttemptResult` answers 200 right after. `reason: user` that arrives after the server closed the attempt by time answers 409 SECTION_LOCKED; the result exists.
+         */
+        post: operations["submitAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Result with answers and evidence.
+         * @description Only after submission; before that 409 NOT_SUBMITTED. Never cached.
+         */
+        get: operations["getAttemptResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Push unsent answers of several attempts.
+         * @description Applies operations of the caller's own attempts by the same merge rules as `saveAttemptResponses`, with no `lease_token`: a tab that lost the lease pushes its unsent answers here. After submission the operations are stored aside, not graded, and the item says `already_submitted`. A foreign or unknown id is `not_found` in its item (never 403) and does not fail the other items.
+         */
+        post: operations["syncAttempts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -39,11 +283,425 @@ export interface components {
                 code: string;
             }[];
         };
+        /**
+         * @description The client shows "Other" for a value it does not know (Reading states come later).
+         * @enum {string}
+         */
+        AttemptState: "created" | "sound_check" | "listening" | "review_2min" | "submitted" | "graded" | "interrupted" | "expired";
+        /** @enum {string} */
+        AttemptMode: "exam" | "practice";
+        /**
+         * @description The client shows "Other" for an unknown value.
+         * @enum {string}
+         */
+        AttemptFlag: "INTERRUPTED" | "INTERRUPT_LIMIT_EXCEEDED" | "TIMED_OUT" | "INCOMPLETE_TEST";
+        Lease: {
+            device_name: string;
+            /** Format: date-time */
+            claimed_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** @description True after 60 seconds without a beat; only a hint. */
+            possibly_gone: boolean;
+        };
+        /** @description Status of an attempt. It never carries `lease_token`. */
+        AttemptStatus: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            version_id: string;
+            state: components["schemas"]["AttemptState"];
+            mode: components["schemas"]["AttemptMode"];
+            /** Format: date-time */
+            server_time: string;
+            /**
+             * Format: int32
+             * @description Omitted until the clock runs.
+             */
+            remaining_ms?: number;
+            /**
+             * Format: int32
+             * @description Last audio position the server knows, so playback resumes where it stopped.
+             */
+            audio_pos_ms?: number;
+            /** Format: date-time */
+            submitted_at?: string;
+            lease: components["schemas"]["Lease"];
+            interruptions: {
+                count: number;
+                /** Format: int32 */
+                total_ms: number;
+            };
+            flags: components["schemas"]["AttemptFlag"][];
+        };
+        AttemptAudio: {
+            part: number;
+            /** Format: uuid */
+            media_id: string;
+            /**
+             * Format: int32
+             * @description Play timeline: what the learner hears.
+             */
+            duration_ms: number;
+            sha256: string;
+        };
+        /** @description Exam rules only (replay, review time, interruption limits). Never answers. */
+        AttemptRules: {
+            replay?: boolean;
+            /** Format: int32 */
+            review_ms?: number;
+            interrupt_limit?: {
+                count: number;
+                /** Format: int32 */
+                total_ms: number;
+            };
+        };
+        AttemptCreated: components["schemas"]["AttemptStatus"] & {
+            lease_token: components["schemas"]["LeaseToken"];
+            audio: components["schemas"]["AttemptAudio"][];
+            rules: components["schemas"]["AttemptRules"];
+        };
+        /** @description Opaque. Tied to one tab. Changes only when the learner presses Continue here. */
+        LeaseToken: string;
+        /** @description Same shapes as `Snapshot` of the content API. It never carries answers, accepted sets, evidence, transcripts, word data, explanations or keys. Audio times are on the play timeline. */
+        AttemptContent: {
+            /** Format: uuid */
+            attempt_id: string;
+            /** Format: uuid */
+            version_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            parts: {
+                part: number;
+                title?: string;
+            }[];
+            audio: {
+                part: number;
+                /** Format: uuid */
+                media_id: string;
+                /**
+                 * Format: int32
+                 * @description Play timeline: what the learner hears.
+                 */
+                duration_ms: number;
+                sha256: string;
+            }[];
+            questions: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                part: number;
+                question_type: string;
+                prompt: string;
+                word_limit?: {
+                    words: number;
+                    numbers: number;
+                };
+                /** @description Exam-safe part of a question group. The accepted set of the group is never in the snapshot; read it with the internal answers call. */
+                group?: {
+                    /** Format: uuid */
+                    id: string;
+                    questions: number[];
+                    /** @enum {string} */
+                    order?: "any" | "fixed";
+                };
+            }[];
+            /** @description Exam rules only (replay, review time, interruption limits). Never answers. */
+            rules?: {
+                replay?: boolean;
+                /** Format: int32 */
+                review_ms?: number;
+                interrupt_limit?: {
+                    count: number;
+                    /** Format: int32 */
+                    total_ms: number;
+                };
+            };
+        };
+        CreateAttemptRequest: {
+            mode: components["schemas"]["AttemptMode"];
+            target: {
+                /** @enum {string} */
+                type: "section";
+                /** Format: uuid */
+                id: string;
+            };
+            options: {
+                device_name: string;
+            };
+        };
+        AttemptEventRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            /** @enum {string} */
+            type: "sound_check_passed" | "audio_ready" | "exam_started" | "audio_ended" | "tab_hidden" | "tab_visible";
+            /** Format: date-time */
+            client_ts: string;
+            /**
+             * Format: int32
+             * @description Per attempt.
+             */
+            seq: number;
+        };
+        HeartbeatRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            /** Format: int32 */
+            audio_pos_ms?: number;
+        };
+        HeartbeatResult: {
+            state: components["schemas"]["AttemptState"];
+            /** Format: date-time */
+            server_time: string;
+            /** Format: int32 */
+            remaining_ms?: number;
+        };
+        LeaseRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+        };
+        ClaimRequest: {
+            device_name: string;
+        };
+        /** @description A string, a list of strings (for choose-two), or null when the answer was cleared. */
+        ResponseValue: string | string[] | null;
+        ResponseOp: {
+            /** Format: uuid */
+            op_id: string;
+            /** Format: int32 */
+            seq: number;
+            /** Format: uuid */
+            question_id: string;
+            value: components["schemas"]["ResponseValue"];
+            /** Format: date-time */
+            client_ts: string;
+        };
+        CurrentResponse: {
+            /** Format: uuid */
+            question_id: string;
+            value: components["schemas"]["ResponseValue"];
+            /** Format: int32 */
+            seq: number;
+        };
+        RejectedOp: {
+            /** Format: uuid */
+            op_id: string;
+            /** @enum {string} */
+            reason: "STALE" | "SEQ_CONFLICT" | "FUTURE_TIMESTAMP" | "UNKNOWN_QUESTION" | "INVALID_VALUE";
+            current?: components["schemas"]["CurrentResponse"];
+        };
+        SaveRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            ops: components["schemas"]["ResponseOp"][];
+        };
+        SaveResult: {
+            applied: string[];
+            rejected: components["schemas"]["RejectedOp"][];
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description `mark` is the review flag of a question. */
+        Annotation: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "highlight" | "note" | "mark";
+            /** Format: uuid */
+            question_id: string;
+            /** @description Character offset in the prompt (highlight). */
+            start?: number;
+            end?: number;
+            /** @description Text of a note. */
+            text?: string;
+        };
+        Annotations: {
+            items: components["schemas"]["Annotation"][];
+            version: number;
+        };
+        PutAnnotationsRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            version: number;
+            items: components["schemas"]["Annotation"][];
+        };
+        AttemptClaimed: {
+            lease_token: components["schemas"]["LeaseToken"];
+            state: components["schemas"]["AttemptState"];
+            /** Format: date-time */
+            server_time: string;
+            /** Format: int32 */
+            remaining_ms?: number;
+            /** Format: int32 */
+            version: number;
+            responses: components["schemas"]["CurrentResponse"][];
+            annotations: components["schemas"]["Annotations"];
+        };
+        SubmitRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            /** @enum {string} */
+            reason: "user" | "timeout";
+            final_ops?: components["schemas"]["ResponseOp"][];
+        };
+        SubmitResult: {
+            /** Format: uuid */
+            attempt_id: string;
+            state: components["schemas"]["AttemptState"];
+            /** Format: date-time */
+            submitted_at: string;
+            /** @enum {string} */
+            reason: "user" | "timeout";
+            /** @description For Writing and Speaking later. */
+            submission_ids?: string[];
+        };
+        ResultQuestion: {
+            /** Format: uuid */
+            question_id: string;
+            number: number;
+            part: number;
+            given: components["schemas"]["ResponseValue"];
+            correct: boolean;
+            accepted: string[];
+            /**
+             * @description Only when `correct` is false.
+             * @enum {string}
+             */
+            reason?: "SPELLING" | "WORD_LIMIT" | "WRONG" | "EMPTY";
+            evidence?: {
+                text: string;
+                /**
+                 * Format: int32
+                 * @description Play timeline: what the learner hears.
+                 */
+                start_ms: number;
+                /** Format: int32 */
+                end_ms: number;
+            };
+            /** @description For "in either order" groups. */
+            group?: {
+                /** Format: uuid */
+                id: string;
+                questions: number[];
+                accepted_set: string[];
+                /** @enum {string} */
+                order: "any" | "fixed";
+            };
+        };
+        /** @description No `band` when the test is incomplete (INCOMPLETE_TEST) or has no band table: only the number of right answers. A band is always an estimate. Evidence times are on the play timeline. */
+        AttemptResult: {
+            /** Format: uuid */
+            attempt_id: string;
+            state: components["schemas"]["AttemptState"];
+            raw: number;
+            max: number;
+            band?: number;
+            band_table_version?: number;
+            /**
+             * @description Present exactly when `band` is.
+             * @enum {boolean}
+             */
+            band_estimate?: true;
+            flags: components["schemas"]["AttemptFlag"][];
+            grade_version: number;
+            questions: components["schemas"]["ResultQuestion"][];
+            highlighted_words?: string[];
+        };
+        SyncRequest: {
+            items: {
+                /** Format: uuid */
+                attempt_id: string;
+                ops: components["schemas"]["ResponseOp"][];
+            }[];
+        };
+        SyncResult: {
+            items: {
+                /** Format: uuid */
+                attempt_id: string;
+                /** @enum {string} */
+                status: "ok" | "already_submitted" | "not_found";
+                applied: string[];
+                rejected: components["schemas"]["RejectedOp"][];
+                /** Format: int32 */
+                version?: number;
+            }[];
+        };
     };
-    responses: never;
+    responses: {
+        /** @description The request is malformed (code BAD_REQUEST). */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description No valid session (code UNAUTHENTICATED). */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The caller may not do this (code FORBIDDEN). */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The record does not exist or is not the caller's (code NOT_FOUND). */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED). */
+        Unprocessable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Too many requests; see the Retry-After header (code RATE_LIMITED). */
+        TooManyRequests: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Unexpected failure (code INTERNAL). */
+        InternalError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The service cannot answer now (code UNAVAILABLE). */
+        ServiceUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: {
         /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
         IdempotencyKey: string;
+        /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+        WebRequest: "ielts-web";
     };
     requestBodies: never;
     headers: never;
@@ -72,6 +730,1020 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    createAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "mode": "exam",
+                 *       "target": {
+                 *         "type": "section",
+                 *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03"
+                 *       },
+                 *       "options": {
+                 *         "device_name": "Chrome"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateAttemptRequest"];
+            };
+        };
+        responses: {
+            /** @description The same key was sent again: the same attempt and the same token. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "sound_check",
+                     *       "mode": "exam",
+                     *       "server_time": "2026-11-24T02:07:30Z",
+                     *       "remaining_ms": 1964000,
+                     *       "audio_pos_ms": 412000,
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T02:00:00Z",
+                     *         "last_seen_at": "2026-11-24T02:07:25Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": [],
+                     *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04",
+                     *           "duration_ms": 421000,
+                     *           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "replay": false,
+                     *         "review_ms": 120000,
+                     *         "interrupt_limit": {
+                     *           "count": 2,
+                     *           "total_ms": 600000
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptCreated"];
+                };
+            };
+            /** @description The attempt was created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "sound_check",
+                     *       "mode": "exam",
+                     *       "server_time": "2026-11-24T02:07:30Z",
+                     *       "remaining_ms": 1964000,
+                     *       "audio_pos_ms": 412000,
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T02:00:00Z",
+                     *         "last_seen_at": "2026-11-24T02:07:25Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": [],
+                     *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04",
+                     *           "duration_ms": 421000,
+                     *           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "replay": false,
+                     *         "review_ms": 120000,
+                     *         "interrupt_limit": {
+                     *           "count": 2,
+                     *           "total_ms": 600000
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The caller already has an open attempt; `attempt_id` is that attempt (code ACTIVE_ATTEMPT_EXISTS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"] & {
+                        /** Format: uuid */
+                        attempt_id: string;
+                    };
+                };
+            };
+            /** @description The test was withdrawn (code TEST_WITHDRAWN). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid or the section cannot be taken as an exam (codes VALIDATION_FAILED, EXAM_NOT_ALLOWED, PRACTICE_MODE_NOT_AVAILABLE). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "listening",
+                     *       "mode": "exam",
+                     *       "server_time": "2026-11-24T02:07:30Z",
+                     *       "remaining_ms": 1964000,
+                     *       "audio_pos_ms": 412000,
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T02:00:00Z",
+                     *         "last_seen_at": "2026-11-24T02:07:25Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptStatus"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttemptContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The questions of the attempt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03",
+                     *       "skill": "listening",
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "title": "Part 1"
+                     *         }
+                     *       ],
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04",
+                     *           "duration_ms": 421000,
+                     *           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "number": 12,
+                     *           "part": 1,
+                     *           "question_type": "form_completion",
+                     *           "prompt": "Name of the museum: the City ____",
+                     *           "word_limit": {
+                     *             "words": 1,
+                     *             "numbers": 0
+                     *           }
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "replay": false,
+                     *         "review_ms": 120000,
+                     *         "interrupt_limit": {
+                     *           "count": 2,
+                     *           "total_ms": 600000
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptContent"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The test was withdrawn (code TEST_WITHDRAWN). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    postAttemptEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "type": "exam_started",
+                 *       "client_ts": "2026-11-24T02:03:00Z",
+                 *       "seq": 3
+                 *     }
+                 */
+                "application/json": components["schemas"]["AttemptEventRequest"];
+            };
+        };
+        responses: {
+            /** @description The status after the step. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "listening",
+                     *       "mode": "exam",
+                     *       "server_time": "2026-11-24T02:07:30Z",
+                     *       "remaining_ms": 1964000,
+                     *       "audio_pos_ms": 412000,
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T02:00:00Z",
+                     *         "last_seen_at": "2026-11-24T02:07:25Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptStatus"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The step cannot be taken (codes INVALID_TRANSITION, EVENT_SEQ_CONFLICT, ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    sendAttemptHeartbeat: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "audio_pos_ms": 412000
+                 *     }
+                 */
+                "application/json": components["schemas"]["HeartbeatRequest"];
+            };
+        };
+        responses: {
+            /** @description The clock after the beat. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "state": "listening",
+                     *       "server_time": "2026-11-24T02:07:30Z",
+                     *       "remaining_ms": 1964000
+                     *     }
+                     */
+                    "application/json": components["schemas"]["HeartbeatResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    leaveAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT"
+                 *     }
+                 */
+                "application/json": components["schemas"]["LeaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Noted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The lease belongs to another tab or device; the client turns read-only, keeps unsent answers and pushes them with `syncAttempts` (code ATTEMPT_LEASE_LOST). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    claimAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "device_name": "Safari on iPad"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description The new lease and the newest answers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "lease_token": "ls_Zp41nB7cQe9sYw2Hk",
+                     *       "state": "listening",
+                     *       "server_time": "2026-11-24T02:09:00Z",
+                     *       "remaining_ms": 1894000,
+                     *       "version": 42,
+                     *       "responses": [
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "value": "library",
+                     *           "seq": 41
+                     *         },
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e15",
+                     *           "value": [
+                     *             "B"
+                     *           ],
+                     *           "seq": 42
+                     *         }
+                     *       ],
+                     *       "annotations": {
+                     *         "items": [
+                     *           {
+                     *             "id": "0192fb00-2222-7000-8000-000000000001",
+                     *             "kind": "highlight",
+                     *             "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *             "start": 4,
+                     *             "end": 19
+                     *           }
+                     *         ],
+                     *         "version": 3
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptClaimed"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The attempt is already submitted (code ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    saveAttemptResponses: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "ops": [
+                 *         {
+                 *           "op_id": "0192fa00-1111-7000-8000-000000000001",
+                 *           "seq": 41,
+                 *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                 *           "value": "library",
+                 *           "client_ts": "2026-11-24T02:07:11Z"
+                 *         },
+                 *         {
+                 *           "op_id": "0192fa00-1111-7000-8000-000000000002",
+                 *           "seq": 42,
+                 *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e15",
+                 *           "value": [
+                 *             "B"
+                 *           ],
+                 *           "client_ts": "2026-11-24T02:08:02Z"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Which operations were applied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "applied": [
+                     *         "0192fa00-1111-7000-8000-000000000001",
+                     *         "0192fa00-1111-7000-8000-000000000002"
+                     *       ],
+                     *       "rejected": [],
+                     *       "version": 42
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SaveResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttemptAnnotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current list and its version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192fb00-2222-7000-8000-000000000001",
+                     *           "kind": "highlight",
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "start": 4,
+                     *           "end": 19
+                     *         }
+                     *       ],
+                     *       "version": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Annotations"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    putAttemptAnnotations: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "version": 3,
+                 *       "items": [
+                 *         {
+                 *           "id": "0192fb00-2222-7000-8000-000000000001",
+                 *           "kind": "highlight",
+                 *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                 *           "start": 4,
+                 *           "end": 19
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["PutAnnotationsRequest"];
+            };
+        };
+        responses: {
+            /** @description The saved list. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192fb00-2222-7000-8000-000000000001",
+                     *           "kind": "highlight",
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "start": 4,
+                     *           "end": 19
+                     *         }
+                     *       ],
+                     *       "version": 4
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Annotations"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The lease is lost or the attempt is submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The list changed since the client read it (code ANNOTATIONS_OUTDATED). */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    submitAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "reason": "user",
+                 *       "final_ops": [
+                 *         {
+                 *           "op_id": "0192fa00-1111-7000-8000-000000000001",
+                 *           "seq": 41,
+                 *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                 *           "value": "library",
+                 *           "client_ts": "2026-11-24T02:07:11Z"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description The attempt is submitted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "state": "graded",
+                     *       "submitted_at": "2026-11-24T02:40:12Z",
+                     *       "reason": "user"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SubmitResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The attempt cannot be submitted now (codes SECTION_LOCKED, INVALID_TRANSITION, ATTEMPT_LEASE_LOST). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttemptResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The graded result. */
+            200: {
+                headers: {
+                    /** @description Always `private, no-store`. */
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "state": "graded",
+                     *       "raw": 22,
+                     *       "max": 40,
+                     *       "band": 5,
+                     *       "band_table_version": 3,
+                     *       "band_estimate": true,
+                     *       "flags": [
+                     *         "INTERRUPTED"
+                     *       ],
+                     *       "grade_version": 1,
+                     *       "questions": [
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "number": 12,
+                     *           "part": 1,
+                     *           "given": "libary",
+                     *           "correct": false,
+                     *           "reason": "SPELLING",
+                     *           "accepted": [
+                     *             "library"
+                     *           ],
+                     *           "evidence": {
+                     *             "text": "The City Library is open to everyone.",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900
+                     *           }
+                     *         }
+                     *       ],
+                     *       "highlighted_words": [
+                     *         "curator"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptResult"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The attempt is not submitted yet (code NOT_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    syncAttempts: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                 *           "ops": [
+                 *             {
+                 *               "op_id": "0192fa00-1111-7000-8000-000000000001",
+                 *               "seq": 41,
+                 *               "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                 *               "value": "library",
+                 *               "client_ts": "2026-11-24T02:07:11Z"
+                 *             },
+                 *             {
+                 *               "op_id": "0192fa00-1111-7000-8000-000000000002",
+                 *               "seq": 42,
+                 *               "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e15",
+                 *               "value": [
+                 *                 "B"
+                 *               ],
+                 *               "client_ts": "2026-11-24T02:08:02Z"
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SyncRequest"];
+            };
+        };
+        responses: {
+            /** @description One result for each item. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *           "status": "ok",
+                     *           "applied": [
+                     *             "0192fa00-1111-7000-8000-000000000001",
+                     *             "0192fa00-1111-7000-8000-000000000002"
+                     *           ],
+                     *           "rejected": [],
+                     *           "version": 42
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SyncResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
 }
