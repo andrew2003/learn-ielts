@@ -211,6 +211,27 @@ class DevTest(unittest.TestCase):
         self.assertNotIn("DATABASE_ADMIN_URL", by_name["gateway"].env)
         self.assertEqual(by_name["gateway"].env["DATABASE_URL"], admin_url)
 
+    def test_f01_r13_only_ai_media_gets_the_ai_variables(self):
+        ai = {
+            "ANTHROPIC_API_KEY": "sk-test-1",
+            "AI_MEDIA_MODE": "live",
+            "WHISPER_COMMAND": "whisper-cli",
+            "OPENAI_API_KEY": "sk-test-2",
+        }
+        h = harness(self, environ=ai)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        seen = {Path(child.cmd[0]).name: child.env for child in h.children if "vite" not in " ".join(child.cmd)}
+        seen["web"] = next(child.env for child in h.children if "vite" in " ".join(child.cmd))
+        for name, value in ai.items():
+            self.assertEqual(seen["ai-media"][name], value)
+        for service in ("gateway", "identity", "content", "practice", "web"):
+            for name in ai:
+                self.assertNotIn(name, seen[service], f"{service} {name}")
+        for name in ai:
+            self.assertNotIn(name, learn.e2e_environment(2, h.deps()))
+
     def test_t1_16_dev_env_has_service_urls(self):
         h = harness(self)
         h.interrupt_after = 1
