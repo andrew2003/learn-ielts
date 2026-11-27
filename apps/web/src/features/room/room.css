@@ -1,0 +1,199 @@
+.room {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.room__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.room__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.room__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  max-width: 100%;
+}
+.room__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.room-clock {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.room-clock__label,
+.room-clock__none {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.room-clock__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.room-panel,
+.room-sound {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 40rem;
+}
+.room-panel__actions,
+.room-sound__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.room-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.room-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.room-parts__row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+.room-parts__failed {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.room-start__reason {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+.room-start__reason:focus-visible,
+.room-bar button:focus-visible,
+.room-question__input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.room-part__heading {
+  margin: 0 0 var(--space-3);
+}
+.room-part__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+@media (min-width: 900px) {
+  .room-part__body {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  }
+}
+.room-part__instructions,
+.room-part__questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.room-question {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.room-question__number {
+  flex: none;
+  min-width: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  font-weight: 700;
+}
+.room-question__body {
+  min-width: 0;
+  flex: 1;
+}
+.room-question__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.room-question__input {
+  min-width: 8rem;
+  max-width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+.room-question__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.room-question__warn {
+  margin: var(--space-1) 0 0;
+  color: var(--color-warning);
+  font-size: 0.875rem;
+}
+.room-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.room-bar__parts,
+.room-bar__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.room-bar button {
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.room-bar button[data-answered="true"] {
+  background: var(--color-surface);
+  font-weight: 700;
+}
+.room-bar button[aria-current="true"] {
+  border: 3px solid var(--color-primary);
+}
+.room-bar__part[aria-current="true"] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}

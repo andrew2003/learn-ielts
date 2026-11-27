@@ -60,6 +60,7 @@ export function MorePage() {
         <Icon name="signOut" />
         {t("menu.signOut")}
       </Button>
+      {logout.dialog}
       {logout.isError ? (
         <QueryError
           error={logout.error}

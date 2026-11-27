@@ -48,6 +48,7 @@ export function AccountPage() {
           {t("signOut")}
         </Button>
       </p>
+      {logout.dialog}
       {logout.isError ? (
         <QueryError
           error={logout.error}
