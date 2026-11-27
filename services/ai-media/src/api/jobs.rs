@@ -17,6 +17,7 @@ use super::error::{ApiError, ApiResult, problems};
 use crate::app::AppState;
 use crate::domain::kinds::{Priority, kind_info};
 use crate::store::jobs::{self, Cancelled, Created, NewJob, ResultLookup};
+use crate::store::profiles;
 
 /// The services that may create jobs.
 pub const REQUESTERS: [&str; 3] = ["content", "practice", "learning"];
@@ -224,9 +225,8 @@ pub async fn create_job(
     let info = kind_info(&parsed.kind).ok_or_else(problems::unknown_kind)?;
     let profile = if info.capability.needs_profile() {
         Some(
-            state
-                .profiles
-                .active(&parsed.kind)
+            profiles::active(&state.pool, &parsed.kind)
+                .await?
                 .ok_or_else(problems::no_profile)?,
         )
     } else {

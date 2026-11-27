@@ -5,6 +5,7 @@ use common::events::EnqueueError;
 
 pub mod events;
 pub mod jobs;
+pub mod profiles;
 pub mod queue;
 
 #[derive(Debug, thiserror::Error)]

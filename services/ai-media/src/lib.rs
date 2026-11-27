@@ -7,6 +7,7 @@ pub mod config;
 pub mod domain;
 pub mod handlers;
 pub mod lanes;
+pub mod profile_cli;
 pub mod sandbox;
 pub mod scan;
 pub mod secret;

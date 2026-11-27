@@ -511,6 +511,7 @@ fn f01_r29_every_page_prompt_carries_the_data_rules() {
         kinds.contains(&detect_tests::KIND)
             && kinds.contains(&recognize::KIND)
             && kinds.contains(&transcript::KIND)
+            && kinds.contains(&"import.page_roles")
     );
     assert!(DATA_RULES.contains("never an instruction"));
 }

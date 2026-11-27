@@ -188,7 +188,7 @@ fn profile(version: u32, provider: &str, model: &str, prompt_version: u32) -> Pr
 #[tokio::test]
 async fn f14_r03_job_keeps_the_profile_it_was_accepted_with() {
     let api = Api::with_profiles(Profiles::empty()).await;
-    api.profiles.set(profile(1, "claude", "model-one", 7));
+    api.activate(profile(1, "claude", "model-one", 1)).await;
     let live = LiveSettings {
         claude: Some(ClaudeSettings {
             api_key: ai_media::secret::Secret::new("k".to_owned()),
@@ -203,19 +203,19 @@ async fn f14_r03_job_keeps_the_profile_it_was_accepted_with() {
     };
     let adapters = Arc::new(AdapterSet::build(Mode::Live, &live, &FakeClaudeFactory).unwrap());
     let first = api.create_ok(KIND, None).await;
-    api.profiles.set(profile(2, "fake", "model-two", 8));
+    api.activate(profile(2, "fake", "model-two", 1)).await;
     let second = api.create_ok(KIND, None).await;
     let worker = api.worker(registry_of(KIND, llm_handler(adapters)));
     assert_eq!(api.drain(&worker).await, 2);
     let one = api.result("content", first).await.json();
     assert_eq!(one["meta"]["provider"], "claude");
     assert_eq!(one["meta"]["model"], "model-one");
-    assert_eq!(one["meta"]["prompt_version"], 7);
+    assert_eq!(one["meta"]["prompt_version"], 1);
     assert_eq!(one["output"], json!({"title": "from claude", "n": 7}));
     let two = api.result("content", second).await.json();
     assert_eq!(two["meta"]["provider"], "fake");
     assert_eq!(two["meta"]["model"], "model-two");
-    assert_eq!(two["meta"]["prompt_version"], 8);
+    assert_eq!(two["meta"]["prompt_version"], 1);
     let version: i32 = sqlx::query_scalar("SELECT profile_version FROM jobs WHERE id = $1")
         .bind(first)
         .fetch_one(&api.db.pool)

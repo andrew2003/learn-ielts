@@ -8,8 +8,10 @@ use crate::worker::JobContext;
 
 pub mod align;
 pub mod detect_tests;
+pub mod page_roles;
 pub mod page_split;
 pub mod recognize;
+pub mod stt_words;
 pub mod transcript;
 
 /// Progress of the tool inside the sandbox fills this part of the job's bar.

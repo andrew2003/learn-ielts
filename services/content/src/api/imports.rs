@@ -92,6 +92,22 @@ fn state_json(view: &ImportView) -> Value {
                 if let Some(retryable) = step.retryable {
                     map.insert("retryable".to_owned(), json!(retryable));
                 }
+                if let Some(parts) = &step.parts {
+                    let list: Vec<Value> = parts
+                        .iter()
+                        .map(|part| {
+                            let mut entry = json!({
+                                "part": part.part,
+                                "status": if part.done { "done" } else { "failed" },
+                            });
+                            if let (Some(code), Value::Object(fields)) = (&part.code, &mut entry) {
+                                fields.insert("code".to_owned(), json!(code));
+                            }
+                            entry
+                        })
+                        .collect();
+                    map.insert("parts".to_owned(), json!(list));
+                }
             }
             item
         })

@@ -14,7 +14,7 @@ use crate::adapters::object_store::{KeyRules, ObjectStore};
 use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::output::{IssueEntry, JobMeta, JobOutput, NEEDS_CHECK, Warning};
-use crate::domain::prompts::{TRANSCRIPT_PAGE_V1, framed};
+use crate::domain::prompts::prompt_for;
 use crate::domain::transcript_page::{PageRead, join_pages, page_shape, sentences_of};
 use crate::worker::{JobContext, JobHandler};
 
@@ -85,7 +85,8 @@ impl TranscriptHandler {
             .clone()
             .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
         let client = self.adapters.llm_for(&profile)?;
-        let system = framed(TRANSCRIPT_PAGE_V1);
+        let system = prompt_for(KIND, profile.prompt_version)
+            .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
         let shape = page_shape();
         let max_image = u64::try_from(MAX_IMAGE_BYTES).unwrap_or(u64::MAX);
 

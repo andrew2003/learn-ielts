@@ -9,10 +9,11 @@ use ai_media::config::{Config, resolve_internal_key, resolve_s3};
 use ai_media::domain::profile::Profiles;
 use ai_media::lanes;
 use ai_media::sandbox::docker::{DockerSandbox, DockerSettings};
+use ai_media::store::profiles as store_profiles;
 use ai_media::worker::Worker;
 use ai_media::{DEFAULT_PORT, SERVICE, startup};
 use common::error::StartupError;
-use common::events::{Outbox, SystemClock, UuidV7Generator};
+use common::events::{Clock, Outbox, SystemClock, UuidV7Generator};
 use tokio::sync::Notify;
 
 fn main() -> ExitCode {
@@ -42,6 +43,18 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         .map_err(|error| fail(error.to_string()))?;
     let clock = Arc::new(SystemClock);
     let ids = Arc::new(UuidV7Generator);
+    let report = store_profiles::seed_missing(&pool, &profiles, clock.now())
+        .await
+        .map_err(|_| fail("the AI profiles cannot be stored".to_owned()))?;
+    for task in &report.seeded {
+        tracing::info!(task = %task, "first AI profile stored");
+    }
+    for task in &report.differing {
+        tracing::warn!(
+            task = %task,
+            "the profile file differs from the stored profile; the stored one stays active"
+        );
+    }
     match config.nats_url.clone() {
         Some(url) => {
             startup::spawn_event_relay(pool.clone(), url, clock.clone());
@@ -72,7 +85,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         parallel: config.file.workers,
     }));
     let lanes = lanes::build(&config, store, adapters, sandbox.clone());
-    let settings = Arc::new(config.worker_settings());
+    let settings = Arc::new(lanes::general_worker_settings(&config));
     for _ in 0..config.workers {
         Worker::new(
             pool.clone(),
@@ -113,7 +126,6 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         ids,
         internal_key,
         outbox,
-        profiles: Arc::new(profiles),
         wake,
     };
     Ok(router(Arc::new(state)))
