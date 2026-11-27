@@ -203,7 +203,8 @@ describe("room chrome", () => {
     const text = JSON.stringify(
       LOCALE_FILES.filter((file) => file.namespace === "room").map((file) => file.content),
     );
-    expect(text).not.toMatch(/real exam|ielts|thi thật/i);
+    const plain = text.normalize("NFD").replace(/\p{M}/gu, "");
+    expect(plain).not.toMatch(/real exam|ielts|thi that/i);
     const css = readFileSync(resolve(process.cwd(), "src/features/room/room.css"), "utf8");
     const fixed = [...css.matchAll(/(?:^|[\s;{])(?:min-)?width:\s*(\d+)px/g)].map((m) =>
       Number(m[1]),

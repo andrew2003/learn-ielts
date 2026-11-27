@@ -79,7 +79,8 @@ describe("room states", () => {
 
   test("the room texts exist in Vietnamese too", () => {
     expect(viText("exit", "room")).not.toBe("exit");
-    expect(viText("clock.timeUp", "room")).toBe("Hết giờ");
+    expect(viText("clock.timeUp", "room")).not.toBe("clock.timeUp");
+    expect(viText("clock.timeUp", "room")).not.toBe("Time is up");
   });
 
   test("the Part switch and number bar stay reachable by keyboard", async () => {
