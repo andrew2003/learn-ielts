@@ -8,6 +8,7 @@ import { DEFAULT_ME, FakeGateway } from "../../test/fake-gateway";
 import { ATTEMPT_ID, fillQuestions } from "../../test/fake-practice";
 import { violationsIn } from "../../test/a11y";
 import { renderApp } from "../../test/render-app";
+import { viText } from "../../test/vi";
 import { RESULT_WAIT } from "./use-result";
 
 const wait = RESULT_WAIT.maxMs;
@@ -193,6 +194,8 @@ describe("result page", () => {
     const gateway = new FakeGateway({ signedIn: true });
     gateway.practice.seed({ id: ATTEMPT_ID, owner: DEFAULT_ME.id, state: "graded" });
     renderApp({ gateway, path: `/attempts/${ATTEMPT_ID}/result`, language: "vi" });
-    expect(await screen.findByText(/Đúng \d+ trên 40 câu/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(viText("score", "result", { raw: 20, max: 40 })),
+    ).toBeInTheDocument();
   });
 });
