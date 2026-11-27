@@ -70,7 +70,7 @@ mod tests {
         assert_eq!(single_word("curator,").as_deref(), Some("curator"));
         assert_eq!(single_word(" (don't) ").as_deref(), Some("don't"));
         assert_eq!(single_word("well-known").as_deref(), Some("well-known"));
-        assert_eq!(single_word("Việt").as_deref(), Some("Việt"));
+        assert_eq!(single_word("Vi\u{1EC7}t").as_deref(), Some("Vi\u{1EC7}t"));
         assert_eq!(single_word("two words"), None);
         assert_eq!(single_word(", ."), None);
         assert_eq!(single_word("a/b"), None);

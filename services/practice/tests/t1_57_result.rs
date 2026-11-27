@@ -356,7 +356,8 @@ fn highlight(question: &str, start: usize, end: usize) -> Value {
 #[tokio::test(flavor = "multi_thread")]
 async fn f02_r08_highlighted_words() {
     let api = Api::new().await;
-    let prompt = "Bảo tàng: curator, Curator and Lê Văn Hùng said, curator.";
+    let prompt =
+        "B\u{1EA3}o t\u{E0}ng: curator, Curator and L\u{EA} V\u{103}n H\u{F9}ng said, curator.";
     let exam = api
         .started_custom(
             Caller::new(),
@@ -372,8 +373,8 @@ async fn f02_r08_highlighted_words() {
     let said = span(prompt, "said,", 0);
     let first = span(prompt, "curator,", 0);
     let again = span(prompt, "Curator", 0);
-    let phrase = span(prompt, "Lê Văn", 0);
-    let hung = span(prompt, "Hùng", 0);
+    let phrase = span(prompt, "L\u{EA} V\u{103}n", 0);
+    let hung = span(prompt, "H\u{F9}ng", 0);
     let items = json!([
         highlight(q2, 0, 8),
         highlight(q1, said.0, said.1),
@@ -394,7 +395,7 @@ async fn f02_r08_highlighted_words() {
     let body = api.result(&exam).await.json();
     assert_eq!(
         body["highlighted_words"],
-        json!(["curator", "Hùng", "said", "Question"])
+        json!(["curator", "H\u{F9}ng", "said", "Question"])
     );
 }
 
