@@ -17,7 +17,7 @@ publish = false
 
 [workspace.dependencies]
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
-tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "sync"] }
+tokio = { version = "=1.54.1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "process", "fs", "io-util"] }
 serde = { version = "=1.0.229", features = ["derive"] }
 tracing = "=0.1.44"
 tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "json"] }
@@ -40,6 +40,7 @@ tower = { version = "=0.5.3", features = ["util"] }
 hyper-util = { version = "=0.1.21", default-features = false, features = ["client-legacy", "http1", "tokio"] }
 http-body-util = "=0.1.5"
 aws-sdk-s3 = { version = "=1.162.0", default-features = false, features = ["rt-tokio", "default-https-client", "http-1x", "behavior-version-latest"] }
+reqwest = { version = "=0.13.5", default-features = false, features = ["json", "rustls"] }
 common = { path = "crates/common" }
 test-support = { path = "crates/test-support" }
 
@@ -47,3 +48,9 @@ test-support = { path = "crates/test-support" }
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
+
+# Third-party crates carry no debug info in debug and test builds: the test
+# binaries shrink enough to fit the disk of a hosted CI runner. Our own crates
+# keep full debug info.
+[profile.dev.package."*"]
+debug = false

@@ -19,7 +19,207 @@ paths:
                   status:
                     type: string
                     enum: [ok]
+  /api/v1/jobs/{job_id}:
+    get:
+      operationId: getJob
+      summary: State of one of my background jobs.
+      description: |
+        A job that is not the caller's, one with no user, and an unknown id all answer the same `404`. `progress` only goes up. `code` is set when the job failed or was cancelled.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: The state of the job.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatus"
+              example:
+                job_id: 0192fd00-0000-7000-8000-000000000001
+                kind: import.ocr
+                state: running
+                step: reading_pages
+                progress: 40
+                code: null
+                retryable: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/jobs/{job_id}/cancel:
+    post:
+      operationId: cancelJob
+      summary: Cancel a job that has not finished.
+      description: |
+        Takes effect at once. A result that arrives later is dropped. The requesting service is told by the event `ai-media.job.failed.v1` with code `CANCELLED`. Cancelling a job that is already cancelled answers `202` again. A job that succeeded or failed answers `409 ALREADY_DONE`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "202":
+          description: The job is cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The job already finished (code ALREADY_DONE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/jobs:
+    post:
+      operationId: createJob
+      summary: Create a background job.
+      description: |
+        Only `content`, `practice` and `learning` may call, signed as a service (a token signed for a user answers `401`, another service `403`). The job keeps the AI profile (provider, model, prompt version) that is active when it is accepted. The same `Idempotency-Key` with the same body gives the same `job_id`; with another body, `409 IDEMPOTENCY_MISMATCH`. A job of the same caller with the same `kind` and `dedupe_key` that is still `queued` or `running` is returned instead of a new one. The input is at most 64 KiB.
+      security:
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJobRequest"
+            example:
+              kind: import.ocr
+              priority: now
+              dedupe_key: "import:0192f2a0-0000-7000-8000-000000000001:ocr"
+              resource:
+                type: import
+                id: 0192f2a0-0000-7000-8000-000000000001
+              user_id: 0192f2a0-0000-7000-8000-000000000002
+              input:
+                pages:
+                  - 1
+                  - 2
+      responses:
+        "202":
+          description: The job is accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedJob"
+              example:
+                job_id: 0192fd00-0000-7000-8000-000000000001
+                state: queued
+                profile_version: 7
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: The key was used for another request (code IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: The input is over 64 KiB (code PAYLOAD_TOO_LARGE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid, or the kind cannot run (codes VALIDATION_FAILED, UNKNOWN_KIND, NO_PROFILE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/jobs/{job_id}/result:
+    get:
+      operationId: getJobResult
+      summary: The latest result of a finished job.
+      description: |
+        Only the service that created the job can read it; another service gets `404`. A job that has not succeeded answers `409 NOT_READY`. A result is never overwritten: a new result is a new `result_version`.
+      security:
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: The result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobResult"
+              example:
+                job_id: 0192fd00-0000-7000-8000-000000000001
+                kind: import.ocr
+                schema: listening_section@1
+                result_version: 1
+                meta:
+                  provider: claude
+                  model: example-model
+                  prompt_version: 7
+                  input_tokens: 1200
+                  output_tokens: 800
+                  cost_usd: null
+                  attempts: 1
+                  calls: 1
+                  account: env
+                output:
+                  groups: []
+                warnings:
+                  - path: groups[1].questions[3]
+                    code: LOW_CONFIDENCE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The job has not succeeded yet (code NOT_READY).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ielts_at
+    bearerAuth:
+      type: http
+      scheme: bearer
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Auth
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -29,6 +229,59 @@ components:
       schema:
         type: string
         format: uuid
+    WebRequest:
+      name: X-Requested-With
+      in: header
+      required: true
+      description: Fixed value that the web app sends on every write; the gateway rejects a write without it.
+      schema:
+        type: string
+        enum: [ielts-web]
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      description: Id of the job. A job that is not the caller's answers 404.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: The request is malformed (code BAD_REQUEST or IDEMPOTENCY_KEY_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: No valid session (code UNAUTHENTICATED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: The caller may not do this (code FORBIDDEN).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The record does not exist or is not the caller's (code NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Unexpected failure (code INTERNAL).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The service cannot answer now (code UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
   schemas:
     Problem:
       type: object
@@ -58,3 +311,183 @@ components:
                 type: string
               code:
                 type: string
+    JobKind:
+      type: string
+      description: Kinds accepted in slice 1; later slices add values.
+      enum:
+        - import.page_split
+        - import.align
+        - import.detect_tests
+        - import.ocr
+        - import.transcript
+        - stt.words
+    JobPriority:
+      type: string
+      enum: [now, minutes, night]
+    JobState:
+      type: string
+      enum: [queued, running, succeeded, failed, cancelled]
+    JobCode:
+      type: string
+      description: Why a job failed or was cancelled. A fixed list.
+      enum:
+        - PROVIDER_UNAVAILABLE
+        - PROVIDER_RATE_LIMITED
+        - PROVIDER_TIMEOUT
+        - PROVIDER_REJECTED
+        - PROVIDER_BAD_REPLY
+        - INPUT_INVALID
+        - INPUT_TOO_LARGE
+        - STT_FAILED
+        - STT_TIMEOUT
+        - AUDIO_NOT_FOUND
+        - CANCELLED
+        - LEASE_EXPIRED
+        - INTERNAL
+    JobStatus:
+      type: object
+      required: [job_id, kind, state, step, progress, code, retryable]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/JobKind"
+        state:
+          $ref: "#/components/schemas/JobState"
+        step:
+          type: [string, "null"]
+          description: A short code of what the job is doing now.
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        code:
+          oneOf:
+            - $ref: "#/components/schemas/JobCode"
+            - type: "null"
+        retryable:
+          type: [boolean, "null"]
+          description: Set when the job failed; true when the last error could be retried.
+    ResourceRef:
+      type: object
+      required: [type, id]
+      properties:
+        type:
+          type: string
+          minLength: 1
+          maxLength: 64
+        id:
+          type: string
+          format: uuid
+    CreateJobRequest:
+      type: object
+      required: [kind, priority, resource, input]
+      additionalProperties: false
+      properties:
+        kind:
+          $ref: "#/components/schemas/JobKind"
+        priority:
+          $ref: "#/components/schemas/JobPriority"
+        dedupe_key:
+          type: string
+          minLength: 1
+          maxLength: 200
+        resource:
+          $ref: "#/components/schemas/ResourceRef"
+        user_id:
+          type: string
+          format: uuid
+          description: The person the job is for. Accepted because the call is signed as a service.
+        input:
+          type: object
+          description: At most 64 KiB once written as JSON. Its shape depends on the kind.
+          additionalProperties: true
+    CreatedJob:
+      type: object
+      required: [job_id, state, profile_version]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        state:
+          $ref: "#/components/schemas/JobState"
+        profile_version:
+          type: [integer, "null"]
+          minimum: 1
+          description: Version of the AI profile the job runs with; null for kinds that need no AI.
+    JobWarning:
+      type: object
+      required: [path, code]
+      properties:
+        path:
+          type: string
+          description: Where in the output, for example groups[1].questions[3]; empty for the whole output.
+        code:
+          type: string
+          description: NEEDS_CHECK or LOW_CONFIDENCE.
+    JobMeta:
+      type: object
+      required:
+        [
+          provider,
+          model,
+          prompt_version,
+          input_tokens,
+          output_tokens,
+          cost_usd,
+          attempts,
+          calls,
+          account,
+        ]
+      properties:
+        provider:
+          type: string
+          description: The provider that really ran (fake in fake mode).
+        model:
+          type: string
+        prompt_version:
+          type: [integer, "null"]
+        input_tokens:
+          type: integer
+          minimum: 0
+        output_tokens:
+          type: integer
+          minimum: 0
+        cost_usd:
+          type: [number, "null"]
+        attempts:
+          type: integer
+          minimum: 1
+        calls:
+          type: integer
+          minimum: 0
+          description: Calls made to the provider in the last attempt.
+        account:
+          type: string
+          description: env for the key of the environment, fake for the fake provider.
+    JobResult:
+      type: object
+      required: [job_id, kind, schema, result_version, meta, output, warnings]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/JobKind"
+        schema:
+          type: string
+          description: Name and version of the output shape, for example listening_section@1.
+        result_version:
+          type: integer
+          minimum: 1
+        meta:
+          $ref: "#/components/schemas/JobMeta"
+        output:
+          type: [object, "null"]
+          additionalProperties: true
+          description: Null when the AI answered in the wrong shape twice; then warnings holds NEEDS_CHECK.
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobWarning"

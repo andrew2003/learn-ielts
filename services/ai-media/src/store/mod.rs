@@ -1,0 +1,20 @@
+//! SQL of this service. Every state change of a job and the event it causes share one
+//! transaction.
+
+use common::events::EnqueueError;
+
+pub mod events;
+pub mod jobs;
+pub mod queue;
+
+#[derive(Debug, thiserror::Error)]
+pub enum StoreError {
+    #[error("database error: {0}")]
+    Database(#[from] sqlx::Error),
+    #[error("event error: {0}")]
+    Event(#[from] EnqueueError),
+    #[error("stored data cannot be read: {0}")]
+    Data(String),
+}
+
+pub type StoreResult<T> = Result<T, StoreError>;

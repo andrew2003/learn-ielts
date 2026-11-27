@@ -1,0 +1,52 @@
+{
+  "profiles": [
+    {
+      "task": "import.detect_tests",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0},
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "import.ocr",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0},
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "import.transcript",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0},
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "stt.words",
+      "version": 1,
+      "provider": "whisper_local",
+      "model": "medium.en",
+      "params": {},
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    }
+  ]
+}
