@@ -54,6 +54,30 @@ says IN EITHER ORDER. Never add a list that the answer key does not print.
 - Ignore QR codes, scan to listen boxes, inserts, page headers and footers and page numbers.
 - Any value you cannot read is null. Do not guess.";
 
+/// Reading one page of the transcript of a Listening test.
+pub const TRANSCRIPT_PAGE_V1: &str = "\
+You read one page of the transcript of one IELTS Listening test. The image is that page and \
+nothing else.
+
+Return only one JSON object, with no other text, of this shape:
+{\"sentences\": [{\"text\": string, \"speaker\": string or null, \"underlined\": boolean, \
+\"margin_numbers\": [integer], \"part_starts\": integer or null}]}
+
+Rules:
+- List one entry per printed sentence, in reading order. Never merge two sentences and never \
+split one.
+- \"text\" is the sentence exactly as printed, without the speaker label and without hyphens \
+that only break a line. Do not correct spelling and do not add words.
+- \"speaker\" is the label printed before the sentence, or null when there is none.
+- \"underlined\" is true only when that sentence is underlined.
+- \"margin_numbers\" holds the question numbers printed in the margin beside the sentence. A \
+margin such as Q15/16 or 15, 16 gives both numbers. A number may sit beside a sentence that is \
+not underlined: report both facts as you see them.
+- \"part_starts\" is the part number on the sentence where a heading such as PART 2 or \
+SECTION 2 begins, otherwise null.
+- Skip page headers, footers, page numbers, QR codes, inserts and the heading lines themselves.
+- Any value you cannot read is null or empty. Do not guess.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -73,7 +97,8 @@ pub fn framed(body: &str) -> String {
 /// A kind and the function that builds its complete prompt.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 2] = [
+pub const PAGE_PROMPTS: [PagePrompt; 3] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
+    ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
 ];

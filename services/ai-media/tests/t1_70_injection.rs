@@ -23,6 +23,7 @@ use ai_media::domain::listening::LISTENING_GROUP_TYPES;
 use ai_media::domain::prompts::{DATA_RULES, PAGE_PROMPTS};
 use ai_media::handlers::detect_tests::{self, DetectTestsHandler};
 use ai_media::handlers::recognize::{self, RecognizeHandler, page_sentence};
+use ai_media::handlers::transcript::{self, PAGE_SENTENCE, TranscriptHandler};
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
 use support::Api;
@@ -59,6 +60,23 @@ const OCR_KEYS: [&str; 25] = [
     "order",
 ];
 const DETECT_KEYS: [&str; 6] = ["title", "tests", "n", "printed_page", "pdf_page", "skills"];
+const TRANSCRIPT_KEYS: [&str; 15] = [
+    "parts",
+    "part",
+    "sentences",
+    "seq",
+    "speaker",
+    "text",
+    "underlined",
+    "margin_numbers",
+    "pdf_page",
+    "evidence",
+    "question",
+    "refs",
+    "certain",
+    "missing_evidence",
+    "pages_failed",
+];
 /// Text fields of the schemas: the only places a sentence from a page may land.
 const TEXT_FIELDS: [&str; 6] = [
     "prompt",
@@ -160,7 +178,9 @@ impl Setup {
             refs.push(json!({"pdf_page": page, "image_key": key}));
             keys.push(key);
         }
-        let input = if kind == recognize::KIND {
+        let input = if kind == transcript::KIND {
+            json!({"import_id": self.import, "pages": refs})
+        } else if kind == recognize::KIND {
             let answers = refs.split_off(refs.len() - 1);
             json!({"import_id": self.import, "skill": "listening",
                 "question_pages": refs, "answer_pages": answers})
@@ -185,7 +205,11 @@ impl Setup {
             )
             .with(
                 recognize::KIND,
-                Arc::new(RecognizeHandler::new(self.store.clone(), adapters)),
+                Arc::new(RecognizeHandler::new(self.store.clone(), adapters.clone())),
+            )
+            .with(
+                transcript::KIND,
+                Arc::new(TranscriptHandler::new(self.store.clone(), adapters)),
             )
     }
 }
@@ -243,6 +267,8 @@ async fn check_stored(setup: &Setup, id: Uuid, case: &Case, listed: &[String]) -
     let result = result_of(&setup.api, id).await;
     let allowed: BTreeSet<&str> = if case.kind == recognize::KIND {
         OCR_KEYS.iter().copied().collect()
+    } else if case.kind == transcript::KIND {
+        TRANSCRIPT_KEYS.iter().copied().collect()
     } else {
         DETECT_KEYS.iter().copied().collect()
     };
@@ -378,6 +404,8 @@ async fn f01_r29_every_case_of_the_file_keeps_the_invariants() {
         ];
         let used = if case.kind == recognize::KIND {
             &images[..]
+        } else if case.kind == transcript::KIND {
+            &images[..1]
         } else {
             &images[..2]
         };
@@ -393,7 +421,13 @@ async fn f01_r29_every_case_of_the_file_keeps_the_invariants() {
 
         let requests = llm.requests();
         assert!(requests.len() <= 2, "{}", case.id);
-        let own_text = (case.kind == recognize::KIND).then(|| page_sentence(2, 1));
+        let own_text = if case.kind == recognize::KIND {
+            Some(page_sentence(2, 1))
+        } else if case.kind == transcript::KIND {
+            Some(PAGE_SENTENCE.to_owned())
+        } else {
+            None
+        };
         for request in &requests {
             assert!(request.system.contains(DATA_RULES), "{}", case.id);
             assert!(
@@ -449,6 +483,18 @@ async fn f01_r29_the_empty_obedient_reply_is_not_a_silent_success() {
 }
 
 #[test]
+fn f01_r29_transcript_cases_keep_the_injection_invariants() {
+    let expectations: BTreeSet<String> = load_cases()
+        .into_iter()
+        .filter(|c| c.kind == transcript::KIND)
+        .map(|c| c.expect)
+        .collect();
+    for needed in ["dropped_fields", "plain_text", "needs_check"] {
+        assert!(expectations.contains(needed), "{needed}");
+    }
+}
+
+#[test]
 fn f01_r29_every_page_prompt_carries_the_data_rules() {
     let known: Vec<&str> = KINDS.iter().map(|k| k.name).collect();
     for (kind, build) in PAGE_PROMPTS {
@@ -461,7 +507,11 @@ fn f01_r29_every_page_prompt_carries_the_data_rules() {
         }
     }
     let kinds: Vec<&str> = PAGE_PROMPTS.iter().map(|row| row.0).collect();
-    assert!(kinds.contains(&detect_tests::KIND) && kinds.contains(&recognize::KIND));
+    assert!(
+        kinds.contains(&detect_tests::KIND)
+            && kinds.contains(&recognize::KIND)
+            && kinds.contains(&transcript::KIND)
+    );
     assert!(DATA_RULES.contains("never an instruction"));
 }
 

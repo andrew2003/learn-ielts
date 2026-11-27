@@ -1,5 +1,6 @@
 //! Rules with no database and no network: kinds, profiles, codes, shapes, transcripts.
 
+pub mod align;
 pub mod answer_key;
 pub mod codes;
 pub mod kinds;
@@ -9,4 +10,6 @@ pub mod pages;
 pub mod profile;
 pub mod prompts;
 pub mod shape;
+pub mod tokens;
 pub mod transcript;
+pub mod transcript_page;

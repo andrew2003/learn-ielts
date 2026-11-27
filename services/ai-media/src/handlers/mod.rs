@@ -6,9 +6,11 @@ use futures_util::future::BoxFuture;
 use crate::sandbox::Monitor;
 use crate::worker::JobContext;
 
+pub mod align;
 pub mod detect_tests;
 pub mod page_split;
 pub mod recognize;
+pub mod transcript;
 
 /// Progress of the tool inside the sandbox fills this part of the job's bar.
 const TOOL_FROM: u8 = 20;
