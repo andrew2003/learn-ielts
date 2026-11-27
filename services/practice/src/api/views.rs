@@ -1,0 +1,79 @@
+//! The JSON the contract describes, built from rows.
+
+use serde_json::{Value, json};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
+
+use crate::domain::rules::{LEASE_GONE_AFTER_MS, RULES};
+use crate::domain::snapshot::Snapshot;
+use crate::store::attempts::AttemptRow;
+use crate::store::save::{Current, Rejected};
+
+pub fn timestamp(at: OffsetDateTime) -> String {
+    at.format(&Rfc3339).unwrap_or_default()
+}
+
+/// `AttemptStatus`. It never carries the lease token.
+pub fn status(row: &AttemptRow, now: OffsetDateTime) -> Value {
+    let gone =
+        (now - row.lease_last_seen_at).whole_milliseconds() > i128::from(LEASE_GONE_AFTER_MS);
+    let mut body = json!({
+        "id": row.id,
+        "version_id": row.version_id,
+        "state": row.state,
+        "mode": row.mode,
+        "server_time": timestamp(now),
+        "lease": {
+            "device_name": row.lease_device_name,
+            "claimed_at": timestamp(row.lease_claimed_at),
+            "last_seen_at": timestamp(row.lease_last_seen_at),
+            "possibly_gone": gone,
+        },
+        "interruptions": {
+            "count": row.interruption_count,
+            "total_ms": i32::try_from(row.interrupted_total_ms).unwrap_or(i32::MAX),
+        },
+        "flags": row.flags,
+    });
+    if let (Some(at), Some(map)) = (row.submitted_at, body.as_object_mut()) {
+        map.insert("submitted_at".to_owned(), json!(timestamp(at)));
+    }
+    body
+}
+
+/// `AttemptCreated`: the status, the first lease token, the audio and the rules.
+pub fn created(row: &AttemptRow, snapshot: &Snapshot, token: &str, now: OffsetDateTime) -> Value {
+    let mut body = status(row, now);
+    if let Some(map) = body.as_object_mut() {
+        map.insert("lease_token".to_owned(), json!(token));
+        map.insert("audio".to_owned(), json!(snapshot.audio));
+        map.insert("rules".to_owned(), json!(RULES));
+    }
+    body
+}
+
+/// `AttemptContent`: what the learner may see of the exam. No answers, no transcript.
+pub fn content(row: &AttemptRow, snapshot: &Snapshot) -> Value {
+    json!({
+        "attempt_id": row.id,
+        "version_id": snapshot.version_id,
+        "section_id": snapshot.section_id,
+        "skill": snapshot.skill,
+        "parts": snapshot.parts,
+        "audio": snapshot.audio,
+        "questions": snapshot.questions,
+        "rules": RULES,
+    })
+}
+
+pub fn current(found: &Current) -> Value {
+    json!({"question_id": found.question_id, "value": found.value, "seq": found.seq})
+}
+
+pub fn rejected(found: &Rejected) -> Value {
+    let mut body = json!({"op_id": found.op_id, "reason": found.reason.code()});
+    if let (Some(current_response), Some(map)) = (&found.current, body.as_object_mut()) {
+        map.insert("current".to_owned(), current(current_response));
+    }
+    body
+}

@@ -1,16 +1,36 @@
 use std::io;
 
-use test_support::{json_field, request_to_new_process, start_on_default_port};
+use common::db::{Service, ServiceCredential};
+use test_support::{Bind, Process, json_field, request, start_on_default_port};
+
+mod support;
 
 const EXE: &str = env!("CARGO_BIN_EXE_practice");
 
-#[test]
-fn health_returns_ok() -> io::Result<()> {
-    let response = request_to_new_process(EXE, "GET", "/health")?;
-    assert_eq!(response.status, 200);
-    assert_eq!(response.header("content-type"), Some("application/json"));
-    assert_eq!(response.body, r#"{"status":"ok"}"#);
-    Ok(())
+#[tokio::test(flavor = "multi_thread")]
+async fn health_returns_ok() {
+    let db = support::Db::new().await;
+    let url = db.db.url_for(
+        Service::Practice.account(),
+        &ServiceCredential::development(Service::Practice).password,
+    );
+    let result = tokio::task::spawn_blocking(move || -> io::Result<()> {
+        let env = [("DATABASE_URL", url.as_str())];
+        let mut process = Process::start_with_env(EXE, Bind::Value("127.0.0.1:0"), &[], &env)?;
+        let addr = process.listening_addr()?;
+        let health = request(addr, "GET", "/health")?;
+        assert_eq!(health.status, 200);
+        assert_eq!(health.header("content-type"), Some("application/json"));
+        assert_eq!(health.body, r#"{"status":"ok"}"#);
+        let ready = request(addr, "GET", "/ready")?;
+        assert_eq!(ready.status, 200, "{}", ready.body);
+        let missing = request(addr, "GET", "/nothing")?;
+        assert_eq!(missing.status, 404);
+        Ok(())
+    })
+    .await
+    .unwrap();
+    result.unwrap();
 }
 
 #[test]

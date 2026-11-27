@@ -99,9 +99,15 @@ async fn f01_r05_complete_with_missing_question_37_is_incomplete_and_private() {
     assert_eq!(body["visibility"], "private");
     assert_eq!(body["source"], "user_upload");
     assert_eq!(body["trust"], "unverified");
+    let section_id: Uuid = sqlx::query_scalar("SELECT id FROM sections WHERE test_id = $1")
+        .bind(test_id)
+        .fetch_one(&api.db.pool)
+        .await
+        .unwrap();
     assert_eq!(
         body["sections"],
         json!([{
+            "id": section_id,
             "skill": "listening",
             "complete": false,
             "exam_allowed": false,

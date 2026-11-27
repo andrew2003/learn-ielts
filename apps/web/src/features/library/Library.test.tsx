@@ -105,8 +105,20 @@ test("f01_r05_incomplete_test_shows_label_and_locked_exam_with_reason", async ()
     { title: "Half test", labels: ["private", "incomplete"] },
     {
       sections: [
-        { skill: "listening", complete: false, exam_allowed: false, reasons: ["MISSING_ANSWERS"] },
-        { skill: "reading", complete: true, exam_allowed: true, reasons: [] },
+        {
+          id: "0192f2a0-0000-7000-8000-0000000000a2",
+          skill: "listening",
+          complete: false,
+          exam_allowed: false,
+          reasons: ["MISSING_ANSWERS"],
+        },
+        {
+          id: "0192f2a0-0000-7000-8000-0000000000a3",
+          skill: "reading",
+          complete: true,
+          exam_allowed: true,
+          reasons: [],
+        },
       ],
     },
   );
@@ -138,7 +150,13 @@ test("f01_r05_unknown_reason_has_a_generic_text", async () => {
     {},
     {
       sections: [
-        { skill: "writing", complete: false, exam_allowed: false, reasons: ["SOMETHING_NEW"] },
+        {
+          id: "0192f2a0-0000-7000-8000-0000000000a4",
+          skill: "writing",
+          complete: false,
+          exam_allowed: false,
+          reasons: ["SOMETHING_NEW"],
+        },
       ],
     },
   );

@@ -12,6 +12,7 @@ pub mod ops;
 pub mod parts;
 pub mod playback;
 pub mod preview;
+pub mod snapshot;
 pub mod text;
 pub mod tree;
 pub mod youtube;

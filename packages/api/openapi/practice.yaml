@@ -1240,6 +1240,41 @@ components:
         sha256:
           type: string
           pattern: ^[0-9a-f]{64}$
+        segments:
+          type: array
+          description: How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`.
+          items:
+            type: object
+            required:
+              - kind
+              - play_start_ms
+              - duration_ms
+            properties:
+              kind:
+                type: string
+                enum:
+                  - audio
+                  - silence
+              source_start_ms:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Audio only.
+              source_end_ms:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Audio only.
+              play_start_ms:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Play timeline.
+              duration_ms:
+                type: integer
+                format: int32
+                minimum: 0
+                description: Length on the play timeline.
     AttemptRules:
       type: object
       description: Exam rules only (replay, review time, interruption limits). Never answers.
@@ -1349,6 +1384,41 @@ components:
               sha256:
                 type: string
                 pattern: ^[0-9a-f]{64}$
+              segments:
+                type: array
+                description: How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`.
+                items:
+                  type: object
+                  required:
+                    - kind
+                    - play_start_ms
+                    - duration_ms
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                        - audio
+                        - silence
+                    source_start_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Audio only.
+                    source_end_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Audio only.
+                    play_start_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Play timeline.
+                    duration_ms:
+                      type: integer
+                      format: int32
+                      minimum: 0
+                      description: Length on the play timeline.
         questions:
           type: array
           items:
