@@ -1,0 +1,40 @@
+{
+  "title": "Result",
+  "summary": "Summary",
+  "part": "Part {{part}}",
+  "score": "{{raw}} of {{max}} correct",
+  "band": "Estimated band {{band}}",
+  "estimate": "Estimate",
+  "bandNote": "The real band depends on the test; this is an estimate.",
+  "below4": "Below 4.0 (estimate)",
+  "incomplete": "This test is incomplete, so no band is shown.",
+  "interrupted": "Interrupted",
+  "limitExceeded": "The pause limit was reached, so the clock kept running while the connection was lost.",
+  "timedOut": "Time ran out and the exam was submitted for you.",
+  "words": "Words you highlighted during the exam",
+  "wrongOnly": "Show only wrong answers",
+  "allCorrect": "No wrong answers to show.",
+  "empty": "This result has no questions.",
+  "grading": "Your answers are being checked",
+  "gradingLate": "Your answers are still being checked. Try again in a moment.",
+  "notSubmitted": "This exam was not submitted",
+  "backToLibrary": "Back to the library",
+  "backToExam": "Back to the exam",
+  "group": "Questions {{list}}: either order",
+  "row": {
+    "number": "Question {{number}}.",
+    "yours": "Your answer:",
+    "none": "No answer",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "accepted": "Right answer:",
+    "evidence": "Evidence:",
+    "audio": "Audio {{from}} to {{to}}"
+  },
+  "reason": {
+    "SPELLING": "Spelling mistake",
+    "WORD_LIMIT": "Over the word limit",
+    "WRONG": "Wrong answer",
+    "EMPTY": "No answer given"
+  }
+}

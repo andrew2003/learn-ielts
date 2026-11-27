@@ -68,6 +68,7 @@ export interface PracticeCalls {
     attemptId: string,
     body: { lease_token: string; version: number; items: Annotation[] },
     key: string,
+    options?: SendOptions,
   ) => Promise<Annotations>;
   submitAttempt: (attemptId: string, body: SubmitRequest, key: string) => Promise<SubmitResult>;
   getAttemptResult: (attemptId: string) => Promise<AttemptResult>;
@@ -135,11 +136,12 @@ export function practiceCalls(raw: Raw, write: WriteHeaders): PracticeCalls {
           params: { path: path(attemptId) },
         }),
       ),
-    putAttemptAnnotations: (attemptId, body, key) =>
+    putAttemptAnnotations: (attemptId, body, key, options) =>
       unwrap(
         raw.PUT("/api/v1/attempts/{attempt_id}/annotations", {
           params: { path: path(attemptId), header: write(key) },
           body,
+          ...keep(options),
         }),
       ),
     submitAttempt: (attemptId, body, key) =>

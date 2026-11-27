@@ -67,10 +67,10 @@ describe("room states", () => {
     await screen.findByText("Offline. Your answers are saved on this device.");
     expect(await violationsIn(document.body)).toEqual([]);
 
-    // keyboard: the first Tab reaches the Exit button, then the first input
+    // keyboard: the first Tab reaches the Exit button, then the Display button and the tools, then the first input
     await user.tab();
     expect(screen.getByRole("button", { name: "Exit" })).toHaveFocus();
-    for (let i = 0; i < 4 && document.activeElement?.tagName !== "INPUT"; i += 1) {
+    for (let i = 0; i < 10 && document.activeElement?.tagName !== "INPUT"; i += 1) {
       await user.tab();
     }
     expect(document.activeElement?.tagName).toBe("INPUT");

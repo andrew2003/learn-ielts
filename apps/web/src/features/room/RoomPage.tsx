@@ -10,17 +10,23 @@ import {
 } from "@learn-ielts/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { useSession } from "../../api/session";
 import { QueryError } from "../../app/QueryError";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
+import { markedIds, rangeToOffsets, textSpans } from "./annotations/model";
 import { Clock } from "./Clock";
 import { PartView } from "./PartView";
 import type { FocusRequest } from "./PartView";
 import { QuestionBar } from "./QuestionBar";
+import { ToolsStrip } from "./ToolsStrip";
+import { ViewMenu } from "./ViewMenu";
+import { useRoomView } from "./useRoomView";
+import { blockOf } from "./questions/choice-model";
 import { RoomLayout } from "./RoomLayout";
 import { SoundCheck, StartControl, VolumeControl } from "./SoundCheck";
+import { SubmitDialog } from "./SubmitDialog";
 import { useRoom } from "./useRoom";
 import type { RoomHandle } from "./useRoom";
 import { useRoomAudio } from "./audio/useRoomAudio";
@@ -72,7 +78,12 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   const [persistRefused, setPersistRefused] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
+  const [submitAsk, setSubmitAsk] = useState(false);
+  const navigate = useNavigate();
+  const [noteOpen, setNoteOpen] = useState<number | null>(null);
+  const noteButton = useRef<HTMLButtonElement>(null);
   const nonce = useRef(0);
+  const view = useRoomView();
   const phone = useMediaQuery(PHONE_QUERY, false);
   const { phase } = room;
   const exam = phase === "exam" || phase === "review" || phase === "interrupted";
@@ -101,6 +112,20 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
     [content, questions],
   );
 
+  const { resultPath } = room;
+  useEffect(() => {
+    if (resultPath !== null) {
+      void navigate(resultPath, { replace: true });
+    }
+  }, [resultPath, navigate]);
+
+  const annotations = room.annotations;
+  const marked = useMemo(() => markedIds(annotations.items), [annotations.items]);
+  const current = useMemo(
+    () => questions.find((q) => q.number === currentNumber) ?? null,
+    [questions, currentNumber],
+  );
+
   // The visible Part follows the audio until the learner picks one.
   useEffect(() => {
     if (manualPart !== null || !audio.playing) {
@@ -115,6 +140,47 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   }, [audio, manualPart]);
 
   const part = manualPart ?? followPart ?? parts[0] ?? 1;
+
+  // The tools work on the question last focused, else the first of the Part on screen.
+  const target =
+    current !== null && current.part === part
+      ? current
+      : (questions.find((q) => q.part === part) ?? null);
+  const targetIds =
+    target === null
+      ? []
+      : kindOf(target.question_type) === "choice_many"
+        ? blockOf(
+            target,
+            questions.filter((q) => q.part === target.part),
+          ).map((q) => q.id)
+        : [target.id];
+  const targetMarked = targetIds.length > 0 && targetIds.every((id) => marked.has(id));
+
+  const highlightSelection = () => {
+    if (target === null) {
+      return;
+    }
+    const selection = window.getSelection();
+    if (selection !== null && selection.rangeCount > 0 && !selection.isCollapsed) {
+      const range = selection.getRangeAt(0);
+      const node = range.commonAncestorContainer;
+      const element = node instanceof Element ? node : node.parentElement;
+      const root = element?.closest("[data-prompt]") ?? null;
+      const id = root?.getAttribute("data-question") ?? null;
+      if (root !== null && id !== null) {
+        annotations.highlight(id, rangeToOffsets(root, range));
+        selection.removeAllRanges();
+      }
+      return;
+    }
+    annotations.highlight(target.id, textSpans(target.prompt));
+  };
+
+  const closeNote = () => {
+    setNoteOpen(null);
+    noteButton.current?.focus();
+  };
 
   const request = useCallback((number: number) => {
     nonce.current += 1;
@@ -160,6 +226,9 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
       ),
     [room.values],
   );
+
+  const emptyNumbers = questions.filter((q) => !answered.has(q.id)).map((q) => q.number);
+  const markedNumbers = questions.filter((q) => marked.has(q.id)).map((q) => q.number);
 
   const onMark = useCallback(
     (seconds: number) => {
@@ -239,6 +308,18 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
       >
         {t("exit")}
       </Button>
+      <ViewMenu view={view} />
+      {phase === "exam" || phase === "review" ? (
+        <Button
+          loading={room.submitState === "sending"}
+          onClick={() => {
+            room.commitAll();
+            setSubmitAsk(true);
+          }}
+        >
+          {t("submit.button")}
+        </Button>
+      ) : null}
     </>
   );
 
@@ -359,6 +440,27 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   } else {
     body = (
       <>
+        <ToolsStrip
+          readOnly={room.readOnly || target === null}
+          marked={targetMarked}
+          noteOpen={target !== null && noteOpen === target.number}
+          full={annotations.full}
+          noteRef={noteButton}
+          onHighlight={highlightSelection}
+          onClear={() => {
+            if (target !== null) {
+              annotations.clearHighlights(target.id);
+            }
+          }}
+          onToggleMark={() => {
+            annotations.setMark(targetIds, !targetMarked);
+          }}
+          onNote={() => {
+            if (target !== null) {
+              setNoteOpen(noteOpen === target.number ? null : target.number);
+            }
+          }}
+        />
         {needsContinue ? continuePanel : null}
         {phase === "lost" ? lostBlock : null}
         {phase === "review" ? (
@@ -401,6 +503,10 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           groups={content.question_groups}
           values={room.values}
           readOnly={room.readOnly}
+          annotations={annotations.items}
+          noteOpen={noteOpen}
+          onNote={annotations.setNote}
+          onCloseNote={closeNote}
           focusRequest={focusRequest}
           onAnswer={room.answer}
           onCommit={room.commit}
@@ -428,6 +534,13 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           <span role="status">{t("dropped", { count: room.droppedNotice })}</span>
         </Notice>
       ) : null}
+      {room.submitState === "failed" ? (
+        <Notice kind="error">
+          <span role="alert">
+            {t(room.submitProblem === "system" ? "submit.system" : "submit.retry")}
+          </span>
+        </Notice>
+      ) : null}
       {room.fixableCode === null ? null : (
         <Notice kind="error">
           <span role="alert">{t("sendProblem")}</span>
@@ -449,6 +562,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
             onPart={selectPart}
             questions={questions}
             answered={answered}
+            marked={marked}
             currentNumber={currentNumber}
             onSelect={select}
           />
@@ -460,18 +574,31 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
         </div>
       }
       dialogs={
-        <ConfirmDialog
-          open={room.exitAsked}
-          onOpenChange={room.askExit}
-          title={t("exitDialog.title")}
-          description={t("exitDialog.message")}
-          closeLabel={t("exitDialog.close")}
-          confirmLabel={t("exitDialog.confirm")}
-          cancelLabel={t("exitDialog.cancel")}
-          onConfirm={() => {
-            void room.exit();
-          }}
-        />
+        <>
+          <SubmitDialog
+            open={submitAsk}
+            onOpenChange={setSubmitAsk}
+            empty={emptyNumbers}
+            marked={markedNumbers}
+            audioRunning={phase === "exam"}
+            onConfirm={() => {
+              setSubmitAsk(false);
+              void room.submit("user");
+            }}
+          />
+          <ConfirmDialog
+            open={room.exitAsked}
+            onOpenChange={room.askExit}
+            title={t("exitDialog.title")}
+            description={t("exitDialog.message")}
+            closeLabel={t("exitDialog.close")}
+            confirmLabel={t("exitDialog.confirm")}
+            cancelLabel={t("exitDialog.cancel")}
+            onConfirm={() => {
+              void room.exit();
+            }}
+          />
+        </>
       }
     >
       {notices}

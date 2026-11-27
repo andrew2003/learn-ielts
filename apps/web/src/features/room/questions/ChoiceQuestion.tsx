@@ -2,6 +2,8 @@ import { Button } from "@learn-ielts/ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import { HighlightedPrompt } from "../annotations/HighlightedPrompt";
+import type { Span } from "../annotations/model";
 import type { ChoiceOption } from "./choice-model";
 
 export interface ChoiceQuestionProps {
@@ -11,6 +13,7 @@ export interface ChoiceQuestionProps {
   options: ChoiceOption[];
   value: string | null;
   readOnly: boolean;
+  highlights?: readonly Span[];
   firstRef: (node: HTMLElement | null) => void;
   onChange: (value: string | null) => void;
   onCommit: () => void;
@@ -23,6 +26,7 @@ export function ChoiceQuestion({
   options,
   value,
   readOnly,
+  highlights = [],
   firstRef,
   onChange,
   onCommit,
@@ -46,7 +50,9 @@ export function ChoiceQuestion({
           {number}
         </span>
         <span className="ui-visually-hidden">{t("choice.number", { number })} </span>
-        <span>{prompt}</span>
+        <span data-prompt data-question={id}>
+          <HighlightedPrompt prompt={prompt} highlights={highlights} />
+        </span>
       </legend>
       <div className="room-choice__options">
         {options.map((option, index) => {

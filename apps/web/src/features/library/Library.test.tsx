@@ -166,15 +166,6 @@ test("f01_r05_unknown_reason_has_a_generic_text", async () => {
   ).toBeInTheDocument();
 });
 
-test("f01_r20_exam_button_locked_until_the_room_exists", async () => {
-  const { gateway, me } = gatewayWithTests();
-  const record = gateway.content.addTest(me, {});
-  renderApp({ path: `/library/tests/${record.summary.id}`, gateway, language: "en" });
-  const button = await screen.findByRole("button", { name: "Take as an exam" });
-  expect(button).toHaveAttribute("aria-disabled", "true");
-  expect(screen.getByText("The exam room opens in a later update.")).toBeInTheDocument();
-});
-
 test("f01_r01_withdrawn_and_other_user_tests", async () => {
   const { gateway, me } = gatewayWithTests();
   const gone = gateway.content.addTest(me, { title: "Gone" });

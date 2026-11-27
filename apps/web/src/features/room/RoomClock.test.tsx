@@ -74,6 +74,11 @@ describe("room clock", () => {
   test("f02_r09_time_up_polls_until_the_server_closes_the_attempt", async () => {
     const rig = openRoom({ state: "listening", remainingMs: 3000 });
     await ready();
+    // The submit that goes out at time up never gets through, so only the poll can learn the end.
+    rig.gateway.script(
+      `POST /api/v1/attempts/${ATTEMPT_ID}/submit`,
+      ...Array.from({ length: 40 }, () => ({ status: 503, code: "UNAVAILABLE" })),
+    );
     fireEvent.change(input(1), { target: { value: "last" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4000);
@@ -98,9 +103,9 @@ describe("room clock", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3100);
     });
-    expect(
-      screen.getByRole("heading", { name: "Time is up or the exam was submitted." }),
-    ).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(rig.router.state.location.pathname).toBe(`/attempts/${ATTEMPT_ID}/result`);
+    });
   });
 });
 

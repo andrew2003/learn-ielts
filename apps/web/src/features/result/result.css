@@ -1,0 +1,69 @@
+.result-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.result-summary p {
+  margin: 0;
+}
+.result-summary__score {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.result-summary__band {
+  font-size: 1.125rem;
+}
+.result-part {
+  margin-top: var(--space-4);
+}
+.result-rows,
+.result-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.result-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.result-row__number {
+  flex: none;
+  min-width: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+  font-weight: 700;
+}
+.result-row__body {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.result-row__body p {
+  margin: 0 0 var(--space-1);
+}
+.result-row__label {
+  color: var(--color-text-muted);
+}
+.result-row[data-correct="true"] .result-row__verdict {
+  color: var(--color-success);
+}
+.result-row[data-correct="false"] .result-row__verdict {
+  color: var(--color-danger);
+}
+.result-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}

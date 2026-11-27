@@ -20,15 +20,23 @@ import { derivePhase, initialState, isClosedState, roomReducer } from "./room-st
 import type { RoomPhase } from "./room-state";
 import { Outbox, syncUnsent } from "./sync/outbox";
 import type { OutboxStatus } from "./sync/outbox";
-import { applyServer, makeOps, readAnswers, setAnswer } from "./store/answers";
+import { applyServer, makeOps, markSent, pending, readAnswers, setAnswer } from "./store/answers";
 import { isDegraded, onDegraded } from "./store/db";
 import { clearLease, readLease, writeLease } from "./store/lease";
 import { raiseSeq, setOffset, takeEventSeq } from "./store/meta";
 import { useHeartbeat } from "./useHeartbeat";
+import { useAnnotations } from "./annotations/useAnnotations";
+import type { AnnotationsHandle } from "./annotations/useAnnotations";
 
 export const ANSWER_PAUSE_MS = 600;
 export const POLL_MS = 3000;
 const EVENT_RETRY_MS = 2000;
+export const TIMEOUT_RETRY_MS = 3000;
+const FINAL_OPS_MAX = 100;
+
+export type SubmitState = "idle" | "sending" | "failed";
+/** `retry`: the network or the server did not answer; `system`: the server refused the submit. */
+export type SubmitProblem = "retry" | "system" | null;
 
 export interface Announcement {
   id: number;
@@ -91,6 +99,12 @@ export interface RoomHandle {
   applyReply: (reply: Reply) => void;
   hasToken: boolean;
   leaving: boolean;
+  annotations: AnnotationsHandle;
+  submit: (reason: "user" | "timeout") => Promise<void>;
+  submitState: SubmitState;
+  submitProblem: SubmitProblem;
+  /** Where the room goes once the server closed the attempt for good. */
+  resultPath: string | null;
 }
 
 export function useRoom(attemptId: string, userId: string): RoomHandle {
@@ -174,6 +188,12 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     [attemptId, userId],
   );
 
+  /** The server says the attempt is over: close the room, then learn how it ended. */
+  const markClosed = useCallback(() => {
+    dispatch({ type: "closed" });
+    api.getAttempt(attemptId).then(applyReply, () => undefined);
+  }, [api, attemptId, applyReply]);
+
   const reloadValues = useCallback(async () => {
     setValues(await readAnswers(userId, attemptId));
   }, [attemptId, userId]);
@@ -194,9 +214,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
         onLeaseLost: () => {
           dispatch({ type: "lost" });
         },
-        onClosed: () => {
-          dispatch({ type: "closed" });
-        },
+        onClosed: markClosed,
         onAdopted: (ids) => {
           void reloadValues();
           announce("answerUpdated", ids.length);
@@ -209,7 +227,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
         },
         onStatus: setOutStatus,
       }),
-    [api, userId, attemptId, applyReply, reloadValues, announce],
+    [api, userId, attemptId, applyReply, reloadValues, announce, markClosed],
   );
 
   // The first load of the attempt: status, the tab's lease and what the device already holds.
@@ -222,13 +240,15 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     tokenRef.current = stored;
     dispatch({ type: "token", token: stored });
     applyReply(statusData);
-    void reloadValues().then(() => {
+    // Answers typed while the device was still being read stay on screen.
+    void readAnswers(userId, attemptId).then((onDevice) => {
+      setValues((typed) => ({ ...onDevice, ...typed }));
       if (stored !== null && !isClosedState(statusData.state)) {
         return outbox.flush();
       }
       return undefined;
     });
-  }, [statusData, userId, attemptId, applyReply, reloadValues, outbox]);
+  }, [statusData, userId, attemptId, applyReply, outbox]);
 
   useEffect(
     () =>
@@ -252,6 +272,25 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
 
   const phase = derivePhase(state);
   const holding = state.token !== null && !state.lost && !state.closed;
+  const annotations = useAnnotations({
+    api,
+    userId,
+    attemptId,
+    token: () => tokenRef.current,
+    writable: holding,
+    onLeaseLost: () => {
+      dispatch({ type: "lost" });
+    },
+    onClosed: markClosed,
+    onFixable: (code) => {
+      setFixable(code);
+    },
+  });
+  const {
+    flushNow: sendAnnotationsNow,
+    adopt: adoptAnnotations,
+    resume: resumeAnnotations,
+  } = annotations;
 
   const commit = useCallback(
     (questionId: string) => {
@@ -314,6 +353,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       }
       timers.current.clear();
       void outbox.flush({ keepalive: true });
+      sendAnnotationsNow();
     };
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onPageHide);
@@ -321,7 +361,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [holding, outbox, commitAll]);
+  }, [holding, outbox, commitAll, sendAnnotationsNow]);
 
   // Closing the page tells the server the learner left; a tab switch never does.
   const leavesOnClose =
@@ -367,9 +407,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     onLeaseLost: () => {
       dispatch({ type: "lost" });
     },
-    onClosed: () => {
-      dispatch({ type: "closed" });
-    },
+    onClosed: markClosed,
   });
 
   // Time is up: send the last answers, then wait for the server to close the attempt.
@@ -411,6 +449,21 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     };
   }, [timeUpNow, running, api, attemptId, applyReply, commitAll]);
 
+  // The server believes a timeout submit in the last 3 seconds before its deadline and closes the
+  // attempt itself 15 seconds after it, so the last answers go out at once and again until it answers.
+  useEffect(() => {
+    if (!timeUpNow || !running) {
+      return undefined;
+    }
+    void submitRef.current("timeout");
+    const again = setInterval(() => {
+      void submitRef.current("timeout");
+    }, TIMEOUT_RETRY_MS);
+    return () => {
+      clearInterval(again);
+    };
+  }, [timeUpNow, running]);
+
   // The leave guard of the browser while an exam runs.
   const guarded = (phase === "exam" || phase === "review") && !leaving;
   useEffect(() => {
@@ -442,6 +495,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       await raiseSeq(userId, attemptId, result.version);
       await applyServer(userId, attemptId, result.responses, "claim");
       await reloadValues();
+      await adoptAnnotations(result.annotations);
       applyReply({
         state: result.state,
         server_time: result.server_time,
@@ -454,14 +508,24 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       }
       dispatch({ type: "claimed", token: result.lease_token });
       outbox.resume().catch(() => undefined);
+      resumeAnnotations();
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && error.code === "ALREADY_SUBMITTED") {
-        dispatch({ type: "closed" });
+        markClosed();
         return;
       }
       dispatch({ type: "claim_failed", error });
     }
-  }, [api, attemptId, userId, applyReply, reloadValues, outbox]);
+  }, [
+    api,
+    attemptId,
+    userId,
+    applyReply,
+    reloadValues,
+    outbox,
+    adoptAnnotations,
+    resumeAnnotations,
+  ]);
 
   const leaveToLibrary = useCallback(() => {
     leavingRef.current = true;
@@ -544,7 +608,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
               dispatch({ type: "lost" });
             }
             if (error.code === "ALREADY_SUBMITTED") {
-              dispatch({ type: "closed" });
+              markClosed();
             }
             return { accepted: false, code: error.code };
           }
@@ -555,12 +619,98 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
         }
       }
     },
-    [api, attemptId, userId, applyReply],
+    [api, attemptId, userId, applyReply, markClosed],
   );
 
   const setAudioPos = useCallback((read: () => number | undefined) => {
     audioPosRef.current = read;
   }, []);
+
+  const submitKeys = useRef<Record<"user" | "timeout", string | null>>({
+    user: null,
+    timeout: null,
+  });
+  const submitting = useRef(false);
+  const [submitState, setSubmitState] = useState<SubmitState>("idle");
+  const [submitProblem, setSubmitProblem] = useState<SubmitProblem>(null);
+
+  // One call sends the last answers with the submit; a retry of the same press keeps its key.
+  const submit = useCallback(
+    async (reason: "user" | "timeout") => {
+      const token = tokenRef.current;
+      if (
+        token === null ||
+        submitting.current ||
+        stateRef.current.lost ||
+        stateRef.current.closed
+      ) {
+        return;
+      }
+      submitting.current = true;
+      if (reason === "user") {
+        setSubmitState("sending");
+        setSubmitProblem(null);
+      }
+      try {
+        for (const timer of timers.current.values()) {
+          clearTimeout(timer);
+        }
+        timers.current.clear();
+        await writes.current;
+        await annotations.flush(reason === "user" ? 3000 : 500);
+        await makeOps(userId, attemptId);
+        let ops = await pending(userId, attemptId);
+        if (ops.length > FINAL_OPS_MAX) {
+          await outbox.flush();
+          ops = await pending(userId, attemptId);
+        }
+        const sent = ops.slice(0, FINAL_OPS_MAX);
+        const key = submitKeys.current[reason] ?? uuidv7();
+        submitKeys.current[reason] = key;
+        const result = await api.submitAttempt(
+          attemptId,
+          { lease_token: token, reason, final_ops: sent },
+          key,
+        );
+        submitKeys.current[reason] = null;
+        await markSent(
+          userId,
+          attemptId,
+          sent.map((op) => op.op_id),
+        );
+        outbox.stop();
+        setSubmitState("idle");
+        applyReply({ state: result.state });
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) {
+          if (error.code === "ATTEMPT_LEASE_LOST") {
+            dispatch({ type: "lost" });
+            setSubmitState("idle");
+            return;
+          }
+          if (error.code === "SECTION_LOCKED" || error.code === "ALREADY_SUBMITTED") {
+            submitKeys.current[reason] = null;
+            setSubmitState("idle");
+            markClosed();
+            return;
+          }
+        }
+        if (reason === "user") {
+          const again = !(error instanceof ApiError) || error.status >= 500 || error.status === 429;
+          setSubmitProblem(again ? "retry" : "system");
+          setSubmitState("failed");
+        }
+      } finally {
+        submitting.current = false;
+      }
+    },
+    [api, attemptId, userId, outbox, annotations, applyReply, markClosed],
+  );
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+
+  const resultPath =
+    state.closed && isClosedState(state.serverState) ? `/attempts/${attemptId}/result` : null;
 
   const notFound = status.error instanceof ApiError && status.error.status === 404;
   return {
@@ -607,5 +757,10 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     applyReply,
     hasToken: state.token !== null,
     leaving,
+    annotations,
+    submit,
+    submitState,
+    submitProblem,
+    resultPath,
   };
 }

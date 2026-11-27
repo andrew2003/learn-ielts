@@ -1,0 +1,40 @@
+{
+  "title": "Kết quả",
+  "summary": "Tóm tắt",
+  "part": "Phần {{part}}",
+  "score": "Đúng {{raw}} trên {{max}} câu",
+  "band": "Band ước lượng {{band}}",
+  "estimate": "Ước lượng",
+  "bandNote": "Band thật phụ thuộc vào đề thi; đây chỉ là ước lượng.",
+  "below4": "Dưới 4.0 (ước lượng)",
+  "incomplete": "Đề này chưa đầy đủ nên không có band.",
+  "interrupted": "Bị gián đoạn",
+  "limitExceeded": "Đã hết số lần tạm dừng, nên đồng hồ vẫn chạy khi mất kết nối.",
+  "timedOut": "Hết giờ và bài thi đã được nộp giúp bạn.",
+  "words": "Các từ bạn đã tô sáng trong lúc thi",
+  "wrongOnly": "Chỉ hiện câu sai",
+  "allCorrect": "Không có câu sai để hiện.",
+  "empty": "Kết quả này không có câu hỏi.",
+  "grading": "Đang chấm bài của bạn",
+  "gradingLate": "Bài của bạn vẫn đang được chấm. Hãy thử lại sau ít phút.",
+  "notSubmitted": "Bài thi này chưa được nộp",
+  "backToLibrary": "Về kho đề",
+  "backToExam": "Về bài thi",
+  "group": "Câu {{list}}: thứ tự nào cũng được",
+  "row": {
+    "number": "Câu {{number}}.",
+    "yours": "Đáp án của bạn:",
+    "none": "Chưa trả lời",
+    "correct": "Đúng",
+    "incorrect": "Sai",
+    "accepted": "Đáp án đúng:",
+    "evidence": "Dẫn chứng:",
+    "audio": "Âm thanh {{from}} đến {{to}}"
+  },
+  "reason": {
+    "SPELLING": "Sai chính tả",
+    "WORD_LIMIT": "Quá số từ cho phép",
+    "WRONG": "Đáp án sai",
+    "EMPTY": "Chưa có đáp án"
+  }
+}
