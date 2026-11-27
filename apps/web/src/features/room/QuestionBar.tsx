@@ -14,6 +14,7 @@ export interface QuestionBarProps {
   onPart: (part: number) => void;
   questions: BarQuestion[];
   answered: ReadonlySet<string>;
+  marked: ReadonlySet<string>;
   currentNumber: number | null;
   onSelect: (number: number) => void;
 }
@@ -24,6 +25,7 @@ export function QuestionBar({
   onPart,
   questions,
   answered,
+  marked,
   currentNumber,
   onSelect,
 }: QuestionBarProps) {
@@ -70,6 +72,7 @@ export function QuestionBar({
       <div className="room-bar__numbers" role="group" aria-label={t("bar.label")}>
         {questions.map((question) => {
           const done = answered.has(question.id);
+          const flagged = marked.has(question.id);
           return (
             <button
               key={question.id}
@@ -83,13 +86,19 @@ export function QuestionBar({
               type="button"
               className="room-bar__number"
               data-answered={done ? "true" : undefined}
+              data-marked={flagged ? "true" : undefined}
               data-part={question.part === currentPart ? "current" : undefined}
               aria-current={question.number === currentNumber ? "true" : undefined}
-              aria-label={
+              aria-label={t(
                 done
-                  ? t("bar.answered", { number: question.number })
-                  : t("bar.question", { number: question.number })
-              }
+                  ? flagged
+                    ? "bar.markedAnswered"
+                    : "bar.answered"
+                  : flagged
+                    ? "bar.marked"
+                    : "bar.question",
+                { number: question.number },
+              )}
               tabIndex={question.number === tabStop ? 0 : -1}
               onClick={() => {
                 onSelect(question.number);
@@ -99,6 +108,7 @@ export function QuestionBar({
               }}
             >
               {question.number}
+              {flagged ? <span className="room-bar__flag" aria-hidden="true" /> : null}
             </button>
           );
         })}

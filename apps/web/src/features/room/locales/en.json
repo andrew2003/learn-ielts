@@ -102,7 +102,9 @@
     "parts": "Parts",
     "part": "Part {{part}}",
     "question": "Question {{number}}",
-    "answered": "Question {{number}}, answered"
+    "answered": "Question {{number}}, answered",
+    "marked": "Question {{number}}, marked for review",
+    "markedAnswered": "Question {{number}}, answered, marked for review"
   },
   "fill": {
     "number": "Question {{number}}",
@@ -166,5 +168,47 @@
     "label": "Interrupted",
     "used": "{{count}} of {{max}} pauses used",
     "limit": "Pause limit reached: if the connection drops again the clock keeps running"
+  },
+  "tools": {
+    "label": "Exam tools",
+    "highlight": "Highlight",
+    "clear": "Clear highlights",
+    "mark": "Mark for review",
+    "note": "Note",
+    "full": "Too many highlights and notes. Clear some first."
+  },
+  "note": {
+    "label": "Note for question {{number}}"
+  },
+  "view": {
+    "button": "Display",
+    "title": "Display",
+    "size": "Text size",
+    "sizeValue": "{{value}}%",
+    "contrast": "Contrast",
+    "contrasts": {
+      "default": "Default",
+      "bw": "Black on white",
+      "wb": "White on black",
+      "yb": "Yellow on black"
+    }
+  },
+  "submit": {
+    "button": "Submit",
+    "title": "Submit your exam?",
+    "message": "You cannot change your answers after you submit.",
+    "confirm": "Submit",
+    "cancel": "Keep working",
+    "close": "Close",
+    "empty": "{{count}} questions have no answer: {{list}}",
+    "empty_one": "1 question has no answer: {{list}}",
+    "empty_other": "{{count}} questions have no answer: {{list}}",
+    "allAnswered": "All questions have an answer.",
+    "marked": "{{count}} are marked for review: {{list}}",
+    "marked_one": "1 is marked for review: {{list}}",
+    "marked_other": "{{count}} are marked for review: {{list}}",
+    "audio": "The audio will stop and cannot be played again.",
+    "retry": "Could not submit. Your answers are saved. Try again.",
+    "system": "The exam could not be submitted. Reload the page and try again."
   }
 }

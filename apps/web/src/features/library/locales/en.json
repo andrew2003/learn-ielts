@@ -66,10 +66,24 @@
     "MISSING_ANSWERS": "Some answers are missing.",
     "MISSING_AUDIO": "The audio is missing.",
     "UNKNOWN": "This section cannot be taken as an exam yet.",
-    "ROOM": "The exam room opens in a later update."
+    "SKILL_NOT_AVAILABLE": "This kind of exam is not available yet."
   },
   "withdrawn": {
     "title": "Test withdrawn",
     "message": "This test was withdrawn."
+  },
+  "start": {
+    "title": "Start the exam?",
+    "message": "The audio plays once and the clock cannot be paused.",
+    "confirm": "Start the exam",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again",
+    "problem": {
+      "retry": "Could not start the exam. Check your connection and try again.",
+      "withdrawn": "This test was withdrawn.",
+      "missing": "This section was not found.",
+      "mode": "This kind of exam is not available yet."
+    }
   }
 }

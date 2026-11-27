@@ -222,7 +222,9 @@ describe("during the exam", () => {
     const names = screen
       .getAllByRole("button")
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(names.filter((n) => /play|pause|seek|speed|replay|rewind|forward/i.test(n))).toEqual([]);
+    expect(names.filter((n) => /\bplay\b|pause|seek|speed|replay|rewind|forward/i.test(n))).toEqual(
+      [],
+    );
     expect(handler).not.toHaveBeenCalled();
   });
 

@@ -116,3 +116,62 @@ test("f13_r08_contrast_of_new_pairs", () => {
     ).toBeGreaterThanOrEqual(3);
   }
 });
+
+const SETS = ["bw", "wb", "yb"] as const;
+const roomSet = (name: (typeof SETS)[number]) =>
+  colours(block(`:root[data-room-contrast="${name}"]`));
+
+test("f02_r05_contrast_tokens_meet_the_ratios", () => {
+  const all: [string, Record<string, string>][] = [
+    ["light", light],
+    ["dark", dark],
+    ...SETS.map((name): [string, Record<string, string>] => [name, roomSet(name)]),
+  ];
+  for (const [name, theme] of all) {
+    expect(theme["highlight"], `${name}: highlight exists`).toBeDefined();
+    expect(
+      ratio(theme["on-highlight"] ?? "", theme["highlight"] ?? ""),
+      `${name}: on-highlight on highlight`,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      ratio(theme["on-primary"] ?? "", theme["primary"] ?? ""),
+      `${name}: on-primary on primary`,
+    ).toBeGreaterThanOrEqual(4.5);
+    for (const tone of ["danger", "success", "warning"]) {
+      expect(
+        ratio(theme[tone] ?? "", theme["bg"] ?? ""),
+        `${name}: ${tone} on bg`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(
+      ratio(theme["focus"] ?? "", theme["bg"] ?? ""),
+      `${name}: focus on bg`,
+    ).toBeGreaterThanOrEqual(3);
+  }
+  for (const name of SETS) {
+    const set = roomSet(name);
+    for (const neighbour of ["bg", "surface"]) {
+      expect(
+        ratio(set["text"] ?? "", set[neighbour] ?? ""),
+        `${name}: text on ${neighbour}`,
+      ).toBeGreaterThanOrEqual(7);
+      expect(
+        ratio(set["text-muted"] ?? "", set[neighbour] ?? ""),
+        `${name}: muted on ${neighbour}`,
+      ).toBeGreaterThanOrEqual(7);
+    }
+  }
+});
+
+test("f02_r05_contrast_sets_come_after_the_dark_blocks_and_beat_them", () => {
+  const darkMedia = css.indexOf(':root:not([data-theme="light"])');
+  const darkSelector = css.indexOf('[data-theme="dark"] {');
+  for (const name of SETS) {
+    const at = css.indexOf(`:root[data-room-contrast="${name}"] {`);
+    expect(at, `${name}: selector exists`).toBeGreaterThan(-1);
+    expect(at, `${name}: after the machine dark block`).toBeGreaterThan(darkMedia);
+    expect(at, `${name}: after the dark theme block`).toBeGreaterThan(darkSelector);
+  }
+  expect(Object.keys(roomSet("bw")).sort()).toEqual(Object.keys(roomSet("wb")).sort());
+  expect(Object.keys(roomSet("bw")).sort()).toEqual(Object.keys(roomSet("yb")).sort());
+});

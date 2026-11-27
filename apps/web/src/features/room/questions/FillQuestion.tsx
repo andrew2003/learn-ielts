@@ -3,7 +3,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
-import { countWords, splitPrompt } from "./split-prompt";
+import { HighlightedPrompt } from "../annotations/HighlightedPrompt";
+import { blankSpan, toCodePoints } from "../annotations/model";
+import type { Span } from "../annotations/model";
+import { countWords } from "./split-prompt";
 
 export interface FillQuestionProps {
   id: string;
@@ -12,6 +15,7 @@ export interface FillQuestionProps {
   wordLimit: { words: number; numbers: number } | undefined;
   value: string;
   readOnly: boolean;
+  highlights?: readonly Span[];
   inputRef: Ref<HTMLInputElement>;
   onChange: (value: string) => void;
   onCommit: () => void;
@@ -25,6 +29,7 @@ export function FillQuestion({
   wordLimit,
   value,
   readOnly,
+  highlights = [],
   inputRef,
   onChange,
   onCommit,
@@ -32,7 +37,13 @@ export function FillQuestion({
 }: FillQuestionProps) {
   const { t } = useTranslation("room");
   const base = useId();
-  const parts = splitPrompt(prompt);
+  const length = toCodePoints(prompt).length;
+  const blank = blankSpan(prompt);
+  const beforeEnd = blank?.start ?? length;
+  const afterStart = blank?.end ?? length;
+  const hasBefore = beforeEnd > 0;
+  const beforeLabels = toCodePoints(prompt).slice(0, beforeEnd).join("").trim() !== "";
+  const hasAfter = blank !== null && afterStart < length;
   const [text, setText] = useState(value);
   const composing = useRef(false);
 
@@ -48,7 +59,7 @@ export function FillQuestion({
   const numberId = `${base}-number`;
   const beforeId = `${base}-before`;
   const afterId = `${base}-after`;
-  const labelledBy = [numberId, parts.before.trim() === "" ? afterId : beforeId].join(" ");
+  const labelledBy = [numberId, beforeLabels ? beforeId : afterId].join(" ");
   const describedBy = [wordLimit === undefined ? null : hintId, over ? warnId : null]
     .filter(Boolean)
     .join(" ");
@@ -67,11 +78,15 @@ export function FillQuestion({
         {number}
       </span>
       <div className="room-question__body">
-        <p className="room-question__line">
+        <p className="room-question__line" data-prompt data-question={id}>
           <VisuallyHidden>
             <span id={numberId}>{t("fill.number", { number })}</span>
           </VisuallyHidden>
-          {parts.before === "" ? null : <span id={beforeId}>{parts.before}</span>}
+          {hasBefore ? (
+            <span id={beforeId}>
+              <HighlightedPrompt prompt={prompt} from={0} to={beforeEnd} highlights={highlights} />
+            </span>
+          ) : null}
           <input
             ref={inputRef}
             className="room-question__input"
@@ -102,7 +117,17 @@ export function FillQuestion({
             onBlur={onCommit}
             onKeyDown={handleKey}
           />
-          {parts.after === "" ? null : <span id={afterId}>{parts.after}</span>}
+          {hasAfter ? (
+            <span id={afterId}>
+              <HighlightedPrompt
+                prompt={prompt}
+                from={afterStart}
+                to={length}
+                highlights={highlights}
+                ellipsis
+              />
+            </span>
+          ) : null}
         </p>
         {wordLimit === undefined ? null : (
           <p id={hintId} className="room-question__hint">

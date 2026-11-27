@@ -67,6 +67,16 @@ export interface AttemptRecord {
   claims: number;
   version: number;
   annotations: Schemas["Annotations"];
+  /** Every list a `PUT annotations` stored, in order. */
+  annotationPuts: { version: number; items: Schemas["Annotation"][] }[];
+  /** The next `PUT annotations` answers 412 once for each entry. */
+  annotationOutdated: number;
+  /** What `submit` stored: the real reason and the answers it carried. */
+  submitted: { reason: "user" | "timeout"; finalOps: ResponseOp[] } | null;
+  /** Reshapes the result `GET result` returns. */
+  shapeResult: (base: Schemas["AttemptResult"]) => Schemas["AttemptResult"];
+  /** The next `GET result` answers 503 with `Retry-After: 1` this many times. */
+  resultUnavailable: number;
 }
 
 export interface SeedOptions {
@@ -233,6 +243,9 @@ export class FakePractice {
   readonly media = new Map<string, Uint8Array>();
   serverNow: () => number = () => Date.now();
   private tokenCounter = 0;
+  private attemptCounter = 0;
+  /** Sections the server refuses to start: the codes it answers with. */
+  readonly refused = new Map<string, string[]>();
 
   seed(options: SeedOptions): AttemptRecord {
     const questions = options.questions ?? fillQuestions();
@@ -263,6 +276,11 @@ export class FakePractice {
       claims: 0,
       version: 0,
       annotations: { items: [], version: 0 },
+      annotationPuts: [],
+      annotationOutdated: 0,
+      submitted: null,
+      shapeResult: (base) => base,
+      resultUnavailable: 0,
     };
     this.attempts.set(record.id, record);
     return record;
@@ -426,6 +444,9 @@ export class FakePractice {
     if (method === "POST" && url.pathname === "/api/v1/sync/attempts") {
       return this.sync(body, userId);
     }
+    if (method === "POST" && url.pathname === "/api/v1/attempts") {
+      return this.create(body, userId);
+    }
     const match = /^\/api\/v1\/attempts\/([^/]+)(?:\/([a-z]+))?$/.exec(url.pathname);
     if (match === null) {
       return null;
@@ -502,34 +523,212 @@ export class FakePractice {
         return json(204, null);
       case "GET annotations":
         return json(200, record.annotations);
-      case "PUT annotations":
-        if (!holds) {
-          return lost();
-        }
-        record.annotations = {
-          items: (input["items"] ?? []) as Schemas["Annotation"][],
-          version: record.annotations.version + 1,
-        };
-        return json(200, record.annotations);
-      case "POST submit": {
+      case "PUT annotations": {
         if (!holds) {
           return lost();
         }
         if (this.closed(record)) {
           return problem(409, "ALREADY_SUBMITTED");
         }
-        this.apply(record, (input["final_ops"] ?? []) as ResponseOp[]);
-        record.state = "submitted";
-        return json(200, {
-          attempt_id: record.id,
-          state: "submitted",
-          submitted_at: new Date(this.serverNow()).toISOString(),
-          reason: input["reason"] === "timeout" ? "timeout" : "user",
-        });
+        if (record.annotationOutdated > 0) {
+          record.annotationOutdated -= 1;
+          record.annotations = { ...record.annotations, version: record.annotations.version + 1 };
+          return problem(412, "ANNOTATIONS_OUTDATED");
+        }
+        const items = input["items"];
+        if (typeof input["version"] !== "number" || !this.validAnnotations(record, items)) {
+          return problem(422, "VALIDATION_FAILED");
+        }
+        if (input["version"] < record.annotations.version) {
+          return problem(412, "ANNOTATIONS_OUTDATED");
+        }
+        record.annotationPuts.push({ version: input["version"], items });
+        record.annotations = { items, version: record.annotations.version + 1 };
+        return json(200, record.annotations);
       }
+      case "POST submit":
+        if (!holds) {
+          return lost();
+        }
+        return this.submit(record, input);
+      case "GET result":
+        return this.result(record);
       default:
         return problem(404, "NOT_FOUND");
     }
+  }
+
+  private create(body: unknown, userId: string): Response {
+    const input = (body ?? {}) as {
+      target?: { id?: unknown };
+      options?: { device_name?: unknown };
+    };
+    const section = input.target?.id;
+    if (typeof section !== "string" || typeof input.options?.device_name !== "string") {
+      return problem(422, "VALIDATION_FAILED");
+    }
+    const active = [...this.attempts.values()].find(
+      (item) => item.owner === userId && !this.closed(item),
+    );
+    if (active !== undefined) {
+      return problem(409, "ACTIVE_ATTEMPT_EXISTS", { attempt_id: active.id });
+    }
+    const codes = this.refused.get(section);
+    if (codes !== undefined) {
+      return json(
+        422,
+        problemBody({
+          status: 422,
+          code: "EXAM_NOT_ALLOWED",
+          errors: codes.map((code) => ({ field: "target.id", code })),
+        }),
+      );
+    }
+    this.attemptCounter += 1;
+    const record = this.seed({
+      id: `0192f9a0-7c3e-7b52-9a10-3d5e8f6a${String(this.attemptCounter).padStart(4, "0")}`,
+      owner: userId,
+      state: "sound_check",
+      audio: [1, 2, 3, 4].map((part) => ({
+        part,
+        media_id: mediaId(part),
+        duration_ms: PART_MS,
+        sha256: "",
+      })),
+    });
+    record.device = input.options.device_name;
+    return json(201, {
+      ...this.status(record),
+      lease_token: record.token,
+      audio: record.audio,
+      rules: this.content(record).rules,
+    });
+  }
+
+  private submit(record: AttemptRecord, input: Record<string, unknown>): Response {
+    const reason = input["reason"] === "timeout" ? "timeout" : "user";
+    const finalOps = (input["final_ops"] ?? []) as ResponseOp[];
+    if (finalOps.length > 100) {
+      return problem(422, "VALIDATION_FAILED");
+    }
+    if (record.state === "expired" && reason === "user") {
+      return problem(409, "SECTION_LOCKED");
+    }
+    if (this.closed(record)) {
+      return json(200, this.submitBody(record));
+    }
+    if (record.state === "created" || record.state === "sound_check") {
+      return problem(409, "INVALID_TRANSITION");
+    }
+    const left = this.remaining(record);
+    const believed = reason === "timeout" && (left === undefined || left <= 3000);
+    this.apply(record, finalOps);
+    record.submitted = { reason: believed ? "timeout" : "user", finalOps };
+    record.state = "graded";
+    return json(200, this.submitBody(record));
+  }
+
+  private submitBody(record: AttemptRecord): Schemas["SubmitResult"] {
+    return {
+      attempt_id: record.id,
+      state: record.state,
+      submitted_at: new Date(this.serverNow()).toISOString(),
+      reason: record.submitted?.reason ?? "timeout",
+    };
+  }
+
+  private result(record: AttemptRecord): Response {
+    if (!this.closed(record)) {
+      return problem(409, "NOT_SUBMITTED");
+    }
+    if (record.resultUnavailable > 0) {
+      record.resultUnavailable -= 1;
+      return new Response(JSON.stringify(problemBody({ status: 503, code: "UNAVAILABLE" })), {
+        status: 503,
+        headers: { "Content-Type": "application/problem+json", "Retry-After": "1" },
+      });
+    }
+    return json(200, record.shapeResult(this.resultBody(record)));
+  }
+
+  /** Half the answers right; every other wrong row has evidence, some with times. */
+  private resultBody(record: AttemptRecord): Schemas["AttemptResult"] {
+    const questions: Schemas["ResultQuestion"][] = record.questions.map((q, index) => {
+      const given = record.responses.get(q.id)?.value ?? null;
+      const correct = q.number % 2 === 1;
+      return {
+        question_id: q.id,
+        number: q.number,
+        part: Math.min(Math.max(q.part, 1), 4),
+        given,
+        correct,
+        accepted: [`answer ${String(q.number)}`],
+        ...(correct ? {} : { reason: given === null ? ("EMPTY" as const) : ("WRONG" as const) }),
+        ...(index % 3 === 0
+          ? {
+              evidence: {
+                text: `Evidence for ${String(q.number)}`,
+                ...(index % 2 === 0 ? { start_ms: 65_000, end_ms: 71_500 } : {}),
+              },
+            }
+          : {}),
+      };
+    });
+    return {
+      attempt_id: record.id,
+      state: record.state,
+      raw: questions.filter((q) => q.correct).length,
+      max: questions.length,
+      band: 5,
+      band_table_version: 1,
+      band_estimate: true,
+      flags: [],
+      grade_version: 1,
+      questions,
+    };
+  }
+
+  /** The server's rules for a list of annotations. */
+  private validAnnotations(
+    record: AttemptRecord,
+    items: unknown,
+  ): items is Schemas["Annotation"][] {
+    if (!Array.isArray(items) || items.length > 500) {
+      return false;
+    }
+    const allowed = new Set(["id", "kind", "question_id", "start", "end", "text"]);
+    const ids = new Set(record.questions.map((q) => q.id));
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    return (items as Record<string, unknown>[]).every((item) => {
+      if (Object.keys(item).some((key) => !allowed.has(key))) {
+        return false;
+      }
+      const { id, kind, question_id: question, start, end, text } = item;
+      if (typeof id !== "string" || !uuid.test(id)) {
+        return false;
+      }
+      if (typeof question !== "string" || !ids.has(question)) {
+        return false;
+      }
+      if (typeof text === "string" && text.length > 2000) {
+        return false;
+      }
+      if (kind === "highlight") {
+        return typeof start === "number" && typeof end === "number" && start <= end;
+      }
+      return kind === "note" || kind === "mark";
+    });
+  }
+
+  /** The next `PUT annotations` is refused with 412 once; the list is read again afterwards. */
+  outdateAnnotationsOnce(id = ATTEMPT_ID): void {
+    this.attempt(id).annotationOutdated += 1;
+  }
+
+  /** Another device saved annotations. */
+  serverAnnotations(items: Schemas["Annotation"][], id = ATTEMPT_ID): void {
+    const record = this.attempt(id);
+    record.annotations = { items, version: record.annotations.version + 1 };
   }
 
   private content(record: AttemptRecord): Schemas["AttemptContent"] {

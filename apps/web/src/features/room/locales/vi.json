@@ -102,7 +102,9 @@
     "parts": "Các phần",
     "part": "Phần {{part}}",
     "question": "Câu {{number}}",
-    "answered": "Câu {{number}}, đã trả lời"
+    "answered": "Câu {{number}}, đã trả lời",
+    "marked": "Câu {{number}}, đã đánh dấu xem lại",
+    "markedAnswered": "Câu {{number}}, đã trả lời, đã đánh dấu xem lại"
   },
   "fill": {
     "number": "Câu {{number}}",
@@ -166,5 +168,47 @@
     "label": "Có gián đoạn",
     "used": "Đã dùng {{count}} trên {{max}} lần tạm dừng",
     "limit": "Đã hết số lần tạm dừng: nếu mất kết nối lần nữa đồng hồ vẫn chạy"
+  },
+  "tools": {
+    "label": "Công cụ làm bài",
+    "highlight": "Tô sáng",
+    "clear": "Xóa tô sáng",
+    "mark": "Đánh dấu xem lại",
+    "note": "Ghi chú",
+    "full": "Quá nhiều chỗ tô sáng và ghi chú. Hãy xóa bớt trước."
+  },
+  "note": {
+    "label": "Ghi chú cho câu {{number}}"
+  },
+  "view": {
+    "button": "Hiển thị",
+    "title": "Hiển thị",
+    "size": "Cỡ chữ",
+    "sizeValue": "{{value}}%",
+    "contrast": "Độ tương phản",
+    "contrasts": {
+      "default": "Mặc định",
+      "bw": "Đen trên trắng",
+      "wb": "Trắng trên đen",
+      "yb": "Vàng trên đen"
+    }
+  },
+  "submit": {
+    "button": "Nộp bài",
+    "title": "Nộp bài thi?",
+    "message": "Sau khi nộp bạn không sửa được đáp án nữa.",
+    "confirm": "Nộp bài",
+    "cancel": "Làm tiếp",
+    "close": "Đóng",
+    "empty": "{{count}} câu chưa có đáp án: {{list}}",
+    "empty_one": "1 câu chưa có đáp án: {{list}}",
+    "empty_other": "{{count}} câu chưa có đáp án: {{list}}",
+    "allAnswered": "Mọi câu đều đã có đáp án.",
+    "marked": "{{count}} câu đã đánh dấu xem lại: {{list}}",
+    "marked_one": "1 câu đã đánh dấu xem lại: {{list}}",
+    "marked_other": "{{count}} câu đã đánh dấu xem lại: {{list}}",
+    "audio": "Âm thanh sẽ dừng và không phát lại được.",
+    "retry": "Chưa nộp được bài. Đáp án của bạn đã được lưu. Hãy thử lại.",
+    "system": "Chưa nộp được bài thi. Hãy tải lại trang rồi thử lại."
   }
 }

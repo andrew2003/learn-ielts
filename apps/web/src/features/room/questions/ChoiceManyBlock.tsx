@@ -1,27 +1,34 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { HighlightedPrompt } from "../annotations/HighlightedPrompt";
+import type { Span } from "../annotations/model";
 import type { ChoiceOption } from "./choice-model";
 
 export interface ChoiceManyBlockProps {
+  /** Id of the first question of the block: the highlights belong to it. */
+  id: string;
   from: number;
   to: number;
   prompt: string;
   options: ChoiceOption[];
   picks: string[];
   readOnly: boolean;
+  highlights?: readonly Span[];
   firstRef: (node: HTMLElement | null) => void;
   onChange: (letters: string[]) => void;
   onCommit: () => void;
 }
 
 export function ChoiceManyBlock({
+  id,
   from,
   to,
   prompt,
   options,
   picks,
   readOnly,
+  highlights = [],
   firstRef,
   onChange,
   onCommit,
@@ -61,8 +68,8 @@ export function ChoiceManyBlock({
         </span>
         <span>{t("choice.manyLegend", { from, to, count })}</span>
       </legend>
-      <p id={promptId} className="room-choice__prompt">
-        {prompt}
+      <p id={promptId} className="room-choice__prompt" data-prompt data-question={id}>
+        <HighlightedPrompt prompt={prompt} highlights={highlights} />
       </p>
       <div className="room-choice__options">
         {options.map((option, index) => {

@@ -58,6 +58,12 @@ export const routes: RouteObject[] = [
           { path: "/library", element: <LibraryPage /> },
           { path: "/library/tests/:testId", element: <TestPage /> },
           { path: "/library/sets/:setId", element: <TestSetPage /> },
+          {
+            path: "/attempts/:attemptId/result",
+            lazy: async () => ({
+              Component: (await import("../features/result/ResultPage")).ResultPage,
+            }),
+          },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

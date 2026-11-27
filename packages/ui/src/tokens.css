@@ -14,6 +14,8 @@
   --color-ai: #5b21b6;
   --color-border: #6b7685;
   --color-focus: #0b57b8;
+  --color-highlight: #ffe066;
+  --color-on-highlight: #0a0a0a;
   --color-skeleton: #e1e7ef;
   --color-overlay: rgb(0 0 0 / 55%);
 
@@ -51,6 +53,8 @@
     --color-ai: #c4a7ff;
     --color-border: #7c8798;
     --color-focus: #5cb0ff;
+    --color-highlight: #ffe066;
+    --color-on-highlight: #0a0a0a;
     --color-skeleton: #262c35;
   }
 }
@@ -68,6 +72,8 @@
   --color-ai: #c4a7ff;
   --color-border: #7c8798;
   --color-focus: #5cb0ff;
+  --color-highlight: #ffe066;
+  --color-on-highlight: #0a0a0a;
   --color-skeleton: #262c35;
 }
 
@@ -83,4 +89,66 @@
   :root {
     --motion: 0ms;
   }
+}
+
+/* The three contrast sets of the exam room. They come after the dark blocks and use `:root[...]`
+   so they win over `:root:not([data-theme="light"])`. */
+:root[data-room-contrast="bw"] {
+  color-scheme: light;
+  --color-text: #000000;
+  --color-text-muted: #1f1f1f;
+  --color-bg: #ffffff;
+  --color-surface: #f0f0f0;
+  --color-border: #000000;
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-focus: #0000cc;
+  --color-highlight: #ffe066;
+  --color-on-highlight: #000000;
+  --color-danger: #8b0000;
+  --color-success: #004d1f;
+  --color-warning: #6b2d00;
+  --color-ai: #3b0764;
+  --color-skeleton: #d9d9d9;
+  --color-overlay: rgb(0 0 0 / 70%);
+}
+
+:root[data-room-contrast="wb"] {
+  color-scheme: dark;
+  --color-text: #ffffff;
+  --color-text-muted: #e0e0e0;
+  --color-bg: #000000;
+  --color-surface: #111111;
+  --color-border: #ffffff;
+  --color-primary: #ffffff;
+  --color-on-primary: #000000;
+  --color-focus: #66b3ff;
+  --color-highlight: #ffe066;
+  --color-on-highlight: #000000;
+  --color-danger: #ff9a8f;
+  --color-success: #6ee7a0;
+  --color-warning: #f8c36b;
+  --color-ai: #d8b4fe;
+  --color-skeleton: #2a2a2a;
+  --color-overlay: rgb(0 0 0 / 80%);
+}
+
+:root[data-room-contrast="yb"] {
+  color-scheme: dark;
+  --color-text: #ffff00;
+  --color-text-muted: #e6e600;
+  --color-bg: #000000;
+  --color-surface: #1a1a1a;
+  --color-border: #ffff00;
+  --color-primary: #ffff00;
+  --color-on-primary: #000000;
+  --color-focus: #ffffff;
+  --color-highlight: #ffffff;
+  --color-on-highlight: #000000;
+  --color-danger: #ff8080;
+  --color-success: #80ff80;
+  --color-warning: #ffcc66;
+  --color-ai: #ffb3ff;
+  --color-skeleton: #333300;
+  --color-overlay: rgb(0 0 0 / 80%);
 }

@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AttemptContent, ResponseValue } from "../../api/practice";
+import { NoteBox } from "./annotations/NoteBox";
+import { highlightsOf, noteOf } from "./annotations/model";
+import type { Item } from "./annotations/model";
 import { PartTabs } from "./PartTabs";
 import { ChoiceManyBlock } from "./questions/ChoiceManyBlock";
 import { ChoiceQuestion } from "./questions/ChoiceQuestion";
@@ -27,6 +30,11 @@ export interface PartViewProps {
   groups: readonly QuestionGroup[] | undefined;
   values: Record<string, ResponseValue>;
   readOnly: boolean;
+  annotations: readonly Item[];
+  /** The number whose note box the learner just opened. */
+  noteOpen: number | null;
+  onNote: (questionId: string, text: string) => void;
+  onCloseNote: () => void;
   focusRequest: FocusRequest | null;
   onAnswer: (questionId: string, value: ResponseValue) => void;
   onCommit: (questionId: string) => void;
@@ -60,6 +68,10 @@ export function PartView({
   groups,
   values,
   readOnly,
+  annotations,
+  noteOpen,
+  onNote,
+  onCloseNote,
   focusRequest,
   onAnswer,
   onCommit,
@@ -113,6 +125,7 @@ export function PartView({
     const focus = () => {
       onFocusNumber(question.number);
     };
+    const highlights = highlightsOf(annotations, question.id);
     if (kind === "fill") {
       const raw = values[question.id];
       return (
@@ -124,6 +137,7 @@ export function PartView({
             wordLimit={question.word_limit}
             value={typeof raw === "string" ? raw : ""}
             readOnly={readOnly}
+            highlights={highlights}
             inputRef={register([question.number])}
             onChange={(next) => {
               onAnswer(question.id, next === "" ? null : next);
@@ -157,6 +171,7 @@ export function PartView({
             options={options}
             value={text(values[question.id])}
             readOnly={readOnly}
+            highlights={highlights}
             firstRef={register([question.number])}
             onChange={(next) => {
               onAnswer(question.id, next);
@@ -174,12 +189,14 @@ export function PartView({
       return (
         <div onFocusCapture={focus}>
           <ChoiceManyBlock
+            id={question.id}
             from={numbers[0] ?? question.number}
             to={numbers.at(-1) ?? question.number}
             prompt={question.prompt}
             options={options}
             picks={picksOf(values, block)}
             readOnly={readOnly}
+            highlights={highlights}
             firstRef={register(numbers)}
             onChange={(letters) => {
               for (const [id, value] of Object.entries(assignPicks(block, letters))) {
@@ -206,6 +223,7 @@ export function PartView({
           options={options}
           value={text(values[question.id])}
           readOnly={readOnly}
+          highlights={highlights}
           selectRef={register([question.number])}
           onChange={(next) => {
             onAnswer(question.id, next);
@@ -249,6 +267,18 @@ export function PartView({
       {shown.map((question) => (
         <li key={question.id} className="room-part__item" value={question.number}>
           {renderQuestion(question)}
+          {noteOpen === question.number || noteOf(annotations, question.id) !== "" ? (
+            <NoteBox
+              number={question.number}
+              value={noteOf(annotations, question.id)}
+              readOnly={readOnly}
+              autoFocus={noteOpen === question.number}
+              onSave={(text) => {
+                onNote(question.id, text);
+              }}
+              onEscape={onCloseNote}
+            />
+          ) : null}
         </li>
       ))}
     </ol>

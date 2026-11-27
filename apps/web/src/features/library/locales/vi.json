@@ -66,10 +66,24 @@
     "MISSING_ANSWERS": "Còn thiếu đáp án.",
     "MISSING_AUDIO": "Thiếu file âm thanh.",
     "UNKNOWN": "Phần này chưa thi thử được.",
-    "ROOM": "Phòng thi sẽ mở ở bản cập nhật sau."
+    "SKILL_NOT_AVAILABLE": "Loại bài thi này chưa có."
   },
   "withdrawn": {
     "title": "Đề đã bị gỡ",
     "message": "Đề này đã bị gỡ."
+  },
+  "start": {
+    "title": "Bắt đầu bài thi?",
+    "message": "Âm thanh chỉ phát một lần và đồng hồ không dừng được.",
+    "confirm": "Bắt đầu thi",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "problem": {
+      "retry": "Chưa bắt đầu được bài thi. Hãy kiểm tra kết nối rồi thử lại.",
+      "withdrawn": "Đề này đã bị gỡ.",
+      "missing": "Không tìm thấy phần thi này.",
+      "mode": "Loại bài thi này chưa có."
+    }
   }
 }

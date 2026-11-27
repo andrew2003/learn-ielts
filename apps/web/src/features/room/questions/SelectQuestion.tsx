@@ -1,6 +1,8 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import { HighlightedPrompt } from "../annotations/HighlightedPrompt";
+import type { Span } from "../annotations/model";
 import type { ChoiceOption } from "./choice-model";
 
 export interface SelectQuestionProps {
@@ -10,6 +12,7 @@ export interface SelectQuestionProps {
   options: ChoiceOption[];
   value: string | null;
   readOnly: boolean;
+  highlights?: readonly Span[];
   selectRef: (node: HTMLElement | null) => void;
   onChange: (value: string | null) => void;
   onCommit: () => void;
@@ -22,6 +25,7 @@ export function SelectQuestion({
   options,
   value,
   readOnly,
+  highlights = [],
   selectRef,
   onChange,
   onCommit,
@@ -40,7 +44,9 @@ export function SelectQuestion({
           <span id={numberId} className="ui-visually-hidden">
             {t("choice.number", { number })}
           </span>
-          <span id={promptId}>{prompt}</span>
+          <span id={promptId} data-prompt data-question={id}>
+            <HighlightedPrompt prompt={prompt} highlights={highlights} />
+          </span>
           <select
             ref={selectRef}
             className="room-question__select"
