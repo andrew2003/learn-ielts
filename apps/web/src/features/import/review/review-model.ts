@@ -14,6 +14,17 @@ export const KNOWN_TYPES = [
 ] as const;
 export const KNOWN_SOURCES = ["user", "original", "ai"] as const;
 
+/** Below this score the time of a sentence may not fit the audio (the server uses the same limit). */
+export const LOW_MATCH = 0.6;
+export const POOR_MATCH_FLAG = "NEEDS_CHECK_EVIDENCE";
+
+export function isPoorMatch(question: PreviewQuestion): boolean {
+  return (
+    question.evidence !== undefined &&
+    (question.evidence.align_score < LOW_MATCH || (question.flags ?? []).includes(POOR_MATCH_FLAG))
+  );
+}
+
 export function known<T extends string>(list: readonly T[], value: string): T | "other" {
   return list.find((entry) => entry === value) ?? "other";
 }

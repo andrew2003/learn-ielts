@@ -77,6 +77,7 @@
     "DUPLICATE_QUESTION": "Số câu xuất hiện hai lần",
     "QUESTION_OUT_OF_RANGE": "Số câu ngoài phạm vi",
     "ANSWER_WITHOUT_QUESTION": "Có đáp án nhưng không có câu hỏi",
+    "NEEDS_CHECK_EVIDENCE": "Thời điểm của câu này có thể không khớp audio",
     "other": "Cần kiểm tra"
   },
   "editor": {
@@ -177,5 +178,53 @@
     "noReadingTime": "Phần này chưa có thời gian đọc đề. Thêm {{seconds}} giây ở đây?",
     "add": "Thêm",
     "notNow": "Để sau"
+  },
+  "match": {
+    "badge": "Khớp audio kém",
+    "line": "Thời điểm của câu này có thể sai. Hãy nghe thử và so với trang sách.",
+    "wave": "Khớp kém"
+  },
+  "finish": {
+    "region": "Hoàn thành việc nhập",
+    "button": "Hoàn thành",
+    "block": {
+      "unsaved": "Hãy đợi thay đổi được lưu",
+      "offline": "Bạn đang ngoại tuyến",
+      "empty": "Chưa đọc được gì nên chưa có gì để hoàn thành."
+    },
+    "title": "Hoàn thành việc nhập",
+    "description": "Chọn ai được dùng đề này, rồi hoàn thành.",
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "confirm": "Hoàn thành đề",
+    "retry": "Thử lại",
+    "who": "Ai được dùng đề này",
+    "private": "Riêng tư",
+    "contribute": "Đóng góp cho mọi người",
+    "contributeLocked": "Chia sẻ với người học khác chưa có.",
+    "alwaysPrivate": "Bài viết và bản ghi âm của bạn luôn riêng tư.",
+    "warning": "Số mục còn cần kiểm tra: {{count}}. Các câu này vẫn giữ nhãn \"Cần kiểm tra\" trong đề đã hoàn thành.",
+    "acknowledge": "Tôi hiểu và vẫn muốn hoàn thành",
+    "problem": {
+      "NOT_AVAILABLE": "Lựa chọn này chưa có. Đề sẽ ở chế độ riêng tư.",
+      "RETRY": "Chưa hoàn thành được. Hãy thử lại.",
+      "other": "Chưa hoàn thành được đề. Hãy kiểm tra trang rồi thử lại."
+    },
+    "notice": {
+      "COPYRIGHT_BLOCKED": "Nội dung này không thể thêm vào.",
+      "NOT_READY": "Bản xem trước chưa sẵn sàng. Hãy đợi các bước chạy xong."
+    },
+    "count": "Còn cần kiểm tra: {{count}}"
+  },
+  "finished": {
+    "title": "Đề đã được tạo",
+    "made": "Đề đã được tạo.",
+    "kept": "Số câu vẫn giữ nhãn \"Cần kiểm tra\": {{count}}",
+    "open": "Mở đề",
+    "openNth": "Mở đề {{n}}",
+    "loading": "Đang kiểm tra việc nhập",
+    "more": "Còn các đề khác của cuốn sách này đang chờ kiểm tra.",
+    "moreLink": "Đến trang nhập",
+    "back": "Về danh sách nhập"
   }
 }

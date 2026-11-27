@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { PreviewQuestion } from "../../../api/content";
 import { AnswerEditor } from "./AnswerEditor";
-import { KNOWN_SOURCES, KNOWN_TYPES, known } from "./review-model";
+import { KNOWN_SOURCES, KNOWN_TYPES, isPoorMatch, known } from "./review-model";
 
 export const KNOWN_FLAGS = [
   "NEEDS_CHECK_OCR",
@@ -13,6 +13,7 @@ export const KNOWN_FLAGS = [
   "DUPLICATE_QUESTION",
   "QUESTION_OUT_OF_RANGE",
   "ANSWER_WITHOUT_QUESTION",
+  "NEEDS_CHECK_EVIDENCE",
 ] as const;
 
 export interface CardActions {
@@ -60,6 +61,7 @@ export function QuestionCard({
       onSelect();
     }
   };
+  const poor = isPoorMatch(question);
   const grouped = effective?.group != null;
   const aiDiffers =
     ai !== null && (effective === null || ai.accepted.join("\n") !== effective.accepted.join("\n"));
@@ -85,6 +87,7 @@ export function QuestionCard({
             {t(`type.${known(KNOWN_TYPES, question.question_type)}`)}
           </span>
           {flags.length > 0 ? <Badge tone="warning">{t("card.needsCheck")}</Badge> : null}
+          {poor ? <Badge tone="warning">{t("match.badge")}</Badge> : null}
         </span>
         <span className="review-card__prompt">{question.prompt}</span>
       </div>
@@ -150,6 +153,7 @@ export function QuestionCard({
       {question.evidence === undefined ? null : (
         <p className="review-card__evidence">{question.evidence.text}</p>
       )}
+      {poor ? <p className="review-card__poor">{t("match.line")}</p> : null}
       {error === undefined ? null : (
         <p className="review-card__error" role="alert">
           {errorText(error)}

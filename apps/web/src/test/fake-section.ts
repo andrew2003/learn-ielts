@@ -154,6 +154,14 @@ export class FakeSections {
     }
   }
 
+  /** Replace the questions behind the client's back, as a second device would. */
+  replaceQuestions(importId: string, questions: PreviewQuestion[]): void {
+    const found = this.records.get(importId);
+    if (found !== undefined) {
+      found.section = { ...found.section, revision: found.section.revision + 1, questions };
+    }
+  }
+
   /** Change the section behind the client's back, as a second device would. */
   bumpRevision(importId: string): void {
     const found = this.records.get(importId);

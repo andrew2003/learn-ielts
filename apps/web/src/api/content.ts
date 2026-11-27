@@ -99,6 +99,11 @@ export interface ContentCalls {
     key: string,
   ) => Promise<SectionPreview>;
   undoImportSection: (importId: string, skill: Skill, key: string) => Promise<SectionPreview>;
+  completeImport: (
+    importId: string,
+    body: { visibility: "private" | "contribute"; confirm_warnings: boolean },
+    key: string,
+  ) => Promise<{ test_ids: string[] }>;
   getImportPage: (importId: string, page: number) => Promise<PageLink>;
   createMediaLinks: (items: MediaLinkItem[], key: string) => Promise<MediaLink[]>;
   listTestSets: (cursor: string | null) => Promise<TestSetPage>;
@@ -186,6 +191,13 @@ export function contentCalls(raw: Raw, write: WriteHeaders): ContentCalls {
       unwrap(
         raw.POST("/api/v1/imports/{import_id}/sections/{skill}/undo", {
           params: { path: { import_id: importId, skill }, header: write(key) },
+        }),
+      ),
+    completeImport: (importId, body, key) =>
+      unwrap(
+        raw.POST("/api/v1/imports/{import_id}/complete", {
+          params: { path: { import_id: importId }, header: write(key) },
+          body,
         }),
       ),
     getImportPage: (importId, page) =>

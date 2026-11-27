@@ -28,7 +28,7 @@ export interface PartAudioProps {
   sources: PartSource[];
   urls: ReadonlyMap<string, string>;
   player: PartPlayer;
-  evidence: { text: string; start_ms: number; end_ms: number } | null;
+  evidence: { text: string; start_ms: number; end_ms: number; poor: boolean } | null;
   hint: Hint | null;
   enqueue: (op: NewOp) => void;
   errorText: string | null;

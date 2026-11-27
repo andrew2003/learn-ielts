@@ -20,6 +20,7 @@ import type { NewOp } from "./edit-queue";
 import { PartPlayer } from "./part-player";
 import type { PartSource } from "./part-player";
 import { sourceToPlay } from "./playback";
+import { isPoorMatch } from "./review-model";
 import { useMediaLinks } from "./use-media-links";
 
 export interface AudioPanelProps {
@@ -73,6 +74,7 @@ export function AudioPanel({
     start_ms: number;
     end_ms: number;
     text: string;
+    poor: boolean;
   } | null>(null);
   const players = useRef(new Map<number, PartPlayer>());
   const refetchLinks = useRef<() => void>(() => undefined);
@@ -145,6 +147,7 @@ export function AudioPanel({
       start_ms: evidence.start_ms,
       end_ms: evidence.end_ms,
       text: evidence.text,
+      poor: isPoorMatch(question),
     });
   }, [pick?.tick]);
 
