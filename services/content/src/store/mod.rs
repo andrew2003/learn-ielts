@@ -11,6 +11,7 @@ pub mod imports;
 pub mod library;
 pub mod objects;
 pub mod sections;
+pub mod snapshots;
 pub mod tree;
 pub mod uploads;
 

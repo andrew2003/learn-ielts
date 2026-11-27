@@ -1,11 +1,14 @@
 //! What a finished test shows about itself: labels, whether a section is complete and whether
 //! it may be taken as an exam (F01-R05).
 
+use uuid::Uuid;
+
 use super::tree::{QUESTIONS_PER_EXAM_SECTION, Skill};
 
 /// Counts that describe the newest complete version of one section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SectionFacts {
+    pub section_id: Uuid,
     pub skill: Skill,
     pub total_questions: i32,
     /// Distinct question numbers from 1 to 40.
@@ -109,6 +112,7 @@ mod tests {
 
     fn full(skill: Skill) -> SectionFacts {
         SectionFacts {
+            section_id: Uuid::nil(),
             skill,
             total_questions: 40,
             numbered_questions: 40,

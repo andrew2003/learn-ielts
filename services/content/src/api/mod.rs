@@ -23,6 +23,7 @@ pub mod library;
 pub mod media;
 pub mod paging;
 pub mod sections;
+pub mod snapshots;
 pub mod uploads;
 pub mod views;
 
@@ -85,6 +86,7 @@ fn routes() -> Routes {
         ("/api/v1/tests", get(library::list_tests)),
         ("/api/v1/tests/{test_id}", get(library::get_test)),
         ("/api/v1/media/links", post(media::create_media_links)),
+        ("/internal/v1/snapshots", post(snapshots::create_snapshot)),
         ("/ready", get(ready)),
     ]
 }

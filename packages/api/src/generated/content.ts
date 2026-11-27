@@ -412,7 +412,8 @@ export interface paths {
         put?: never;
         /**
          * Snapshot of a section by version, with no answers.
-         * @description For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears).
+         * @description For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears); `segments` says how the part is played when it was cut or got a silence.
+         *     The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
          */
         post: operations["createSnapshot"];
         delete?: never;
@@ -949,6 +950,11 @@ export interface components {
             /** @enum {string} */
             visibility: "private" | "contribute";
             sections: {
+                /**
+                 * Format: uuid
+                 * @description The section to name in `createAttempt` (`target.id`).
+                 */
+                id: string;
                 /** @enum {string} */
                 skill: "listening" | "reading" | "writing" | "speaking";
                 complete: boolean;
@@ -980,6 +986,31 @@ export interface components {
                  */
                 duration_ms: number;
                 sha256: string;
+                /** @description How the part is played when the owner cut it or added silence (same items as `PlaybackPlan.segments` of the content API). Absent means one piece of `duration_ms`. */
+                segments?: {
+                    /** @enum {string} */
+                    kind: "audio" | "silence";
+                    /**
+                     * Format: int32
+                     * @description Audio only.
+                     */
+                    source_start_ms?: number;
+                    /**
+                     * Format: int32
+                     * @description Audio only.
+                     */
+                    source_end_ms?: number;
+                    /**
+                     * Format: int32
+                     * @description Play timeline.
+                     */
+                    play_start_ms: number;
+                    /**
+                     * Format: int32
+                     * @description Length on the play timeline.
+                     */
+                    duration_ms: number;
+                }[];
             }[];
             questions: {
                 /** Format: uuid */
@@ -2955,12 +2986,14 @@ export interface operations {
                      *       "visibility": "private",
                      *       "sections": [
                      *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000003",
                      *           "skill": "listening",
                      *           "complete": true,
                      *           "exam_allowed": true,
                      *           "reasons": []
                      *         },
                      *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000004",
                      *           "skill": "reading",
                      *           "complete": false,
                      *           "exam_allowed": false,
@@ -3095,12 +3128,18 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "section_id": "0192f2a0-0000-7000-8000-000000000001"
+                 *       "section_id": "0192f2a0-0000-7000-8000-000000000001",
+                 *       "user_id": "0192f2a0-0000-7000-8000-000000000009"
                  *     }
                  */
                 "application/json": {
                     /** Format: uuid */
                     section_id: string;
+                    /**
+                     * Format: uuid
+                     * @description The learner the attempt is for. The section must belong to a test this user may read.
+                     */
+                    user_id: string;
                 };
             };
         };
@@ -3128,7 +3167,21 @@ export interface operations {
                      *           "part": 1,
                      *           "media_id": "0192f2a0-0000-7000-8000-000000000001",
                      *           "duration_ms": 615000,
-                     *           "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                     *           "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                     *           "segments": [
+                     *             {
+                     *               "kind": "audio",
+                     *               "source_start_ms": 0,
+                     *               "source_end_ms": 600000,
+                     *               "play_start_ms": 0,
+                     *               "duration_ms": 600000
+                     *             },
+                     *             {
+                     *               "kind": "silence",
+                     *               "play_start_ms": 600000,
+                     *               "duration_ms": 15000
+                     *             }
+                     *           ]
                      *         }
                      *       ],
                      *       "questions": [
@@ -3143,10 +3196,7 @@ export interface operations {
                      *             "numbers": 1
                      *           }
                      *         }
-                     *       ],
-                     *       "rules": {
-                     *         "timer_minutes": 30
-                     *       }
+                     *       ]
                      *     }
                      */
                     "application/json": components["schemas"]["Snapshot"];
@@ -3156,6 +3206,24 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            /** @description The test was withdrawn (code TEST_WITHDRAWN). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "Test withdrawn",
+                     *       "status": 410,
+                     *       "code": "TEST_WITHDRAWN",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];

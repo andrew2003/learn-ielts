@@ -1,8 +1,44 @@
+use std::net::SocketAddr;
 use std::process::ExitCode;
+use std::sync::Arc;
 
-const SERVICE: &str = "practice";
-const DEFAULT_PORT: u16 = 8083;
+use common::error::StartupError;
+use common::events::{SystemClock, UuidV7Generator};
+use practice::app::{AppState, router};
+use practice::config::{Config, resolve_internal_key};
+use practice::content::http::HttpContent;
+use practice::content::{Content, Unconfigured};
+use practice::{DEFAULT_PORT, SERVICE, startup};
 
 fn main() -> ExitCode {
-    common::server::run(SERVICE, DEFAULT_PORT, common::health::router())
+    common::server::run_with(SERVICE, DEFAULT_PORT, start)
+}
+
+async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
+    let fail = |message: String| StartupError::Start(message);
+    let mut config = Config::from_env().map_err(|error| fail(error.to_string()))?;
+    let internal_key =
+        resolve_internal_key(&mut config, bound).map_err(|error| fail(error.to_string()))?;
+    let pool = startup::open_database(&config)
+        .await
+        .map_err(|error| fail(error.to_string()))?;
+    let clock = Arc::new(SystemClock);
+    let content: Arc<dyn Content> = match config.content_url.clone() {
+        Some(url) => Arc::new(
+            HttpContent::new(&url, internal_key.clone(), clock.clone())
+                .map_err(|_| fail("the content client cannot be built".to_owned()))?,
+        ),
+        None => {
+            tracing::warn!("CONTENT_URL is not set: no attempt can be created");
+            Arc::new(Unconfigured)
+        }
+    };
+    let state = AppState {
+        pool,
+        clock,
+        ids: Arc::new(UuidV7Generator),
+        internal_key,
+        content,
+    };
+    Ok(router(Arc::new(state)))
 }

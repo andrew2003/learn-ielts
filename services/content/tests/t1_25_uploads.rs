@@ -603,7 +603,6 @@ async fn every_served_route_is_in_the_contract_and_other_paths_are_a_plain_404()
     for path in [
         "/api/v1/tests/x/y",
         "/api/v1/internal",
-        "/internal/v1/snapshots",
         "/api/v1/uploads/x/y/z",
     ] {
         let reply = api.send(api.as_user(get(path), caller)).await;

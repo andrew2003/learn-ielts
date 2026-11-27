@@ -171,6 +171,7 @@ pub async fn get_test(
         .iter()
         .map(|section| {
             json!({
+                "id": section.section_id,
                 "skill": section.skill.as_str(),
                 "complete": is_complete(section),
                 "exam_allowed": exam_allowed(section),
