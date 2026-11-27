@@ -1,6 +1,7 @@
 //! Settings from environment variables. Errors name the variable, never its value.
 
 use std::net::SocketAddr;
+use std::time::Duration;
 
 use common::auth::InternalKey;
 
@@ -17,6 +18,13 @@ pub const S3_REGION_VAR: &str = "S3_REGION";
 pub const S3_ACCESS_KEY_ID_VAR: &str = "S3_ACCESS_KEY_ID";
 pub const S3_SECRET_ACCESS_KEY_VAR: &str = "S3_SECRET_ACCESS_KEY";
 pub const PART_SIZE_VAR: &str = "UPLOAD_PART_SIZE_BYTES";
+pub const AI_MEDIA_URL_VAR: &str = "AI_MEDIA_URL";
+pub const DRIVER_POLL_VAR: &str = "IMPORT_DRIVER_POLL_MS";
+pub const JOB_WAIT_VAR: &str = "IMPORT_JOB_WAIT_SECS";
+
+const DEFAULT_DRIVER_POLL_MS: u64 = 1_000;
+const DRIVER_POLL_RANGE: std::ops::RangeInclusive<u64> = 100..=60_000;
+const DEFAULT_JOB_WAIT_SECS: u64 = 3_600;
 
 const DEFAULT_REGION: &str = "us-east-1";
 const LOCAL_ACCESS_KEY: &str = "s3mock";
@@ -50,6 +58,10 @@ pub struct Config {
     pub nats_url: Option<String>,
     pub s3: S3Config,
     pub part_size_bytes: u64,
+    /// Where `ai-media` is. Without it the import driver does not run and imports wait.
+    pub ai_media_url: Option<String>,
+    pub driver_poll: Duration,
+    pub job_wait: Duration,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -122,7 +134,53 @@ impl Config {
                 secret_access_key: present(get(S3_SECRET_ACCESS_KEY_VAR)),
             },
             part_size_bytes,
+            ai_media_url: ai_media_url(get)?,
+            driver_poll: Duration::from_millis(bounded(
+                get,
+                DRIVER_POLL_VAR,
+                DEFAULT_DRIVER_POLL_MS,
+                &DRIVER_POLL_RANGE,
+            )?),
+            job_wait: Duration::from_secs(bounded(
+                get,
+                JOB_WAIT_VAR,
+                DEFAULT_JOB_WAIT_SECS,
+                &(60..=86_400),
+            )?),
         })
+    }
+}
+
+fn bounded(
+    get: &dyn Fn(&str) -> Option<String>,
+    name: &'static str,
+    default: u64,
+    range: &std::ops::RangeInclusive<u64>,
+) -> Result<u64, ConfigError> {
+    match present(get(name)) {
+        None => Ok(default),
+        Some(text) => text
+            .trim()
+            .parse::<u64>()
+            .ok()
+            .filter(|value| range.contains(value))
+            .ok_or(ConfigError::Invalid(name)),
+    }
+}
+
+/// `http(s)://host[:port]` with no user, query or fragment; the paths are made by code.
+fn ai_media_url(get: &dyn Fn(&str) -> Option<String>) -> Result<Option<String>, ConfigError> {
+    let Some(text) = present(get(AI_MEDIA_URL_VAR)) else {
+        return Ok(None);
+    };
+    let trimmed = text.trim().trim_end_matches('/');
+    let scheme_ok = trimmed.starts_with("http://") || trimmed.starts_with("https://");
+    let plain =
+        !trimmed.contains(['@', '?', '#']) && host_of(trimmed).is_some_and(|h| !h.is_empty());
+    if scheme_ok && plain {
+        Ok(Some(trimmed.to_owned()))
+    } else {
+        Err(ConfigError::Invalid(AI_MEDIA_URL_VAR))
     }
 }
 
@@ -256,6 +314,61 @@ mod tests {
             resolve_internal_key(&mut exposed, open).err(),
             Some(ConfigError::RequiredOnOpenBind(INTERNAL_KEY_VAR))
         );
+    }
+
+    #[test]
+    fn f01_r26_driver_is_off_without_ai_media_url() {
+        let off = config(&[URL, ENDPOINT, BUCKET]).unwrap();
+        assert_eq!(off.ai_media_url, None);
+        assert_eq!(off.driver_poll, Duration::from_millis(1000));
+        assert_eq!(off.job_wait, Duration::from_secs(3600));
+        let on = config(&[
+            URL,
+            ENDPOINT,
+            BUCKET,
+            (AI_MEDIA_URL_VAR, "http://127.0.0.1:8185/"),
+        ])
+        .unwrap();
+        assert_eq!(on.ai_media_url.as_deref(), Some("http://127.0.0.1:8185"));
+        for bad in [
+            "127.0.0.1:8185",
+            "ftp://x",
+            "http://u:p@host",
+            "http://host/?a=1",
+            "http://",
+        ] {
+            assert_eq!(
+                config(&[URL, ENDPOINT, BUCKET, (AI_MEDIA_URL_VAR, bad)]).err(),
+                Some(ConfigError::Invalid(AI_MEDIA_URL_VAR)),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_driver_settings_have_bounds() {
+        for (name, bad) in [
+            (DRIVER_POLL_VAR, "99"),
+            (DRIVER_POLL_VAR, "60001"),
+            (JOB_WAIT_VAR, "x"),
+            (JOB_WAIT_VAR, "10"),
+        ] {
+            assert_eq!(
+                config(&[URL, ENDPOINT, BUCKET, (name, bad)]).err(),
+                Some(ConfigError::Invalid(name)),
+                "{name}={bad}"
+            );
+        }
+        let tuned = config(&[
+            URL,
+            ENDPOINT,
+            BUCKET,
+            (DRIVER_POLL_VAR, "250"),
+            (JOB_WAIT_VAR, "120"),
+        ])
+        .unwrap();
+        assert_eq!(tuned.driver_poll, Duration::from_millis(250));
+        assert_eq!(tuned.job_wait, Duration::from_secs(120));
     }
 
     #[test]

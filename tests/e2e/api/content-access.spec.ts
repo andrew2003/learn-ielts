@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { asRecord, textField } from "../src/json";
+import { asRecord, listField, textField } from "../src/json";
 import { signIn } from "../src/users";
 import type { SignedInUser } from "../src/users";
 
@@ -55,10 +55,21 @@ async function sendPart(url: string, bytes: Buffer): Promise<string> {
   return etag;
 }
 
-async function importOf(user: SignedInUser, id: string): Promise<{ etag: string; body: unknown }> {
+/**
+ * The parts of an import that only calls on it change. The state, the status of each step and
+ * the ETag are left out: the import driver moves them on its own while the test runs.
+ */
+async function importOf(user: SignedInUser, id: string): Promise<unknown> {
   const reply = await user.client.send("GET", `/api/v1/imports/${id}`, { jar: user.jar });
   expect(reply.status).toBe(200);
-  return { etag: String(reply.headers["etag"]), body: reply.json };
+  const body = asRecord(reply.json, "the import");
+  return {
+    id: body["id"],
+    kind: body["kind"],
+    selected_tests: body["selected_tests"],
+    sections: body["sections"],
+    steps: listField(body, "steps").map((step) => step["name"]),
+  };
 }
 
 async function uploadOf(user: SignedInUser, id: string): Promise<unknown> {

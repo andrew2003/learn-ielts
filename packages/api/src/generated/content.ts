@@ -572,6 +572,14 @@ export interface components {
                 warnings?: number;
                 code?: string;
                 retryable?: boolean;
+                /** @description Only on `transcribed` and `aligned`: how each audio part went. One failed part does not stop the import; the other parts stay in the draft. */
+                parts?: {
+                    part: number;
+                    /** @enum {string} */
+                    status: "done" | "failed";
+                    /** @description Why the part failed (a code of the job list). Present only when `status` is `failed`. */
+                    code?: string;
+                }[];
             }[];
             /** @description Keyed by skill. */
             sections: {

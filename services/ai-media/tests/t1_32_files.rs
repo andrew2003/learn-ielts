@@ -356,7 +356,9 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             "import.align".to_owned(),
             detect_tests::KIND.to_owned(),
             "import.ocr".to_owned(),
-            "import.transcript".to_owned()
+            "import.page_roles".to_owned(),
+            "import.transcript".to_owned(),
+            "stt.words".to_owned()
         ]
     );
     let with_clamd = build(&[("SCAN_REQUIRED", "1"), ("CLAMD_ADDR", "127.0.0.1:3310")]);

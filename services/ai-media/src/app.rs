@@ -8,15 +8,12 @@ use common::events::{Clock, IdGenerator, Outbox};
 use sqlx::PgPool;
 use tokio::sync::Notify;
 
-use crate::domain::profile::Profiles;
-
 pub struct AppState {
     pub pool: PgPool,
     pub clock: Arc<dyn Clock>,
     pub ids: Arc<dyn IdGenerator>,
     pub internal_key: InternalKey,
     pub outbox: Arc<Outbox>,
-    pub profiles: Arc<Profiles>,
     /// Told when a job is created, so an idle worker does not wait for its next poll.
     pub wake: Arc<Notify>,
 }

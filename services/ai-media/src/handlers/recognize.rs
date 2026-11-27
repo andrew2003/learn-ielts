@@ -15,7 +15,7 @@ use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::listening::{arrange, model_shape};
 use crate::domain::output::JobOutput;
-use crate::domain::prompts::{OCR_LISTENING_V1, framed};
+use crate::domain::prompts::prompt_for;
 use crate::worker::{JobContext, JobHandler};
 
 pub use crate::domain::listening::{KIND, SCHEMA};
@@ -125,7 +125,9 @@ impl RecognizeHandler {
         context.report_progress(30).await;
 
         context.set_step("read_section").await;
-        let request = LlmRequest::new(&profile.model, &framed(OCR_LISTENING_V1), parts, MAX_TOKENS);
+        let system = prompt_for(KIND, profile.prompt_version)
+            .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
+        let request = LlmRequest::new(&profile.model, &system, parts, MAX_TOKENS);
         let reply = call_structured(
             client.as_ref(),
             request,

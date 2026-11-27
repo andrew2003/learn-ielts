@@ -48,7 +48,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 6] = [
+pub const KINDS: [KindInfo; 7] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -61,6 +61,11 @@ pub const KINDS: [KindInfo; 6] = [
     },
     KindInfo {
         name: "import.detect_tests",
+        capability: Capability::Llm,
+        default_priority: Priority::Now,
+    },
+    KindInfo {
+        name: "import.page_roles",
         capability: Capability::Llm,
         default_priority: Priority::Now,
     },

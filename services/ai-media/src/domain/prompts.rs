@@ -78,6 +78,28 @@ SECTION 2 begins, otherwise null.
 - Skip page headers, footers, page numbers, QR codes, inserts and the heading lines themselves.
 - Any value you cannot read is null or empty. Do not guess.";
 
+/// Telling what each page of an IELTS test PDF is, so only the right pages are read further.
+pub const PAGE_ROLES_V1: &str = "\
+You look at pages of a PDF of one IELTS practice test and say what each page is. The images \
+are those pages, in the order given, and nothing else.
+
+Return only one JSON object, with no other text, of this shape:
+{\"pages\": [{\"index\": integer, \"role\": string}]}
+
+Rules:
+- \"index\" is the position of the image in the order given, starting at 1. Return one entry \
+for each image.
+- \"role\" is exactly one of: cover, insert, listening_questions, listening_answers, \
+listening_transcript, other.
+- cover: the title page of the test. insert: adverts, notes about the book, QR code boxes or \
+instructions to the owner of the book.
+- listening_questions: a page of the Listening test with questions to answer. \
+listening_answers: a page of the answer key of the Listening test. listening_transcript: a \
+page of the printed recording script of the Listening test.
+- other: every other page, including Reading, Writing and Speaking pages, contents lists, \
+blank pages and any page you are not sure about.
+- Judge each page by what it shows. Do not guess.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -97,8 +119,50 @@ pub fn framed(body: &str) -> String {
 /// A kind and the function that builds its complete prompt.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 3] = [
+pub const PAGE_PROMPTS: [PagePrompt; 4] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
+    ("import.page_roles", || framed(PAGE_ROLES_V1)),
 ];
+
+/// The prompt versions the code knows for a kind. A profile can only choose one of these.
+pub fn prompt_versions(kind: &str) -> &'static [u32] {
+    match kind {
+        "import.detect_tests"
+        | "import.ocr"
+        | "import.transcript"
+        | "import.page_roles"
+        | "stt.words" => &[1],
+        _ => &[],
+    }
+}
+
+/// The complete text of a prompt version, or `None` when the code has no such version.
+pub fn prompt_for(kind: &str, version: u32) -> Option<String> {
+    if !prompt_versions(kind).contains(&version) {
+        return None;
+    }
+    PAGE_PROMPTS
+        .iter()
+        .find(|(name, _)| *name == kind)
+        .map(|(_, build)| build())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn f14_r02_prompt_version_chooses_the_text() {
+        for (kind, build) in PAGE_PROMPTS {
+            assert_eq!(prompt_for(kind, 1), Some(build()), "{kind}");
+            assert_eq!(prompt_for(kind, 2), None, "{kind}");
+            assert_eq!(prompt_for(kind, 0), None, "{kind}");
+        }
+        assert_eq!(prompt_for("import.ocr", 1), Some(framed(OCR_LISTENING_V1)));
+        assert_eq!(prompt_for("import.align", 1), None);
+        assert_eq!(prompt_versions("stt.words"), &[1]);
+        assert!(prompt_versions("import.page_split").is_empty());
+    }
+}

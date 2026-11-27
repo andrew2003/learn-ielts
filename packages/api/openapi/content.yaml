@@ -2499,6 +2499,29 @@ components:
                 type: string
               retryable:
                 type: boolean
+              parts:
+                type: array
+                description: >-
+                  Only on `transcribed` and `aligned`: how each audio part went. One failed part
+                  does not stop the import; the other parts stay in the draft.
+                items:
+                  type: object
+                  required:
+                    - part
+                    - status
+                  properties:
+                    part:
+                      type: integer
+                      minimum: 1
+                      maximum: 4
+                    status:
+                      type: string
+                      enum:
+                        - done
+                        - failed
+                    code:
+                      type: string
+                      description: Why the part failed (a code of the job list). Present only when `status` is `failed`.
         sections:
           type: object
           description: Keyed by skill.

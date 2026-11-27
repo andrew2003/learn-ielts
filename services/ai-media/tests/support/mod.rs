@@ -13,7 +13,7 @@ use std::time::Duration as StdDuration;
 use ai_media::app::{AppState, router};
 use ai_media::domain::codes::JobError;
 use ai_media::domain::output::{JobMeta, JobOutput};
-use ai_media::domain::profile::Profiles;
+use ai_media::domain::profile::{Profile, Profiles};
 use ai_media::worker::{JobContext, JobHandler, Registry, Worker, WorkerSettings};
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -188,7 +188,6 @@ pub struct Api {
     pub state: Arc<AppState>,
     pub clock: Arc<ManualClock>,
     pub internal_key: InternalKey,
-    pub profiles: Arc<Profiles>,
     pub wake: Arc<Notify>,
     router: Router,
 }
@@ -203,7 +202,6 @@ impl Api {
         let clock = Arc::new(ManualClock::new());
         let ids: Arc<dyn IdGenerator> = Arc::new(UuidV7Generator);
         let internal_key = InternalKey::development();
-        let profiles = Arc::new(profiles);
         let wake = Arc::new(Notify::new());
         let state = Arc::new(AppState {
             pool: db.pool.clone(),
@@ -211,16 +209,17 @@ impl Api {
             ids: ids.clone(),
             internal_key: internal_key.clone(),
             outbox: Arc::new(Outbox::with_sources(Service::AiMedia, clock.clone(), ids)),
-            profiles: profiles.clone(),
             wake: wake.clone(),
         });
         let router = router(state.clone());
+        ai_media::store::profiles::seed_missing(&db.pool, &profiles, clock.now())
+            .await
+            .unwrap();
         Self {
             db,
             state,
             clock,
             internal_key,
-            profiles,
             wake,
             router,
         }
@@ -228,6 +227,38 @@ impl Api {
 
     pub fn now(&self) -> OffsetDateTime {
         self.clock.now()
+    }
+
+    /// Stores `profile` as a version of its task and makes it the active one.
+    pub async fn activate(&self, profile: Profile) {
+        let version = i32::try_from(profile.version).unwrap();
+        sqlx::query(
+            "INSERT INTO ai_profiles (task, version, provider, model, params, prompt_version, \
+             mode, limits, fallback, created_at, created_by) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'test')",
+        )
+        .bind(&profile.task)
+        .bind(version)
+        .bind(&profile.provider)
+        .bind(&profile.model)
+        .bind(Value::Object(profile.params.clone()))
+        .bind(i32::try_from(profile.prompt_version).unwrap())
+        .bind(&profile.mode)
+        .bind(Value::Object(profile.limits.clone()))
+        .bind(&profile.fallback)
+        .bind(self.now())
+        .execute(&self.db.pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO ai_profile_active (task, version) VALUES ($1, $2) \
+             ON CONFLICT (task) DO UPDATE SET version = EXCLUDED.version",
+        )
+        .bind(&profile.task)
+        .bind(version)
+        .execute(&self.db.pool)
+        .await
+        .unwrap();
     }
 
     pub fn as_user(&self, request: Req, caller: Caller) -> Req {

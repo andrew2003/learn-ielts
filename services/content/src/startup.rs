@@ -7,12 +7,16 @@ use std::time::Duration;
 use common::db::{
     ProvisionRequest, Service, ServiceCredential, connect, provision, run_service_migrations,
 };
-use common::events::{Clock, Relay, StreamSpec, ensure_stream};
+use common::events::{
+    Clock, ConsumerSpec, EventContext, IdGenerator, Relay, StreamSpec, ensure_consumer,
+    ensure_stream, run_consumer,
+};
 use sqlx::postgres::PgConnectOptions;
 use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
 use crate::domain::text::percent_decode;
+use crate::driver::events;
 
 const NATS_RETRY: Duration = Duration::from_secs(5);
 
@@ -115,6 +119,67 @@ pub fn spawn_event_relay(
             tokio::time::sleep(NATS_RETRY).await;
         }
     })
+}
+
+/// Listens for the end of the jobs this service asked ai-media for. One durable consumer per
+/// event name, so the many progress events are never read.
+pub fn spawn_job_event_consumers(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> Vec<tokio::task::JoinHandle<()>> {
+    let wanted = [
+        (events::CONSUMER.to_owned(), events::COMPLETED),
+        (format!("{}-failed", events::CONSUMER), events::FAILED),
+    ];
+    wanted
+        .into_iter()
+        .map(|(name, subject)| {
+            let (pool, nats_url) = (pool.clone(), nats_url.clone());
+            let context = EventContext {
+                clock: clock.clone(),
+                ids: ids.clone(),
+            };
+            tokio::spawn(async move {
+                loop {
+                    let spec = ConsumerSpec {
+                        stream: StreamSpec::for_service(Service::AiMedia).name,
+                        durable_name: name.clone(),
+                        filter_subject: subject.to_owned(),
+                    };
+                    match async_nats::connect(&nats_url).await {
+                        Ok(client) => {
+                            let jetstream = async_nats::jetstream::new(client);
+                            let stream = StreamSpec::for_service(Service::AiMedia);
+                            let ready = match ensure_stream(&jetstream, &stream).await {
+                                Ok(()) => ensure_consumer(&jetstream, &spec).await.ok(),
+                                Err(_) => None,
+                            };
+                            if let Some(consumer) = ready {
+                                tracing::info!(consumer = %name, "job event consumer started");
+                                run_consumer(
+                                    &consumer,
+                                    &pool,
+                                    &name,
+                                    &events::JobEvents,
+                                    &context,
+                                    std::future::pending(),
+                                )
+                                .await;
+                            } else {
+                                tracing::warn!(consumer = %name, "cannot prepare the job event consumer");
+                            }
+                        }
+                        Err(error) => {
+                            tracing::warn!(error = %error, "NATS is not reachable; job events wait");
+                        }
+                    }
+                    tokio::time::sleep(NATS_RETRY).await;
+                }
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]

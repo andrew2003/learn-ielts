@@ -1,9 +1,11 @@
 //! The content service: the exam library, resumable uploads and the import state machine.
 
+pub mod ai_media;
 pub mod api;
 pub mod app;
 pub mod config;
 pub mod domain;
+pub mod driver;
 pub mod startup;
 pub mod store;
 

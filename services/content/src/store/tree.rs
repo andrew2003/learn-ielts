@@ -667,7 +667,7 @@ async fn write_question(
     Ok(())
 }
 
-async fn write_transcript(
+pub(crate) async fn write_transcript(
     tx: &mut Transaction<'_, Postgres>,
     ctx: Ctx<'_>,
     version_id: Uuid,

@@ -64,6 +64,14 @@ pub struct NewImport {
     pub youtube_url: Option<String>,
 }
 
+/// How one audio part went in `transcribed` or `aligned`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PartView {
+    pub part: i32,
+    pub done: bool,
+    pub code: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct StepView {
     pub step: Step,
@@ -71,6 +79,34 @@ pub struct StepView {
     pub warnings: i32,
     pub code: Option<String>,
     pub retryable: Option<bool>,
+    pub parts: Option<Vec<PartView>>,
+}
+
+/// The note a done step may carry, for example `DRAFT_KEPT`, and the parts of an audio step.
+fn parts_of(result: &Value) -> Option<Vec<PartView>> {
+    let items = result["parts"].as_array()?;
+    Some(
+        items
+            .iter()
+            .filter_map(|item| {
+                Some(PartView {
+                    part: i32::try_from(item["part"].as_i64()?).ok()?,
+                    done: item["status"].as_str()? == "done",
+                    code: item["code"].as_str().map(str::to_owned),
+                })
+            })
+            .collect(),
+    )
+}
+
+#[derive(sqlx::FromRow)]
+struct ViewRow {
+    name: String,
+    status: String,
+    code: Option<String>,
+    retryable: Option<bool>,
+    warnings: i32,
+    result: Option<Value>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -158,9 +194,6 @@ struct StepRow {
     attempt: i32,
     input_hash: Option<Vec<u8>>,
     output_hash: Option<Vec<u8>>,
-    code: Option<String>,
-    retryable: Option<bool>,
-    warnings: i32,
 }
 
 #[derive(sqlx::FromRow)]
@@ -225,7 +258,7 @@ async fn load_step_rows(
     import_id: Uuid,
 ) -> Result<Vec<StepRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT name, status, attempt, input_hash, output_hash, code, retryable, warnings \
+        "SELECT name, status, attempt, input_hash, output_hash \
          FROM import_steps WHERE import_id = $1 AND scope = ''",
     )
     .bind(import_id)
@@ -1106,8 +1139,8 @@ pub async fn get_import(
         selected_tests,
         revision,
     };
-    let rows: Vec<StepRow> = sqlx::query_as(
-        "SELECT name, status, attempt, input_hash, output_hash, code, retryable, warnings \
+    let rows: Vec<ViewRow> = sqlx::query_as(
+        "SELECT name, status, code, retryable, warnings, result \
          FROM import_steps WHERE import_id = $1 AND scope = ''",
     )
     .bind(import.id)
@@ -1117,12 +1150,19 @@ pub async fn get_import(
         .into_iter()
         .filter_map(|step| {
             let row = rows.iter().find(|row| row.name == step.as_str())?;
+            let status = Status::parse(&row.status)?;
+            let result = row.result.as_ref().filter(|_| status == Status::Done);
             Some(StepView {
                 step,
-                status: Status::parse(&row.status)?,
+                status,
                 warnings: row.warnings,
-                code: row.code.clone(),
+                code: row.code.clone().or_else(|| {
+                    result
+                        .and_then(|value| value["note"].as_str())
+                        .map(str::to_owned)
+                }),
                 retryable: row.retryable,
+                parts: result.and_then(parts_of),
             })
         })
         .collect();

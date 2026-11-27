@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use super::kinds::{Capability, KINDS, Priority, kind_info};
+use super::prompts::prompt_versions;
 
 pub const PROVIDER_FAKE: &str = "fake";
 pub const PROVIDER_CLAUDE: &str = "claude";
@@ -80,6 +81,83 @@ impl Profile {
             state: STATE_ACTIVE.to_owned(),
         })
     }
+}
+
+pub const MAX_MODEL_CHARS: usize = 100;
+pub const MAX_PARAMS_BYTES: usize = 2048;
+pub const MAX_REASON_CHARS: usize = 200;
+const MAX_PARAM_KEY_CHARS: usize = 40;
+const SECRET_WORDS: [&str; 5] = ["key", "secret", "token", "password", "auth"];
+
+fn param_key_ok(key: &str) -> bool {
+    let mut chars = key.chars();
+    let shape = chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && key.len() <= MAX_PARAM_KEY_CHARS
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+    shape && !SECRET_WORDS.iter().any(|word| key.contains(word))
+}
+
+/// The rules every profile obeys, whether it comes from the file or from the command. The error
+/// names the task and the field and never the value.
+pub fn validate(profile: &Profile) -> Result<(), ProfileError> {
+    let task = profile.task.as_str();
+    let info = kind_info(task)
+        .filter(|info| info.capability.needs_profile())
+        .ok_or_else(|| field_error(task, "task", "not a task that uses an AI profile"))?;
+    if !allowed_providers(info.capability).contains(&profile.provider.as_str()) {
+        return Err(field_error(
+            task,
+            "provider",
+            "not allowed for this kind of task",
+        ));
+    }
+    let model_chars = profile.model.chars().count();
+    if !(1..=MAX_MODEL_CHARS).contains(&model_chars)
+        || profile
+            .model
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control())
+    {
+        return Err(field_error(
+            task,
+            "model",
+            "not 1 to 100 characters without spaces",
+        ));
+    }
+    if !prompt_versions(task).contains(&profile.prompt_version) {
+        return Err(field_error(
+            task,
+            "prompt_version",
+            "not a version this build knows",
+        ));
+    }
+    if Priority::parse(&profile.mode).is_none() {
+        return Err(field_error(task, "mode", "not now, minutes or night"));
+    }
+    let size = serde_json::to_vec(&profile.params).map_or(usize::MAX, |bytes| bytes.len());
+    if size > MAX_PARAMS_BYTES {
+        return Err(field_error(task, "params", "larger than 2048 bytes"));
+    }
+    if !profile.params.keys().all(|key| param_key_ok(key)) {
+        return Err(field_error(
+            task,
+            "params",
+            "using a name that is not allowed",
+        ));
+    }
+    if let Some(fallback) = &profile.fallback
+        && kind_info(fallback).is_none_or(|info| !info.capability.needs_profile())
+    {
+        return Err(field_error(task, "fallback", "not a task with a profile"));
+    }
+    Ok(())
+}
+
+pub fn validate_reason(task: &str, reason: &str) -> Result<(), ProfileError> {
+    if reason.chars().count() > MAX_REASON_CHARS || reason.chars().any(char::is_control) {
+        return Err(field_error(task, "reason", "longer than 200 characters"));
+    }
+    Ok(())
 }
 
 fn allowed_providers(capability: Capability) -> &'static [&'static str] {
@@ -176,7 +254,7 @@ fn parse_entry(index: usize, entry: &Value) -> Result<Profile, ProfileError> {
         Some(Value::String(state)) if state == STATE_ACTIVE => state.clone(),
         Some(_) => return Err(field_error(&task, "state", "not active")),
     };
-    Ok(Profile {
+    let profile = Profile {
         version: number(&task, map, "version")?,
         model: text(&task, map, "model")?,
         params: object(&task, map, "params")?,
@@ -187,7 +265,9 @@ fn parse_entry(index: usize, entry: &Value) -> Result<Profile, ProfileError> {
         fallback,
         state,
         task,
-    })
+    };
+    validate(&profile)?;
+    Ok(profile)
 }
 
 /// The active profile of each task. Shared by the API (to snapshot at accept time) and by tests
@@ -243,6 +323,16 @@ impl Profiles {
             .insert(profile.task.clone(), profile);
     }
 
+    /// Every profile of the list, sorted by task.
+    pub fn all(&self) -> Vec<Profile> {
+        self.active
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .values()
+            .cloned()
+            .collect()
+    }
+
     pub fn active(&self, kind: &str) -> Option<ProfileSnapshot> {
         self.active
             .read()
@@ -258,7 +348,7 @@ mod tests {
 
     const TWO: &str = r#"{"profiles": [
         {"task": "import.ocr", "version": 3, "provider": "claude", "model": "m-1",
-         "prompt_version": 7, "params": {"temperature": 0.0}},
+         "prompt_version": 1, "params": {"temperature": 0.0}},
         {"task": "stt.words", "version": 2, "provider": "whisper_local", "model": "small.en",
          "prompt_version": 1}
     ]}"#;
@@ -271,7 +361,7 @@ mod tests {
             (ocr.provider.as_str(), ocr.model.as_str()),
             ("claude", "m-1")
         );
-        assert_eq!((ocr.prompt_version, ocr.version), (7, 3));
+        assert_eq!((ocr.prompt_version, ocr.version), (1, 3));
         assert_eq!(profiles.active("stt.words").unwrap().model, "small.en");
         assert!(profiles.active("import.page_split").is_none());
     }

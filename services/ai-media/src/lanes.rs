@@ -10,8 +10,10 @@ use crate::adapters::object_store::ObjectStore;
 use crate::config::{Config, FileConfig};
 use crate::handlers::align::{self, AlignHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
+use crate::handlers::page_roles::{self, PageRolesHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
+use crate::handlers::stt_words::{self, SttWordsHandler};
 use crate::handlers::transcript::{self, TranscriptHandler};
 use crate::sandbox::FileSandbox;
 use crate::scan::{BuiltinScanner, ClamdScanner, Scanner};
@@ -67,6 +69,22 @@ pub fn build(
             Arc::new(DetectTestsHandler::new(store.clone(), adapters.clone())),
         )
         .with(
+            page_roles::KIND,
+            Arc::new(PageRolesHandler::new(store.clone(), adapters.clone())),
+        )
+        .with(
+            stt_words::KIND,
+            Arc::new(SttWordsHandler::new(
+                store.clone(),
+                adapters.clone(),
+                config
+                    .file
+                    .tmp_dir
+                    .clone()
+                    .unwrap_or_else(std::env::temp_dir),
+            )),
+        )
+        .with(
             recognize::KIND,
             Arc::new(RecognizeHandler::new(store.clone(), adapters.clone())),
         )
@@ -93,6 +111,16 @@ pub fn build(
         }
     };
     Lanes { file, general }
+}
+
+/// The general lane runs the speech job, which may last as long as the speech timeout, so its
+/// lease must outlast that timeout.
+pub fn general_worker_settings(config: &Config) -> WorkerSettings {
+    let mut settings = config.worker_settings();
+    settings.lease = config
+        .lease
+        .max(config.stt_timeout + Duration::from_secs(120));
+    settings
 }
 
 /// A file job may run as long as its timeout, plus the time to upload, before its lease runs out.

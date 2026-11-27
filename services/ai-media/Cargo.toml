@@ -29,6 +29,7 @@ tracing-subscriber.workspace = true
 http-body-util.workspace = true
 qrcode = { version = "=0.15.0", default-features = false }
 png = "=0.18.1"
+content = { path = "../content" }
 
 [lints]
 workspace = true
