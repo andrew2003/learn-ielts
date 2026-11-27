@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
+import type { ImportState } from "../../api/content";
 import { useApi } from "../../api/context";
 import { ApiError } from "../../api/errors";
 import { uuidv7 } from "../../api/uuid";
@@ -26,6 +27,7 @@ const CHOICE_STATES = [
   "preview",
 ];
 const KINDS = ["test", "book", "speaking_set"];
+const SKILLS = ["listening", "reading", "writing", "speaking"];
 const STATES = [
   "uploaded",
   "checked",
@@ -40,6 +42,29 @@ const STATES = [
   "failed",
   "rejected",
 ];
+
+function PreviewEntry({ state }: { state: ImportState }) {
+  const { t } = useTranslation("import");
+  const sections = Object.entries(state.sections);
+  const stored = sections.filter(([, section]) => section.state === "stored_original");
+  return (
+    <section aria-labelledby="import-preview-entry">
+      <h2 id="import-preview-entry">{t("preview.title")}</h2>
+      {state.sections["listening"] === undefined ? null : (
+        <Link to={`/import/${state.id}/preview`} className="ui-button ui-button--primary">
+          {t("preview.open")}
+        </Link>
+      )}
+      {stored.map(([skill]) => (
+        <p key={skill} className="import-reason">
+          {t("preview.stored", {
+            skill: t(`preview.skill.${SKILLS.includes(skill) ? skill : "other"}`),
+          })}
+        </p>
+      ))}
+    </section>
+  );
+}
 
 export function ImportDetailPage() {
   const { t } = useTranslation("import");
@@ -180,6 +205,7 @@ export function ImportDetailPage() {
         />
       ) : null}
       {showChoice ? <TestChoice state={data} /> : null}
+      {data.state === "preview" ? <PreviewEntry state={data} /> : null}
       <AudioMapEditor state={data} />
     </Page>
   );

@@ -15,6 +15,7 @@ import { TestPage } from "../features/library/TestPage";
 import { TestSetPage } from "../features/library/TestSetPage";
 import { ImportDetailPage } from "../features/import/ImportDetailPage";
 import { ImportPage } from "../features/import/ImportPage";
+import { ReviewPage } from "../features/import/review/ReviewPage";
 import { AppShell } from "./AppShell";
 import { AuthLayout } from "./AuthLayout";
 import { SOON_ROUTES } from "./nav-config";
@@ -40,6 +41,7 @@ export const routes: RouteObject[] = [
           { path: "/more", element: <MorePage /> },
           { path: "/import", element: <ImportPage /> },
           { path: "/import/:importId", element: <ImportDetailPage /> },
+          { path: "/import/:importId/preview", element: <ReviewPage /> },
           { path: "/library", element: <LibraryPage /> },
           { path: "/library/tests/:testId", element: <TestPage /> },
           { path: "/library/sets/:setId", element: <TestSetPage /> },

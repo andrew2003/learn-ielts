@@ -7,6 +7,7 @@ import { createTestRouter } from "../app/router";
 import { deviceStorage, initialLanguage } from "../app/preferences";
 import type { FontScale, Theme } from "../app/settings";
 import type { Language } from "../i18n/setup";
+import { ensureFakeAudio } from "./fake-audio";
 import { FakeGateway } from "./fake-gateway";
 
 export interface RenderOptions {
@@ -19,6 +20,7 @@ export interface RenderOptions {
 }
 
 export function renderApp(options: RenderOptions = {}) {
+  ensureFakeAudio();
   const gateway = options.gateway ?? new FakeGateway({ signedIn: true });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = options.router ?? createTestRouter([options.path ?? "/"]);

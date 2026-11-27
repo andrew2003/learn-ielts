@@ -1,0 +1,181 @@
+{
+  "title": "Check the import",
+  "states": {
+    "loading": "Loading the preview",
+    "notReady": "The preview is not ready yet. Wait for the steps to finish.",
+    "backToProgress": "Back to the import progress",
+    "empty": "Nothing was read from this file.",
+    "offline": "You are offline. You can still read; changes are sent when you are back online."
+  },
+  "tabs": {
+    "label": "Preview view",
+    "page": "Original page",
+    "split": "Split version"
+  },
+  "viewer": {
+    "title": "Original page",
+    "scroll": "Page image. Use plus, minus and zero to zoom, arrow keys to scroll.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageLabel": "Page {{page}}",
+    "pageLabelPrinted": "Page {{page}} · printed {{printed}}",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "zoomValue": "{{zoom}}%",
+    "fit": "Fit width",
+    "alt": "Scanned page {{page}} of the file",
+    "regionOf": "Region of question {{n}}",
+    "noRegion": "No page region for this question.",
+    "loading": "Loading the page",
+    "failed": "The page could not be loaded.",
+    "retry": "Try again"
+  },
+  "list": {
+    "part": "Part {{part}}",
+    "range": "questions {{first}} to {{last}}"
+  },
+  "card": {
+    "number": "Question {{n}}",
+    "needsCheck": "Needs check",
+    "noAnswer": "No answer yet",
+    "answers": "Accepted answers of question {{n}}",
+    "showOnPage": "Show on page",
+    "group": "Answers of this group: {{answers}}.",
+    "eitherOrder": "These answers can be given in either order.",
+    "groupedLocked": "Answers in a group cannot be changed here yet.",
+    "aiWritten": "Written by AI: check it before you finish.",
+    "aiSuggests": "AI suggests: {{answers}}",
+    "useAi": "Use this answer",
+    "checkVariants": "Check these accepted answers.",
+    "markChecked": "Mark as checked",
+    "edit": "Edit answer",
+    "missing": "Question {{n}} was not found on the page."
+  },
+  "type": {
+    "form_completion": "Form completion",
+    "note_completion": "Note completion",
+    "multiple_choice": "Multiple choice",
+    "multiple_choice_many": "Choose several",
+    "map_labelling": "Map labelling",
+    "short_answer": "Short answer",
+    "matching": "Matching",
+    "sentence_completion": "Sentence completion",
+    "table_completion": "Table completion",
+    "diagram_labelling": "Diagram labelling",
+    "other": "Other"
+  },
+  "source": {
+    "user": "You",
+    "original": "Book",
+    "ai": "AI answer",
+    "other": "Other"
+  },
+  "flag": {
+    "NEEDS_CHECK_OCR": "The text may be misread",
+    "NO_ANSWER": "No answer found",
+    "VARIANTS_TO_APPROVE": "Several accepted answers to approve",
+    "DUPLICATE_QUESTION": "Number found twice",
+    "QUESTION_OUT_OF_RANGE": "Number out of range",
+    "ANSWER_WITHOUT_QUESTION": "Answer without a question",
+    "other": "Needs a check"
+  },
+  "editor": {
+    "title": "Edit the answers of question {{n}}",
+    "counter": "{{count}} of {{max}} answers",
+    "variant": "Answer {{n}} of question {{question}}",
+    "remove": "Remove answer {{n}}",
+    "add": "Add an answer",
+    "save": "Save",
+    "cancel": "Cancel",
+    "problem": {
+      "NONE": "Give at least one answer.",
+      "TOO_MANY": "At most {{max}} answers.",
+      "EMPTY": "Answer {{n}} is empty.",
+      "TOO_LONG": "Answer {{n}} is longer than {{max}} characters.",
+      "DUPLICATE": "Answer {{n}} is the same as an earlier one."
+    }
+  },
+  "save": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "pending": "Not saved yet",
+    "pendingOffline": "Not saved yet: you are offline",
+    "retry": "Try again",
+    "undo": "Undo last change",
+    "nothingToUndo": "Nothing to undo",
+    "undoFailed": "The change could not be undone. Try again."
+  },
+  "check": {
+    "count": "Items to check: {{count}}",
+    "none": "Nothing left to check",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{{k}} of {{n}}",
+    "announce": "Item {{k}} of {{n}}: question {{question}}"
+  },
+  "errors": {
+    "MARK_OUT_OF_RANGE": "A mark is outside the audio.",
+    "MARK_ORDER": "The start must come before the end.",
+    "NO_AUDIO": "This part has no audio file.",
+    "OUT_OF_RANGE": "The value is out of range.",
+    "TOO_MANY_EDITS": "This part has too many silences already.",
+    "NO_HINT": "This hint is no longer there.",
+    "VALIDATION_FAILED": "The change was not accepted. Check it and try again.",
+    "ANSWER_GROUPED": "Answers in a group cannot be changed here yet.",
+    "QUESTION_NOT_FOUND": "This question is no longer in the test.",
+    "other": "The change could not be saved."
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "body": "Some changes are not saved yet. If you leave now they are sent the next time you open this page, but only on this device.",
+    "close": "Close",
+    "confirm": "Leave",
+    "cancel": "Stay"
+  },
+  "wave": {
+    "cutStart": "Cut start",
+    "cutEnd": "Cut end",
+    "tooLong": "Waveform is not shown for a long file.",
+    "unavailable": "The waveform could not be loaded. You can still play and cut.",
+    "silenceMark": "Silence of {{seconds}} s at {{at}}"
+  },
+  "panel": {
+    "title": "Audio",
+    "loading": "Loading the audio",
+    "parts": "Audio part",
+    "part": "Part {{part}}",
+    "noAudio": "No audio for this part.",
+    "linksFailed": "The audio could not be reached.",
+    "retryLinks": "Try again",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Back 5 s",
+    "forward": "Forward 5 s",
+    "time": "{{now}} / {{total}}",
+    "speed": "Speed",
+    "speedOption": "{{value}}×",
+    "tryCut": "Try the cut",
+    "stopTrial": "Stop",
+    "applyCut": "Apply cut",
+    "resetMarks": "Reset marks",
+    "cutFact": "Cut: {{from}} to {{to}}",
+    "silencesNone": "Silences: none",
+    "silencesFact": "Silences: {{list}}",
+    "silenceItem": "{{seconds}} s at {{at}}",
+    "evidence": "Evidence: {{text}}",
+    "playEvidence": "Play evidence",
+    "stopEvidence": "Stop",
+    "cutAway": "The sentence of question {{n}} is cut out of the audio.",
+    "silenceForm": "Add silence",
+    "silenceSeconds": "Length of the silence (seconds)",
+    "silenceAt": "Place in the original audio (seconds)",
+    "addSilence": "Add silence",
+    "silenceProblem": "Give a whole number of seconds from {{min}} to {{max}}.",
+    "silenceAtProblem": "The place must be inside the audio."
+  },
+  "hint": {
+    "noReadingTime": "This part has no reading time. Add {{seconds}} s here?",
+    "add": "Add",
+    "notNow": "Not now"
+  }
+}
