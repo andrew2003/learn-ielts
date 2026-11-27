@@ -48,3 +48,9 @@ test-support = { path = "crates/test-support" }
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
+
+# Third-party crates carry no debug info in debug and test builds: the test
+# binaries shrink enough to fit the disk of a hosted CI runner. Our own crates
+# keep full debug info.
+[profile.dev.package."*"]
+debug = false
