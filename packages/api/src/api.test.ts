@@ -4,7 +4,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { generatedFilePath, specFilePath } from "./files.ts";
 import { describeDrift, generateTypes } from "./generate.ts";
 import { checkHouseRules, type Contract } from "./house-rules.ts";
-import { createGatewayClient, type AppPaths } from "./index.ts";
+import { createGatewayClient, type AppPaths, type ContentComponents } from "./index.ts";
 import { API_SERVICES, type ApiService } from "./services.ts";
 
 function readSpec(service: ApiService): string {
@@ -414,6 +414,7 @@ describe("slice 1 contract", () => {
     expectTypeOf<AppPaths>().toHaveProperty("/api/v1/meta");
     expectTypeOf<AppPaths>().toHaveProperty("/api/v1/events");
     expectTypeOf<keyof AppPaths>().not.toEqualTypeOf<never>();
+    expectTypeOf<ContentComponents["schemas"]["ImportState"]>().toHaveProperty("steps");
     expectTypeOf<"/internal/v1/jwks">().not.toExtend<keyof AppPaths>();
 
     const client = createGatewayClient("http://localhost:8080");

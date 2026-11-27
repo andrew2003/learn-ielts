@@ -10,6 +10,11 @@ import { NotFoundPage } from "../features/coming-soon/NotFoundPage";
 import { SoonPage } from "../features/coming-soon/SoonPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
 import { HomePage } from "../features/home/HomePage";
+import { LibraryPage } from "../features/library/LibraryPage";
+import { TestPage } from "../features/library/TestPage";
+import { TestSetPage } from "../features/library/TestSetPage";
+import { ImportDetailPage } from "../features/import/ImportDetailPage";
+import { ImportPage } from "../features/import/ImportPage";
 import { AppShell } from "./AppShell";
 import { AuthLayout } from "./AuthLayout";
 import { SOON_ROUTES } from "./nav-config";
@@ -33,6 +38,11 @@ export const routes: RouteObject[] = [
           { path: "/", element: <HomePage /> },
           { path: "/practice", element: <PracticePage /> },
           { path: "/more", element: <MorePage /> },
+          { path: "/import", element: <ImportPage /> },
+          { path: "/import/:importId", element: <ImportDetailPage /> },
+          { path: "/library", element: <LibraryPage /> },
+          { path: "/library/tests/:testId", element: <TestPage /> },
+          { path: "/library/sets/:setId", element: <TestSetPage /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

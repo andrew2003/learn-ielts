@@ -1,0 +1,75 @@
+{
+  "title": "Thư viện",
+  "add": "Thêm đề",
+  "backToLibrary": "Về thư viện",
+  "loadMore": "Tải thêm",
+  "partial": "Bạn vẫn có thể luyện các phần đã đủ.",
+  "sets": {
+    "title": "Bộ đề",
+    "empty": "Chưa có bộ đề nào.",
+    "list": "Các bộ đề",
+    "count": "{{count}} đề"
+  },
+  "tests": {
+    "title": "Đề",
+    "empty": "Chưa có đề nào. Hãy thêm một đề để bắt đầu.",
+    "noMatch": "Không có đề nào khớp.",
+    "list": "Các đề"
+  },
+  "filters": {
+    "skill": "Kỹ năng",
+    "allSkills": "Mọi kỹ năng",
+    "search": "Tìm theo tên đề",
+    "clear": "Xóa bộ lọc"
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking",
+    "other": "Khác"
+  },
+  "source": {
+    "official": "Đề thật",
+    "practice": "Luyện theo dạng bài",
+    "user_upload": "Bạn tải lên",
+    "ai_made": "AI soạn",
+    "other": "Khác"
+  },
+  "trust": {
+    "official": "Chính thức",
+    "recalled": "Nhớ lại",
+    "unverified": "Chưa kiểm chứng",
+    "other": "Khác"
+  },
+  "label": {
+    "private": "Riêng tư",
+    "contribute": "Chia sẻ",
+    "incomplete": "Chưa đủ",
+    "ai_answers": "AI tạo đáp án",
+    "needs_check": "Cần kiểm tra",
+    "other": "Khác"
+  },
+  "visibility": {
+    "private": "Chỉ bạn thấy đề này.",
+    "contribute": "Bạn đã đề nghị chia sẻ đề này."
+  },
+  "sections": {
+    "list": "Các phần",
+    "empty": "Đề này chưa có phần nào.",
+    "complete": "Đủ",
+    "incomplete": "Chưa đủ",
+    "exam": "Thi thử"
+  },
+  "reason": {
+    "MISSING_QUESTIONS": "Còn thiếu câu hỏi.",
+    "MISSING_ANSWERS": "Còn thiếu đáp án.",
+    "MISSING_AUDIO": "Thiếu file âm thanh.",
+    "UNKNOWN": "Phần này chưa thi thử được.",
+    "ROOM": "Phòng thi sẽ mở ở bản cập nhật sau."
+  },
+  "withdrawn": {
+    "title": "Đề đã bị gỡ",
+    "message": "Đề này đã bị gỡ."
+  }
+}

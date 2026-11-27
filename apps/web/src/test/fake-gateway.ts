@@ -1,5 +1,7 @@
 import type { IdentityComponents } from "@learn-ielts/api";
 
+import { FakeContent } from "./fake-content";
+
 type Schemas = IdentityComponents["schemas"];
 type Me = Schemas["Me"];
 type Device = Schemas["Device"];
@@ -61,6 +63,7 @@ function problem(
 export class FakeGateway {
   readonly calls: RecordedCall[] = [];
   readonly keys: string[] = [];
+  readonly content = new FakeContent();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -144,7 +147,13 @@ export class FakeGateway {
       scripted !== undefined && scripted !== "ok"
         ? this.failWith(scripted)
         : this.handle(endpoint, url, body);
-    if (isWrite && key !== null && response.status !== 401 && response.status < 500) {
+    if (
+      isWrite &&
+      key !== null &&
+      response.status !== 401 &&
+      response.status !== 429 &&
+      response.status < 500
+    ) {
       const copy = response.clone();
       const parsed: unknown = (await copy.text()) === "" ? null : await response.clone().json();
       this.replays.set(`${endpoint} ${key}`, {
@@ -269,6 +278,21 @@ export class FakeGateway {
         });
       }
       default: {
+        if (url.pathname.startsWith("/api/v1/") && !url.pathname.startsWith("/api/v1/me/")) {
+          const denied = this.authed();
+          if (denied !== null) {
+            return denied;
+          }
+          const answer = this.content.handle(
+            endpoint.split(" ")[0] ?? "GET",
+            url,
+            body,
+            this.me.id,
+          );
+          if (answer !== null) {
+            return answer;
+          }
+        }
         const revoke = /^DELETE \/api\/v1\/me\/devices\/([^/]+)$/.exec(endpoint);
         if (revoke !== null) {
           const denied = this.authed();
