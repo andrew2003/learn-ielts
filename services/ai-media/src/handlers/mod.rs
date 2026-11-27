@@ -8,6 +8,7 @@ use crate::worker::JobContext;
 
 pub mod detect_tests;
 pub mod page_split;
+pub mod recognize;
 
 /// Progress of the tool inside the sandbox fills this part of the job's bar.
 const TOOL_FROM: u8 = 20;

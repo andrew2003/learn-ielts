@@ -3,6 +3,7 @@
 #![cfg(test)]
 
 pub mod files;
+pub mod listening;
 pub mod pdf;
 
 use std::future::Future;

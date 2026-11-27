@@ -10,6 +10,7 @@ use crate::adapters::object_store::ObjectStore;
 use crate::config::{Config, FileConfig};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
+use crate::handlers::recognize::{self, RecognizeHandler};
 use crate::sandbox::FileSandbox;
 use crate::scan::{BuiltinScanner, ClamdScanner, Scanner};
 use crate::worker::{Registry, WorkerSettings};
@@ -58,10 +59,15 @@ pub fn build(
             general: Registry::new(),
         };
     };
-    let general = Registry::new().with(
-        detect_tests::KIND,
-        Arc::new(DetectTestsHandler::new(store.clone(), adapters)),
-    );
+    let general = Registry::new()
+        .with(
+            detect_tests::KIND,
+            Arc::new(DetectTestsHandler::new(store.clone(), adapters.clone())),
+        )
+        .with(
+            recognize::KIND,
+            Arc::new(RecognizeHandler::new(store.clone(), adapters)),
+        );
     let file = match choose_scanner(&config.file) {
         Some(scanner) => Some(Registry::new().with(
             page_split::KIND,

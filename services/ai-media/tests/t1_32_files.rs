@@ -348,9 +348,11 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
     };
     let required = build(&[("SCAN_REQUIRED", "1")]);
     assert!(required.file.is_none(), "the file lane must not start");
+    let mut general = required.general.kinds();
+    general.sort();
     assert_eq!(
-        required.general.kinds(),
-        vec![detect_tests::KIND.to_owned()]
+        general,
+        vec![detect_tests::KIND.to_owned(), "import.ocr".to_owned()]
     );
     let with_clamd = build(&[("SCAN_REQUIRED", "1"), ("CLAMD_ADDR", "127.0.0.1:3310")]);
     assert_eq!(

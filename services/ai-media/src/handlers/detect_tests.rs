@@ -16,7 +16,7 @@ use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::output::{JobOutput, Warning};
 use crate::domain::pages::pdf_page_for_printed;
-use crate::domain::prompts::DETECT_TESTS_V1;
+use crate::domain::prompts::{DETECT_TESTS_V1, framed};
 use crate::domain::shape::{Field, Shape};
 use crate::worker::{JobContext, JobHandler};
 
@@ -136,7 +136,7 @@ impl DetectTestsHandler {
         context.report_progress(30).await;
 
         context.set_step("read_contents").await;
-        let request = LlmRequest::new(&profile.model, DETECT_TESTS_V1, parts, MAX_TOKENS);
+        let request = LlmRequest::new(&profile.model, &framed(DETECT_TESTS_V1), parts, MAX_TOKENS);
         let reply = call_structured(
             client.as_ref(),
             request,
