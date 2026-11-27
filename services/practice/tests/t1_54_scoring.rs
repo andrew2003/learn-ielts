@@ -1,5 +1,7 @@
 //! The scoring library: pure grading of objective answers, driven by a table of cases.
 
+#![cfg(test)]
+
 use std::collections::BTreeMap;
 
 use practice::domain::snapshot::{GroupOrder, WordLimit};
