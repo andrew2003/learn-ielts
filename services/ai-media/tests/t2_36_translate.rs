@@ -148,7 +148,7 @@ async fn f03_r20_translate_drops_foreign_and_duplicate_ids() {
     let api = Api::new().await;
     let model = reply(vec![
         item(1, Some("Mot"), None),
-        item(9, Some("Lạ"), None),
+        item(9, Some("FOREIGNTEXT"), None),
         item(2, Some("Hai"), None),
         item(1, Some("Mot lan nua"), None),
     ]);
@@ -158,7 +158,7 @@ async fn f03_r20_translate_drops_foreign_and_duplicate_ids() {
         result["output"]["items"],
         json!([{"id": id(1), "vi": "Mot"}, {"id": id(2), "vi": "Hai"}])
     );
-    assert!(!everything_stored(&api).await.contains("Lạ"));
+    assert!(!everything_stored(&api).await.contains("FOREIGNTEXT"));
 }
 
 #[tokio::test]
