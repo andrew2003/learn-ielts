@@ -26,6 +26,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         .map_err(|error| fail(error.to_string()))?;
     let clock = Arc::new(SystemClock);
     let ids = Arc::new(UuidV7Generator);
+    startup::spawn_trash_sweeper(pool.clone(), clock.clone());
     match config.nats_url.clone() {
         Some(url) => {
             startup::spawn_event_relay(pool.clone(), url.clone(), clock.clone());

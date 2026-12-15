@@ -487,6 +487,13 @@ const CONTENT_L1 = [
   "GET /api/v1/questions/{question_id}/answer-history",
   "GET /api/v1/sections/{section_id}/transcript",
   "PATCH /api/v1/sections/{section_id}/transcript",
+  "PATCH /api/v1/tests/{test_id}",
+  "DELETE /api/v1/tests/{test_id}",
+  "GET /api/v1/trash/tests",
+  "POST /api/v1/trash/tests/{test_id}/restore",
+  "GET /internal/v1/versions/{version_id}/material",
+  "POST /internal/v1/ai-sections",
+  "GET /internal/v1/sections/candidates",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -1793,6 +1800,65 @@ function exampleCases(doc: Json, op: LearningOperation) {
   }
   return cases;
 }
+
+describe("t2_26 content labels, trash and AI lessons", () => {
+  const parameterNames = (op: Json): string[] =>
+    ((op["parameters"] ?? []) as Json[]).map((p) => String(p["name"] ?? p["$ref"]));
+
+  it("t2_26_list_tests_takes_done_and_the_items_carry_the_labels", () => {
+    expect(parameterNames(contentOp("listTests"))).toContain("done");
+    const schemas = contentDoc().components["schemas"] as Json;
+    for (const name of ["TestSummary", "TestDetail"]) {
+      const properties = asJson(asJson(schemas[name])["properties"]);
+      expect(Object.keys(properties), name).toEqual(
+        expect.arrayContaining(["topic", "classification"]),
+      );
+    }
+    expect(Object.keys(asJson(asJson(schemas["ImportSummary"])["properties"]))).toContain("stale");
+    const classification = asJson(schemas["Classification"]);
+    expect(classification["enum"]).toEqual(["none", "pending", "done", "needs_check"]);
+  });
+
+  it("t2_26_update_test_is_closed_and_needs_the_key", () => {
+    const op = contentOp("updateTest");
+    expect(JSON.stringify(op["parameters"])).toContain("#/components/parameters/IdempotencyKey");
+    const schemas = contentDoc().components["schemas"] as Json;
+    const request = asJson(schemas["UpdateTestRequest"]);
+    expect(request["additionalProperties"]).toBe(false);
+    const labels = asJson(asJson(request["properties"])["labels"]);
+    expect(labels["additionalProperties"]).toBe(false);
+    expect(Object.keys(asJson(labels["properties"])).sort()).toEqual(["groups", "parts", "topic"]);
+    expect(Object.keys(asJson(op["responses"]))).toEqual(
+      expect.arrayContaining(["200", "404", "410", "422"]),
+    );
+  });
+
+  it("t2_26_trash_calls_and_the_restore_conflict_are_in_the_contract", () => {
+    expect(Object.keys(asJson(contentOp("deleteTest")["responses"]))).toContain("204");
+    const restore = asJson(contentOp("restoreTest")["responses"]);
+    expect(Object.keys(restore)).toEqual(expect.arrayContaining(["200", "404", "409"]));
+    const trashed = asJson((contentDoc().components["schemas"] as Json)["TrashedTest"]);
+    expect(trashed["required"]).toEqual(
+      expect.arrayContaining(["id", "title", "source", "skills", "deleted_at", "purge_at"]),
+    );
+  });
+
+  it("t2_26_internal_lesson_and_material_calls_are_service_only", () => {
+    for (const id of ["getVersionMaterial", "createAiSection", "getSectionCandidates"]) {
+      expect(contentOp(id)["security"], id).toEqual([{ serviceToken: [] }]);
+    }
+    const material = asJson((contentDoc().components["schemas"] as Json)["VersionMaterial"]);
+    const text = JSON.stringify(material);
+    for (const hidden of ["answer", "accepted", "evidence", "options"]) {
+      expect(text, hidden).not.toContain(`"${hidden}"`);
+    }
+    const lesson = asJson((contentDoc().components["schemas"] as Json)["ListeningLesson"]);
+    expect(lesson["additionalProperties"]).toBe(false);
+    expect(parameterNames(contentOp("getSectionCandidates"))).toEqual(
+      expect.arrayContaining(["user_id", "skill", "level", "limit", "audio"]),
+    );
+  });
+});
 
 describe("t2_02 learning contract", () => {
   const doc = learningDoc();

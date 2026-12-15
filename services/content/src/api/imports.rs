@@ -463,7 +463,8 @@ pub async fn list_imports(
             _ => {}
         }
     }
-    let rows = imports::list_imports(&state.pool, caller.user_id, limit, after).await?;
+    let rows =
+        imports::list_imports(&state.pool, caller.user_id, state.clock.now(), limit, after).await?;
     let (rows, next_cursor, has_more) = cut_page(rows, limit, |row| (row.created_at, row.id));
     let items: Vec<Value> = rows
         .iter()
@@ -474,6 +475,7 @@ pub async fn list_imports(
                 "state": row.state,
                 "created_at": rfc3339(row.created_at),
                 "updated_at": rfc3339(row.updated_at),
+                "stale": row.stale,
             })
         })
         .collect();

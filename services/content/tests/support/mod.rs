@@ -1015,3 +1015,155 @@ pub fn question_of(preview: &Value, number: i64) -> Value {
 pub fn op_id() -> String {
     Uuid::now_v7().to_string()
 }
+
+// ---- labels, classification, trash and AI lessons ----
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use content::ai_media::fake::ScriptedAiMedia;
+use content::driver::Driver;
+use tracing::{Event, Subscriber};
+use tracing_subscriber::layer::{Context, SubscriberExt};
+use tracing_subscriber::{Layer, Registry};
+
+/// Counts the statements the database layer logs while it is installed.
+struct StatementCounter(Arc<AtomicUsize>);
+
+impl<S: Subscriber> Layer<S> for StatementCounter {
+    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+        if event.metadata().target() == "sqlx::query" {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+}
+
+/// Runs `work` and tells how many statements it sent. Only for tests that run on the current
+/// thread (the default of `#[tokio::test]`).
+pub async fn count_statements<T>(work: impl std::future::Future<Output = T>) -> (T, usize) {
+    let counter = Arc::new(AtomicUsize::new(0));
+    let subscriber = Registry::default().with(StatementCounter(counter.clone()));
+    let guard = tracing::subscriber::set_default(subscriber);
+    let value = work.await;
+    drop(guard);
+    (value, counter.load(Ordering::SeqCst))
+}
+
+pub const JOB_WAIT: StdDuration = StdDuration::from_secs(600);
+
+impl Api {
+    /// `GET /api/v1/tests?<query>` as `caller`.
+    pub async fn list_tests(&self, caller: Caller, query: &str) -> Reply {
+        self.send(self.as_user(get(&format!("/api/v1/tests?{query}")), caller))
+            .await
+    }
+
+    pub async fn get_test_as(&self, caller: Caller, id: Uuid) -> Reply {
+        self.send(self.as_user(get(&format!("/api/v1/tests/{id}")), caller))
+            .await
+    }
+
+    pub async fn patch_test(&self, caller: Caller, id: Uuid, body: &Value) -> Reply {
+        self.send(self.as_user(
+            patch(&format!("/api/v1/tests/{id}")).fresh_key().json(body),
+            caller,
+        ))
+        .await
+    }
+
+    pub async fn delete_test_as(&self, caller: Caller, id: Uuid) -> Reply {
+        self.send(self.as_user(delete(&format!("/api/v1/tests/{id}")).fresh_key(), caller))
+            .await
+    }
+
+    pub async fn restore_test_as(&self, caller: Caller, id: Uuid) -> Reply {
+        self.send(self.as_user(
+            post(&format!("/api/v1/trash/tests/{id}/restore")).fresh_key(),
+            caller,
+        ))
+        .await
+    }
+
+    pub async fn trash_as(&self, caller: Caller) -> Reply {
+        self.send(self.as_user(get("/api/v1/trash/tests"), caller))
+            .await
+    }
+
+    /// The ids of the items of a list answer, in order.
+    pub fn ids_of(reply: &Reply) -> Vec<Uuid> {
+        reply.json()["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| Uuid::parse_str(item["id"].as_str().unwrap()).unwrap())
+            .collect()
+    }
+
+    /// A label row written straight into the table.
+    pub async fn put_label(
+        &self,
+        test_id: Uuid,
+        field: &str,
+        part: i16,
+        first_question: i16,
+        source: &str,
+        value: &str,
+    ) {
+        let skill = if field == "topic" { "" } else { "listening" };
+        sqlx::query(
+            "INSERT INTO test_labels (test_id, field, skill, part, first_question, source, value, \
+             confidence, taxonomy_version, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, 1, $8)",
+        )
+        .bind(test_id)
+        .bind(field)
+        .bind(skill)
+        .bind(part)
+        .bind(first_question)
+        .bind(source)
+        .bind(value)
+        .bind(self.db.now())
+        .execute(&self.db.pool)
+        .await
+        .unwrap();
+    }
+
+    /// A row of `section_done` for a user and a section, written straight into the table.
+    pub async fn mark_done(&self, user: Uuid, section_id: Uuid, skill: &str) {
+        sqlx::query(
+            "INSERT INTO section_done (user_id, attempt_id, section_id, skill, mode, graded_at) \
+             VALUES ($1, $2, $3, $4, 'exam', $5)",
+        )
+        .bind(user)
+        .bind(Uuid::now_v7())
+        .bind(section_id)
+        .bind(skill)
+        .bind(self.db.now())
+        .execute(&self.db.pool)
+        .await
+        .unwrap();
+    }
+
+    pub async fn section_of(&self, test_id: Uuid) -> Uuid {
+        sqlx::query_scalar("SELECT id FROM sections WHERE test_id = $1 AND skill = 'listening'")
+            .bind(test_id)
+            .fetch_one(&self.db.pool)
+            .await
+            .unwrap()
+    }
+
+    /// A driver that talks to `ai`, on the clock of the API.
+    pub fn driver_with(&self, ai: Arc<ScriptedAiMedia>) -> Driver {
+        Driver::new(
+            self.db.pool.clone(),
+            self.clock.clone(),
+            self.state.ids.clone(),
+            ai,
+            JOB_WAIT,
+        )
+    }
+
+    /// A finished test with the Listening section of `spec`.
+    pub async fn finished_test(&self, owner: Caller, title: &str, spec: &TreeSpec) -> Seeded {
+        self.seed_complete(owner.user_id, &SeedTest::new(title, spec))
+            .await
+    }
+}

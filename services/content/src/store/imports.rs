@@ -145,6 +145,9 @@ pub struct ImportSummary {
     pub state: String,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
+    /// Not completed and nobody touched it for `STALE_DRAFT_DAYS`: the person is asked, nothing
+    /// is deleted.
+    pub stale: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1226,30 +1229,37 @@ pub async fn get_import(
 pub async fn list_imports(
     pool: &PgPool,
     owner_id: Uuid,
+    now: OffsetDateTime,
     limit: i64,
     after: Option<(OffsetDateTime, Uuid)>,
 ) -> Result<Vec<ImportSummary>, sqlx::Error> {
-    let rows: Vec<(Uuid, String, String, OffsetDateTime, OffsetDateTime)> = sqlx::query_as(
-        "SELECT id, kind, state, created_at, updated_at FROM imports \
-         WHERE owner_id = $1 AND deleted_at IS NULL \
-           AND ($2::timestamptz IS NULL OR (created_at, id) < ($2, $3)) \
-         ORDER BY created_at DESC, id DESC LIMIT $4",
+    let rows: Vec<(Uuid, String, String, OffsetDateTime, OffsetDateTime, bool)> = sqlx::query_as(
+        "SELECT id, kind, state, created_at, updated_at, \
+                    (state <> 'completed' AND updated_at < $5) AS stale \
+             FROM imports \
+             WHERE owner_id = $1 AND deleted_at IS NULL \
+               AND ($2::timestamptz IS NULL OR (created_at, id) < ($2, $3)) \
+             ORDER BY created_at DESC, id DESC LIMIT $4",
     )
     .bind(owner_id)
     .bind(after.map(|(at, _)| at))
     .bind(after.map(|(_, id)| id))
     .bind(limit + 1)
+    .bind(now - time::Duration::days(crate::domain::library::STALE_DRAFT_DAYS))
     .fetch_all(pool)
     .await?;
     Ok(rows
         .into_iter()
-        .map(|(id, kind, state, created_at, updated_at)| ImportSummary {
-            id,
-            kind,
-            state,
-            created_at,
-            updated_at,
-        })
+        .map(
+            |(id, kind, state, created_at, updated_at, stale)| ImportSummary {
+                id,
+                kind,
+                state,
+                created_at,
+                updated_at,
+                stale,
+            },
+        )
         .collect())
 }
 

@@ -95,7 +95,12 @@ async fn f01_r05_complete_with_missing_question_37_is_incomplete_and_private() {
     let test = get_test(&api, owner, test_id).await;
     assert_eq!(test.status, 200, "{}", test.text());
     let body = test.json();
-    assert_eq!(body["labels"], json!(["private", "incomplete"]));
+    assert_eq!(
+        body["labels"],
+        json!(["private", "incomplete", "classifying"]),
+        "the Listening test waits for its classification"
+    );
+    assert_eq!(body["classification"], "pending");
     assert_eq!(body["visibility"], "private");
     assert_eq!(body["source"], "user_upload");
     assert_eq!(body["trust"], "unverified");
@@ -104,8 +109,14 @@ async fn f01_r05_complete_with_missing_question_37_is_incomplete_and_private() {
         .fetch_one(&api.db.pool)
         .await
         .unwrap();
+    let mut sections = body["sections"].clone();
+    for section in sections.as_array_mut().unwrap() {
+        let map = section.as_object_mut().unwrap();
+        map.remove("parts");
+        map.remove("groups");
+    }
     assert_eq!(
-        body["sections"],
+        sections,
         json!([{
             "id": section_id,
             "skill": "listening",
@@ -193,7 +204,7 @@ async fn f01_r11_complete_emits_one_event_exactly_once() {
     assert_no_tree_text(&events[0]);
     assert_eq!(
         get_test(&api, owner, test_id).await.json()["labels"],
-        json!(["private"])
+        json!(["private", "classifying"])
     );
 }
 

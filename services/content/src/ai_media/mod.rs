@@ -14,7 +14,9 @@ pub mod http;
 pub struct NewJob {
     pub kind: String,
     pub user_id: Uuid,
-    pub import_id: Uuid,
+    /// What the job is about, as ai-media names it: `import` or `version`.
+    pub resource_type: String,
+    pub resource_id: Uuid,
     pub dedupe_key: String,
     pub idempotency_key: Uuid,
     pub input: Value,
@@ -24,7 +26,9 @@ impl NewJob {
     /// How soon the job should run. Answers an AI proposes to a draft can wait a few minutes; the
     /// steps a person waits for cannot.
     pub fn priority(&self) -> &'static str {
-        if self.kind == crate::domain::answer_suggest::KIND {
+        if self.kind == crate::domain::answer_suggest::KIND
+            || self.kind == crate::domain::classify::KIND
+        {
             "minutes"
         } else {
             "now"

@@ -138,7 +138,8 @@ impl Driver {
         let job = NewJob {
             kind: spec.kind.to_owned(),
             user_id: step.owner_id,
-            import_id: step.import_id,
+            resource_type: "import".to_owned(),
+            resource_id: step.import_id,
             dedupe_key: format!(
                 "{}:{}:{phase}:{}",
                 step.import_id,

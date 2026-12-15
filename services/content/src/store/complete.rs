@@ -102,6 +102,11 @@ pub async fn complete(
     for (version_id, _) in &drafts {
         lock_version(tx, env.ctx, owner, *version_id).await?;
     }
+    for (version_id, skill) in &drafts {
+        if *skill == Skill::Listening {
+            super::classify::enqueue(tx, env.ctx, owner, test_id, *version_id).await?;
+        }
+    }
     let source_label: String = sqlx::query_scalar(
         "UPDATE tests SET state = 'complete', visibility = $3, updated_at = $4 \
          WHERE id = $1 AND owner_id = $2 RETURNING source_kind",

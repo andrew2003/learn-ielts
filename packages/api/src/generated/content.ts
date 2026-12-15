@@ -350,7 +350,10 @@ export interface paths {
         };
         /**
          * Search and filter the library.
-         * @description `question_type` and `topic` are plain strings until the fixed lists are published.
+         * @description Every filter works alone and combined. `topic` and `question_type` are codes of the fixed lists of the product (topics, question types); a code
+         *     that is not on the list answers 422 `INVALID`. They match the label that is shown: the person's own label, else
+         *     the AI's. `source=official` never returns a test written by AI (`ai_made`). `done=true` keeps tests of which
+         *     the caller finished a section (of `skill` when it is given), `done=false` the others.
          */
         get: operations["listTests"];
         put?: never;
@@ -373,6 +376,136 @@ export interface paths {
          * @description A withdrawn test answers 410 WITHDRAWN. A record that is not the caller's answers 404, never 403.
          */
         get: operations["getTest"];
+        put?: never;
+        post?: never;
+        /**
+         * Put a test in the trash.
+         * @description The test leaves every list and keeps its labels and sections. It can be restored for 30 days
+         *     (`restoreTest`), then it is deleted for good. Practice scores are kept. A second call, a test that is not the
+         *     caller's and an unknown id answer 404.
+         */
+        delete: operations["deleteTest"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename a test and set its labels by hand.
+         * @description F01-R23. Every member is optional; an unknown member answers 422 `UNKNOWN_FIELD`. A label set here is the
+         *     person's own and no AI ever overwrites it: `null` clears it and the AI's label (if any) shows again. A code
+         *     that is not on the list answers 422 `INVALID` with the field path; a part or group the test does not have
+         *     answers 422 `UNKNOWN_TARGET`. Question types are accepted for the groups of a Listening section only for now.
+         *     Visibility cannot be changed here. A test that is not the caller's, a trashed one or a draft answers 404; a
+         *     withdrawn one 410.
+         */
+        patch: operations["updateTest"];
+        trace?: never;
+    };
+    "/api/v1/trash/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My tests in the trash.
+         * @description Newest deleted first. A test stays here for 30 days.
+         */
+        get: operations["listTrashedTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trash/tests/{test_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a test out of the trash.
+         * @description Within 30 days of the deletion. The test comes back with its labels and sections unchanged. A test that is
+         *     unknown, not the caller's, not in the trash or older than 30 days answers 404. When the number of the test in
+         *     its book was taken meanwhile it answers 409 `NUMBER_TAKEN` and stays in the trash.
+         */
+        post: operations["restoreTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/versions/{version_id}/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the classifier of ai-media reads about a finished Listening test.
+         * @description For ai-media, while an `import.classify` job runs. Service token issued by `ai-media` only; any other service
+         *     answers 403. `purpose` must be `classify` and `skill` `listening` (422 with the field otherwise). `job_id` must
+         *     be the job asked for this version and still waiting, else 404 without a hint; so does a version of a test that
+         *     is trashed, withdrawn or not complete. `title` is always null. `user_labels` and `user_label` hold only labels
+         *     a person set, so the AI skips them; an AI label is never sent back. `groups[].group` is the group `position`.
+         *     No answer, key, option, accepted form or evidence is ever in it. At most 4 parts and 40 groups, under 1 MiB.
+         *     The body holds transcript text: never cached, never logged.
+         */
+        get: operations["getVersionMaterial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/ai-sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Store a Listening lesson written by AI as a test of the person.
+         * @description For `ai-media` or `learning` (service token; any other service answers 403). `lesson` is the `output` of a
+         *     `listening.compose` job. The test is `ai_made`, `unverified` and private, never among "official". It has one
+         *     Listening section with no audio, so it can never be an exam (`MISSING_AUDIO`). The `job_id` is the key of
+         *     idempotency: the first call answers 201, a repeat 200 with the same ids and nothing is written twice. The
+         *     `Idempotency-Key` header is sent by convention (the house rule for every write); the server never reads it and
+         *     keeps `job_id` instead. No event and no log of any text.
+         */
+        post: operations["createAiSection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/sections/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * AI lessons of a level that a learner has not done.
+         * @description For `learning` only (service token). The AI lessons of `user_id` of exactly `level`, not trashed or withdrawn,
+         *     with no finished attempt of the learner, oldest first. Never another person's lesson. With `audio=ready` only
+         *     lessons whose every part with questions has audio.
+         */
+        get: operations["getSectionCandidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -903,6 +1036,11 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+            /**
+             * @description True when the draft is not completed and nobody touched it for 90 days. Only a hint to ask the person;
+             *     nothing is deleted or sent.
+             */
+            stale?: boolean;
         };
         /** @description A page of drafts. */
         ImportPage: {
@@ -1208,6 +1346,31 @@ export interface components {
             question: number;
             flag: string;
         };
+        /** @description A label of a test and who set it. A person's own label wins over the AI's. */
+        LabelValue: {
+            /** @description A code of the fixed lists of the product. */
+            value: string;
+            /** @enum {string} */
+            source: "user" | "ai" | "import";
+        };
+        /**
+         * @description `none` nothing was asked, `pending` the AI has not answered yet, `done`, or `needs_check` some labels are not
+         *     sure or the job failed (no label is invented).
+         * @enum {string}
+         */
+        Classification: "none" | "pending" | "done" | "needs_check";
+        SectionPartLabels: {
+            part: number;
+            context: components["schemas"]["LabelValue"] | null;
+            accent: components["schemas"]["LabelValue"] | null;
+        };
+        SectionGroupLabels: {
+            position: number;
+            part: number;
+            first_question: number;
+            last_question: number;
+            question_type: components["schemas"]["LabelValue"] | null;
+        };
         TestSummary: {
             /** Format: uuid */
             id: string;
@@ -1217,7 +1380,12 @@ export interface components {
             /** @description The client shows "Other" for an unknown value. */
             trust: string;
             skills: string[];
+            /** @description Includes `ai_made` for a lesson written by AI and `classifying` while the AI has not answered. */
             labels: string[];
+            /** @description Always present (null when there is no topic); optional in the schema so older clients still compile. */
+            topic?: components["schemas"]["LabelValue"] | null;
+            /** @description Always present; optional in the schema so older clients still compile. */
+            classification?: components["schemas"]["Classification"];
         };
         TestSetSummary: {
             /** Format: uuid */
@@ -1245,6 +1413,10 @@ export interface components {
             has_more: boolean;
         };
         TestDetail: {
+            /** @description Always present (null when there is no topic); optional in the schema so older clients still compile. */
+            topic?: components["schemas"]["LabelValue"] | null;
+            /** @description Always present; optional in the schema so older clients still compile. */
+            classification?: components["schemas"]["Classification"];
             /** Format: uuid */
             id: string;
             title: string;
@@ -1256,6 +1428,13 @@ export interface components {
             /** @enum {string} */
             visibility: "private" | "contribute";
             sections: {
+                /** @description One entry per part that has questions (Listening only for now). */
+                parts?: components["schemas"]["SectionPartLabels"][];
+                /**
+                 * @description The question groups of the newest complete version. A group is named by `first_question`, which
+                 *     stays the same when a new version of the section is made.
+                 */
+                groups?: components["schemas"]["SectionGroupLabels"][];
                 /**
                  * Format: uuid
                  * @description The section to name in `createAttempt` (`target.id`).
@@ -1266,6 +1445,147 @@ export interface components {
                 complete: boolean;
                 exam_allowed: boolean;
                 reasons: string[];
+            }[];
+        };
+        UpdateTestRequest: {
+            title?: string;
+            labels?: {
+                /** @description A topic code; `null` clears the person's label. */
+                topic?: string | null;
+                parts?: {
+                    part: number;
+                    context?: string | null;
+                    accent?: string | null;
+                }[];
+                groups?: {
+                    first_question: number;
+                    question_type?: string | null;
+                }[];
+            };
+        };
+        TrashedTest: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            source: string;
+            skills: string[];
+            /** Format: date-time */
+            deleted_at: string;
+            /**
+             * Format: date-time
+             * @description When the test is deleted for good (30 days after `deleted_at`).
+             */
+            purge_at: string;
+        };
+        TrashedTestPage: {
+            items: components["schemas"]["TrashedTest"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        VersionMaterial: {
+            /** Format: uuid */
+            version_id: string;
+            /** @enum {string} */
+            skill: "listening";
+            title: null;
+            user_labels: {
+                topic: string | null;
+            };
+            parts: {
+                part: number;
+                user_labels: {
+                    context: string | null;
+                    accent: string | null;
+                };
+                sentences: {
+                    index: number;
+                    text: string;
+                }[];
+            }[];
+            groups: {
+                /** @description The `position` of the group in the version. */
+                group: number;
+                part: number;
+                first_number: number;
+                last_number: number;
+                instruction: string;
+                user_label: string | null;
+                samples: string[];
+            }[];
+        };
+        CreateAiSectionRequest: {
+            /** Format: uuid */
+            user_id: string;
+            /**
+             * Format: uuid
+             * @description The id of the `listening.compose` job; the key of idempotency.
+             */
+            job_id: string;
+            lesson: components["schemas"]["ListeningLesson"];
+        };
+        /** @description The output `listening_lesson@1` of a `listening.compose` job. */
+        ListeningLesson: {
+            /** @enum {string} */
+            origin: "ai_composed";
+            level: number;
+            /** @enum {integer} */
+            part: 1;
+            context: string;
+            accent: string;
+            topic?: string;
+            title?: string;
+            speakers: {
+                id: string;
+                role?: string;
+            }[];
+            sentences: {
+                index: number;
+                speaker: string;
+                text: string;
+            }[];
+            groups: {
+                /** @enum {string} */
+                type: "form_completion" | "note_completion" | "sentence_completion" | "table_completion";
+                instruction: string;
+                word_limit?: number;
+                questions: {
+                    number: number;
+                    prompt: string;
+                    answer: string;
+                    accepted?: string[];
+                    evidence: number[];
+                }[];
+            }[];
+            /** @description Kept for the record; not stored. */
+            checks?: Record<string, never>;
+        };
+        AiSectionCreated: {
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+        };
+        SectionCandidates: {
+            items: {
+                /** Format: uuid */
+                test_id: string;
+                /** Format: uuid */
+                section_id: string;
+                /** Format: uuid */
+                version_id: string;
+                title: string;
+                /** @enum {string} */
+                source: "ai_made";
+                level: number;
+                topic?: string;
+                context?: string;
+                accent?: string;
+                /** @enum {string} */
+                audio: "ready" | "missing";
+                /** Format: date-time */
+                created_at: string;
             }[];
         };
         ChoiceOption: {
@@ -3237,6 +3557,7 @@ export interface operations {
                 skill?: "listening" | "reading" | "writing" | "speaking";
                 question_type?: string;
                 topic?: string;
+                done?: boolean;
                 /** @description The client shows "Other" for an unknown value. */
                 source?: string;
                 /** @description The client shows "Other" for an unknown value. */
@@ -3368,6 +3689,501 @@ export interface operations {
             };
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test is in the trash. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Cambridge 17, Test 1",
+                 *       "labels": {
+                 *         "topic": "education",
+                 *         "parts": [
+                 *           {
+                 *             "part": 1,
+                 *             "accent": "british"
+                 *           }
+                 *         ],
+                 *         "groups": [
+                 *           {
+                 *             "first_question": 1,
+                 *             "question_type": "form_completion"
+                 *           }
+                 *         ]
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateTestRequest"];
+            };
+        };
+        responses: {
+            /** @description The test after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "title": "Cambridge 17, Test 1",
+                     *       "source": "user_upload",
+                     *       "trust": "unverified",
+                     *       "labels": [
+                     *         "private"
+                     *       ],
+                     *       "visibility": "private",
+                     *       "topic": {
+                     *         "value": "education",
+                     *         "source": "user"
+                     *       },
+                     *       "classification": "done",
+                     *       "sections": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "skill": "listening",
+                     *           "complete": true,
+                     *           "exam_allowed": true,
+                     *           "reasons": [],
+                     *           "parts": [
+                     *             {
+                     *               "part": 1,
+                     *               "context": {
+                     *                 "value": "social_dialogue",
+                     *                 "source": "ai"
+                     *               },
+                     *               "accent": {
+                     *                 "value": "british",
+                     *                 "source": "user"
+                     *               }
+                     *             }
+                     *           ],
+                     *           "groups": [
+                     *             {
+                     *               "position": 1,
+                     *               "part": 1,
+                     *               "first_question": 1,
+                     *               "last_question": 10,
+                     *               "question_type": {
+                     *                 "value": "form_completion",
+                     *                 "source": "user"
+                     *               }
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The test was withdrawn. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listTrashedTests: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of trashed tests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "title": "Test 1",
+                     *           "source": "user_upload",
+                     *           "skills": [
+                     *             "listening"
+                     *           ],
+                     *           "deleted_at": "2026-12-16T08:00:00Z",
+                     *           "purge_at": "2027-01-15T08:00:00Z"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TrashedTestPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    restoreTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The restored test. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "title": "Test 1",
+                     *       "source": "user_upload",
+                     *       "trust": "unverified",
+                     *       "skills": [
+                     *         "listening"
+                     *       ],
+                     *       "labels": [
+                     *         "private"
+                     *       ],
+                     *       "topic": null,
+                     *       "classification": "none"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TestSummary"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The number of the test in its book was taken (code NUMBER_TAKEN). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getVersionMaterial: {
+        parameters: {
+            query: {
+                purpose: "classify";
+                skill: "listening";
+                job_id: string;
+            };
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The material. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000005",
+                     *       "skill": "listening",
+                     *       "title": null,
+                     *       "user_labels": {
+                     *         "topic": null
+                     *       },
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "user_labels": {
+                     *             "context": null,
+                     *             "accent": null
+                     *           },
+                     *           "sentences": [
+                     *             {
+                     *               "index": 0,
+                     *               "text": "Good morning, Lakeside Library."
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "groups": [
+                     *         {
+                     *           "group": 1,
+                     *           "part": 1,
+                     *           "first_number": 1,
+                     *           "last_number": 5,
+                     *           "instruction": "Complete the form below.",
+                     *           "user_label": null,
+                     *           "samples": [
+                     *             "Surname: ____"
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["VersionMaterial"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createAiSection: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "user_id": "0192f2a0-0000-7000-8000-000000000001",
+                 *       "job_id": "0192f2a0-0000-7000-8000-0000000000a1",
+                 *       "lesson": {
+                 *         "origin": "ai_composed",
+                 *         "level": 1,
+                 *         "part": 1,
+                 *         "context": "social_dialogue",
+                 *         "accent": "british",
+                 *         "topic": "education",
+                 *         "title": "Library card",
+                 *         "speakers": [
+                 *           {
+                 *             "id": "A",
+                 *             "role": "librarian"
+                 *           },
+                 *           {
+                 *             "id": "B",
+                 *             "role": "new resident"
+                 *           }
+                 *         ],
+                 *         "sentences": [
+                 *           {
+                 *             "index": 0,
+                 *             "speaker": "A",
+                 *             "text": "What is your surname?"
+                 *           },
+                 *           {
+                 *             "index": 1,
+                 *             "speaker": "B",
+                 *             "text": "It is Brown."
+                 *           }
+                 *         ],
+                 *         "groups": [
+                 *           {
+                 *             "type": "form_completion",
+                 *             "instruction": "Complete the form. Write ONE WORD for each answer.",
+                 *             "word_limit": 1,
+                 *             "questions": [
+                 *               {
+                 *                 "number": 1,
+                 *                 "prompt": "Surname: ____",
+                 *                 "answer": "Brown",
+                 *                 "accepted": [],
+                 *                 "evidence": [
+                 *                   1
+                 *                 ]
+                 *               }
+                 *             ]
+                 *           }
+                 *         ]
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateAiSectionRequest"];
+            };
+        };
+        responses: {
+            /** @description The lesson was stored before. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000005"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiSectionCreated"];
+                };
+            };
+            /** @description The lesson is stored. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000005"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiSectionCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSectionCandidates: {
+        parameters: {
+            query: {
+                user_id: string;
+                skill: "listening";
+                level: number;
+                limit?: number;
+                audio?: "ready";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The candidates. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "version_id": "0192f2a0-0000-7000-8000-000000000005",
+                     *           "title": "Getting a library card",
+                     *           "source": "ai_made",
+                     *           "level": 1,
+                     *           "topic": "society_community",
+                     *           "context": "social_dialogue",
+                     *           "accent": "american",
+                     *           "audio": "missing",
+                     *           "created_at": "2026-12-16T08:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SectionCandidates"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

@@ -20,6 +20,7 @@ use crate::store::Ctx;
 use crate::store::imports::{ImportEnv, ImportError, Outcome, Recorded, StepReport};
 use crate::store::objects::ObjectStore;
 
+pub mod classify;
 pub mod db;
 pub mod done_copy;
 pub mod draft;
@@ -126,6 +127,9 @@ impl Driver {
         }
         if let Err(error) = self.apply_suggestions().await {
             tracing::warn!(error = %error, "the suggestions could not be looked at");
+        }
+        if let Err(error) = self.apply_classifications().await {
+            tracing::warn!(error = %error, "the classifications could not be looked at");
         }
         let asked = db::asked_steps(&self.pool, None, IMPORTS_PER_PASS).await?;
         let mut looked = 0;
