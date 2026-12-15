@@ -8,6 +8,7 @@ pub mod config;
 pub mod content;
 pub mod domain;
 pub mod grading;
+pub mod replay;
 pub mod scoring;
 pub mod startup;
 pub mod store;

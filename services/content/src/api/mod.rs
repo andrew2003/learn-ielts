@@ -22,9 +22,11 @@ pub mod idempotent;
 pub mod imports;
 pub mod library;
 pub mod media;
+pub mod overrides;
 pub mod paging;
 pub mod sections;
 pub mod snapshots;
+pub mod transcript;
 pub mod uploads;
 pub mod views;
 
@@ -87,10 +89,23 @@ fn routes() -> Routes {
         ("/api/v1/tests", get(library::list_tests)),
         ("/api/v1/tests/{test_id}", get(library::get_test)),
         ("/api/v1/media/links", post(media::create_media_links)),
+        (
+            "/api/v1/questions/{question_id}/answer-override",
+            axum::routing::put(overrides::put_answer_override)
+                .delete(overrides::delete_answer_override),
+        ),
+        (
+            "/api/v1/questions/{question_id}/answer-history",
+            get(overrides::get_answer_history),
+        ),
         ("/internal/v1/snapshots", post(snapshots::create_snapshot)),
         (
             "/internal/v1/versions/{version_id}/answers",
             get(answers::get_version_answers),
+        ),
+        (
+            "/internal/v1/sections/{section_id}/transcript",
+            get(transcript::get_section_transcript),
         ),
         ("/ready", get(ready)),
     ]

@@ -3,9 +3,14 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use common::error::StartupError;
-use common::events::{SystemClock, UuidV7Generator};
+use common::events::{Outbox, SystemClock, UuidV7Generator};
 use learning::app::{AppState, router};
 use learning::config::{Config, resolve_internal_key};
+use learning::content::http::HttpContent;
+use learning::content::{self, Content};
+use learning::lock::ExamLock;
+use learning::practice::http::HttpPractice;
+use learning::practice::{self, Practice};
 use learning::{DEFAULT_PORT, SERVICE, startup};
 
 fn main() -> ExitCode {
@@ -22,18 +27,49 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         .map_err(|error| fail(error.to_string()))?;
     let clock = Arc::new(SystemClock);
     let ids = Arc::new(UuidV7Generator);
+    let practice: Arc<dyn Practice> = match config.practice_url.clone() {
+        Some(url) => Arc::new(
+            HttpPractice::new(&url, internal_key.clone(), clock.clone())
+                .map_err(|_| fail("the practice client cannot be built".to_owned()))?,
+        ),
+        None => {
+            tracing::warn!("PRACTICE_URL is not set: the exam lock closes nothing");
+            Arc::new(practice::Unconfigured)
+        }
+    };
+    let content: Arc<dyn Content> = match config.content_url.clone() {
+        Some(url) => Arc::new(
+            HttpContent::new(&url, internal_key.clone(), clock.clone())
+                .map_err(|_| fail("the content client cannot be built".to_owned()))?,
+        ),
+        None => {
+            tracing::warn!("CONTENT_URL is not set: no transcript can be read");
+            Arc::new(content::Unconfigured)
+        }
+    };
+    let lock = Arc::new(ExamLock::new(clock.clone(), practice.clone()));
     match config.nats_url.clone() {
         Some(url) => {
             startup::spawn_event_relay(pool.clone(), url.clone(), clock.clone());
-            startup::spawn_graded_consumers(pool.clone(), url, clock.clone(), ids.clone());
+            startup::spawn_graded_consumers(
+                pool.clone(),
+                url,
+                clock.clone(),
+                ids.clone(),
+                lock.clone(),
+            );
         }
         None => tracing::warn!("NATS_URL is not set: no event is sent or received"),
     }
     let state = Arc::new(AppState {
         pool,
+        outbox: Outbox::with_sources(common::db::Service::Learning, clock.clone(), ids.clone()),
         clock,
         ids,
         internal_key,
+        practice,
+        content,
+        lock,
     });
     Ok(router(state))
 }

@@ -333,6 +333,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/users/{user_id}/active-exam": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The exam this learner has open, if any.
+         * @description For learning, to lock the transcript while an exam is open. Service token only. An exam attempt that is
+         *     `created`, `sound_check`, `listening`, `review_2min` or `interrupted` (a paused one is still open) counts as
+         *     open, unless its time has run out (deadline and grace passed; the clock task will close it) or it is a
+         *     `created`/`sound_check` attempt whose device has been silent for over three hours. Practice mode never locks.
+         *     A user with no open exam, or an unknown user, answers 200 with an empty body. Read-only. The answer holds no
+         *     answer, key or lease.
+         */
+        get: operations["getActiveExam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -835,6 +860,17 @@ export interface components {
              *     repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
              */
             highlighted_words?: string[];
+        };
+        ActiveExam: {
+            /**
+             * Format: uuid
+             * @description The open exam attempt; null when there is none.
+             */
+            attempt_id: string | null;
+            /** @description The sections the open exam covers (empty when there is none). */
+            section_ids: string[];
+            /** Format: date-time */
+            server_time: string;
         };
         /** @description The graded questions of an attempt, for the error log. Holds answers and keys; never logged. */
         AttemptDetail: {
@@ -2425,6 +2461,35 @@ export interface operations {
                 };
             };
             422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getActiveExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The learner. */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open exam, or the empty answer. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActiveExam"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

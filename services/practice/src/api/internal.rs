@@ -18,6 +18,7 @@ use super::error::{ApiError, ApiResult};
 use super::idempotent::Reply;
 use super::views::timestamp;
 use crate::app::AppState;
+use crate::domain::clock;
 use crate::domain::snapshot::Snapshot;
 use crate::store::{attempts, grades, snapshots};
 
@@ -201,5 +202,34 @@ pub async fn get_attempt_detail(
         "flags": grade.flags,
         "questions": questions,
     });
+    Ok(Reply::json(StatusCode::OK, body).into_response())
+}
+
+/// `GET /internal/v1/users/{user_id}/active-exam`
+pub async fn get_active_exam(
+    State(state): State<Arc<AppState>>,
+    _caller: ServiceCaller,
+    Path(user_id): Path<String>,
+) -> ApiResult<Response> {
+    let user_id = parse_id(&user_id)?;
+    let now = state.clock.now();
+    let mut conn = state.pool.acquire().await?;
+    let found = attempts::unfinished_exam(&mut conn, user_id).await?;
+    drop(conn);
+    let open = found.filter(|exam| {
+        clock::exam_is_open(&exam.state, exam.deadline_at, exam.lease_last_seen_at, now)
+    });
+    let body = match open {
+        Some(exam) => json!({
+            "attempt_id": exam.id,
+            "section_ids": [exam.section_id],
+            "server_time": timestamp(now),
+        }),
+        None => json!({
+            "attempt_id": null,
+            "section_ids": [],
+            "server_time": timestamp(now),
+        }),
+    };
     Ok(Reply::json(StatusCode::OK, body).into_response())
 }

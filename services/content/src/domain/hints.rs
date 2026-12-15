@@ -11,7 +11,7 @@ pub const MIN_READING_GAP_MS: i32 = 20_000;
 pub const SUGGESTED_SILENCE_MS: i32 = 30_000;
 pub const NO_READING_TIME: &str = "NO_READING_TIME";
 
-const SOURCE_ORDER: [TranscriptSource; 3] = [
+pub const SOURCE_ORDER: [TranscriptSource; 3] = [
     TranscriptSource::User,
     TranscriptSource::Book,
     TranscriptSource::Stt,

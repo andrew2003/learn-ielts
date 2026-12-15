@@ -13,6 +13,7 @@ use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
 use crate::events::graded::{GradedHandler, Source, run_graded_consumers};
+use crate::lock::ExamLock;
 
 #[derive(Debug, thiserror::Error)]
 pub enum BootstrapError {
@@ -147,6 +148,7 @@ pub fn spawn_graded_consumers(
     nats_url: String,
     clock: Arc<dyn Clock>,
     ids: Arc<dyn IdGenerator>,
+    lock: Arc<ExamLock>,
 ) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let context = EventContext {
@@ -154,7 +156,7 @@ pub fn spawn_graded_consumers(
             ids,
         };
         let source = Source::practice();
-        let handler = GradedHandler::new(&source.subject_root, clock);
+        let handler = GradedHandler::new(&source.subject_root, clock).with_lock(lock);
         // The sender lives as long as this task: the consumers never get a stop signal.
         let (_keep_running, stop) = tokio::sync::watch::channel(false);
         loop {

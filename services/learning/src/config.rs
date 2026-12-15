@@ -8,6 +8,8 @@ pub const DATABASE_URL_VAR: &str = "DATABASE_URL";
 pub const DATABASE_ADMIN_URL_VAR: &str = "DATABASE_ADMIN_URL";
 pub const INTERNAL_KEY_VAR: &str = "INTERNAL_AUTH_KEY";
 pub const NATS_URL_VAR: &str = "NATS_URL";
+pub const PRACTICE_URL_VAR: &str = "PRACTICE_URL";
+pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
@@ -25,6 +27,10 @@ pub struct Config {
     pub internal_key: Option<InternalKey>,
     /// Where NATS is. Without it the service serves and listens to nothing.
     pub nats_url: Option<String>,
+    /// Where `practice` is. Without it the exam lock never closes anything.
+    pub practice_url: Option<String>,
+    /// Where `content` is. Without it no transcript can be read.
+    pub content_url: Option<String>,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -51,7 +57,40 @@ impl Config {
             database_admin_url: present(get(DATABASE_ADMIN_URL_VAR)),
             internal_key,
             nats_url: present(get(NATS_URL_VAR)),
+            practice_url: service_url(get, PRACTICE_URL_VAR)?,
+            content_url: service_url(get, CONTENT_URL_VAR)?,
         })
+    }
+}
+
+/// The host of `http(s)://host[:port]/...`, without brackets.
+fn host_of(url: &str) -> Option<&str> {
+    let authority = url.split_once("://")?.1.split('/').next()?;
+    let host_port = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, rest)| rest);
+    if let Some(inner) = host_port.strip_prefix('[') {
+        return inner.split(']').next();
+    }
+    host_port.split(':').next()
+}
+
+/// `http(s)://host[:port]` with no user, query or fragment; the paths are made by code.
+fn service_url(
+    get: &dyn Fn(&str) -> Option<String>,
+    name: &'static str,
+) -> Result<Option<String>, ConfigError> {
+    let Some(text) = present(get(name)) else {
+        return Ok(None);
+    };
+    let trimmed = text.trim().trim_end_matches('/');
+    let scheme_ok = trimmed.starts_with("http://") || trimmed.starts_with("https://");
+    let plain =
+        !trimmed.contains(['@', '?', '#']) && host_of(trimmed).is_some_and(|h| !h.is_empty());
+    if scheme_ok && plain {
+        Ok(Some(trimmed.to_owned()))
+    } else {
+        Err(ConfigError::Invalid(name))
     }
 }
 
@@ -111,6 +150,33 @@ mod tests {
             resolve_internal_key(&mut exposed, open).err(),
             Some(ConfigError::RequiredOnOpenBind(INTERNAL_KEY_VAR))
         );
+    }
+
+    #[test]
+    fn f02_r18_service_urls_are_optional_and_checked_without_echoing_them() {
+        let none = config(&[URL]).unwrap();
+        assert_eq!((none.practice_url, none.content_url), (None, None));
+        let both = config(&[
+            URL,
+            (PRACTICE_URL_VAR, "http://127.0.0.1:8183/"),
+            (CONTENT_URL_VAR, "https://content.internal:8082"),
+        ])
+        .unwrap();
+        assert_eq!(both.practice_url.as_deref(), Some("http://127.0.0.1:8183"));
+        assert_eq!(
+            both.content_url.as_deref(),
+            Some("https://content.internal:8082")
+        );
+        for bad in ["ftp://x", "http://u:p@host", "http://host?x=1", "http://"] {
+            let error = config(&[URL, (PRACTICE_URL_VAR, bad)]).err();
+            assert_eq!(error, Some(ConfigError::Invalid(PRACTICE_URL_VAR)), "{bad}");
+            assert!(
+                !error
+                    .map(|e| e.to_string())
+                    .unwrap_or_default()
+                    .contains(bad)
+            );
+        }
     }
 
     #[test]

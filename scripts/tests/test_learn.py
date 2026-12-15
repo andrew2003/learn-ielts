@@ -211,6 +211,15 @@ class DevTest(unittest.TestCase):
         self.assertEqual(settings["DATABASE_ADMIN_URL"], admin_url)
         self.assertEqual(settings["BIND_ADDR"], "127.0.0.1:8284")
 
+    def test_f02_r18_learning_gets_the_addresses_of_practice_and_content(self):
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        by_name = {Path(child.cmd[0]).name: child.env for child in h.children if "vite" not in " ".join(child.cmd)}
+        self.assertEqual(by_name["learning"]["PRACTICE_URL"], "http://127.0.0.1:8283")
+        self.assertEqual(by_name["learning"]["CONTENT_URL"], "http://127.0.0.1:8282")
+
     def test_t1_15_learn_dev_passes_database_urls(self):
         h = harness(self)
         h.interrupt_after = 1

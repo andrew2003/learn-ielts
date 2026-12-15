@@ -1438,6 +1438,61 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/users/{user_id}/active-exam:
+    get:
+      operationId: getActiveExam
+      summary: The exam this learner has open, if any.
+      description: |
+        For learning, to lock the transcript while an exam is open. Service token only. An exam attempt that is
+        `created`, `sound_check`, `listening`, `review_2min` or `interrupted` (a paused one is still open) counts as
+        open, unless its time has run out (deadline and grace passed; the clock task will close it) or it is a
+        `created`/`sound_check` attempt whose device has been silent for over three hours. Practice mode never locks.
+        A user with no open exam, or an unknown user, answers 200 with an empty body. Read-only. The answer holds no
+        answer, key or lease.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The learner.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The open exam, or the empty answer.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveExam"
+              examples:
+                open:
+                  value:
+                    attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                    section_ids:
+                      - 0192f2a0-0000-7000-8000-000000000010
+                    server_time: "2026-12-15T09:30:00Z"
+                none:
+                  value:
+                    attempt_id: null
+                    section_ids: []
+                    server_time: "2026-12-15T09:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -2663,6 +2718,27 @@ components:
             repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
           items:
             type: string
+    ActiveExam:
+      type: object
+      additionalProperties: false
+      required:
+        - attempt_id
+        - section_ids
+        - server_time
+      properties:
+        attempt_id:
+          type: [string, "null"]
+          format: uuid
+          description: The open exam attempt; null when there is none.
+        section_ids:
+          type: array
+          description: The sections the open exam covers (empty when there is none).
+          items:
+            type: string
+            format: uuid
+        server_time:
+          type: string
+          format: date-time
     AttemptDetail:
       type: object
       description: The graded questions of an attempt, for the error log. Holds answers and keys; never logged.

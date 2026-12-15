@@ -1,11 +1,16 @@
 //! The learning service: the error log, the diagnosis of wrong answers and the practice that
-//! follows from them. For now it keeps the grading events of `practice` and the rules that
-//! suggest a cause; it serves no routes of its own yet.
+//! follows from them. It keeps the grading events of `practice`, the rules that suggest a
+//! cause, and serves the transcript of a Listening section to the learner.
 
+pub mod api;
 pub mod app;
 pub mod config;
+pub mod content;
 pub mod diagnosis;
 pub mod events;
+pub mod http;
+pub mod lock;
+pub mod practice;
 pub mod startup;
 pub mod store;
 

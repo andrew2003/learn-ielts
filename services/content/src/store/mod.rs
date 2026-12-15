@@ -11,8 +11,11 @@ pub mod idempotency;
 pub mod imports;
 pub mod library;
 pub mod objects;
+pub mod overrides;
+pub mod section_done;
 pub mod sections;
 pub mod snapshots;
+pub mod transcripts;
 pub mod tree;
 pub mod uploads;
 
