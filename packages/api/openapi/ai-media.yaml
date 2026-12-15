@@ -161,7 +161,7 @@ paths:
       operationId: getJobResult
       summary: The latest result of a finished job.
       description: |
-        Only the service that created the job can read it; another service gets `404`. A job that has not succeeded answers `409 NOT_READY`. A result is never overwritten: a new result is a new `result_version`.
+        Only the service that created the job can read it; another service gets `404`. A job that has not succeeded answers `409 NOT_READY`; the problem says in `state` whether the job is `queued`, `running`, `failed` or `cancelled` and, for a failed job, in `failure` which `JobCode` ended it, so a caller can tell a job that will still finish from one that will not. A result is never overwritten: a new result is a new `result_version`.
       security:
         - serviceToken: []
       parameters:
@@ -198,11 +198,11 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          description: The job has not succeeded yet (code NOT_READY).
+          description: The job has not succeeded yet (code NOT_READY). The members `state` and `failure` are additive; a client that ignores them keeps working.
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/Problem"
+                $ref: "#/components/schemas/NotReadyProblem"
         "500":
           $ref: "#/components/responses/InternalError"
         "503":
@@ -420,10 +420,14 @@ components:
         - import.page_split
         - import.align
         - import.detect_tests
+        - import.page_roles
         - import.ocr
         - import.transcript
         - import.trap_mark
         - import.answer_suggest
+        - import.classify
+        - translate.sentences
+        - listening.compose
         - tts.synthesize
         - stt.words
     JobPriority:
@@ -703,6 +707,289 @@ components:
           enum: [british, american, australian, other]
         label:
           $ref: "#/components/schemas/VoiceLabel"
+    NotReadyProblem:
+      description: The problem of `409 NOT_READY` of the result route.
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [state]
+          properties:
+            state:
+              type: string
+              enum: [queued, running, failed, cancelled]
+              description: Where the job is. `queued` and `running` will still finish; `failed` and `cancelled` never will.
+            failure:
+              $ref: "#/components/schemas/JobCode"
+              description: Only when `state` is `failed`.
+    ClassifyInput:
+      type: object
+      description: "The `input` of an `import.classify` job (resource `{type: version, id: version_id}`, `user_id` required). No text and no label is ever in it; the material (transcript sentences, instructions, a few question prompts, never an answer or a key) is fetched from content while the job runs, with `purpose=classify`."
+      required: [version_id, skill]
+      additionalProperties: false
+      properties:
+        version_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+          enum: [listening]
+    ClassifyLabel:
+      type: object
+      required: [value, confidence]
+      properties:
+        value:
+          type: string
+          description: A code of the fixed list of the taxonomy (`taxonomy_version`). Never a free text.
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    ClassifyPart:
+      type: object
+      required: [part]
+      properties:
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        context:
+          $ref: "#/components/schemas/ClassifyLabel"
+        accent:
+          $ref: "#/components/schemas/ClassifyLabel"
+    ClassifyGroup:
+      type: object
+      required: [group]
+      properties:
+        group:
+          type: integer
+          minimum: 1
+        question_type:
+          $ref: "#/components/schemas/ClassifyLabel"
+    ClassifyOutput:
+      type: object
+      description: The `output` of an `import.classify` job (`schema` `classify@1`). A field is present only when it was asked, the model was at least `min_confidence` sure and the value is on the fixed list; otherwise it is absent and `warnings` holds `NEEDS_CHECK` with the path `topic`, `parts[<part>].context`, `parts[<part>].accent` or `groups[<group>].question_type`. A label the user set is never in it (`skipped_user_set` counts them). `output` is null with a root `NEEDS_CHECK` when the model answered in a wrong shape twice.
+      required: [version_id, taxonomy_version, min_confidence, parts, groups, skipped_user_set]
+      properties:
+        version_id:
+          type: string
+          format: uuid
+        taxonomy_version:
+          type: integer
+          minimum: 1
+        min_confidence:
+          type: number
+          minimum: 0.5
+          maximum: 1
+        topic:
+          $ref: "#/components/schemas/ClassifyLabel"
+        parts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassifyPart"
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassifyGroup"
+        skipped_user_set:
+          type: integer
+          minimum: 0
+    TranslateInput:
+      type: object
+      description: "The `input` of a `translate.sentences` job (resource `{type: section, id: section_id}`, `user_id` required). The sentences are the text the learner may read; they are never logged."
+      required: [lang, sentences]
+      additionalProperties: false
+      properties:
+        lang:
+          type: string
+          enum: [vi, en, both]
+        sentences:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [id, text]
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              text:
+                type: string
+                minLength: 1
+                maxLength: 500
+    TranslateItem:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          format: uuid
+        vi:
+          type: string
+          maxLength: 600
+          description: A Vietnamese translation, with one short Vietnamese note when the sentence has an idiom. Only when asked.
+        en:
+          type: string
+          maxLength: 600
+          description: A plain-English restatement with a short gloss of a hard word. Only when asked.
+    TranslateOutput:
+      type: object
+      description: The `output` of a `translate.sentences` job (`schema` `translate@1`). A sentence the model did not answer in every asked language is absent from `items` and `warnings` holds `NEEDS_CHECK` with the path `items[<id>]`.
+      required: [lang, items]
+      properties:
+        lang:
+          type: string
+          enum: [vi, en, both]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranslateItem"
+    ComposeInput:
+      type: object
+      description: "The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required)."
+      required: [level]
+      additionalProperties: false
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        topic:
+          type: string
+          description: A topic code of the fixed list. The model chooses one when absent.
+        context:
+          type: string
+          enum: [social_dialogue, social_monologue]
+          default: social_dialogue
+        accent:
+          type: string
+          enum: [british, american, australian]
+          default: british
+    ComposeSpeaker:
+      type: object
+      required: [id, role]
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+    ComposeSentence:
+      type: object
+      required: [index, speaker, text]
+      properties:
+        index:
+          type: integer
+          minimum: 0
+        speaker:
+          type: string
+        text:
+          type: string
+    ComposeQuestion:
+      type: object
+      required: [number, prompt, answer, accepted, evidence]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+        prompt:
+          type: string
+        answer:
+          type: string
+        accepted:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: array
+          minItems: 1
+          description: Indexes of the sentences that say the answer.
+          items:
+            type: integer
+            minimum: 0
+    ComposeGroup:
+      type: object
+      required: [type, instruction, word_limit, questions]
+      properties:
+        type:
+          type: string
+          enum: [form_completion, note_completion, sentence_completion, table_completion]
+        instruction:
+          type: string
+        word_limit:
+          type: integer
+          minimum: 1
+          maximum: 3
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComposeQuestion"
+    ComposeOutput:
+      type: object
+      description: "The `output` of a `listening.compose` job (`schema` `listening_lesson@1`). Text only: the audio is made later from the sentences with `tts.synthesize`. It holds the answers, so only the service that asked reads it, through the service-only result route. Every kept answer appears in its evidence sentences and equals the answer of an independent second call that never saw the key. `output` is null with a root `NEEDS_CHECK` when too few questions survived; `meta.issues` then lists paths and codes."
+      required: [origin, level, part, context, accent, title, speakers, sentences, groups, checks]
+      properties:
+        origin:
+          type: string
+          enum: [ai_composed]
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        part:
+          type: integer
+          enum: [1]
+        context:
+          type: string
+          enum: [social_dialogue, social_monologue]
+        accent:
+          type: string
+          enum: [british, american, australian]
+        topic:
+          type: string
+          description: Absent, with a `NEEDS_CHECK` warning at `topic`, when the topic was not asked and the model's is not on the list.
+        title:
+          type: string
+        speakers:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComposeSpeaker"
+        sentences:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComposeSentence"
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComposeGroup"
+        checks:
+          type: object
+          required: [asked, kept, dropped]
+          properties:
+            asked:
+              type: integer
+              minimum: 0
+            kept:
+              type: integer
+              minimum: 0
+            dropped:
+              type: array
+              items:
+                type: object
+                required: [question, code]
+                properties:
+                  question:
+                    type: integer
+                    minimum: 1
+                  code:
+                    type: string
+                    enum:
+                      - ANSWER_NOT_IN_EVIDENCE
+                      - OVER_WORD_LIMIT
+                      - DUPLICATE
+                      - TOO_MANY_NUMBERS
+                      - SELF_CHECK_MISMATCH
+                      - BAD_EVIDENCE
     AnswerSuggestInput:
       type: object
       description: The `input` of an `import.answer_suggest` job. No answer, option or transcript text is ever in it; the material (transcript sentences and unanswered questions, never a key) is fetched from content while the job runs.

@@ -159,6 +159,109 @@ answer.
 - \"confidence\" is a number from 0 to 1: how sure you are. Give a low number when you are unsure. \
 Do not guess.";
 
+/// Labelling a completed Listening test: the topic, and for each part the setting and the accent,
+/// and for each group of questions its type. It is a constant: the test itself goes in the user
+/// part. The allowed values are a hint; the code checks every value again.
+pub const CLASSIFY_V1: &str = "\
+You label a Listening test of IELTS. The user message holds the sentences of the recording \
+script of each part between lines such as <<<PART 1>>> and <<<END>>>, and the instruction and a \
+few sample questions of each group of questions between lines such as <<<GROUP 1>>> and \
+<<<END>>>. Each block says on a line starting with \"Label:\" which labels you are asked for. \
+Label only what is asked.
+
+Return only one JSON object, with no other text, of this shape:
+{\"topic\": {\"label\": string, \"confidence\": number} or null, \"parts\": [{\"part\": integer, \
+\"context\": {\"label\": string, \"confidence\": number} or null, \"accent\": {\"label\": string, \
+\"confidence\": number} or null}], \"groups\": [{\"group\": integer, \"question_type\": \
+{\"label\": string, \"confidence\": number} or null}]}
+
+Rules:
+- \"topic\" is the subject of the whole test, exactly one of: education, work_careers, technology, \
+environment, health_fitness, travel_tourism, housing_architecture, food_diet, science_research, \
+history_culture, arts_media, transport, sports_leisure, business_economy, society_community, \
+animals_nature, language_communication, shopping_money, family_relationships, general.
+- \"context\" is the setting of a part, exactly one of: social_dialogue, social_monologue, \
+academic_dialogue, academic_lecture.
+- \"accent\" is the accent of the speakers of a part, exactly one of: british, american, \
+australian, other. Judge it from the words and the spelling only.
+- \"question_type\" is what the group asks the listener to do, exactly one of: form_completion, \
+note_completion, table_completion, sentence_completion, multiple_choice, multiple_choice_many, \
+matching, map_labelling, diagram_labelling, short_answer.
+- Give an entry only for each part and group you were asked about, with the number as given. \
+Use null for a label you were not asked for or cannot judge.
+- \"confidence\" is a number from 0 to 1: how sure you are. Give a low number when you are \
+unsure. Never guess a label to fill a gap.";
+
+/// Translating and explaining sentences of a transcript for a learner. It is a constant: the
+/// sentences go in the user part.
+pub const TRANSLATE_V1: &str = "\
+You help a Vietnamese learner of English understand sentences of an IELTS Listening transcript. \
+The user message holds the sentences between the lines <<<SENTENCES>>> and <<<END>>>, each \
+with its id in square brackets, and a line starting with \"Write:\" that names the languages to \
+write.
+
+Return only one JSON object, with no other text, of this shape:
+{\"items\": [{\"id\": string, \"vi\": string, \"en\": string}]}
+
+Rules:
+- Give one entry for each sentence, with the id exactly as given.
+- \"vi\" is a natural Vietnamese translation of the sentence. Only when the sentence has an idiom \
+or a phrase that cannot be translated word by word, add after the translation one short note in \
+Vietnamese that explains it. Write \"vi\" only when the \"Write:\" line names vi.
+- \"en\" is the same sentence in plain, simple English, followed by a short gloss of the one \
+hardest word in brackets. Write \"en\" only when the \"Write:\" line names en.
+- Never add facts that the sentence does not say. Never answer a question that a sentence asks.
+- Each text is at most 600 characters.";
+
+/// Writing one easy Part 1 lesson. It is a constant: the request holds only the numbers.
+pub const COMPOSE_V1: &str = "\
+You write one easy IELTS Listening Part 1 lesson for a learner. The user message holds the level \
+and the numbers to follow, the setting, the accent of the speakers and, when one is asked, the \
+topic.
+
+Return only one JSON object, with no other text, of this shape:
+{\"title\": string, \"topic\": string or null, \"speakers\": [{\"id\": string, \"role\": string}], \
+\"sentences\": [{\"speaker\": string, \"text\": string}], \"groups\": [{\"type\": string, \
+\"instruction\": string, \"word_limit\": integer, \"questions\": [{\"prompt\": string, \
+\"answer\": string, \"accepted\": [string], \"evidence\": [integer]}]}]}
+
+Rules:
+- The lesson is a social conversation of daily life, for example a booking, an enquiry or a form \
+read out. \"speakers\" holds one or two speakers with a short id such as A and a role. Every \
+sentence names one of them. A sentence is one short spoken sentence, at most 300 characters.
+- \"type\" is exactly one of: form_completion, note_completion, sentence_completion, \
+table_completion. Every question asks for a word or a number that a speaker says. \"prompt\" is the \
+line of the form, note, sentence or table with a blank written as ____.
+- \"answer\" is exactly as a speaker says it, as few words as the word limit allows. \"accepted\" \
+lists other correct spellings or forms, or is empty.
+- \"evidence\" holds the numbers of the sentences, counted from 0, in which the speaker says the \
+answer. When a speaker corrects a mistake, the answer is the final, corrected version and the \
+evidence is the sentence of the correction.
+- Follow the counts of the user message: sentences, questions, number answers, word limit and \
+self-corrections. Put the questions in the order in which the answers are heard.
+- \"topic\" is one of: education, work_careers, technology, environment, health_fitness, \
+travel_tourism, housing_architecture, food_diet, science_research, history_culture, arts_media, \
+transport, sports_leisure, business_economy, society_community, animals_nature, \
+language_communication, shopping_money, family_relationships, general.
+- Use plain English for the level. Write no real person, address or phone number.";
+
+/// Answering the questions of a lesson from its transcript alone, as an independent check. It is a
+/// constant: the transcript and the questions go in the user part.
+pub const COMPOSE_CHECK_V1: &str = "\
+You listen to a short conversation of IELTS Listening Part 1 and answer questions about it. The \
+user message holds the conversation between the lines <<<TRANSCRIPT>>> and <<<END>>> and the \
+questions between <<<QUESTIONS>>> and <<<END>>>. Each question has a blank (____) to fill and a \
+word limit.
+
+Return only one JSON object, with no other text, of this shape:
+{\"answers\": [{\"question\": integer, \"answer\": string}]}
+
+Rules:
+- Give one entry for each question you can answer, with the number as printed. Leave out a \
+question when the conversation does not answer it. Never invent an answer.
+- \"answer\" is the words or the number the speaker says, copied as they are said, within the word \
+limit. When a speaker corrects a mistake, the answer is the final, corrected version.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -178,13 +281,16 @@ pub fn framed(body: &str) -> String {
 /// A new such kind adds a row.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 6] = [
+pub const PAGE_PROMPTS: [PagePrompt; 9] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
     ("import.page_roles", || framed(PAGE_ROLES_V1)),
     ("import.trap_mark", || framed(TRAP_MARK_V1)),
     ("import.answer_suggest", || framed(ANSWER_SUGGEST_V1)),
+    ("import.classify", || framed(CLASSIFY_V1)),
+    ("translate.sentences", || framed(TRANSLATE_V1)),
+    ("listening.compose", || framed(COMPOSE_V1)),
 ];
 
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
@@ -196,6 +302,9 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
         | "import.page_roles"
         | "import.trap_mark"
         | "import.answer_suggest"
+        | "import.classify"
+        | "translate.sentences"
+        | "listening.compose"
         | "tts.synthesize"
         | "stt.words" => &[1],
         _ => &[],
@@ -213,6 +322,14 @@ pub fn prompt_for(kind: &str, version: u32) -> Option<String> {
         .map(|(_, build)| build())
 }
 
+/// The second prompt of `listening.compose`: the independent answer of the questions. It follows
+/// the same prompt version as the first.
+pub fn compose_check_prompt(version: u32) -> Option<String> {
+    prompt_versions("listening.compose")
+        .contains(&version)
+        .then(|| framed(COMPOSE_CHECK_V1))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -227,6 +344,8 @@ mod tests {
         assert_eq!(prompt_for("import.ocr", 1), Some(framed(OCR_LISTENING_V1)));
         assert_eq!(prompt_for("import.align", 1), None);
         assert_eq!(prompt_versions("stt.words"), &[1]);
+        assert_eq!(compose_check_prompt(1), Some(framed(COMPOSE_CHECK_V1)));
+        assert_eq!(compose_check_prompt(2), None);
         assert!(prompt_versions("import.page_split").is_empty());
     }
 }

@@ -86,7 +86,10 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     }));
     let material = lanes::material_source(&config, internal_key.clone(), clock.clone())
         .map_err(|error| fail(error.to_string()))?;
-    let lanes = lanes::build(&config, store, adapters, sandbox.clone(), material);
+    let classify = lanes::classify_source(&config, internal_key.clone(), clock.clone())
+        .map_err(|error| fail(error.to_string()))?;
+    let mut lanes = lanes::build(&config, store, adapters.clone(), sandbox.clone(), material);
+    lanes::add_classify(&mut lanes, classify, adapters);
     let settings = Arc::new(lanes::general_worker_settings(&config));
     for _ in 0..config.workers {
         Worker::new(

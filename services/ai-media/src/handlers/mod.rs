@@ -8,12 +8,15 @@ use crate::worker::JobContext;
 
 pub mod align;
 pub mod answer_suggest;
+pub mod classify;
+pub mod compose;
 pub mod detect_tests;
 pub mod page_roles;
 pub mod page_split;
 pub mod recognize;
 pub mod stt_words;
 pub mod transcript;
+pub mod translate;
 pub mod trap_mark;
 pub mod tts;
 

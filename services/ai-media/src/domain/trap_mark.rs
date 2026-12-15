@@ -311,7 +311,7 @@ pub fn reply_shape() -> Shape {
 }
 
 /// A marker line cannot be closed from inside the data it holds.
-fn plain(text: &str) -> String {
+pub(crate) fn plain(text: &str) -> String {
     text.replace("<<<", "< < <").replace(">>>", "> > >")
 }
 

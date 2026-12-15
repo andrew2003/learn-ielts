@@ -90,7 +90,7 @@ export interface paths {
         };
         /**
          * The latest result of a finished job.
-         * @description Only the service that created the job can read it; another service gets `404`. A job that has not succeeded answers `409 NOT_READY`. A result is never overwritten: a new result is a new `result_version`.
+         * @description Only the service that created the job can read it; another service gets `404`. A job that has not succeeded answers `409 NOT_READY`; the problem says in `state` whether the job is `queued`, `running`, `failed` or `cancelled` and, for a failed job, in `failure` which `JobCode` ended it, so a caller can tell a job that will still finish from one that will not. A result is never overwritten: a new result is a new `result_version`.
          */
         get: operations["getJobResult"];
         put?: never;
@@ -163,7 +163,7 @@ export interface components {
          * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "tts.synthesize" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
@@ -304,6 +304,139 @@ export interface components {
             /** @enum {string} */
             accent: "british" | "american" | "australian" | "other";
             label: components["schemas"]["VoiceLabel"];
+        };
+        /** @description The problem of `409 NOT_READY` of the result route. */
+        NotReadyProblem: components["schemas"]["Problem"] & {
+            /**
+             * @description Where the job is. `queued` and `running` will still finish; `failed` and `cancelled` never will.
+             * @enum {string}
+             */
+            state: "queued" | "running" | "failed" | "cancelled";
+            /** @description Only when `state` is `failed`. */
+            failure?: components["schemas"]["JobCode"];
+        };
+        /** @description The `input` of an `import.classify` job (resource `{type: version, id: version_id}`, `user_id` required). No text and no label is ever in it; the material (transcript sentences, instructions, a few question prompts, never an answer or a key) is fetched from content while the job runs, with `purpose=classify`. */
+        ClassifyInput: {
+            /** Format: uuid */
+            version_id: string;
+            /** @enum {string} */
+            skill: "listening";
+        };
+        ClassifyLabel: {
+            /** @description A code of the fixed list of the taxonomy (`taxonomy_version`). Never a free text. */
+            value: string;
+            confidence: number;
+        };
+        ClassifyPart: {
+            part: number;
+            context?: components["schemas"]["ClassifyLabel"];
+            accent?: components["schemas"]["ClassifyLabel"];
+        };
+        ClassifyGroup: {
+            group: number;
+            question_type?: components["schemas"]["ClassifyLabel"];
+        };
+        /** @description The `output` of an `import.classify` job (`schema` `classify@1`). A field is present only when it was asked, the model was at least `min_confidence` sure and the value is on the fixed list; otherwise it is absent and `warnings` holds `NEEDS_CHECK` with the path `topic`, `parts[<part>].context`, `parts[<part>].accent` or `groups[<group>].question_type`. A label the user set is never in it (`skipped_user_set` counts them). `output` is null with a root `NEEDS_CHECK` when the model answered in a wrong shape twice. */
+        ClassifyOutput: {
+            /** Format: uuid */
+            version_id: string;
+            taxonomy_version: number;
+            min_confidence: number;
+            topic?: components["schemas"]["ClassifyLabel"];
+            parts: components["schemas"]["ClassifyPart"][];
+            groups: components["schemas"]["ClassifyGroup"][];
+            skipped_user_set: number;
+        };
+        /** @description The `input` of a `translate.sentences` job (resource `{type: section, id: section_id}`, `user_id` required). The sentences are the text the learner may read; they are never logged. */
+        TranslateInput: {
+            /** @enum {string} */
+            lang: "vi" | "en" | "both";
+            sentences: {
+                /** Format: uuid */
+                id: string;
+                text: string;
+            }[];
+        };
+        TranslateItem: {
+            /** Format: uuid */
+            id: string;
+            /** @description A Vietnamese translation, with one short Vietnamese note when the sentence has an idiom. Only when asked. */
+            vi?: string;
+            /** @description A plain-English restatement with a short gloss of a hard word. Only when asked. */
+            en?: string;
+        };
+        /** @description The `output` of a `translate.sentences` job (`schema` `translate@1`). A sentence the model did not answer in every asked language is absent from `items` and `warnings` holds `NEEDS_CHECK` with the path `items[<id>]`. */
+        TranslateOutput: {
+            /** @enum {string} */
+            lang: "vi" | "en" | "both";
+            items: components["schemas"]["TranslateItem"][];
+        };
+        /** @description The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required). */
+        ComposeInput: {
+            level: number;
+            /** @description A topic code of the fixed list. The model chooses one when absent. */
+            topic?: string;
+            /**
+             * @default social_dialogue
+             * @enum {string}
+             */
+            context: "social_dialogue" | "social_monologue";
+            /**
+             * @default british
+             * @enum {string}
+             */
+            accent: "british" | "american" | "australian";
+        };
+        ComposeSpeaker: {
+            id: string;
+            role: string;
+        };
+        ComposeSentence: {
+            index: number;
+            speaker: string;
+            text: string;
+        };
+        ComposeQuestion: {
+            number: number;
+            prompt: string;
+            answer: string;
+            accepted: string[];
+            /** @description Indexes of the sentences that say the answer. */
+            evidence: number[];
+        };
+        ComposeGroup: {
+            /** @enum {string} */
+            type: "form_completion" | "note_completion" | "sentence_completion" | "table_completion";
+            instruction: string;
+            word_limit: number;
+            questions: components["schemas"]["ComposeQuestion"][];
+        };
+        /** @description The `output` of a `listening.compose` job (`schema` `listening_lesson@1`). Text only: the audio is made later from the sentences with `tts.synthesize`. It holds the answers, so only the service that asked reads it, through the service-only result route. Every kept answer appears in its evidence sentences and equals the answer of an independent second call that never saw the key. `output` is null with a root `NEEDS_CHECK` when too few questions survived; `meta.issues` then lists paths and codes. */
+        ComposeOutput: {
+            /** @enum {string} */
+            origin: "ai_composed";
+            level: number;
+            /** @enum {integer} */
+            part: 1;
+            /** @enum {string} */
+            context: "social_dialogue" | "social_monologue";
+            /** @enum {string} */
+            accent: "british" | "american" | "australian";
+            /** @description Absent, with a `NEEDS_CHECK` warning at `topic`, when the topic was not asked and the model's is not on the list. */
+            topic?: string;
+            title: string;
+            speakers: components["schemas"]["ComposeSpeaker"][];
+            sentences: components["schemas"]["ComposeSentence"][];
+            groups: components["schemas"]["ComposeGroup"][];
+            checks: {
+                asked: number;
+                kept: number;
+                dropped: {
+                    question: number;
+                    /** @enum {string} */
+                    code: "ANSWER_NOT_IN_EVIDENCE" | "OVER_WORD_LIMIT" | "DUPLICATE" | "TOO_MANY_NUMBERS" | "SELF_CHECK_MISMATCH" | "BAD_EVIDENCE";
+                }[];
+            };
         };
         /** @description The `input` of an `import.answer_suggest` job. No answer, option or transcript text is ever in it; the material (transcript sentences and unanswered questions, never a key) is fetched from content while the job runs. */
         AnswerSuggestInput: {
@@ -682,13 +815,13 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
-            /** @description The job has not succeeded yet (code NOT_READY). */
+            /** @description The job has not succeeded yet (code NOT_READY). The members `state` and `failure` are additive; a client that ignores them keeps working. */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["NotReadyProblem"];
                 };
             };
             500: components["responses"]["InternalError"];

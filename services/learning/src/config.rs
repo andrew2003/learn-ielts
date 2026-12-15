@@ -10,6 +10,11 @@ pub const INTERNAL_KEY_VAR: &str = "INTERNAL_AUTH_KEY";
 pub const NATS_URL_VAR: &str = "NATS_URL";
 pub const PRACTICE_URL_VAR: &str = "PRACTICE_URL";
 pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
+pub const AI_MEDIA_URL_VAR: &str = "AI_MEDIA_URL";
+pub const TRANSLATE_WAIT_VAR: &str = "TRANSLATE_WAIT_SECONDS";
+/// How long a translation call waits for its job, when `TRANSLATE_WAIT_SECONDS` is not set.
+pub const DEFAULT_TRANSLATE_WAIT_SECONDS: u64 = 15;
+const TRANSLATE_WAIT_RANGE: std::ops::RangeInclusive<u64> = 1..=60;
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConfigError {
@@ -31,6 +36,10 @@ pub struct Config {
     pub practice_url: Option<String>,
     /// Where `content` is. Without it no transcript can be read.
     pub content_url: Option<String>,
+    /// Where `ai-media` is. Without it a translation that is not stored cannot be made.
+    pub ai_media_url: Option<String>,
+    /// Seconds a translation call waits for its job before it answers `202`.
+    pub translate_wait_seconds: u64,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -59,6 +68,16 @@ impl Config {
             nats_url: present(get(NATS_URL_VAR)),
             practice_url: service_url(get, PRACTICE_URL_VAR)?,
             content_url: service_url(get, CONTENT_URL_VAR)?,
+            ai_media_url: service_url(get, AI_MEDIA_URL_VAR)?,
+            translate_wait_seconds: match present(get(TRANSLATE_WAIT_VAR)) {
+                None => DEFAULT_TRANSLATE_WAIT_SECONDS,
+                Some(text) => text
+                    .trim()
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|seconds| TRANSLATE_WAIT_RANGE.contains(seconds))
+                    .ok_or(ConfigError::Invalid(TRANSLATE_WAIT_VAR))?,
+            },
         })
     }
 }
@@ -177,6 +196,34 @@ mod tests {
                     .contains(bad)
             );
         }
+    }
+
+    #[test]
+    fn f03_r20_ai_media_url_and_the_wait_are_optional_and_checked() {
+        let none = config(&[URL]).unwrap();
+        assert_eq!(none.ai_media_url, None);
+        assert_eq!(none.translate_wait_seconds, DEFAULT_TRANSLATE_WAIT_SECONDS);
+        let set = config(&[
+            URL,
+            (AI_MEDIA_URL_VAR, "http://127.0.0.1:8185/"),
+            (TRANSLATE_WAIT_VAR, "3"),
+        ])
+        .unwrap();
+        assert_eq!(set.ai_media_url.as_deref(), Some("http://127.0.0.1:8185"));
+        assert_eq!(set.translate_wait_seconds, 3);
+        for bad in ["0", "61", "-1", "soon", "1.5"] {
+            let error = config(&[URL, (TRANSLATE_WAIT_VAR, bad)]).err();
+            assert_eq!(
+                error,
+                Some(ConfigError::Invalid(TRANSLATE_WAIT_VAR)),
+                "{bad}"
+            );
+        }
+        for ok in ["1", "60"] {
+            assert!(config(&[URL, (TRANSLATE_WAIT_VAR, ok)]).is_ok(), "{ok}");
+        }
+        let error = config(&[URL, (AI_MEDIA_URL_VAR, "http://u:p@host")]).err();
+        assert_eq!(error, Some(ConfigError::Invalid(AI_MEDIA_URL_VAR)));
     }
 
     #[test]

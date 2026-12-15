@@ -1,0 +1,166 @@
+{
+  "origin": "ai_composed",
+  "level": 1,
+  "part": 1,
+  "context": "social_dialogue",
+  "accent": "american",
+  "topic": "society_community",
+  "title": "Getting a library card",
+  "speakers": [
+    {
+      "id": "A",
+      "role": "librarian"
+    },
+    {
+      "id": "B",
+      "role": "new resident"
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "speaker": "A",
+      "text": "Hello, Lakeside Public Library. How can I help?"
+    },
+    {
+      "index": 1,
+      "speaker": "B",
+      "text": "Hi. I just moved to town and I want to get a library card."
+    },
+    {
+      "index": 2,
+      "speaker": "A",
+      "text": "Welcome to the neighborhood. I just need a few details."
+    },
+    {
+      "index": 3,
+      "speaker": "A",
+      "text": "What is your first name?"
+    },
+    {
+      "index": 4,
+      "speaker": "B",
+      "text": "My first name is Marcus."
+    },
+    {
+      "index": 5,
+      "speaker": "A",
+      "text": "And your street name?"
+    },
+    {
+      "index": 6,
+      "speaker": "B",
+      "text": "I live on Maple Street."
+    },
+    {
+      "index": 7,
+      "speaker": "A",
+      "text": "Do you have a library card already from another city?"
+    },
+    {
+      "index": 8,
+      "speaker": "B",
+      "text": "No, this is my first one."
+    },
+    {
+      "index": 9,
+      "speaker": "A",
+      "text": "Okay. Your card will be ready in 3 days."
+    },
+    {
+      "index": 10,
+      "speaker": "B",
+      "text": "Can I borrow music CDs as well as books?"
+    },
+    {
+      "index": 11,
+      "speaker": "A",
+      "text": "Yes, you can borrow up to eight items at one time."
+    },
+    {
+      "index": 12,
+      "speaker": "B",
+      "text": "Great. When is the library open on Saturdays?"
+    },
+    {
+      "index": 13,
+      "speaker": "A",
+      "text": "On Saturdays we open at nine."
+    },
+    {
+      "index": 14,
+      "speaker": "B",
+      "text": "Perfect, thank you."
+    },
+    {
+      "index": 15,
+      "speaker": "A",
+      "text": "You are welcome. Have a nice day."
+    }
+  ],
+  "groups": [
+    {
+      "type": "form_completion",
+      "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",
+      "word_limit": 1,
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "First name: ____",
+          "answer": "Marcus",
+          "accepted": [],
+          "evidence": [
+            4
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Street: ____ Street",
+          "answer": "Maple",
+          "accepted": [],
+          "evidence": [
+            6
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Card ready in: ____ days",
+          "answer": "3",
+          "accepted": [
+            "three"
+          ],
+          "evidence": [
+            9
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Maximum items: ____",
+          "answer": "eight",
+          "accepted": [
+            "8"
+          ],
+          "evidence": [
+            11
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Saturday opening time: ____",
+          "answer": "nine",
+          "accepted": [
+            "9"
+          ],
+          "evidence": [
+            13
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "asked": 5,
+    "kept": 5,
+    "dropped": []
+  }
+}

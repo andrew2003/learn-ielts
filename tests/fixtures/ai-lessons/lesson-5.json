@@ -1,0 +1,332 @@
+{
+  "origin": "ai_composed",
+  "level": 4,
+  "part": 1,
+  "context": "social_dialogue",
+  "accent": "american",
+  "topic": "health_fitness",
+  "title": "Joining a gym",
+  "speakers": [
+    {
+      "id": "A",
+      "role": "membership adviser"
+    },
+    {
+      "id": "B",
+      "role": "new member"
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "speaker": "A",
+      "text": "Thank you for calling Summit Fitness. This is Dana speaking."
+    },
+    {
+      "index": 1,
+      "speaker": "B",
+      "text": "Hi Dana. I saw your advert and I would like to join."
+    },
+    {
+      "index": 2,
+      "speaker": "A",
+      "text": "Wonderful. Is the membership for yourself or for your family?"
+    },
+    {
+      "index": 3,
+      "speaker": "B",
+      "text": "Just for me, at first."
+    },
+    {
+      "index": 4,
+      "speaker": "A",
+      "text": "Okay. Can I take your full name?"
+    },
+    {
+      "index": 5,
+      "speaker": "B",
+      "text": "Yes, it is Peter Lindqvist."
+    },
+    {
+      "index": 6,
+      "speaker": "A",
+      "text": "How do you spell your last name?"
+    },
+    {
+      "index": 7,
+      "speaker": "B",
+      "text": "L-I-N-D-Q-V-I-S-T."
+    },
+    {
+      "index": 8,
+      "speaker": "A",
+      "text": "Thank you. Now, which kind of membership would you like?"
+    },
+    {
+      "index": 9,
+      "speaker": "B",
+      "text": "I think the monthly plan is best for me."
+    },
+    {
+      "index": 10,
+      "speaker": "A",
+      "text": "Just so you know, the annual plan is cheaper over a year."
+    },
+    {
+      "index": 11,
+      "speaker": "B",
+      "text": "Oh, sorry, you are right. Let me change that to the annual plan."
+    },
+    {
+      "index": 12,
+      "speaker": "A",
+      "text": "No problem. The annual plan costs 45 dollars a month."
+    },
+    {
+      "index": 13,
+      "speaker": "B",
+      "text": "That sounds reasonable."
+    },
+    {
+      "index": 14,
+      "speaker": "A",
+      "text": "And when would you like your membership to start?"
+    },
+    {
+      "index": 15,
+      "speaker": "B",
+      "text": "Could it start on the 3rd, no, sorry, the 5th of next month?"
+    },
+    {
+      "index": 16,
+      "speaker": "A",
+      "text": "Yes, that is fine. I will note the 5th as your start date."
+    },
+    {
+      "index": 17,
+      "speaker": "B",
+      "text": "Thank you. What classes do you offer?"
+    },
+    {
+      "index": 18,
+      "speaker": "A",
+      "text": "We offer spinning, boxing and yoga."
+    },
+    {
+      "index": 19,
+      "speaker": "B",
+      "text": "I would love to try the yoga classes."
+    },
+    {
+      "index": 20,
+      "speaker": "A",
+      "text": "Those are on Wednesday and Friday mornings."
+    },
+    {
+      "index": 21,
+      "speaker": "B",
+      "text": "Perfect. Do you provide lockers?"
+    },
+    {
+      "index": 22,
+      "speaker": "A",
+      "text": "Yes. Your locker is number 212, near the changing rooms."
+    },
+    {
+      "index": 23,
+      "speaker": "B",
+      "text": "Great. And what time does the pool open?"
+    },
+    {
+      "index": 24,
+      "speaker": "A",
+      "text": "The swimming pool opens at 6.30 every morning."
+    },
+    {
+      "index": 25,
+      "speaker": "B",
+      "text": "That is early. I like it."
+    },
+    {
+      "index": 26,
+      "speaker": "A",
+      "text": "Would you like a personal trainer for your first month?"
+    },
+    {
+      "index": 27,
+      "speaker": "B",
+      "text": "Yes, please. Who would that be?"
+    },
+    {
+      "index": 28,
+      "speaker": "A",
+      "text": "Your trainer will be Samira. She is very friendly."
+    },
+    {
+      "index": 29,
+      "speaker": "B",
+      "text": "Wonderful. Is there any parking?"
+    },
+    {
+      "index": 30,
+      "speaker": "A",
+      "text": "We have an underground car park for members."
+    },
+    {
+      "index": 31,
+      "speaker": "B",
+      "text": "Do I need to pay for it?"
+    },
+    {
+      "index": 32,
+      "speaker": "A",
+      "text": "No, it is included in your membership."
+    },
+    {
+      "index": 33,
+      "speaker": "B",
+      "text": "How do I pay my monthly fee?"
+    },
+    {
+      "index": 34,
+      "speaker": "A",
+      "text": "You can pay by card or by bank transfer."
+    },
+    {
+      "index": 35,
+      "speaker": "B",
+      "text": "I will use my card."
+    },
+    {
+      "index": 36,
+      "speaker": "A",
+      "text": "Perfect. I will send you a confirmation by email."
+    },
+    {
+      "index": 37,
+      "speaker": "B",
+      "text": "Thank you, Dana. That was very helpful."
+    },
+    {
+      "index": 38,
+      "speaker": "A",
+      "text": "My pleasure. We look forward to seeing you."
+    },
+    {
+      "index": 39,
+      "speaker": "B",
+      "text": "Goodbye."
+    },
+    {
+      "index": 40,
+      "speaker": "A",
+      "text": "Goodbye, Peter."
+    }
+  ],
+  "groups": [
+    {
+      "type": "form_completion",
+      "instruction": "Complete the form. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+      "word_limit": 2,
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Surname: ____",
+          "answer": "Lindqvist",
+          "accepted": [],
+          "evidence": [
+            5
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Type of membership: ____ plan",
+          "answer": "annual",
+          "accepted": [],
+          "evidence": [
+            11
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Monthly fee: $____",
+          "answer": "45",
+          "accepted": [],
+          "evidence": [
+            12
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Start date: the ____ of next month",
+          "answer": "5th",
+          "accepted": [
+            "5"
+          ],
+          "evidence": [
+            15
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Class: ____",
+          "answer": "yoga",
+          "accepted": [],
+          "evidence": [
+            19
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Locker number: ____",
+          "answer": "212",
+          "accepted": [],
+          "evidence": [
+            22
+          ]
+        },
+        {
+          "number": 7,
+          "prompt": "Pool opens at: ____",
+          "answer": "6.30",
+          "accepted": [],
+          "evidence": [
+            24
+          ]
+        },
+        {
+          "number": 8,
+          "prompt": "Personal trainer: ____",
+          "answer": "Samira",
+          "accepted": [],
+          "evidence": [
+            28
+          ]
+        },
+        {
+          "number": 9,
+          "prompt": "Payment by: ____",
+          "answer": "card",
+          "accepted": [],
+          "evidence": [
+            35
+          ]
+        },
+        {
+          "number": 10,
+          "prompt": "Parking: ____ car park",
+          "answer": "underground",
+          "accepted": [],
+          "evidence": [
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "asked": 10,
+    "kept": 10,
+    "dropped": []
+  }
+}

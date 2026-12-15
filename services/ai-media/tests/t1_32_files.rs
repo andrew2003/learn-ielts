@@ -359,7 +359,9 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             "import.ocr".to_owned(),
             "import.page_roles".to_owned(),
             "import.transcript".to_owned(),
+            "listening.compose".to_owned(),
             "stt.words".to_owned(),
+            "translate.sentences".to_owned(),
             "tts.synthesize".to_owned()
         ]
     );
@@ -370,7 +372,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
     );
     let builtin = build(&[]);
     assert!(builtin.file.is_some());
-    // No file store: neither lane has a handler.
+    // No file store: the file lane has none, and the general lane has only the kinds that need no
+    // store and no content (translation and composing).
     let none = lanes::build(
         &config(&[]),
         None,
@@ -378,7 +381,16 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
         sandbox.clone(),
         None,
     );
-    assert!(none.file.is_none() && none.general.kinds().is_empty());
+    assert!(none.file.is_none());
+    let mut kinds = none.general.kinds();
+    kinds.sort();
+    assert_eq!(
+        kinds,
+        vec![
+            "listening.compose".to_owned(),
+            "translate.sentences".to_owned()
+        ]
+    );
 }
 
 #[tokio::test]

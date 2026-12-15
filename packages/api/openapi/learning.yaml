@@ -620,6 +620,126 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/sections/{section_id}/translations:
+    post:
+      operationId: translateSectionSentences
+      summary: Translate or explain up to 20 transcript sentences.
+      description:
+        "F03-R02, F03-R20, F10-R11. `lang` is `vi` (default), `en` or `both`: `vi` is a Vietnamese translation
+        with a short note for an idiom, `en` a plain-English restatement with a gloss of a hard word. While the
+        learner has an exam open on the section: 409 EXAM_IN_PROGRESS, the stored translations are not read either.
+        A sentence id that is not in the section: 422, field `sentence_ids`, code UNKNOWN_SENTENCE. A translation
+        is stored per learner and per sentence text, so an edited sentence is translated again. The call waits for
+        the job a few seconds; when it is not done the answer is `202 {state: pending}` with `Retry-After` and the
+        same call again finds the work. The language preference is not stored on the server: the web sends `lang`.
+        Always `Cache-Control: private, no-store`. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/SectionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslateSentencesRequest"
+            example:
+              sentence_ids:
+                - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+              lang: vi
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentenceTranslations"
+              example:
+                lang: both
+                items:
+                  - sentence_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+                    vi: "(a Vietnamese translation of the sentence)"
+                    en: The library starts its day at nine o'clock from Monday to Friday.
+                unavailable: []
+          headers:
+            Cache-Control:
+              description: Always `private, no-store`.
+              schema:
+                type: string
+                enum:
+                  - private, no-store
+        "202":
+          description: The translation is not ready yet; ask again after `Retry-After` seconds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationPending"
+              example:
+                state: pending
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+            Cache-Control:
+              description: Always `private, no-store`.
+              schema:
+                type: string
+                enum:
+                  - private, no-store
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The section is not the caller's (code NOT_FOUND) or has no transcript (code NO_TRANSCRIPT).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS, IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open on this section; translations are locked until it is submitted.
+        "422":
+          description:
+            A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED). A sentence that is not
+            in the section is field `sentence_ids`, code UNKNOWN_SENTENCE.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                UNKNOWN_SENTENCE:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: sentence_ids
+                        code: UNKNOWN_SENTENCE
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/activity:
     post:
       operationId: recordActivity
@@ -1983,6 +2103,74 @@ components:
         - start_ms
         - end_ms
         - low_confidence
+    TranslateSentencesRequest:
+      type: object
+      required:
+        - sentence_ids
+      additionalProperties: false
+      properties:
+        sentence_ids:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        lang:
+          type: string
+          enum:
+            - vi
+            - en
+            - both
+          default: vi
+    SentenceTranslation:
+      type: object
+      required:
+        - sentence_id
+      properties:
+        sentence_id:
+          type: string
+          format: uuid
+        vi:
+          type: string
+          description: Only when `vi` or `both` was asked.
+        en:
+          type: string
+          description: Only when `en` or `both` was asked.
+    SentenceTranslations:
+      type: object
+      required:
+        - lang
+        - items
+        - unavailable
+      properties:
+        lang:
+          type: string
+          enum:
+            - vi
+            - en
+            - both
+        items:
+          type: array
+          description: In the order of the request, only the asked language fields.
+          items:
+            $ref: "#/components/schemas/SentenceTranslation"
+        unavailable:
+          type: array
+          description: Sentences the model did not answer; the web shows "try again".
+          items:
+            type: string
+            format: uuid
+    TranslationPending:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum:
+            - pending
     TranscriptSentence:
       type: object
       properties:
