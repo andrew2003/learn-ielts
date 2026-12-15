@@ -1,0 +1,28 @@
+[package]
+name = "learning"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+common.workspace = true
+axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+time.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+futures-util.workspace = true
+async-nats.workspace = true
+
+[dev-dependencies]
+test-support = { workspace = true, features = ["postgres", "nats"] }
+tower.workspace = true
+tracing-subscriber.workspace = true
+http-body-util.workspace = true
+
+[lints]
+workspace = true
