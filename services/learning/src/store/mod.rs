@@ -1,6 +1,8 @@
 //! SQL. Every query on a learner's rows carries `user_id`, so another person's row is the same
 //! as one that does not exist.
 
+pub mod activity;
+pub mod dictation;
 pub mod error_instances;
 pub mod graded_events;
 

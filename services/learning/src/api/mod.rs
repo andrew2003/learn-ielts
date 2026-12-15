@@ -7,15 +7,17 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get};
+use axum::routing::{MethodRouter, get, post};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
 
 use crate::app::AppState;
 
+pub mod activity;
 pub mod body;
 pub mod caller;
+pub mod dictation;
 pub mod error;
 pub mod reply;
 pub mod transcript;
@@ -25,7 +27,7 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 12] = [
+pub const NOT_YET_SERVED: [(&str, &str); 10] = [
     ("/api/v1/attempts/{attempt_id}/diagnoses", "T-2-05"),
     (
         "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}",
@@ -35,8 +37,6 @@ pub const NOT_YET_SERVED: [(&str, &str); 12] = [
         "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}/suggestion",
         "T-2-05",
     ),
-    ("/api/v1/listening/dictations", "T-2-15"),
-    ("/api/v1/activity", "T-2-34"),
     ("/api/v1/error-patterns", "T-2-07"),
     ("/api/v1/error-patterns/{pattern_id}", "T-2-07"),
     ("/api/v1/error-patterns/{pattern_id}/status", "T-2-07"),
@@ -53,6 +53,11 @@ fn routes() -> Routes {
             "/api/v1/listening/sections/{section_id}/transcript",
             get(transcript::get_section_transcript),
         ),
+        (
+            "/api/v1/listening/dictations",
+            post(dictation::save_dictation),
+        ),
+        ("/api/v1/activity", post(activity::record_activity)),
         ("/ready", get(ready)),
     ]
 }
