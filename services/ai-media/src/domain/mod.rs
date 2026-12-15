@@ -2,10 +2,12 @@
 
 pub mod align;
 pub mod answer_key;
+pub mod answer_suggest;
 pub mod codes;
 pub mod kinds;
 pub mod listening;
 pub mod output;
+pub mod page_input;
 pub mod pages;
 pub mod profile;
 pub mod prompts;

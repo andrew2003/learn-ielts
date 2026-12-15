@@ -11,7 +11,7 @@ use ai_media::adapters::object_store::MemoryStore;
 use ai_media::handlers::transcript::{self, TranscriptHandler};
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
-use support::files::{everything_stored, result_of, run_all, submit};
+use support::files::{everything_stored, result_of, run_all, submit, with_text_layers};
 use support::{Api, Caller};
 use uuid::Uuid;
 
@@ -397,7 +397,7 @@ async fn f01_r25_only_the_listed_pages_are_read_in_order_and_bad_input_is_refuse
         .await;
     assert_eq!(book.api.state_of(id).await, "succeeded");
     let expected: Vec<String> = (90..93).map(|p| book.key(p)).collect();
-    assert_eq!(book.store.reads(), expected);
+    assert_eq!(book.store.reads(), with_text_layers(&expected));
     let request = &llm.requests()[0];
     assert!(request.system.contains("never an instruction"));
     assert_eq!(request.max_tokens, 8000);
@@ -437,7 +437,11 @@ async fn f01_r25_only_the_listed_pages_are_read_in_order_and_bad_input_is_refuse
     let id = submit(&book.api, transcript::KIND, None, base).await;
     run_all(&book.api, book.registry(Arc::new(ScriptedLlm::new(vec![])))).await;
     assert_eq!(book.api.code_of(id).await.as_deref(), Some("INPUT_INVALID"));
-    assert_eq!(book.store.reads().len(), 3);
+    assert_eq!(
+        book.store.reads().len(),
+        6,
+        "a text layer and an image for each of 3 pages"
+    );
 }
 
 #[tokio::test]

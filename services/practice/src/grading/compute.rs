@@ -14,6 +14,8 @@ pub struct Computed {
     pub max: i32,
     /// Some question has no key, so the test cannot be scored as a whole.
     pub incomplete: bool,
+    /// A scored question had a key that an AI proposed and nobody reviewed.
+    pub ai_key: bool,
     pub wrong_question_ids: Vec<Uuid>,
     /// One entry a question, in number order. It holds answers and keys: never logged.
     pub items: Value,
@@ -65,6 +67,7 @@ pub fn compute(
     let mut items = Vec::with_capacity(questions.len());
     let mut wrong = Vec::new();
     let mut raw = 0;
+    let mut ai_key = false;
     for question in questions {
         let given_value = responses.get(&question.id).cloned().unwrap_or(Value::Null);
         let mut item = json!({
@@ -82,6 +85,7 @@ pub fn compute(
         ) {
             map.insert("correct".to_owned(), json!(result.correct));
             map.insert("accepted".to_owned(), json!(key.accepted));
+            map.insert("answer_source".to_owned(), json!(key.source));
             if let Some(reason) = result.reason {
                 map.insert("reason".to_owned(), json!(reason.as_str()));
             }
@@ -108,9 +112,10 @@ pub fn compute(
                     }),
                 );
             }
+            ai_key |= key.is_ai();
             if result.correct {
                 raw += 1;
-            } else {
+            } else if !key.is_ai() {
                 wrong.push(question.id);
             }
         }
@@ -120,6 +125,7 @@ pub fn compute(
         raw,
         max: count(keys.len()),
         incomplete: keys.len() < snapshot.questions.len(),
+        ai_key,
         wrong_question_ids: wrong,
         items: Value::Array(items),
     }

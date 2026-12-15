@@ -7,6 +7,7 @@ use crate::sandbox::Monitor;
 use crate::worker::JobContext;
 
 pub mod align;
+pub mod answer_suggest;
 pub mod detect_tests;
 pub mod page_roles;
 pub mod page_split;

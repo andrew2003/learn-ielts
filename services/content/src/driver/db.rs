@@ -313,6 +313,7 @@ pub struct PageWrite<'a> {
     pub rotation: i32,
     pub storage_key: &'a str,
     pub clean_key: Option<&'a str>,
+    pub rotation_unsure: bool,
     pub now: OffsetDateTime,
 }
 
@@ -326,10 +327,12 @@ pub async fn write_pages(
     for page in pages {
         sqlx::query(
             "INSERT INTO import_pages (id, import_id, file_id, pdf_page, printed_number, rotation, \
-             storage_key, clean_key, has_qr, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
+             storage_key, clean_key, has_qr, rotation_unsure, created_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) \
              ON CONFLICT (import_id, file_id, pdf_page) DO UPDATE SET printed_number = EXCLUDED.printed_number, \
              rotation = EXCLUDED.rotation, storage_key = EXCLUDED.storage_key, \
-             clean_key = EXCLUDED.clean_key, has_qr = EXCLUDED.has_qr, role = NULL",
+             clean_key = EXCLUDED.clean_key, has_qr = EXCLUDED.has_qr, \
+             rotation_unsure = EXCLUDED.rotation_unsure, role = NULL",
         )
         .bind(page.id)
         .bind(page.import_id)
@@ -340,6 +343,7 @@ pub async fn write_pages(
         .bind(page.storage_key)
         .bind(page.clean_key)
         .bind(page.clean_key.is_some())
+        .bind(page.rotation_unsure)
         .bind(page.now)
         .execute(&mut **tx)
         .await?;

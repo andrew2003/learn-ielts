@@ -22,7 +22,7 @@ use ai_media::lanes;
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
 use support::Api;
-use support::files::{result_of, run_all, submit};
+use support::files::{result_of, run_all, submit, with_text_layers};
 use uuid::Uuid;
 
 struct Setup {
@@ -307,7 +307,7 @@ async fn f01_r25_page_roles_reads_only_listed_pages() {
     let (id, llm) = pages.run(pages.input(&[3, 4, 5, 9, 12]), vec![reply]).await;
     assert_eq!(pages.setup.api.state_of(id).await, "succeeded");
     let expected: Vec<String> = [3, 4, 5, 9, 12].iter().map(|p| pages.key(*p)).collect();
-    assert_eq!(pages.setup.store.reads(), expected);
+    assert_eq!(pages.setup.store.reads(), with_text_layers(&expected));
     let request = &llm.requests()[0];
     let images = request
         .parts

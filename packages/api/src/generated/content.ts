@@ -467,6 +467,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/imports/{import_id}/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The transcript sentences and unanswered questions of an import draft, for a job of ai-media.
+         * @description For ai-media, while an `import.answer_suggest` job runs. Service token issued by `ai-media` only; any other
+         *     service answers 403. The owner is read from the import, never from a parameter. Lists per part the sentences of
+         *     the best transcript and the questions that have no `original` or `user` answer (answer groups that accept any
+         *     order are left out), each with its `question_hash` and options. No answer and no correct letter is ever in it.
+         *     An unknown or completed import answers 404. The body holds transcript text: never cached, never logged.
+         */
+        get: operations["getImportMaterial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sections/{section_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * The transcript of a Listening section, to read and correct.
+         * @description F03-R05. For the owner of the test only; a section of another person, or an unknown one, answers 404 NOT_FOUND.
+         *     Per part the transcript of the first source that has sentences, in the order `user`, `book`, `stt`. Times are on
+         *     the source timeline (no cut or silence applied). A word whose recogniser confidence is under 0.60 is
+         *     `low_confidence`; a sentence that the owner corrected or confirmed has none. `revision` changes (goes up) at each
+         *     correction: send it back as `If-Match` on `PATCH`. A section with no sentence answers 404 NO_TRANSCRIPT. The body
+         *     holds transcript text: never cached, never logged.
+         */
+        get: operations["getSectionTranscriptForEdit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Correct or confirm sentences of the transcript.
+         * @description F03-R05. Owner only (404 for anyone else). Needs `If-Match` with the `revision` of the last read (412
+         *     PRECONDITION_FAILED when stale) and `Idempotency-Key`. The first correction of a part copies the best transcript
+         *     of the part to a `user` transcript, which from then on wins over `book` and `stt` and is never touched by a
+         *     re-run of the import. `edit_sentence` replaces the text (1 to 1000 characters after trimming, split into words on
+         *     spaces); with the same number of words each word keeps its times, otherwise the time of the sentence is spread
+         *     over the new words evenly; the start and end of the sentence do not change. `edit_sentence` and
+         *     `confirm_sentence` give all words of the sentence the confidence 1.0 (the owner read it). 1 to 50 ops, applied in
+         *     order in one transaction; `revision` goes up. A `seq` that is not a sentence of the part, or an empty text,
+         *     answers 422 with `errors[]`. The text of a correction is never logged. Allowed also on a completed test.
+         */
+        patch: operations["editSectionTranscript"];
+        trace?: never;
+    };
     "/api/v1/questions/{question_id}/answer-override": {
         parameters: {
             query?: never;
@@ -521,6 +584,31 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ImportMaterial: {
+            /** @description Revision of the draft the material was read from. */
+            draft_revision: number;
+            parts: {
+                part: number;
+                sentences: {
+                    /** Format: uuid */
+                    id: string;
+                    text: string;
+                }[];
+            }[];
+            questions: {
+                number: number;
+                part: number;
+                group: number;
+                type: string;
+                prompt: string;
+                /** @description Hex of the hash of the question; a result is applied only while it still matches. */
+                question_hash: string;
+                options: {
+                    letter: string;
+                    text: string;
+                }[];
+            }[];
+        };
         /** @description Times are on the play timeline. */
         SectionTranscript: {
             /** Format: uuid */
@@ -562,6 +650,63 @@ export interface components {
                 end_ms: number;
                 low_confidence: boolean;
             }[];
+        };
+        EditableTranscript: {
+            /** Format: uuid */
+            section_id: string;
+            revision: number;
+            parts: {
+                part: number;
+                /**
+                 * @description The source of the transcript served for the part. The client shows "Other" for an unknown value.
+                 * @enum {string}
+                 */
+                source: "user" | "book" | "stt";
+                sentences: {
+                    /** @description Position in the part, from 0. Use it in `edit_sentence` and `confirm_sentence`. */
+                    seq: number;
+                    text: string;
+                    /**
+                     * @description Where the sentence came from; `user` for a sentence the owner corrected or confirmed, the source it was copied from for the others.
+                     * @enum {string}
+                     */
+                    source: "user" | "book" | "stt";
+                    /** Format: int32 */
+                    start_ms: number;
+                    /** Format: int32 */
+                    end_ms: number;
+                    words: {
+                        text: string;
+                        /** Format: int32 */
+                        start_ms: number;
+                        /** Format: int32 */
+                        end_ms: number;
+                        low_confidence: boolean;
+                    }[];
+                }[];
+            }[];
+        };
+        EditTranscriptRequest: {
+            ops: (components["schemas"]["OpEditSentence"] | components["schemas"]["OpConfirmSentence"])[];
+        };
+        OpEditSentence: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "edit_sentence";
+            part: number;
+            seq: number;
+            text: string;
+        };
+        OpConfirmSentence: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "confirm_sentence";
+            part: number;
+            seq: number;
         };
         AnswerOverrideRequest: {
             /** @description Each 1 to 200 characters after trimming; no repeats ignoring case. */
@@ -676,6 +821,16 @@ export interface components {
          *           "status": "failed",
          *           "code": "STT_PROVIDER_DOWN",
          *           "retryable": true
+         *         },
+         *         {
+         *           "name": "checked",
+         *           "status": "done",
+         *           "skipped": [
+         *             {
+         *               "file_id": "0192f2a0-0000-7000-8000-0000000000f1",
+         *               "code": "WORD_NOT_SUPPORTED_YET"
+         *             }
+         *           ]
          *         }
          *       ],
          *       "sections": {
@@ -712,7 +867,14 @@ export interface components {
                  */
                 status: "pending" | "running" | "done" | "failed" | "skipped";
                 warnings?: number;
+                /** @description Why the step failed or was skipped. Includes `WORD_NOT_SUPPORTED_YET` (every uploaded file is a Word file; the import ends, retryable false) and `IMAGE_UNREADABLE` (a photo is under 600 pixels on a side or cannot be decoded; retryable false). The client shows a generic text for an unknown value. */
                 code?: string;
+                /** @description Files the step left out and why, for example a Word file uploaded with a PDF (`WORD_NOT_SUPPORTED_YET`). Each item holds the `file_id` and a `code`, never a file name. */
+                skipped?: {
+                    /** Format: uuid */
+                    file_id: string;
+                    code: string;
+                }[];
                 retryable?: boolean;
                 /** @description Only on `transcribed` and `aligned`: how each audio part went. One failed part does not stop the import; the other parts stay in the draft. */
                 parts?: {
@@ -928,8 +1090,11 @@ export interface components {
             }[];
             questions: components["schemas"]["PreviewQuestion"][];
             warnings: {
+                /** @description Includes the hints `PAGE_ROTATION_UNSURE` (a photographed page was kept as it is because its orientation could not be told; `page` says which one, the hint is not blocking) and `AI_ANSWERS_UNAVAILABLE` (the background job that proposes answers failed; not blocking). */
                 code: string;
                 question?: number;
+                /** @description The page of the import the hint is about. Set by `PAGE_ROTATION_UNSURE`. */
+                page?: number;
                 part?: number;
                 /** @description An operation that answers the warning; send it with an `op_id`. */
                 suggestion?: {
@@ -2387,6 +2552,10 @@ export interface operations {
                      *           "question": 12
                      *         },
                      *         {
+                     *           "code": "PAGE_ROTATION_UNSURE",
+                     *           "page": 5
+                     *         },
+                     *         {
                      *           "code": "NO_READING_TIME",
                      *           "part": 2,
                      *           "suggestion": {
@@ -3560,6 +3729,285 @@ export interface operations {
                 };
             };
             422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getImportMaterial: {
+        parameters: {
+            query: {
+                purpose: "answer_suggest";
+                skill: "listening";
+                /** @description The job of ai-media that reads. */
+                job_id: string;
+                /** @description Comma separated question numbers (1 to 40) to keep; all when empty. */
+                only_numbers?: string;
+            };
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The material. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "draft_revision": 4,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "sentences": [
+                     *             {
+                     *               "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401",
+                     *               "text": "The library opens at nine on weekdays."
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "number": 3,
+                     *           "part": 1,
+                     *           "group": 1,
+                     *           "type": "short_answer",
+                     *           "prompt": "The library opens at ____ on weekdays.",
+                     *           "question_hash": "2c0780a4dd7bb3a4c32ecb09fb5f72b7f440d2d9cc48de675bb7fa1523a61ae3",
+                     *           "options": []
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportMaterial"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSectionTranscriptForEdit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transcript to correct. */
+            200: {
+                headers: {
+                    /** @description The `revision`. Send it back as If-Match when correcting. */
+                    ETag?: string;
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301",
+                     *       "revision": 3,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "source": "stt",
+                     *           "sentences": [
+                     *             {
+                     *               "seq": 0,
+                     *               "text": "Good morning, this is the city library.",
+                     *               "source": "stt",
+                     *               "start_ms": 1200,
+                     *               "end_ms": 4100,
+                     *               "words": [
+                     *                 {
+                     *                   "text": "Good",
+                     *                   "start_ms": 1200,
+                     *                   "end_ms": 1500,
+                     *                   "low_confidence": false
+                     *                 },
+                     *                 {
+                     *                   "text": "morning,",
+                     *                   "start_ms": 1500,
+                     *                   "end_ms": 2000,
+                     *                   "low_confidence": true
+                     *                 }
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EditableTranscript"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description The section is not the caller's (NOT_FOUND) or has no transcript (NO_TRANSCRIPT). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This section has no transcript.",
+                     *       "status": 404,
+                     *       "code": "NO_TRANSCRIPT",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    editSectionTranscript: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The `revision` (the ETag) of the transcript as last read. */
+                "If-Match": string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "op": "edit_sentence",
+                 *           "part": 1,
+                 *           "seq": 0,
+                 *           "text": "Good morning, this is the City Library."
+                 *         },
+                 *         {
+                 *           "op": "confirm_sentence",
+                 *           "part": 1,
+                 *           "seq": 1
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["EditTranscriptRequest"];
+            };
+        };
+        responses: {
+            /** @description The transcript after the correction. */
+            200: {
+                headers: {
+                    /** @description The new `revision`. */
+                    ETag?: string;
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301",
+                     *       "revision": 4,
+                     *       "parts": [
+                     *         {
+                     *           "part": 1,
+                     *           "source": "user",
+                     *           "sentences": [
+                     *             {
+                     *               "seq": 0,
+                     *               "text": "Good morning, this is the City Library.",
+                     *               "source": "user",
+                     *               "start_ms": 1200,
+                     *               "end_ms": 4100,
+                     *               "words": [
+                     *                 {
+                     *                   "text": "Good",
+                     *                   "start_ms": 1200,
+                     *                   "end_ms": 1500,
+                     *                   "low_confidence": false
+                     *                 }
+                     *               ]
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["EditableTranscript"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The transcript changed since it was read. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The transcript changed; read it again.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description An op is not valid (field `ops[i].seq` code OUT_OF_RANGE, `ops[i].text` code EMPTY or TOO_LONG, `ops` code TOO_MANY). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The sentence does not exist.",
+                     *       "status": 422,
+                     *       "code": "VALIDATION_FAILED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000",
+                     *       "errors": [
+                     *         {
+                     *           "field": "ops[0].seq",
+                     *           "code": "OUT_OF_RANGE"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

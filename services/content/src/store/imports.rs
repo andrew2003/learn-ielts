@@ -80,6 +80,23 @@ pub struct StepView {
     pub code: Option<String>,
     pub retryable: Option<bool>,
     pub parts: Option<Vec<PartView>>,
+    /// Files the step left out: `(file_id, code)`.
+    pub skipped: Option<Vec<(Uuid, String)>>,
+}
+
+fn skipped_of(result: &Value) -> Option<Vec<(Uuid, String)>> {
+    let items = result["skipped"].as_array()?;
+    Some(
+        items
+            .iter()
+            .filter_map(|item| {
+                Some((
+                    Uuid::parse_str(item["file_id"].as_str()?).ok()?,
+                    item["code"].as_str()?.to_owned(),
+                ))
+            })
+            .collect(),
+    )
 }
 
 /// The note a done step may carry, for example `DRAFT_KEPT`, and the parts of an audio step.
@@ -323,7 +340,7 @@ async fn load_facts(
     })
 }
 
-pub(super) async fn emit(
+pub(crate) async fn emit(
     tx: &mut Transaction<'_, Postgres>,
     env: ImportEnv<'_>,
     owner_id: Uuid,
@@ -1163,6 +1180,7 @@ pub async fn get_import(
                 }),
                 retryable: row.retryable,
                 parts: result.and_then(parts_of),
+                skipped: result.and_then(skipped_of),
             })
         })
         .collect();

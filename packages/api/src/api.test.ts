@@ -481,9 +481,12 @@ const CONTENT_L1 = [
   "POST /internal/v1/snapshots",
   "GET /internal/v1/versions/{version_id}/answers",
   "GET /internal/v1/sections/{section_id}/transcript",
+  "GET /internal/v1/imports/{import_id}/material",
   "PUT /api/v1/questions/{question_id}/answer-override",
   "DELETE /api/v1/questions/{question_id}/answer-override",
   "GET /api/v1/questions/{question_id}/answer-history",
+  "GET /api/v1/sections/{section_id}/transcript",
+  "PATCH /api/v1/sections/{section_id}/transcript",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -1183,6 +1186,7 @@ ${PROBLEM_RESPONSE}`;
       "INCOMPLETE_TEST",
       "RETAKE",
       "GROUP_SELECTION",
+      "AI_ANSWER_KEY",
     ]);
     const result = asJson(practiceSchema("AttemptResult")["properties"]);
     expect(asJson(result["band"])["multipleOf"]).toBe(0.5);
@@ -1938,5 +1942,89 @@ describe("t2_06 practice attempt detail contract", () => {
     ]);
     expect(question["required"]).not.toContain("type");
     expectTypeOf<"/internal/v1/attempts/{attempt_id}/detail">().not.toExtend<keyof AppPaths>();
+  });
+});
+
+describe("t2_28 transcript correction and AI answers contract", () => {
+  const contentSchema = (name: string): Json =>
+    asJson(asJson(contentDoc().components["schemas"])[name]);
+
+  it("t2_28_contract_transcript_edit_is_owner_only_and_guarded", () => {
+    const get = contentOp("getSectionTranscriptForEdit");
+    expect(get["security"]).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+    const getResponses = asJson(get["responses"]);
+    expect(Object.keys(asJson(asJson(getResponses["200"])["headers"]))).toEqual([
+      "ETag",
+      "Cache-Control",
+    ]);
+    expect(JSON.stringify(getResponses["404"])).toContain('"code":"NO_TRANSCRIPT"');
+
+    const patch = contentOp("editSectionTranscript");
+    const parameters = (patch["parameters"] ?? []) as Json[];
+    const names = parameters.map((p) => p["name"] ?? p["$ref"]);
+    expect(names).toContain("If-Match");
+    expect(names).toContain("#/components/parameters/IdempotencyKey");
+    expect(names).toContain("#/components/parameters/WebRequest");
+    const responses = asJson(patch["responses"]);
+    for (const status of ["200", "400", "401", "404", "412", "422"]) {
+      expect(Object.keys(responses)).toContain(status);
+    }
+    const request = contentSchema("EditTranscriptRequest");
+    expect(asJson(asJson(request["properties"])["ops"])["maxItems"]).toBe(50);
+    expect(asJson(asJson(request["properties"])["ops"])["minItems"]).toBe(1);
+    expect(asJson(asJson(contentSchema("OpEditSentence")["properties"])["text"])["maxLength"]).toBe(
+      1000,
+    );
+    expect(asJson(contentDoc().paths)["/api/v1/sections/{section_id}/transcript"]).toBeDefined();
+  });
+
+  it("t2_28_contract_app_client_reaches_the_two_transcript_calls", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/sections/{section_id}/transcript");
+    expectTypeOf<ContentComponents["schemas"]["EditableTranscript"]>().toHaveProperty("revision");
+    expectTypeOf<
+      ContentComponents["schemas"]["OpEditSentence"]["op"]
+    >().toEqualTypeOf<"edit_sentence">();
+  });
+
+  it("t2_28_contract_answer_source_and_codes_are_described", () => {
+    const answers = contentSchema("VersionAnswers");
+    const item = asJson(asJson(asJson(answers["properties"])["items"])["items"]);
+    expect(asJson(asJson(item["properties"])["source"])["enum"]).toEqual([
+      "user",
+      "original",
+      "ai",
+    ]);
+    const text = readSpec("content");
+    for (const code of [
+      "PAGE_ROTATION_UNSURE",
+      "AI_ANSWERS_UNAVAILABLE",
+      "WORD_NOT_SUPPORTED_YET",
+      "IMAGE_UNREADABLE",
+    ]) {
+      expect(text).toContain(code);
+    }
+  });
+
+  it("t2_28_contract_answer_suggest_has_no_key_in_its_input_or_output", () => {
+    const text = readSpec("ai-media");
+    expect(text).toContain("- import.answer_suggest");
+    const ai = (name: string): Json =>
+      asJson(asJson(asJson(parse(text) as Json)["components"])["schemas"])[name] as Json;
+    const input = ai("AnswerSuggestInput");
+    expect(Object.keys(asJson(input["properties"])).sort()).toEqual([
+      "import_id",
+      "only_numbers",
+      "skill",
+    ]);
+    expect(input["additionalProperties"]).toBe(false);
+    expect(Object.keys(asJson(ai("AnswerSuggestion")["properties"])).sort()).toEqual([
+      "answer",
+      "confidence",
+      "number",
+      "question_hash",
+      "sentence_ids",
+    ]);
+    expectTypeOf<AiMediaComponents["schemas"]["AnswerSuggestOutput"]>().toHaveProperty("skipped");
+    expectTypeOf<AiMediaComponents["schemas"]["JobKind"]>().toExtend<string>();
   });
 });

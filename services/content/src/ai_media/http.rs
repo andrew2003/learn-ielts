@@ -74,7 +74,7 @@ impl AiMedia for HttpAiMedia {
             let trace = Uuid::now_v7().to_string();
             let body = json!({
                 "kind": job.kind,
-                "priority": "now",
+                "priority": job.priority(),
                 "dedupe_key": job.dedupe_key,
                 "resource": {"type": "import", "id": job.import_id},
                 "user_id": job.user_id,

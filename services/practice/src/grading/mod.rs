@@ -23,6 +23,8 @@ pub mod compute;
 
 pub const GRADE_VERSION: i32 = 1;
 pub const FLAG_INCOMPLETE: &str = "INCOMPLETE_TEST";
+/// A key that an AI proposed and nobody reviewed counted in this grade.
+pub const FLAG_AI_ANSWER_KEY: &str = "AI_ANSWER_KEY";
 /// The score is under the lowest row of the band table.
 pub const NOTE_BELOW_4: &str = "BELOW_4";
 
@@ -75,7 +77,7 @@ pub(crate) async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<Ver
     }
 }
 
-fn flags_of(row: &AttemptRow, incomplete: bool) -> Vec<String> {
+fn flags_of(row: &AttemptRow, incomplete: bool, ai_key: bool) -> Vec<String> {
     let mut flags: Vec<String> = [
         FLAG_INTERRUPTED,
         FLAG_LIMIT_EXCEEDED,
@@ -89,6 +91,9 @@ fn flags_of(row: &AttemptRow, incomplete: bool) -> Vec<String> {
     .collect();
     if incomplete {
         flags.push(FLAG_INCOMPLETE.to_owned());
+    }
+    if ai_key {
+        flags.push(FLAG_AI_ANSWER_KEY.to_owned());
     }
     flags
 }
@@ -130,7 +135,7 @@ pub async fn ensure_graded(state: &AppState, attempt_id: Uuid) -> Result<Outcome
         .map(|found| (found.question_id, found.value))
         .collect();
     let computed = compute::compute(&snapshot, &answers, &responses);
-    let flags = flags_of(&row, computed.incomplete);
+    let flags = flags_of(&row, computed.incomplete, computed.ai_key);
     let mut band_value = None;
     let mut band_version = None;
     let mut band_note = None;

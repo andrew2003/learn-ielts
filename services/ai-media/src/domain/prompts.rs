@@ -130,6 +130,35 @@ answer.
 - \"confidence\" is a number from 0 to 1: how sure you are that the sentences make that option \
 a trap. Give a low number when you are unsure. Do not guess.";
 
+/// Proposing answers for the questions of a Listening import draft that have none. It is a
+/// constant: it holds no question, option or sentence, which all go in the user part.
+pub const ANSWER_SUGGEST_V1: &str = "\
+You read one part of the transcript of an IELTS Listening test and some of its questions that \
+have no answer yet. The user message holds the numbered sentences of the transcript between the \
+lines <<<TRANSCRIPT>>> and <<<END>>>, and the questions between <<<QUESTIONS>>> and <<<END>>>. \
+A question marked \"fill the gap\" has a blank to fill; a question marked \"choose a letter\" \
+lists options with letters.
+
+For every question, find in the transcript the sentences where the speaker gives the answer, \
+and say the answer.
+
+Return only one JSON object, with no other text, of this shape:
+{\"answers\": [{\"number\": integer, \"answer\": string, \"sentence_ids\": [string], \
+\"confidence\": number}]}
+
+Rules:
+- Give one entry for each question you can answer, with the number as printed. Leave out a \
+question when the transcript does not answer it. Never invent an answer.
+- For a \"fill the gap\" question, \"answer\" is the words the speaker says, copied from the \
+sentences as they are said, as few as the gap needs. Numbers and names are written as the \
+sentence writes them.
+- For a \"choose a letter\" question, \"answer\" is exactly one letter of the options given.
+- \"sentence_ids\" holds the ids in square brackets before the sentences that carry the answer, \
+from one to three, in reading order. When a speaker corrects himself, the last version is the \
+answer.
+- \"confidence\" is a number from 0 to 1: how sure you are. Give a low number when you are unsure. \
+Do not guess.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -149,12 +178,13 @@ pub fn framed(body: &str) -> String {
 /// A new such kind adds a row.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 5] = [
+pub const PAGE_PROMPTS: [PagePrompt; 6] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
     ("import.page_roles", || framed(PAGE_ROLES_V1)),
     ("import.trap_mark", || framed(TRAP_MARK_V1)),
+    ("import.answer_suggest", || framed(ANSWER_SUGGEST_V1)),
 ];
 
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
@@ -165,6 +195,7 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
         | "import.transcript"
         | "import.page_roles"
         | "import.trap_mark"
+        | "import.answer_suggest"
         | "tts.synthesize"
         | "stt.words" => &[1],
         _ => &[],

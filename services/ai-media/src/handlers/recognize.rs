@@ -9,12 +9,13 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::adapters::AdapterSet;
-use crate::adapters::llm::{LlmPart, LlmRequest, MAX_IMAGE_BYTES};
+use crate::adapters::llm::{LlmPart, LlmRequest};
 use crate::adapters::object_store::{KeyRules, ObjectStore};
 use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::listening::{arrange, model_shape};
 use crate::domain::output::JobOutput;
+use crate::domain::page_input::{PageSources, read_page};
 use crate::domain::prompts::prompt_for;
 use crate::worker::{JobContext, JobHandler};
 
@@ -105,22 +106,23 @@ impl RecognizeHandler {
         let client = self.adapters.llm_for(&profile)?;
 
         context.set_step("read_pages").await;
-        let max_image = u64::try_from(MAX_IMAGE_BYTES).unwrap_or(u64::MAX);
+        let mut sources = PageSources::default();
         let mut parts = Vec::with_capacity(listed.len() + 1);
         parts.push(LlmPart::Text(page_sentence(
             input.question_pages.len(),
             input.answer_pages.len(),
         )));
         for (page, media) in listed {
-            let bytes = self
-                .store
-                .get(&page.image_key, max_image)
-                .await
-                .map_err(|e| e.job_error())?;
-            parts.push(LlmPart::Image {
-                media_type: media.to_owned(),
-                bytes,
-            });
+            parts.push(
+                read_page(
+                    self.store.as_ref(),
+                    &page.image_key,
+                    media,
+                    page.pdf_page,
+                    &mut sources,
+                )
+                .await?,
+            );
         }
         context.report_progress(30).await;
 
@@ -139,6 +141,7 @@ impl RecognizeHandler {
 
         context.set_step("arrange").await;
         let mut output = reply.into_job_output(SCHEMA);
+        output.meta.page_sources = Some(sources);
         if let Some(value) = output.output.take() {
             let (value, warnings) = arrange(&value, !input.answer_pages.is_empty());
             output.output = Some(value);

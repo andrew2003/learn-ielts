@@ -38,13 +38,16 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         Some(url) => {
             let client = HttpAiMedia::new(&url, internal_key.clone(), clock.clone())
                 .map_err(|_| fail("the ai-media client cannot be built".to_owned()))?;
-            Arc::new(Driver::new(
-                pool.clone(),
-                clock.clone(),
-                ids.clone(),
-                Arc::new(client),
-                config.job_wait,
-            ))
+            Arc::new(
+                Driver::new(
+                    pool.clone(),
+                    clock.clone(),
+                    ids.clone(),
+                    Arc::new(client),
+                    config.job_wait,
+                )
+                .with_objects(Arc::new(S3Store::new(&s3))),
+            )
             .spawn(config.driver_poll);
             match config.nats_url.clone() {
                 Some(nats) => {

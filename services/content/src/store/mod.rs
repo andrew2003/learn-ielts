@@ -15,6 +15,7 @@ pub mod overrides;
 pub mod section_done;
 pub mod sections;
 pub mod snapshots;
+pub mod suggest;
 pub mod transcripts;
 pub mod tree;
 pub mod uploads;

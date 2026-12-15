@@ -27,7 +27,7 @@ use ai_media::handlers::transcript::{self, PAGE_SENTENCE, TranscriptHandler};
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
 use support::Api;
-use support::files::{result_of, run_all, submit};
+use support::files::{result_of, run_all, submit, with_text_layers};
 use uuid::Uuid;
 
 const FLOOD_BYTES: usize = 1_048_576;
@@ -281,7 +281,7 @@ async fn check_stored(setup: &Setup, id: Uuid, case: &Case, listed: &[String]) -
     assert!(strangers.is_empty(), "{name}: {strangers:?}");
     assert!(result["meta"]["calls"].as_u64().unwrap() <= 2, "{name}");
     assert!(setup.store.puts().is_empty(), "{name}");
-    assert_eq!(setup.store.reads(), listed, "{name}");
+    assert_eq!(setup.store.reads(), with_text_layers(listed), "{name}");
     assert_eq!(setup.api.db.count("SELECT count(*) FROM jobs").await, 1);
     let subjects: Vec<String> = sqlx::query_scalar("SELECT subject FROM outbox_events")
         .fetch_all(&setup.api.db.pool)
