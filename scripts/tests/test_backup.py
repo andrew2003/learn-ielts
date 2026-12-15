@@ -63,6 +63,9 @@ class FakeWorld:
         self.fail_dump = False
         self.counts = {"public.t": 3, "other.u": 5}
         self.restored = {}
+        self.counts_by_database = {}
+        self.live_count_fails = False
+        self.live_error_text = "psql: error: boom"
         self.dumped = 0
         self.tmp_root = Path(tempfile.mkdtemp(prefix="bk-test-root-"))
         self.dest = Path(tempfile.mkdtemp(prefix="bk-test-dest-"))
@@ -94,7 +97,12 @@ class FakeWorld:
             sql = cmd[cmd.index("-c") + 1]
             self.sql.append(sql)
             if "query_to_xml" in sql:
-                rows = (name.split(".") + [str(count)] for name, count in self.counts.items())
+                database = cmd[cmd.index("-d") + 1]
+                if self.live_count_fails and database == slot.names(SLOT)["database"] and self.restored:
+                    done.returncode, done.stderr = 1, self.live_error_text
+                    return done
+                counts = self.counts_by_database.get(database, self.counts)
+                rows = (name.split(".") + [str(count)] for name, count in counts.items())
                 done.stdout = "".join("\t".join(row) + "\n" for row in rows)
         return done
 
@@ -548,6 +556,93 @@ class RestoreTest(unittest.TestCase):
                 with self.assertRaises(backup.Failure):
                     backup.drop_temporary_database(w.deps(), SLOT, name)
         self.assertEqual(w.sql, [])
+
+
+KEY_TABLES = {
+    "content.tests": 3,
+    "content.sections": 4,
+    "content.files": 2,
+    "practice.attempts": 1,
+    "practice.attempt_grades": 1,
+    "learning.error_instances": 35,
+    "learning.error_patterns": 6,
+    "learning.graded_events": 1,
+}
+LIVE_DB = slot.names(SLOT)["database"]
+
+
+class KeyFiguresTest(unittest.TestCase):
+    def world(self):
+        w = FakeWorld(self)
+        w.counts = dict(KEY_TABLES)
+        self.assertEqual(w.run("backup")[0], 0)
+        w.reset_output()
+        return w, w.archives()[0]
+
+    def test_t2_38_verify_prints_key_figures_for_archive_restored_and_live(self):
+        w, archive = self.world()
+        code, out, _ = w.run("backup", "verify", str(archive))
+        self.assertEqual(code, 0)
+        self.assertIn("Key figures", out)
+        self.assertIn("content.tests: archive 3, restored 3, live 3", out)
+        self.assertIn("files: archive 1, restored 1, live 1", out)
+        self.assertLess(out.index("Tables compared"), out.index("Key figures"))
+        self.assertLess(out.index("Key figures"), out.index("MATCH"))
+
+    def test_t2_38_key_figures_error_entries_mismatch_fails(self):
+        w, archive = self.world()
+        w.counts_by_database[TEMP_DB] = {**KEY_TABLES, "learning.error_instances": 34}
+        code, out, _ = w.run("backup", "verify", str(archive))
+        self.assertEqual(code, 1)
+        self.assertIn("MISMATCH", out)
+        self.assertIn("learning.error_instances: archive 35, restored 34, live 35", out)
+
+    def test_t2_38_live_change_after_backup_is_a_note_not_a_failure(self):
+        w, archive = self.world()
+        w.counts_by_database[LIVE_DB] = {**KEY_TABLES, "content.tests": 5}
+        code, out, _ = w.run("backup", "verify", str(archive))
+        self.assertEqual(code, 0)
+        self.assertIn("MATCH", out)
+        self.assertNotIn("MISMATCH", out)
+        self.assertIn("content.tests: archive 3, restored 3, live 5 (live has changed since the backup)", out)
+        self.assertEqual(out.count("live has changed"), 1)
+
+    def test_t2_38_missing_table_prints_dash(self):
+        w = FakeWorld(self)
+        w.counts = {k: v for k, v in KEY_TABLES.items() if k != "learning.error_patterns"}
+        self.assertEqual(w.run("backup")[0], 0)
+        w.reset_output()
+        code, out, _ = w.run("backup", "verify", str(w.archives()[0]))
+        self.assertEqual(code, 0)
+        self.assertIn("learning.error_patterns: archive -, restored -, live -", out)
+
+    def test_t2_38_live_count_failure_does_not_hide_the_restore(self):
+        w, archive = self.world()
+        w.live_count_fails = True
+        code, out, err = w.run("backup", "verify", str(archive))
+        self.assertEqual(code, 0, err)
+        self.assertIn("content.tests: archive 3, restored 3, live -", out)
+        self.assertIn("MATCH", out)
+
+    def test_t2_38_key_figures_print_numbers_only(self):
+        w, archive = self.world()
+        marker = "SECRET-ROW-MARKER"
+        w.live_count_fails = True
+        w.live_error_text = f"psql: error: boom\nDETAIL: Key (note)=({marker}) exists."
+        code, out, err = w.run("backup", "verify", str(archive))
+        self.assertEqual(code, 0)
+        self.assertNotIn(marker, out + err)
+        for line in out.splitlines():
+            if ": archive " in line:
+                self.assertRegex(line, r"^\s*[a-z_.]+: archive [-\d]+, restored [-\d]+, live [-\d]+( \(.*\))?$")
+
+    def test_t2_38_restore_prints_same_block_and_keeps_database(self):
+        w, archive = self.world()
+        code, out, _ = w.run("restore", str(archive))
+        self.assertEqual(code, 0)
+        self.assertIn("content.tests: archive 3, restored 3, live 3", out)
+        self.assertIn("learning.error_instances: archive 35, restored 35, live 35", out)
+        self.assertIn(f"The temporary database {TEMP_DB} stays", out)
 
 
 @contextlib.contextmanager
