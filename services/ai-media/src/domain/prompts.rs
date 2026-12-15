@@ -100,6 +100,36 @@ page of the printed recording script of the Listening test.
 blank pages and any page you are not sure about.
 - Judge each page by what it shows. Do not guess.";
 
+/// Finding the trap sentence of each wrong option of a Listening question. It is a constant: it
+/// holds no question, option, letter or sentence, which all go in the user part of the request.
+pub const TRAP_MARK_V1: &str = "\
+You read one part of the transcript of an IELTS Listening test and some of its questions that \
+offer options to choose from. The user message holds the numbered sentences of the transcript \
+between the lines <<<TRANSCRIPT>>> and <<<END>>>, and the questions between <<<QUESTIONS>>> \
+and <<<END>>>. Each question lists its options and, on a line starting with \"Correct:\", the \
+letters of the right options.
+
+For every WRONG option of every question, find the transcript sentences in which a speaker \
+mentions that option, or something close to it, and then rejects, corrects or replaces it. \
+Such a sentence is the trap of that option.
+
+Return only one JSON object, with no other text, of this shape:
+{\"questions\": [{\"number\": integer, \"options\": [{\"letter\": string, \
+\"sentence_ids\": [string], \"confidence\": number}]}]}
+
+Rules:
+- Give one entry for each question you were asked about, with the number as printed. List only \
+wrong options. Never list a right option.
+- \"sentence_ids\" holds the ids in square brackets before the sentences, at most five, in \
+reading order. Use an empty list when the option has no trap.
+- A mention that is not rejected, corrected or replaced is not a trap. An option that is never \
+mentioned is not a trap.
+- When a speaker corrects himself, the first mention is the trap and the final one is the \
+answer.
+- Judge only the options given. Never add an option or a question.
+- \"confidence\" is a number from 0 to 1: how sure you are that the sentences make that option \
+a trap. Give a low number when you are unsure. Do not guess.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -115,15 +145,16 @@ pub fn framed(body: &str) -> String {
     format!("{body}\n\n{DATA_RULES}")
 }
 
-/// Every kind that reads pages, with its complete prompt. A new page-reading kind adds a row.
-/// A kind and the function that builds its complete prompt.
+/// A kind that sends a prompt to a model and the function that builds its complete prompt.
+/// A new such kind adds a row.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 4] = [
+pub const PAGE_PROMPTS: [PagePrompt; 5] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
     ("import.page_roles", || framed(PAGE_ROLES_V1)),
+    ("import.trap_mark", || framed(TRAP_MARK_V1)),
 ];
 
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
@@ -133,6 +164,8 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
         | "import.ocr"
         | "import.transcript"
         | "import.page_roles"
+        | "import.trap_mark"
+        | "tts.synthesize"
         | "stt.words" => &[1],
         _ => &[],
     }

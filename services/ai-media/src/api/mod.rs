@@ -16,6 +16,7 @@ use crate::app::AppState;
 pub mod caller;
 pub mod error;
 pub mod jobs;
+pub mod tts;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 
@@ -25,11 +26,13 @@ fn routes() -> Routes {
     vec![
         ("/api/v1/jobs/{job_id}", get(jobs::get_job)),
         ("/api/v1/jobs/{job_id}/cancel", post(jobs::cancel_job)),
+        ("/api/v1/voices", get(tts::list_voices)),
         ("/internal/v1/jobs", post(jobs::create_job)),
         (
             "/internal/v1/jobs/{job_id}/result",
             get(jobs::get_job_result),
         ),
+        ("/internal/v1/tts", post(tts::synthesize_speech)),
         ("/ready", get(ready)),
     ]
 }

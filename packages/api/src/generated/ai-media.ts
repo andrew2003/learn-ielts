@@ -101,6 +101,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/tts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get the speech of a word or a sentence, making it once.
+         * @description Only `content`, `practice` and `learning` may call, signed as a service (a token signed for a user answers `401`, another service `403`). The same `Idempotency-Key` with the same body gives the same answer; with another body, `409 IDEMPOTENCY_MISMATCH`. The audio of one owner, one voice and one text is made once: a repeat answers `200` with the stored audio and no provider is called. When it does not exist yet a `tts.synthesize` job is made and `202` answers its id; a second call with the same owner, voice and text while that job is `queued` or `running` gets the same `job_id`. Text is trimmed and runs of white space become one space before it is compared. A voice that is unknown, revoked or fails is replaced by the default voice and `fallback` is `true`. `owner: user` keeps the audio for that person only; `owner: system` is for text the system wrote and is shared. The text is never stored, logged, put in an event or returned: only its hash and length are kept.
+         */
+        post: operations["synthesizeSpeech"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The voices a learner may hear.
+         * @description The voices of the active `tts.synthesize` profile. Every voice carries `label: AI_VOICE`, a code the app turns into its own text. No provider, model or price is shown.
+         */
+        get: operations["listVoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -120,10 +160,10 @@ export interface components {
             }[];
         };
         /**
-         * @description Kinds accepted in slice 1; later slices add values.
+         * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.ocr" | "import.transcript" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.ocr" | "import.transcript" | "import.trap_mark" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
@@ -205,6 +245,94 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             warnings: components["schemas"]["JobWarning"][];
+        };
+        TtsRequest: {
+            /** @enum {string} */
+            unit: "word" | "sentence";
+            /** @description 1 to 40 characters without a space for a word, 1 to 500 for a sentence; no control characters. */
+            text: string;
+            /** @description The voice asked for. Absent means the default voice, which is not a fallback. */
+            voice_id?: string;
+            /**
+             * @default user
+             * @enum {string}
+             */
+            owner: "user" | "system";
+            /**
+             * Format: uuid
+             * @description Required when `owner` is `user`, and not allowed when it is `system`.
+             */
+            user_id?: string;
+            /**
+             * @default now
+             * @enum {string}
+             */
+            priority: "now" | "minutes";
+        };
+        TtsPending: {
+            /** Format: uuid */
+            job_id: string;
+            state: components["schemas"]["JobState"];
+        };
+        /**
+         * @description A code the app turns into its own text ("AI voice"). It is never a provider name.
+         * @enum {string}
+         */
+        VoiceLabel: "AI_VOICE";
+        /** @description Stored speech. The result of a `tts.synthesize` job (`schema` `tts_audio@1`) has these fields in `output`. */
+        TtsAudio: {
+            /** Format: uuid */
+            audio_id: string;
+            /** @description Key in the shared file store, made only from ids and a hash. */
+            object_key: string;
+            /** @enum {string} */
+            content_type: "audio/wav" | "audio/mpeg";
+            duration_ms: number;
+            /** @description The voice that spoke. */
+            voice_id: string;
+            /** @description The voice asked for, or the default voice when none was asked for. */
+            requested_voice_id: string;
+            /** @description True when the voice that spoke is not the voice asked for. */
+            fallback: boolean;
+            label: components["schemas"]["VoiceLabel"];
+            /** @enum {string} */
+            unit: "word" | "sentence";
+        };
+        Voice: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            accent: "british" | "american" | "australian" | "other";
+            label: components["schemas"]["VoiceLabel"];
+        };
+        /** @description The `input` of an `import.trap_mark` job. No answer, option or transcript text is ever in it; the material is fetched from content while the job runs. */
+        TrapMarkInput: {
+            /** Format: uuid */
+            import_id: string;
+            /** @enum {string} */
+            skill: "listening";
+            /** @description Question numbers to look at again. Absent means every question that can be judged. */
+            only_numbers?: number[];
+        };
+        TrapMark: {
+            /** @description A wrong option of the question. */
+            letter: string;
+            sentence_ids: string[];
+            confidence: number;
+        };
+        TrapMarkQuestion: {
+            number: number;
+            /** @description Copied from the material, so content can tell the mark is for the question as it was read. */
+            question_hash: string;
+            /** @description Only the marks at or above `min_confidence`. Empty means judged and no trap. */
+            marks: components["schemas"]["TrapMark"][];
+            skipped_low_confidence: number;
+        };
+        /** @description The `output` of an `import.trap_mark` job (`schema` `trap_mark@1`). It holds no question, option or sentence text and no correct letter. A question that was not judged is absent. */
+        TrapMarkOutput: {
+            draft_revision: number;
+            min_confidence: number;
+            questions: components["schemas"]["TrapMarkQuestion"][];
         };
     };
     responses: {
@@ -524,6 +652,128 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    synthesizeSpeech: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "unit": "sentence",
+                 *       "text": "Please write your name.",
+                 *       "owner": "system"
+                 *     }
+                 */
+                "application/json": components["schemas"]["TtsRequest"];
+            };
+        };
+        responses: {
+            /** @description The audio exists. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "audio_id": "0192fd00-0000-7000-8000-000000000011",
+                     *       "object_key": "tts/00000000-0000-0000-0000-000000000000/fake-us-1/2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae.wav",
+                     *       "content_type": "audio/wav",
+                     *       "duration_ms": 1500,
+                     *       "voice_id": "fake-us-1",
+                     *       "requested_voice_id": "fake-us-1",
+                     *       "fallback": false,
+                     *       "label": "AI_VOICE",
+                     *       "unit": "sentence"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TtsAudio"];
+                };
+            };
+            /** @description A job makes the audio; read it again when the job has succeeded. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "job_id": "0192fd00-0000-7000-8000-000000000012",
+                     *       "state": "queued"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TtsPending"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The key was used for another request (code IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID or UNKNOWN_FIELD). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listVoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The voices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "fake-uk-1",
+                     *           "name": "British 1",
+                     *           "accent": "british",
+                     *           "label": "AI_VOICE"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        items: components["schemas"]["Voice"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

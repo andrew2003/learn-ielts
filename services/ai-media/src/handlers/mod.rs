@@ -13,6 +13,8 @@ pub mod page_split;
 pub mod recognize;
 pub mod stt_words;
 pub mod transcript;
+pub mod trap_mark;
+pub mod tts;
 
 /// Progress of the tool inside the sandbox fills this part of the job's bar.
 const TOOL_FROM: u8 = 20;

@@ -5,8 +5,12 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::adapters::AdapterSet;
+use common::auth::InternalKey;
+use common::events::Clock;
+
+use crate::adapters::material::{HttpMaterial, MaterialSource};
 use crate::adapters::object_store::ObjectStore;
+use crate::adapters::{AdapterError, AdapterSet};
 use crate::config::{Config, FileConfig};
 use crate::handlers::align::{self, AlignHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
@@ -15,6 +19,8 @@ use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
 use crate::handlers::stt_words::{self, SttWordsHandler};
 use crate::handlers::transcript::{self, TranscriptHandler};
+use crate::handlers::trap_mark::{self, TrapMarkHandler};
+use crate::handlers::tts::{self, TtsHandler};
 use crate::sandbox::FileSandbox;
 use crate::scan::{BuiltinScanner, ClamdScanner, Scanner};
 use crate::worker::{Registry, WorkerSettings};
@@ -48,22 +54,49 @@ fn split_settings(file: &FileConfig) -> PageSplitSettings {
     }
 }
 
-/// Builds the registries. Without a file store neither lane has anything to read, so both stay
-/// without their handlers and the jobs wait in the queue.
+/// The client of `content`'s draft material, when `CONTENT_URL` is set.
+pub fn material_source(
+    config: &Config,
+    key: InternalKey,
+    clock: Arc<dyn Clock>,
+) -> Result<Option<Arc<dyn MaterialSource>>, AdapterError> {
+    match &config.content_url {
+        None => Ok(None),
+        Some(url) => {
+            let source: Arc<dyn MaterialSource> = Arc::new(HttpMaterial::new(url, key, clock)?);
+            Ok(Some(source))
+        }
+    }
+}
+
+/// Builds the registries. A kind that reads the draft of an import runs when `material` is
+/// given; the file and book kinds and the speech kind need a file store. Without what a kind
+/// needs it has no handler and its jobs wait in the queue.
 pub fn build(
     config: &Config,
     store: Option<Arc<dyn ObjectStore>>,
     adapters: Arc<AdapterSet>,
     sandbox: Arc<dyn FileSandbox>,
+    material: Option<Arc<dyn MaterialSource>>,
 ) -> Lanes {
+    let mut general = Registry::new();
+    match material {
+        Some(source) => {
+            general = general.with(
+                trap_mark::KIND,
+                Arc::new(TrapMarkHandler::new(source, adapters.clone())),
+            );
+        }
+        None => tracing::warn!("CONTENT_URL is not set: import.trap_mark has no handler"),
+    }
     let Some(store) = store else {
         tracing::warn!("S3_ENDPOINT is not set: the file and book kinds have no handler");
         return Lanes {
             file: None,
-            general: Registry::new(),
+            general,
         };
     };
-    let general = Registry::new()
+    let general = general
         .with(
             detect_tests::KIND,
             Arc::new(DetectTestsHandler::new(store.clone(), adapters.clone())),
@@ -90,9 +123,13 @@ pub fn build(
         )
         .with(
             transcript::KIND,
-            Arc::new(TranscriptHandler::new(store.clone(), adapters)),
+            Arc::new(TranscriptHandler::new(store.clone(), adapters.clone())),
         )
-        .with(align::KIND, Arc::new(AlignHandler::new(store.clone())));
+        .with(align::KIND, Arc::new(AlignHandler::new(store.clone())))
+        .with(
+            tts::KIND,
+            Arc::new(TtsHandler::new(store.clone(), adapters)),
+        );
     let file = match choose_scanner(&config.file) {
         Some(scanner) => Some(Registry::new().with(
             page_split::KIND,

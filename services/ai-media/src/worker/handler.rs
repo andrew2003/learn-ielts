@@ -94,6 +94,11 @@ impl JobContext {
         }
     }
 
+    /// The service's own database, for handlers that keep their own rows.
+    pub fn pool(&self) -> &PgPool {
+        &self.pool
+    }
+
     /// What the job is doing now, as a short code the app can show.
     pub async fn set_step(&self, step: &str) {
         if let Err(error) = queue::set_step(&self.pool, &self.holder, step).await {

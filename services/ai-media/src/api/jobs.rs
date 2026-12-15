@@ -36,7 +36,7 @@ const FIELDS: [&str; 6] = [
     "input",
 ];
 
-fn idempotency_key(headers: &HeaderMap) -> ApiResult<Uuid> {
+pub fn idempotency_key(headers: &HeaderMap) -> ApiResult<Uuid> {
     headers
         .get(IDEMPOTENCY_KEY_HEADER)
         .and_then(|value| value.to_str().ok())
@@ -55,7 +55,7 @@ fn path_id(text: &str) -> ApiResult<Uuid> {
     Uuid::parse_str(text).map_err(|_| ApiError::not_found())
 }
 
-async fn read_body(body: Body) -> ApiResult<Bytes> {
+pub async fn read_body(body: Body) -> ApiResult<Bytes> {
     axum::body::to_bytes(body, MAX_BODY_BYTES)
         .await
         .map_err(|_| problems::too_large())

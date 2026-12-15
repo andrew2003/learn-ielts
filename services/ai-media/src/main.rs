@@ -84,7 +84,9 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             .unwrap_or_else(std::env::temp_dir),
         parallel: config.file.workers,
     }));
-    let lanes = lanes::build(&config, store, adapters, sandbox.clone());
+    let material = lanes::material_source(&config, internal_key.clone(), clock.clone())
+        .map_err(|error| fail(error.to_string()))?;
+    let lanes = lanes::build(&config, store, adapters, sandbox.clone(), material);
     let settings = Arc::new(lanes::general_worker_settings(&config));
     for _ in 0..config.workers {
         Worker::new(
