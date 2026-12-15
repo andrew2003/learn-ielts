@@ -35,6 +35,8 @@ pub enum Reject {
     FutureTimestamp,
     UnknownQuestion,
     InvalidValue,
+    /// The question was revealed (practice): its answer is frozen.
+    Revealed,
 }
 
 impl Reject {
@@ -45,6 +47,7 @@ impl Reject {
             Reject::FutureTimestamp => "FUTURE_TIMESTAMP",
             Reject::UnknownQuestion => "UNKNOWN_QUESTION",
             Reject::InvalidValue => "INVALID_VALUE",
+            Reject::Revealed => "REVEALED",
         }
     }
 
@@ -55,6 +58,7 @@ impl Reject {
             Reject::FutureTimestamp,
             Reject::UnknownQuestion,
             Reject::InvalidValue,
+            Reject::Revealed,
         ]
         .into_iter()
         .find(|reject| reject.code() == code)
@@ -62,7 +66,7 @@ impl Reject {
 
     /// The reasons that carry the answer that won.
     pub fn has_current(self) -> bool {
-        matches!(self, Reject::Stale | Reject::SeqConflict)
+        matches!(self, Reject::Stale | Reject::SeqConflict | Reject::Revealed)
     }
 }
 

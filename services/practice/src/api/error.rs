@@ -122,13 +122,41 @@ pub mod problems {
         )
     }
 
-    pub fn practice_mode_not_available() -> ApiError {
-        ApiError::with_errors(
-            StatusCode::UNPROCESSABLE_ENTITY,
-            "PRACTICE_MODE_NOT_AVAILABLE",
-            "Practice mode is not available yet.",
-            vec![FieldError::new("mode", "NOT_AVAILABLE")],
+    /// `reveal` on an exam attempt.
+    pub fn not_in_exam() -> ApiError {
+        ApiError::new(
+            StatusCode::FORBIDDEN,
+            "NOT_IN_EXAM",
+            "Not available in an exam.",
         )
+        .with_detail("An exam attempt never tells correct or wrong before the result.")
+    }
+
+    /// The scope of a `reveal` names no question or group of the attempt.
+    pub fn unknown_scope() -> ApiError {
+        ApiError::from(Problem::validation(vec![FieldError::new(
+            "scope",
+            "UNKNOWN_SCOPE",
+        )]))
+    }
+
+    /// A practice-only option in an exam request.
+    pub fn not_allowed_in_exam(field: &str) -> FieldError {
+        FieldError::new(field, "NOT_ALLOWED_IN_EXAM")
+    }
+
+    pub fn not_graded() -> ApiError {
+        ApiError::new(StatusCode::CONFLICT, "NOT_GRADED", "Not graded yet.")
+            .with_detail("Only a graded attempt can be taken again.")
+    }
+
+    pub fn nothing_to_retake() -> ApiError {
+        ApiError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "NOTHING_TO_RETAKE",
+            "Nothing to take again.",
+        )
+        .with_detail("Every question was right.")
     }
 
     /// The section cannot be an exam; one entry per reason.

@@ -233,6 +233,16 @@ async fn decide(
     if !ops::fits_question(&op.value, question_type) {
         return Ok(Decision::Reject(Reject::InvalidValue));
     }
+    let revealed: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM attempt_reveals WHERE attempt_id = $1 AND question_id = $2)",
+    )
+    .bind(attempt_id)
+    .bind(op.question_id)
+    .fetch_one(&mut *conn)
+    .await?;
+    if revealed {
+        return Ok(Decision::Reject(Reject::Revealed));
+    }
     let stored = current(conn, attempt_id, op.question_id).await?;
     Ok(match ops::merge(stored.map(|found| found.seq), op.seq) {
         Merge::Apply => Decision::Apply,

@@ -127,7 +127,8 @@ async fn result(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Response
         | AttemptState::SoundCheck
         | AttemptState::Listening
         | AttemptState::Review2Min
-        | AttemptState::Interrupted => {
+        | AttemptState::Interrupted
+        | AttemptState::Practicing => {
             return Err(not_submitted("Submit the attempt first."));
         }
         AttemptState::Expired if row.started_at.is_none() => {

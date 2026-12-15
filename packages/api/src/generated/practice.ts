@@ -32,7 +32,7 @@ export interface paths {
         put?: never;
         /**
          * Create an attempt for a section.
-         * @description Creates an attempt in `sound_check` and gives the first `lease_token`. The same `Idempotency-Key` again returns the same attempt and the same token with 200. Slice 1 allows `mode: exam` only; `practice` answers 422 PRACTICE_MODE_NOT_AVAILABLE. A section that is not visible to the caller answers 404, never 403.
+         * @description Creates an attempt and gives the first `lease_token`. An exam attempt starts in `sound_check`; a practice attempt starts in `practicing` (no sound check, no server clock). The same `Idempotency-Key` again returns the same attempt and the same token with 200. `timer_ms`, `reveal` and `target.type: question_groups` are for `mode: practice` only; in `exam` mode they answer 422 with code NOT_ALLOWED_IN_EXAM on the field. A practice attempt does not take the open-exam slot. A section that is not visible to the caller answers 404, never 403.
          */
         post: operations["createAttempt"];
         delete?: never;
@@ -92,7 +92,7 @@ export interface paths {
         put?: never;
         /**
          * Move the attempt to the next step.
-         * @description A step of the exam flow. Needs the lease. `sound_check_passed` and `audio_ready` record the two checks (a repeat changes nothing). `exam_started` needs both, starts the exam and sets the deadline. `audio_ended` moves `listening` to `review_2min` and shortens the deadline to the review time. `tab_hidden` and `tab_visible` only mark the tab (a hidden tab is given 90 seconds of silence before a signal loss instead of 30). The answer is the current `AttemptStatus` with `remaining_ms`. The same `seq` with the same `type` answers 200 with the current status and writes nothing twice; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT. A step the state does not allow answers 409 INVALID_TRANSITION.
+         * @description A step of the exam flow. Needs the lease. `sound_check_passed` and `audio_ready` record the two checks (a repeat changes nothing). `exam_started` needs both, starts the exam and sets the deadline. `audio_ended` moves `listening` to `review_2min` and shortens the deadline to the review time. `tab_hidden` and `tab_visible` only mark the tab (a hidden tab is given 90 seconds of silence before a signal loss instead of 30). The answer is the current `AttemptStatus` with `remaining_ms`. The same `seq` with the same `type` answers 200 with the current status and writes nothing twice; it needs no `Idempotency-Key`. The same `seq` with another `type` answers 409 EVENT_SEQ_CONFLICT. A step the state does not allow answers 409 INVALID_TRANSITION. A practice attempt takes only `tab_hidden` and `tab_visible` (they store nothing); the four exam steps answer 409 INVALID_TRANSITION.
          */
         post: operations["postAttemptEvent"];
         delete?: never;
@@ -112,7 +112,7 @@ export interface paths {
         put?: never;
         /**
          * Heartbeat every 10 seconds while online.
-         * @description Repeats by design, so it needs no `Idempotency-Key`. Gives the remaining time and the last audio position the server knows.
+         * @description Repeats by design, so it needs no `Idempotency-Key`. Gives the remaining time and the last audio position the server knows. On a practice attempt it only stores the audio position and the sign of life; it never starts an interruption.
          */
         post: operations["sendAttemptHeartbeat"];
         delete?: never;
@@ -176,7 +176,7 @@ export interface paths {
         head?: never;
         /**
          * Save answers in a batch.
-         * @description Applies answer operations. Operations merge by question, so nothing is lost: for one question the operation with the highest `seq` wins whatever the arrival order. Two different `op_id` with the same `seq` for the same question: the first received wins and the second goes to `rejected` with `current`. The same `seq` on different questions is not a conflict. `version` is the highest `seq` stored for the attempt. An `op_id` already stored counts as applied again. An operation with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. After the attempt is submitted the operations are stored aside, not graded, and the call answers 409 ALREADY_SUBMITTED.
+         * @description Applies answer operations. Operations merge by question, so nothing is lost: for one question the operation with the highest `seq` wins whatever the arrival order. Two different `op_id` with the same `seq` for the same question: the first received wins and the second goes to `rejected` with `current`. The same `seq` on different questions is not a conflict. `version` is the highest `seq` stored for the attempt. An `op_id` already stored counts as applied again. An operation with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. In a practice attempt, an operation for a question the server already revealed (`revealAttemptAnswers`) is rejected REVEALED with `current`. After the attempt is submitted the operations are stored aside, not graded, and the call answers 409 ALREADY_SUBMITTED.
          */
         patch: operations["saveAttemptResponses"];
         trace?: never;
@@ -248,6 +248,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attempts/{attempt_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tell correct or wrong for answered questions of a practice attempt.
+         * @description Practice attempts only, while the attempt is open. Needs the lease. `scope` is one question (`number`), one group (`position` of `question_groups`) or all questions. The answer lists every question of the scope: `answered: false` for a blank question (not revealed, not frozen), otherwise `answered: true` and `correct`. It never carries a key, an accepted answer, evidence or a transcript. A question that was revealed once keeps its stored value, and its answer can no longer be changed (a later op for it is rejected with `REVEALED`). The learner's `reveal` setting is a preference of the app: this call is always allowed. An exam attempt answers 403 NOT_IN_EXAM; a submitted one 409 ALREADY_SUBMITTED; when the content service cannot give the keys the answer is 503 with `Retry-After`.
+         */
+        post: operations["revealAttemptAnswers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attempt_id}/retake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a practice retake of a graded attempt.
+         * @description Always creates a practice attempt from the stored content of the source attempt (same version). `scope: all` takes every question of the source (and its selection); `scope: wrong` takes the questions that were wrong or blank in the latest grade, with the whole of any group that may be answered in any order. The new attempt has flag `RETAKE` and `practice.retake_of`; a graded retake is left out of the band by the progress service. The source must be `graded` (409 NOT_GRADED). The same `Idempotency-Key` again returns the same attempt and token with 200. A source that is not the caller's answers 404.
+         */
+        post: operations["retakeAttempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sync/attempts": {
         parameters: {
             query?: never;
@@ -287,17 +327,17 @@ export interface components {
             }[];
         };
         /**
-         * @description The client shows "Other" for a value it does not know (Reading states come later).
+         * @description The client shows "Other" for a value it does not know (Reading states come later). `practicing` is the open state of a practice attempt.
          * @enum {string}
          */
-        AttemptState: "created" | "sound_check" | "listening" | "review_2min" | "submitted" | "graded" | "interrupted" | "expired";
+        AttemptState: "created" | "sound_check" | "listening" | "review_2min" | "submitted" | "graded" | "interrupted" | "expired" | "practicing";
         /** @enum {string} */
         AttemptMode: "exam" | "practice";
         /**
-         * @description The client shows "Other" for an unknown value.
+         * @description The client shows "Other" for an unknown value. `RETAKE` marks a practice attempt made from an earlier graded one; `GROUP_SELECTION` marks a practice attempt of chosen question groups (no band).
          * @enum {string}
          */
-        AttemptFlag: "INTERRUPTED" | "INTERRUPT_LIMIT_EXCEEDED" | "TIMED_OUT" | "INCOMPLETE_TEST";
+        AttemptFlag: "INTERRUPTED" | "INTERRUPT_LIMIT_EXCEEDED" | "TIMED_OUT" | "INCOMPLETE_TEST" | "RETAKE" | "GROUP_SELECTION";
         Lease: {
             device_name: string;
             /** Format: date-time */
@@ -319,7 +359,7 @@ export interface components {
             server_time: string;
             /**
              * Format: int32
-             * @description Omitted until the clock runs.
+             * @description Omitted until the clock runs. For a practice attempt it is the soft clock (never closes anything) and is omitted when there is no timer.
              */
             remaining_ms?: number;
             /**
@@ -336,6 +376,7 @@ export interface components {
                 total_ms: number;
             };
             flags: components["schemas"]["AttemptFlag"][];
+            practice?: components["schemas"]["PracticeInfo"];
         };
         AttemptAudio: {
             part: number;
@@ -499,9 +540,83 @@ export interface components {
                 type: "section";
                 /** Format: uuid */
                 id: string;
+            } | {
+                /** @enum {string} */
+                type: "question_groups";
+                /** Format: uuid */
+                id: string;
+                positions: number[];
             };
+            options: components["schemas"]["AttemptOptions"];
+        };
+        AttemptOptions: {
+            device_name: string;
+            /**
+             * Format: int32
+             * @description Soft clock of a practice attempt. It never closes the attempt. Only for a practice attempt.
+             */
+            timer_ms?: number;
+            reveal?: components["schemas"]["RevealPolicy"];
+        };
+        /**
+         * @description When the app shows correct or wrong. The learner's preference; the server stores it and still answers every reveal call on an open practice attempt. Default after_group. Only for a practice attempt.
+         * @enum {string}
+         */
+        RevealPolicy: "after_group" | "after_question" | "at_end";
+        PracticeSelection: {
+            /** @enum {string} */
+            type: "question_groups";
+            positions: number[];
+        } | {
+            /** @enum {string} */
+            type: "retake_wrong";
+            numbers: number[];
+        };
+        RevealedQuestion: {
+            /** Format: uuid */
+            question_id: string;
+            number: number;
+            answered: boolean;
+            /** @description Present only when `answered` is true. Never the key or an accepted answer. */
+            correct?: boolean;
+        };
+        /** @description Present only for a practice attempt. `timer_ms`, `selection` and `retake_of` are omitted when there is none. */
+        PracticeInfo: {
+            reveal: components["schemas"]["RevealPolicy"];
+            /** Format: int32 */
+            timer_ms?: number;
+            selection?: components["schemas"]["PracticeSelection"];
+            /** Format: uuid */
+            retake_of?: string;
+            /** @description Every question the server already told correct or wrong for. They are frozen: a later answer for one is rejected with REVEALED. */
+            revealed: components["schemas"]["RevealedQuestion"][];
+        };
+        RevealRequest: {
+            lease_token: components["schemas"]["LeaseToken"];
+            scope: {
+                /** @enum {string} */
+                type: "question";
+                number: number;
+            } | {
+                /** @enum {string} */
+                type: "group";
+                position: number;
+            } | {
+                /** @enum {string} */
+                type: "all";
+            };
+        };
+        RevealResult: {
+            revealed: components["schemas"]["RevealedQuestion"][];
+        };
+        RetakeRequest: {
+            /** @enum {string} */
+            scope: "all" | "wrong";
             options: {
                 device_name: string;
+                /** Format: int32 */
+                timer_ms?: number;
+                reveal?: components["schemas"]["RevealPolicy"];
             };
         };
         AttemptEventRequest: {
@@ -569,7 +684,7 @@ export interface components {
             /** Format: uuid */
             op_id: string;
             /** @enum {string} */
-            reason: "STALE" | "SEQ_CONFLICT" | "FUTURE_TIMESTAMP" | "UNKNOWN_QUESTION" | "INVALID_VALUE";
+            reason: "STALE" | "SEQ_CONFLICT" | "FUTURE_TIMESTAMP" | "UNKNOWN_QUESTION" | "INVALID_VALUE" | "REVEALED";
             current?: components["schemas"]["CurrentResponse"];
         };
         SaveRequest: {
@@ -616,6 +731,7 @@ export interface components {
             version: number;
             responses: components["schemas"]["CurrentResponse"][];
             annotations: components["schemas"]["Annotations"];
+            practice?: components["schemas"]["PracticeInfo"];
         };
         SubmitRequest: {
             lease_token: components["schemas"]["LeaseToken"];
@@ -838,18 +954,6 @@ export interface operations {
         };
         requestBody: {
             content: {
-                /**
-                 * @example {
-                 *       "mode": "exam",
-                 *       "target": {
-                 *         "type": "section",
-                 *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03"
-                 *       },
-                 *       "options": {
-                 *         "device_name": "Chrome"
-                 *       }
-                 *     }
-                 */
                 "application/json": components["schemas"]["CreateAttemptRequest"];
             };
         };
@@ -975,7 +1079,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description A field is invalid or the section cannot be taken as an exam (codes VALIDATION_FAILED, EXAM_NOT_ALLOWED, PRACTICE_MODE_NOT_AVAILABLE). */
+            /** @description A field is invalid or the section cannot be taken as an exam (codes VALIDATION_FAILED, EXAM_NOT_ALLOWED, NOT_ALLOWED_IN_EXAM). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1769,6 +1873,299 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    revealAttemptAnswers: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lease_token": "ls_8Kd93mQzV2xLp0aT",
+                 *       "scope": {
+                 *         "type": "group",
+                 *         "position": 1
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["RevealRequest"];
+            };
+        };
+        responses: {
+            /** @description Correct or wrong for every question of the scope. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "revealed": [
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "number": 1,
+                     *           "answered": true,
+                     *           "correct": true
+                     *         },
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e13",
+                     *           "number": 2,
+                     *           "answered": true,
+                     *           "correct": false
+                     *         },
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e14",
+                     *           "number": 3,
+                     *           "answered": false
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["RevealResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The attempt is an exam attempt (code NOT_IN_EXAM). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description The lease belongs to another tab, or the attempt was submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The scope names a question or group the attempt does not have (code VALIDATION_FAILED, field error UNKNOWN_SCOPE). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            /** @description The content service cannot give the keys now (code UNAVAILABLE). Ask again after `Retry-After`. Nothing was stored. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    retakeAttempt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The attempt; one that is not the caller's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "scope": "wrong",
+                 *       "options": {
+                 *         "device_name": "Chrome",
+                 *         "reveal": "after_group"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["RetakeRequest"];
+            };
+        };
+        responses: {
+            /** @description The same key was sent again: the same attempt and the same token. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192fa00-7c3e-7b52-9a10-3d5e8f1a2b09",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "practicing",
+                     *       "mode": "practice",
+                     *       "server_time": "2026-11-24T03:00:00Z",
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T03:00:00Z",
+                     *         "last_seen_at": "2026-11-24T03:00:00Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": [
+                     *         "RETAKE"
+                     *       ],
+                     *       "lease_token": "ls_Qm81xTz4Ww0aKd3N",
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04",
+                     *           "duration_ms": 421000,
+                     *           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "replay": false,
+                     *         "review_ms": 120000,
+                     *         "interrupt_limit": {
+                     *           "count": 2,
+                     *           "total_ms": 600000
+                     *         }
+                     *       },
+                     *       "practice": {
+                     *         "reveal": "after_group",
+                     *         "selection": {
+                     *           "type": "retake_wrong",
+                     *           "numbers": [
+                     *             2,
+                     *             7
+                     *           ]
+                     *         },
+                     *         "retake_of": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *         "revealed": []
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptCreated"];
+                };
+            };
+            /** @description The retake was created. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192fa00-7c3e-7b52-9a10-3d5e8f1a2b09",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
+                     *       "state": "practicing",
+                     *       "mode": "practice",
+                     *       "server_time": "2026-11-24T03:00:00Z",
+                     *       "lease": {
+                     *         "device_name": "Chrome",
+                     *         "claimed_at": "2026-11-24T03:00:00Z",
+                     *         "last_seen_at": "2026-11-24T03:00:00Z",
+                     *         "possibly_gone": false
+                     *       },
+                     *       "interruptions": {
+                     *         "count": 0,
+                     *         "total_ms": 0
+                     *       },
+                     *       "flags": [
+                     *         "RETAKE"
+                     *       ],
+                     *       "lease_token": "ls_Qm81xTz4Ww0aKd3N",
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "media_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04",
+                     *           "duration_ms": 421000,
+                     *           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                     *         }
+                     *       ],
+                     *       "rules": {
+                     *         "replay": false,
+                     *         "review_ms": 120000,
+                     *         "interrupt_limit": {
+                     *           "count": 2,
+                     *           "total_ms": 600000
+                     *         }
+                     *       },
+                     *       "practice": {
+                     *         "reveal": "after_group",
+                     *         "selection": {
+                     *           "type": "retake_wrong",
+                     *           "numbers": [
+                     *             2,
+                     *             7
+                     *           ]
+                     *         },
+                     *         "retake_of": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *         "revealed": []
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The source attempt is not graded yet (code NOT_GRADED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The test was withdrawn (code TEST_WITHDRAWN). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid, or no question was wrong (codes VALIDATION_FAILED, NOTHING_TO_RETAKE). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     syncAttempts: {

@@ -5,17 +5,49 @@ use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use crate::domain::clock::remaining_ms;
+use crate::domain::practice::{self, Options};
 use crate::domain::rules::{LEASE_GONE_AFTER_MS, RULES};
 use crate::domain::snapshot::Snapshot;
 use crate::store::attempts::AttemptRow;
+use crate::store::reveals::Revealed;
 use crate::store::save::{Current, Rejected};
 
 pub fn timestamp(at: OffsetDateTime) -> String {
     at.format(&Rfc3339).unwrap_or_default()
 }
 
-/// `AttemptStatus`. It never carries the lease token.
-pub fn status(row: &AttemptRow, now: OffsetDateTime) -> Value {
+/// The `practice` object: only for a practice attempt.
+pub fn practice_info(row: &AttemptRow, revealed: &[Revealed]) -> Option<Value> {
+    if row.mode != "practice" {
+        return None;
+    }
+    let options = row
+        .practice_options
+        .as_ref()
+        .map_or(Options::from_value(&Value::Null), |stored| {
+            Options::from_value(&stored.0)
+        });
+    let mut body = json!({
+        "reveal": options.reveal.as_str(),
+        "revealed": revealed.iter().map(|item| item.to_value()).collect::<Vec<_>>(),
+    });
+    if let Some(map) = body.as_object_mut() {
+        if let Some(timer) = options.timer_ms {
+            map.insert("timer_ms".to_owned(), json!(timer));
+        }
+        if let Some(selection) = &row.selection {
+            map.insert("selection".to_owned(), selection.0.clone());
+        }
+        if let Some(source) = row.retake_of {
+            map.insert("retake_of".to_owned(), json!(source));
+        }
+    }
+    Some(body)
+}
+
+/// `AttemptStatus`. It never carries the lease token. `revealed` is what the server already
+/// told for a practice attempt (empty for an exam).
+pub fn status(row: &AttemptRow, now: OffsetDateTime, revealed: &[Revealed]) -> Value {
     let gone =
         (now - row.lease_last_seen_at).whole_milliseconds() > i128::from(LEASE_GONE_AFTER_MS);
     let mut body = json!({
@@ -45,13 +77,26 @@ pub fn status(row: &AttemptRow, now: OffsetDateTime) -> Value {
     if let (Some(map), Some(position)) = (body.as_object_mut(), row.audio_pos_ms) {
         map.insert("audio_pos_ms".to_owned(), json!(position));
     }
+    if let (Some(map), Some(info)) = (body.as_object_mut(), practice_info(row, revealed)) {
+        map.insert("practice".to_owned(), info);
+    }
     body
 }
 
-/// Time left: only while the exam runs or is paused (frozen at the start of the pause).
-fn remaining(row: &AttemptRow, now: OffsetDateTime) -> Option<i32> {
+/// Time left: only while the exam runs or is paused (frozen at the start of the pause). On a
+/// practice attempt it is the soft clock: it reaches zero and closes nothing; none without a
+/// timer.
+pub fn remaining(row: &AttemptRow, now: OffsetDateTime) -> Option<i32> {
     if row.state().is_submitted() {
         return None;
+    }
+    if row.mode == "practice" {
+        let options = Options::from_value(&row.practice_options.as_ref()?.0);
+        return Some(practice::remaining_ms(
+            options.timer_ms?,
+            row.started_at.unwrap_or(row.created_at),
+            now,
+        ));
     }
     let deadline = row.deadline_at?;
     let left = remaining_ms(deadline, row.interrupted_at, now);
@@ -79,8 +124,14 @@ pub fn heartbeat(row: &AttemptRow, now: OffsetDateTime) -> Value {
 }
 
 /// `AttemptCreated`: the status, the first lease token, the audio and the rules.
-pub fn created(row: &AttemptRow, snapshot: &Snapshot, token: &str, now: OffsetDateTime) -> Value {
-    let mut body = status(row, now);
+pub fn created(
+    row: &AttemptRow,
+    snapshot: &Snapshot,
+    token: &str,
+    now: OffsetDateTime,
+    revealed: &[Revealed],
+) -> Value {
+    let mut body = status(row, now, revealed);
     if let Some(map) = body.as_object_mut() {
         map.insert("lease_token".to_owned(), json!(token));
         map.insert("audio".to_owned(), json!(snapshot.audio));

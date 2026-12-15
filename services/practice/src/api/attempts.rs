@@ -1,5 +1,6 @@
 //! Create an attempt, read its status and content, take the lease.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use axum::body::Body;
@@ -10,7 +11,7 @@ use common::problem::{FieldError, Problem};
 use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use super::body::{SMALL_BODY_BYTES, parse_id, parse_object, read_body};
+use super::body::{SMALL_BODY_BYTES, field_error, parse_id, parse_object, read_body};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
 use super::gate;
@@ -19,13 +20,16 @@ use super::views;
 use crate::app::AppState;
 use crate::content::ContentError;
 use crate::domain::lease;
+use crate::domain::practice::{
+    self, FLAG_GROUP_SELECTION, MAX_POSITIONS, Options, Reveal, TIMER_MAX_MS, TIMER_MIN_MS,
+};
 use crate::domain::snapshot::Snapshot;
-use crate::store::attempts::{self, InsertError, NewAttempt};
-use crate::store::{annotations, clock, save, snapshots};
+use crate::store::attempts::{self, InsertError, NewAttempt, NewPractice};
+use crate::store::{annotations, clock, reveals, save, snapshots};
 
 const DEVICE_NAME_MAX: usize = 100;
 
-fn device_name_of(
+pub(super) fn device_name_of(
     raw: Option<&Value>,
     field: &str,
     errors: &mut Vec<FieldError>,
@@ -46,10 +50,75 @@ fn device_name_of(
     Some(trimmed.to_owned())
 }
 
+enum Target {
+    Section,
+    Groups(Vec<u32>),
+}
+
 struct CreateRequest {
     section_id: Uuid,
     device_name: String,
-    practice: bool,
+    /// `Some` for a practice attempt.
+    practice: Option<Options>,
+    target: Target,
+}
+
+/// `options.timer_ms`: a whole number of milliseconds in the allowed range.
+pub(super) fn timer_of(raw: &Value, errors: &mut Vec<FieldError>) -> Option<i32> {
+    match raw.as_i64() {
+        None => {
+            errors.push(FieldError::new("options.timer_ms", "INVALID"));
+            None
+        }
+        Some(timer) if !(TIMER_MIN_MS..=TIMER_MAX_MS).contains(&timer) => {
+            errors.push(FieldError::new("options.timer_ms", "OUT_OF_RANGE"));
+            None
+        }
+        Some(timer) => i32::try_from(timer).ok(),
+    }
+}
+
+pub(super) fn reveal_of(raw: &Value, field: &str, errors: &mut Vec<FieldError>) -> Option<Reveal> {
+    let parsed = raw.as_str().and_then(Reveal::parse);
+    if parsed.is_none() {
+        errors.push(FieldError::new(field, "INVALID"));
+    }
+    parsed
+}
+
+fn positions_of(raw: Option<&Value>, errors: &mut Vec<FieldError>) -> Option<Vec<u32>> {
+    let field = "target.positions";
+    let Some(Value::Array(items)) = raw else {
+        let code = if raw.is_none() { "REQUIRED" } else { "INVALID" };
+        errors.push(FieldError::new(field, code));
+        return None;
+    };
+    if items.is_empty() || items.len() > MAX_POSITIONS {
+        errors.push(FieldError::new(field, "INVALID"));
+        return None;
+    }
+    let mut positions = Vec::with_capacity(items.len());
+    for item in items {
+        match item.as_u64().filter(|number| *number >= 1) {
+            Some(number) => match u32::try_from(number) {
+                Ok(number) => positions.push(number),
+                Err(_) => {
+                    errors.push(FieldError::new(field, "INVALID"));
+                    return None;
+                }
+            },
+            None => {
+                errors.push(FieldError::new(field, "INVALID"));
+                return None;
+            }
+        }
+    }
+    let distinct: BTreeSet<u32> = positions.iter().copied().collect();
+    if distinct.len() != positions.len() {
+        errors.push(FieldError::new(field, "DUPLICATE"));
+        return None;
+    }
+    Some(positions)
 }
 
 fn parse_create(bytes: &[u8]) -> ApiResult<CreateRequest> {
@@ -72,42 +141,77 @@ fn parse_create(bytes: &[u8]) -> ApiResult<CreateRequest> {
             false
         }
     };
-    let section_id = match nested(&map, "target", &["type", "id"], &mut errors) {
-        None => None,
-        Some(target) => {
-            if target.get("type").and_then(Value::as_str) != Some("section") {
+    let mut section_id = None;
+    let mut target_kind = Target::Section;
+    if let Some(target) = nested(&map, "target", &["type", "id", "positions"], &mut errors) {
+        let groups = match target.get("type").and_then(Value::as_str) {
+            Some("section") => false,
+            Some("question_groups") if practice => true,
+            Some("question_groups") => {
+                errors.push(problems::not_allowed_in_exam("target.type"));
+                false
+            }
+            _ => {
                 errors.push(FieldError::new("target.type", "INVALID"));
+                false
             }
-            let parsed = target
-                .get("id")
-                .and_then(Value::as_str)
-                .and_then(|text| Uuid::parse_str(text).ok());
-            if parsed.is_none() {
-                errors.push(FieldError::new("target.id", "INVALID"));
+        };
+        if groups {
+            if let Some(positions) = positions_of(target.get("positions"), &mut errors) {
+                target_kind = Target::Groups(positions);
             }
-            parsed
+        } else if target.contains_key("positions")
+            && target.get("type").and_then(Value::as_str) == Some("section")
+        {
+            errors.push(FieldError::new("target.positions", "UNKNOWN_FIELD"));
         }
+        section_id = target
+            .get("id")
+            .and_then(Value::as_str)
+            .and_then(|text| Uuid::parse_str(text).ok());
+        if section_id.is_none() {
+            errors.push(FieldError::new("target.id", "INVALID"));
+        }
+    }
+    let mut device_name = None;
+    let mut options = Options {
+        reveal: Reveal::AfterGroup,
+        timer_ms: None,
     };
-    let device_name = match nested(&map, "options", &["device_name"], &mut errors) {
-        None => None,
-        Some(options) => device_name_of(
-            options.get("device_name"),
-            "options.device_name",
-            &mut errors,
-        ),
-    };
+    if let Some(found) = nested(
+        &map,
+        "options",
+        &["device_name", "timer_ms", "reveal"],
+        &mut errors,
+    ) {
+        device_name = device_name_of(found.get("device_name"), "options.device_name", &mut errors);
+        for (name, raw) in [
+            ("timer_ms", found.get("timer_ms")),
+            ("reveal", found.get("reveal")),
+        ] {
+            let Some(raw) = raw else { continue };
+            if !practice {
+                errors.push(problems::not_allowed_in_exam(&format!("options.{name}")));
+            } else if name == "timer_ms" {
+                options.timer_ms = timer_of(raw, &mut errors);
+            } else if let Some(reveal) = reveal_of(raw, "options.reveal", &mut errors) {
+                options.reveal = reveal;
+            }
+        }
+    }
     match (section_id, device_name) {
         (Some(section_id), Some(device_name)) if errors.is_empty() => Ok(CreateRequest {
             section_id,
             device_name,
-            practice,
+            practice: practice.then_some(options),
+            target: target_kind,
         }),
         _ => Err(ApiError::from(Problem::validation(errors))),
     }
 }
 
 /// A required object member whose keys are all in `allowed`.
-fn nested<'a>(
+pub(super) fn nested<'a>(
     map: &'a Map<String, Value>,
     name: &str,
     allowed: &[&str],
@@ -131,7 +235,7 @@ fn nested<'a>(
     }
 }
 
-fn content_error(error: ContentError) -> ApiError {
+pub(super) fn content_error(error: ContentError) -> ApiError {
     match error {
         ContentError::NotFound => ApiError::not_found(),
         ContentError::Withdrawn => problems::test_withdrawn(),
@@ -168,10 +272,9 @@ pub async fn create_attempt(
 
 async fn create(state: &AppState, user_id: Uuid, bytes: &[u8]) -> ApiResult<Reply> {
     let request = parse_create(bytes)?;
-    if request.practice {
-        return Err(problems::practice_mode_not_available());
-    }
-    if let Some(open) = attempts::open_exam(&mut *state.pool.acquire().await?, user_id).await? {
+    if request.practice.is_none()
+        && let Some(open) = attempts::open_exam(&mut *state.pool.acquire().await?, user_id).await?
+    {
         return Err(problems::active_attempt_exists(open));
     }
     let raw = state
@@ -193,6 +296,63 @@ async fn create(state: &AppState, user_id: Uuid, bytes: &[u8]) -> ApiResult<Repl
             .collect();
         return Err(problems::exam_not_allowed(&reasons));
     }
+    let Some(options) = request.practice else {
+        return insert_attempt(state, user_id, &snapshot, request.device_name, None).await;
+    };
+    let start = match request.target {
+        Target::Section => PracticeStart {
+            snapshot,
+            selection: None,
+            options,
+            retake_of: None,
+            flags: Vec::new(),
+        },
+        Target::Groups(positions) => {
+            let chosen = practice::select_groups(&snapshot, &positions)
+                .ok_or_else(|| field_error("target.positions", "INVALID"))?;
+            PracticeStart {
+                snapshot: chosen,
+                selection: Some(json!({"type": "question_groups", "positions": positions})),
+                options,
+                retake_of: None,
+                flags: vec![FLAG_GROUP_SELECTION.to_owned()],
+            }
+        }
+    };
+    insert_practice(state, user_id, request.device_name, start).await
+}
+
+/// A practice attempt to be written.
+pub(super) struct PracticeStart {
+    pub snapshot: Snapshot,
+    pub selection: Option<Value>,
+    pub options: Options,
+    pub retake_of: Option<Uuid>,
+    pub flags: Vec<String>,
+}
+
+pub(super) async fn insert_practice(
+    state: &AppState,
+    user_id: Uuid,
+    device_name: String,
+    start: PracticeStart,
+) -> ApiResult<Reply> {
+    let practice = NewPractice {
+        selection: start.selection,
+        options: start.options.to_value(),
+        retake_of: start.retake_of,
+        flags: start.flags,
+    };
+    insert_attempt(state, user_id, &start.snapshot, device_name, Some(practice)).await
+}
+
+async fn insert_attempt(
+    state: &AppState,
+    user_id: Uuid,
+    snapshot: &Snapshot,
+    device_name: String,
+    practice: Option<NewPractice>,
+) -> ApiResult<Reply> {
     let token = new_token()?;
     let now = state.clock.now();
     let id = state.ids.next_id();
@@ -207,8 +367,9 @@ async fn create(state: &AppState, user_id: Uuid, bytes: &[u8]) -> ApiResult<Repl
             version_id: snapshot.version_id,
             test_id: snapshot.test_id,
             lease_hash: lease::hash(&token),
-            device_name: request.device_name,
+            device_name,
             now,
+            practice,
         },
     )
     .await;
@@ -224,14 +385,14 @@ async fn create(state: &AppState, user_id: Uuid, bytes: &[u8]) -> ApiResult<Repl
         }
         Err(InsertError::Db(error)) => return Err(error.into()),
     }
-    snapshots::insert(&mut tx, id, &snapshot, now).await?;
+    snapshots::insert(&mut tx, id, snapshot, now).await?;
     let row = attempts::get_owned(&mut tx, user_id, id)
         .await?
         .ok_or_else(ApiError::not_found)?;
     tx.commit().await?;
     Ok(Reply::json(
         StatusCode::CREATED,
-        views::created(&row, &snapshot, &token, now),
+        views::created(&row, snapshot, &token, now, &[]),
     ))
 }
 
@@ -243,9 +404,10 @@ pub async fn get_attempt(
 ) -> ApiResult<Response> {
     let id = parse_id(&attempt_id)?;
     let now = state.clock.now();
-    let (tx, row, _hash) = gate::locked(&state, caller.user_id, id, now).await?;
+    let (mut tx, row, _hash) = gate::locked(&state, caller.user_id, id, now).await?;
+    let revealed = reveals::of_row(&mut tx, &row).await?;
     tx.commit().await?;
-    Ok(Reply::json(StatusCode::OK, views::status(&row, now)).into_response())
+    Ok(Reply::json(StatusCode::OK, views::status(&row, now, &revealed)).into_response())
 }
 
 /// `GET /api/v1/attempts/{attempt_id}/content`
@@ -316,8 +478,9 @@ async fn claim(state: &AppState, user_id: Uuid, id: Uuid, bytes: &[u8]) -> ApiRe
     .await?;
     let responses = save::all_current(&mut tx, id).await?;
     let (items, version) = annotations::get(&mut tx, id).await?;
+    let revealed = reveals::of_row(&mut tx, &row).await?;
     tx.commit().await?;
-    let body = json!({
+    let mut body = json!({
         "lease_token": token,
         "state": row.state,
         "server_time": views::timestamp(now),
@@ -325,5 +488,13 @@ async fn claim(state: &AppState, user_id: Uuid, id: Uuid, bytes: &[u8]) -> ApiRe
         "responses": responses.iter().map(views::current).collect::<Vec<_>>(),
         "annotations": {"items": items, "version": version},
     });
+    if let Some(map) = body.as_object_mut() {
+        if let Some(left) = views::remaining(&row, now).filter(|_| row.mode == "practice") {
+            map.insert("remaining_ms".to_owned(), json!(left));
+        }
+        if let Some(info) = views::practice_info(&row, &revealed) {
+            map.insert("practice".to_owned(), info);
+        }
+    }
     Ok(Reply::json(StatusCode::OK, body))
 }

@@ -12,6 +12,7 @@ use crate::app::AppState;
 use crate::domain::answers::VersionAnswers;
 use crate::domain::band;
 use crate::domain::clock::grade_backoff_ms;
+use crate::domain::practice::{FLAG_GROUP_SELECTION, FLAG_RETAKE};
 use crate::domain::state::{Event, State};
 use crate::store::attempts::{self, AttemptRow, apply_event};
 use crate::store::clock::{FLAG_INTERRUPTED, FLAG_LIMIT_EXCEEDED, FLAG_TIMED_OUT, plus_ms};
@@ -58,7 +59,7 @@ async fn record_failure(
     Ok(())
 }
 
-async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<VersionAnswers> {
+pub(crate) async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<VersionAnswers> {
     match state.content.answers(row.user_id, row.version_id).await {
         Ok(value) => {
             let read = VersionAnswers::from_value(value);
@@ -75,11 +76,17 @@ async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<VersionAnswers
 }
 
 fn flags_of(row: &AttemptRow, incomplete: bool) -> Vec<String> {
-    let mut flags: Vec<String> = [FLAG_INTERRUPTED, FLAG_LIMIT_EXCEEDED, FLAG_TIMED_OUT]
-        .into_iter()
-        .filter(|flag| row.flags.iter().any(|found| found == flag))
-        .map(str::to_owned)
-        .collect();
+    let mut flags: Vec<String> = [
+        FLAG_INTERRUPTED,
+        FLAG_LIMIT_EXCEEDED,
+        FLAG_TIMED_OUT,
+        FLAG_RETAKE,
+        FLAG_GROUP_SELECTION,
+    ]
+    .into_iter()
+    .filter(|flag| row.flags.iter().any(|found| found == flag))
+    .map(str::to_owned)
+    .collect();
     if incomplete {
         flags.push(FLAG_INCOMPLETE.to_owned());
     }
@@ -130,6 +137,7 @@ pub async fn ensure_graded(state: &AppState, attempt_id: Uuid) -> Result<Outcome
     if !computed.incomplete
         && computed.max == band::EXAM_QUESTIONS
         && row.skill == "listening"
+        && row.selection.is_none()
         && let Some(table) = band_tables::active(&mut tx, &row.skill).await?
     {
         if band::lowest_raw(&table.rows).is_some_and(|lowest| computed.raw < lowest) {

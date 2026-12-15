@@ -1,6 +1,8 @@
 //! The attempt row, its lease and its state changes.
 
+use serde_json::Value;
 use sqlx::PgConnection;
+use sqlx::types::Json;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -14,7 +16,7 @@ macro_rules! attempt_columns {
          submitted_at, graded_at, deadline_at, submit_reason, interruption_count, \
          interrupted_total_ms, flags, lease_device_name, lease_claimed_at, lease_last_seen_at, \
          updated_at, interrupted_at, left_at, tab_hidden_since, audio_pos_ms, grade_retry_at, \
-         grade_attempts"
+         grade_attempts, selection, practice_options, retake_of"
     };
 }
 
@@ -78,6 +80,9 @@ pub struct AttemptRow {
     pub audio_pos_ms: Option<i32>,
     pub grade_retry_at: Option<OffsetDateTime>,
     pub grade_attempts: i32,
+    pub selection: Option<Json<Value>>,
+    pub practice_options: Option<Json<Value>>,
+    pub retake_of: Option<Uuid>,
 }
 
 impl AttemptRow {
@@ -86,6 +91,16 @@ impl AttemptRow {
     pub fn state(&self) -> State {
         State::parse(&self.state).unwrap_or(State::Created)
     }
+}
+
+/// What makes a new attempt a practice attempt.
+pub struct NewPractice {
+    /// `None` for the whole section.
+    pub selection: Option<Value>,
+    /// `{reveal, timer_ms?}`.
+    pub options: Value,
+    pub retake_of: Option<Uuid>,
+    pub flags: Vec<String>,
 }
 
 pub struct NewAttempt {
@@ -98,6 +113,8 @@ pub struct NewAttempt {
     pub lease_hash: Vec<u8>,
     pub device_name: String,
     pub now: OffsetDateTime,
+    /// `None`: an exam attempt.
+    pub practice: Option<NewPractice>,
 }
 
 #[derive(Debug)]
@@ -109,8 +126,8 @@ pub enum InsertError {
 
 const OPEN_EXAM_INDEX: &str = "attempts_one_open_exam_key";
 
-/// A new exam attempt in `sound_check`, with the first lease and the `created -> sound_check`
-/// line of the log.
+/// A new attempt with the first lease and its first line of the log: an exam attempt starts in
+/// `sound_check`, a practice attempt in `practicing` (already started, no deadline).
 pub async fn insert_attempt(
     conn: &mut PgConnection,
     attempt: &NewAttempt,
@@ -121,11 +138,34 @@ pub async fn insert_attempt(
         Skill::Writing => "writing",
         Skill::Speaking => "speaking",
     };
+    let (mode, state, event, started_at, selection, options, retake_of, flags) =
+        match &attempt.practice {
+            None => (
+                "exam",
+                "sound_check",
+                "create",
+                None,
+                None,
+                None,
+                None,
+                Vec::new(),
+            ),
+            Some(practice) => (
+                "practice",
+                "practicing",
+                "practice_started",
+                Some(attempt.now),
+                practice.selection.as_ref().map(Json),
+                Some(Json(&practice.options)),
+                practice.retake_of,
+                practice.flags.clone(),
+            ),
+        };
     let inserted = sqlx::query(
         "INSERT INTO attempts (id, user_id, mode, skill, state, section_id, version_id, test_id, \
          created_at, lease_hash, lease_device_name, lease_claimed_at, lease_last_seen_at, \
-         updated_at) \
-         VALUES ($1, $2, 'exam', $3, 'sound_check', $4, $5, $6, $7, $8, $9, $7, $7, $7)",
+         updated_at, started_at, selection, practice_options, retake_of, flags) \
+         VALUES ($1, $2, $10, $3, $11, $4, $5, $6, $7, $8, $9, $7, $7, $7, $12, $13, $14, $15, $16)",
     )
     .bind(attempt.id)
     .bind(attempt.user_id)
@@ -136,6 +176,13 @@ pub async fn insert_attempt(
     .bind(attempt.now)
     .bind(&attempt.lease_hash)
     .bind(&attempt.device_name)
+    .bind(mode)
+    .bind(state)
+    .bind(started_at)
+    .bind(selection)
+    .bind(options)
+    .bind(retake_of)
+    .bind(flags)
     .execute(&mut *conn)
     .await;
     if let Err(error) = inserted {
@@ -151,9 +198,11 @@ pub async fn insert_attempt(
     }
     sqlx::query(
         "INSERT INTO attempt_transitions (attempt_id, seq, from_state, to_state, event, at) \
-         VALUES ($1, 1, 'created', 'sound_check', 'create', $2)",
+         VALUES ($1, 1, 'created', $2, $3, $4)",
     )
     .bind(attempt.id)
+    .bind(state)
+    .bind(event)
     .bind(attempt.now)
     .execute(&mut *conn)
     .await

@@ -23,6 +23,8 @@ pub mod gate;
 pub mod idempotent;
 pub mod responses;
 pub mod result;
+pub mod retake;
+pub mod reveal;
 pub mod submit;
 pub mod views;
 
@@ -66,6 +68,14 @@ fn routes() -> Routes {
         (
             "/api/v1/attempts/{attempt_id}/result",
             get(result::get_attempt_result),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/reveal",
+            post(reveal::reveal_answers),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/retake",
+            post(retake::retake_attempt),
         ),
         ("/api/v1/sync/attempts", post(responses::sync_attempts)),
         ("/ready", get(ready)),

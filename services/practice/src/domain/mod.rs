@@ -8,6 +8,7 @@ pub mod clock;
 pub mod highlights;
 pub mod lease;
 pub mod ops;
+pub mod practice;
 pub mod rules;
 pub mod snapshot;
 pub mod state;
