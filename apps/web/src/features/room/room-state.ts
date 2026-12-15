@@ -7,6 +7,7 @@ export type RoomPhase =
   | "needs_claim"
   | "sound_check"
   | "exam"
+  | "practice"
   | "review"
   | "interrupted"
   | "lost"
@@ -126,6 +127,8 @@ export function derivePhase(state: RoomState): RoomPhase {
       return "sound_check";
     case "listening":
       return "exam";
+    case "practicing":
+      return "practice";
     case "review_2min":
       return "review";
     case "interrupted":

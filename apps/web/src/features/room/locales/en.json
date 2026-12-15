@@ -210,5 +210,43 @@
     "audio": "The audio will stop and cannot be played again.",
     "retry": "Could not submit. Your answers are saved. Try again.",
     "system": "The exam could not be submitted. Reload the page and try again."
+  },
+  "practice": {
+    "bar": {
+      "label": "Listening tools",
+      "play": "Play",
+      "pause": "Pause",
+      "back": "Back 3 s",
+      "forward": "Forward 3 s",
+      "setA": "Set A",
+      "setB": "Set B",
+      "clearLoop": "Clear loop",
+      "loop": "Loop: A {{a}} to B {{b}}",
+      "speed": "Speed",
+      "speedValue": "{{value}}x",
+      "hide": "Hide tools"
+    },
+    "tools": {
+      "show": "Show tools",
+      "hide": "Hide tools"
+    },
+    "timer": {
+      "label": "Practice timer",
+      "up": "Time is up, you can go on"
+    },
+    "reveal": {
+      "right": "Question {{number}}: right",
+      "wrong": "Question {{number}}: wrong",
+      "none": "Question {{number}}: no answer yet",
+      "check": "Check",
+      "checkGroup": "Check this group",
+      "problem": {
+        "offline": "You are offline. Check again when the connection is back.",
+        "retry": "The server is busy. Try Check again in a moment.",
+        "failed": "Check could not be done. Your answers are safe."
+      }
+    },
+    "exitTitle": "Leave practice?",
+    "exitMessage": "Your answers are saved. You can come back to this practice later."
   }
 }

@@ -1,0 +1,129 @@
+{
+  "loading": "Loading",
+  "retry": "Try again",
+  "offline": "You are offline. Your steps stay on this page; saving needs a connection.",
+  "back": "Back",
+  "next": "Next",
+  "save": "Save",
+  "problem": {
+    "NOT_GRADED": "This attempt has no result yet.",
+    "EXAM_IN_PROGRESS": "An exam is open on this section; finish it first.",
+    "NOT_A_WRONG_ANSWER": "This question was answered right, so there is nothing to diagnose.",
+    "toResult": "Go to the result",
+    "toExam": "Go to the library",
+    "toQueue": "Back to the list"
+  },
+  "queue": {
+    "title": "Diagnose my mistakes",
+    "lead": "Go through your mistakes one by one and find out why each happened.",
+    "empty": "There are no mistakes to diagnose.",
+    "toResult": "Back to the result",
+    "question": "Question {{number}}",
+    "part": "Part {{part}}",
+    "state": {
+      "done": "Done",
+      "pending": "To do"
+    },
+    "reason": {
+      "REPEATED_PATTERN": "Happens often",
+      "RELAPSED": "Came back",
+      "FIRST_TIME": "First time"
+    },
+    "remaining": "{{count}} more mistakes stay in your error log.",
+    "finished": "You have diagnosed every question on the list.",
+    "start": "Start"
+  },
+  "question": {
+    "title": "Diagnose a mistake",
+    "heading": "Diagnose question {{numbers}}"
+  },
+  "steps": {
+    "label": "Steps",
+    "item": "Step {{index}}: {{name}}",
+    "look": "Look",
+    "keywords": "Keywords",
+    "listen": "Listen again",
+    "cause": "Cause"
+  },
+  "look": {
+    "question": "Question {{number}}",
+    "yours": "Your answer:",
+    "none": "No answer",
+    "right": "Right answer:",
+    "blankAsk": "You left it empty. Did you run out of time, or not know?",
+    "blank": {
+      "NOT_IN_TIME": "I ran out of time",
+      "DID_NOT_KNOW": "I did not know"
+    },
+    "guessed": "I guessed",
+    "excluded": "This is not counted as a mistake. You can still choose a cause and save."
+  },
+  "keywords": {
+    "progress": "Word {{current}} of {{total}}",
+    "ask": "Do you know this word?",
+    "answered": "You answered this word before.",
+    "yes": "Yes",
+    "no": "No",
+    "unsure": "Not sure"
+  },
+  "listen": {
+    "lead": "Listen to the part of the recording with the answer, then write what you hear.",
+    "play": "Play",
+    "again": "Play again",
+    "count": "Played {{count}} times",
+    "speed": "Speed",
+    "speedOption": "{{speed}}x",
+    "transcriptAfter": "Show the transcript",
+    "afterOption_zero": "At once",
+    "afterOption_one": "After 1 listen",
+    "afterOption_other": "After {{count}} listens",
+    "never": "Never",
+    "transcript": "Transcript of this sentence",
+    "showNow": "Show transcript now",
+    "answerAgain": "What do you hear now?",
+    "afterOption": "After {{count}} listens"
+  },
+  "cause": {
+    "thinking": "Looking for a likely cause",
+    "confidence": "Confidence: {{level}}.",
+    "choose": "Why did you get it wrong?",
+    "suggested": "(Suggested)",
+    "NOT_HEARD": "I did not hear it",
+    "TOO_FAST": "It was too fast",
+    "UNKNOWN_WORD": "I did not know the word",
+    "SPELLING": "Spelling",
+    "TRAP": "I fell for a trap",
+    "NOT_IN_TIME": "I ran out of time",
+    "CARELESS": "Careless",
+    "NEEDS_CHECK": "Needs a check",
+    "OTHER": "Something else"
+  },
+  "confidence": {
+    "high": "high",
+    "medium": "medium"
+  },
+  "why": {
+    "NEAR_MISS_SPELLING": "Your answer is very close, so this looks like a spelling slip.",
+    "SUFFIX_ONLY": "Only the ending of the word differs.",
+    "TRAP_PASSAGE": "The recording changes its mind on this part, so it may be a trap.",
+    "KEYWORD_UNKNOWN": "You said you did not know a key word.",
+    "REPLAYED_STILL_WRONG": "You listened again and it is still wrong, so the sound is the problem.",
+    "CORRECT_AFTER_REPLAY": "You got it right after listening again, so it was hard to catch the first time.",
+    "BLANK_NOT_IN_TIME": "You left it empty because time ran out."
+  },
+  "fix": {
+    "legend": "How will you fix it?",
+    "kind": "Practice",
+    "state": "When",
+    "kinds": {
+      "dictation": "Dictation",
+      "shadowing": "Shadowing",
+      "drill": "Drill",
+      "none": "No practice"
+    },
+    "states": {
+      "later": "Later",
+      "now": "Now"
+    }
+  }
+}

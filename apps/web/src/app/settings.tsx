@@ -3,7 +3,13 @@ import type { ReactNode } from "react";
 
 import { i18n } from "../i18n/setup";
 import type { Language } from "../i18n/setup";
-import { deviceStorage, initialLanguage, initialTheme, writePreferences } from "./preferences";
+import {
+  deviceStorage,
+  initialLanguage,
+  initialTheme,
+  shortcutsEnabled,
+  writePreferences,
+} from "./preferences";
 
 export type FontScale = 90 | 100 | 115 | 130;
 export type Theme = "light" | "dark" | "system";
@@ -26,6 +32,8 @@ export interface Settings {
   setFontScale: (scale: FontScale) => void;
   theme: Theme;
   setTheme: (theme: Theme, options?: SetOptions) => void;
+  shortcuts: boolean;
+  setShortcuts: (on: boolean) => void;
 }
 
 const SettingsContext = createContext<Settings | null>(null);
@@ -56,6 +64,11 @@ export function SettingsProvider({
   const [fontScale, setFontScale] = useState<FontScale>(initialFontScale);
   const [theme, setThemeState] = useState<Theme>(() => themeProp ?? initialTheme(deviceStorage()));
   const [languageChoices, setLanguageChoices] = useState(0);
+  const [shortcuts, setShortcutsState] = useState(() => shortcutsEnabled(deviceStorage()));
+  const setShortcuts = useCallback((on: boolean) => {
+    setShortcutsState(on);
+    writePreferences(deviceStorage(), { shortcuts: on });
+  }, []);
 
   const setLanguage = useCallback((next: Language, options: SetOptions = {}) => {
     setLanguageState(next);
@@ -99,8 +112,10 @@ export function SettingsProvider({
       setFontScale,
       theme,
       setTheme,
+      shortcuts,
+      setShortcuts,
     }),
-    [language, setLanguage, languageChoices, fontScale, theme, setTheme],
+    [language, setLanguage, languageChoices, fontScale, theme, setTheme, shortcuts, setShortcuts],
   );
   return <SettingsContext value={value}>{children}</SettingsContext>;
 }

@@ -210,5 +210,43 @@
     "audio": "Âm thanh sẽ dừng và không phát lại được.",
     "retry": "Chưa nộp được bài. Đáp án của bạn đã được lưu. Hãy thử lại.",
     "system": "Chưa nộp được bài thi. Hãy tải lại trang rồi thử lại."
+  },
+  "practice": {
+    "bar": {
+      "label": "Công cụ nghe",
+      "play": "Phát",
+      "pause": "Dừng",
+      "back": "Lùi 3 giây",
+      "forward": "Tới 3 giây",
+      "setA": "Đặt A",
+      "setB": "Đặt B",
+      "clearLoop": "Bỏ lặp",
+      "loop": "Lặp: A {{a}} đến B {{b}}",
+      "speed": "Tốc độ",
+      "speedValue": "{{value}}x",
+      "hide": "Ẩn công cụ"
+    },
+    "tools": {
+      "show": "Hiện công cụ",
+      "hide": "Ẩn công cụ"
+    },
+    "timer": {
+      "label": "Đồng hồ luyện",
+      "up": "Hết giờ, bạn có thể làm tiếp"
+    },
+    "reveal": {
+      "right": "Câu {{number}}: đúng",
+      "wrong": "Câu {{number}}: sai",
+      "none": "Câu {{number}}: chưa có câu trả lời",
+      "check": "Kiểm tra",
+      "checkGroup": "Kiểm tra nhóm này",
+      "problem": {
+        "offline": "Bạn đang ngoại tuyến. Hãy kiểm tra lại khi có mạng.",
+        "retry": "Máy chủ đang bận. Thử kiểm tra lại sau ít phút.",
+        "failed": "Chưa kiểm tra được. Câu trả lời của bạn vẫn an toàn."
+      }
+    },
+    "exitTitle": "Rời phần luyện?",
+    "exitMessage": "Câu trả lời đã được lưu. Bạn có thể quay lại phần luyện này sau."
   }
 }

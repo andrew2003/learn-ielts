@@ -1,8 +1,10 @@
 import { Badge, Button, CheckboxField, EmptyState, LoadingState, Notice } from "@learn-ielts/ui";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
+import { useApi } from "../../api/context";
 import { ApiError } from "../../api/errors";
 import type { AttemptResult } from "../../api/practice";
 import { Page } from "../../app/Page";
@@ -12,7 +14,14 @@ import { ResultRows } from "./ResultRows";
 import { isGrading, useAttemptOpen, useResult } from "./use-result";
 import "./result.css";
 
-const OPEN_STATES = ["created", "sound_check", "listening", "review_2min", "interrupted"];
+const OPEN_STATES = [
+  "created",
+  "sound_check",
+  "listening",
+  "review_2min",
+  "interrupted",
+  "practicing",
+];
 
 function NotSubmitted({ attemptId }: { attemptId: string }) {
   const { t } = useTranslation("result");
@@ -24,7 +33,11 @@ function NotSubmitted({ attemptId }: { attemptId: string }) {
         <span role="status">{t("notSubmitted")}</span>
       </Notice>
       <p className="result-links">
-        {stillOpen ? <Link to={`/exam/${attemptId}`}>{t("backToExam")}</Link> : null}
+        {stillOpen ? (
+          <Link to={`${open.data.mode === "practice" ? "/practice" : "/exam"}/${attemptId}`}>
+            {open.data.mode === "practice" ? t("backToPractice") : t("backToExam")}
+          </Link>
+        ) : null}
         <Link to="/library">{t("backToLibrary")}</Link>
       </p>
     </Page>
@@ -59,6 +72,41 @@ function Summary({ result }: { result: AttemptResult }) {
       {result.flags.includes("INTERRUPT_LIMIT_EXCEEDED") ? <p>{t("limitExceeded")}</p> : null}
       {result.flags.includes("TIMED_OUT") ? <p>{t("timedOut")}</p> : null}
     </section>
+  );
+}
+
+function DiagnoseLink({ attemptId }: { attemptId: string }) {
+  const { t } = useTranslation("result");
+  const api = useApi();
+  const queue = useQuery({
+    queryKey: ["diagnosis-queue", attemptId],
+    queryFn: () => api.listDiagnosisQueue(attemptId),
+    retry: false,
+  });
+  if (queue.isError) {
+    return (
+      <p className="result-links">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void queue.refetch();
+          }}
+        >
+          {t("diagnoseRetry")}
+        </Button>
+      </p>
+    );
+  }
+  if (queue.data === undefined || queue.data.queue.length === 0) {
+    return null;
+  }
+  const count = queue.data.queue.length + queue.data.remaining;
+  return (
+    <p className="result-links">
+      <Link to={`/attempts/${attemptId}/diagnosis`} className="ui-button ui-button--primary">
+        {t("diagnose", { count })}
+      </Link>
+    </p>
   );
 }
 
@@ -167,6 +215,9 @@ export function ResultPage() {
       ) : (
         <Answers result={data} />
       )}
+      {data.state === "graded" && data.questions.some((row) => !row.correct) ? (
+        <DiagnoseLink attemptId={attemptId} />
+      ) : null}
       <p className="result-links">
         <Link to="/library">{t("backToLibrary")}</Link>
       </p>

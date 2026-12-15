@@ -59,7 +59,8 @@
     "empty": "This test has no sections.",
     "complete": "Complete",
     "incomplete": "Incomplete",
-    "exam": "Take as an exam"
+    "exam": "Take as an exam",
+    "practice": "Practice"
   },
   "reason": {
     "MISSING_QUESTIONS": "Some questions are missing.",
@@ -84,6 +85,20 @@
       "withdrawn": "This test was withdrawn.",
       "missing": "This section was not found.",
       "mode": "This kind of exam is not available yet."
+    }
+  },
+  "practiceStart": {
+    "title": "Start practice",
+    "message": "Practice has no exam clock. You can pause, repeat and check your answers.",
+    "confirm": "Start practice",
+    "timer": "Soft timer",
+    "timerNone": "None",
+    "timerValue": "{{value}} minutes",
+    "reveal": "Show right and wrong",
+    "policy": {
+      "after_group": "After each group",
+      "after_question": "After each question",
+      "at_end": "Only at the end"
     }
   }
 }

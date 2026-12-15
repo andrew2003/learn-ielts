@@ -10,6 +10,7 @@ import type {
   AttemptEventType,
   AttemptState,
   HeartbeatResult,
+  PracticeInfo,
   ResponseValue,
 } from "../../api/practice";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
@@ -25,6 +26,8 @@ import { isDegraded, onDegraded } from "./store/db";
 import { clearLease, readLease, writeLease } from "./store/lease";
 import { raiseSeq, setOffset, takeEventSeq } from "./store/meta";
 import { useHeartbeat } from "./useHeartbeat";
+import { useReveal } from "./practice/use-reveal";
+import type { RevealHandle } from "./practice/use-reveal";
 import { useAnnotations } from "./annotations/useAnnotations";
 import type { AnnotationsHandle } from "./annotations/useAnnotations";
 
@@ -105,6 +108,10 @@ export interface RoomHandle {
   submitProblem: SubmitProblem;
   /** Where the room goes once the server closed the attempt for good. */
   resultPath: string | null;
+  mode: "exam" | "practice";
+  /** What the server said about the practice settings and the questions it revealed; `null` in an exam. */
+  practice: PracticeInfo | null;
+  reveal: RevealHandle;
 }
 
 export function useRoom(attemptId: string, userId: string): RoomHandle {
@@ -139,6 +146,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     };
   }, []);
 
+  const revealRef = useRef<RevealHandle | null>(null);
   const status = useQuery({
     queryKey: ["attempt", attemptId],
     queryFn: () => api.getAttempt(attemptId),
@@ -226,6 +234,15 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
           setFixable(code);
         },
         onStatus: setOutStatus,
+        onFrozen: () => {
+          void reloadValues();
+          api.getAttempt(attemptId).then(
+            (fresh) => {
+              revealRef.current?.adopt(fresh.practice?.revealed ?? []);
+            },
+            () => undefined,
+          );
+        },
       }),
     [api, userId, attemptId, applyReply, reloadValues, announce, markClosed],
   );
@@ -240,6 +257,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     tokenRef.current = stored;
     dispatch({ type: "token", token: stored });
     applyReply(statusData);
+    revealRef.current?.adopt(statusData.practice?.revealed ?? []);
     // Answers typed while the device was still being read stay on screen.
     void readAnswers(userId, attemptId).then((onDevice) => {
       setValues((typed) => ({ ...onDevice, ...typed }));
@@ -314,6 +332,24 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     void writes.current.then(() => outbox.flush());
   }, [outbox]);
 
+  const reveal = useReveal({
+    api,
+    attemptId,
+    token: () => tokenRef.current,
+    online,
+    flush: async () => {
+      commitAll();
+      await writes.current;
+      await outbox.flush();
+      await outbox.idle();
+    },
+    onLeaseLost: () => {
+      dispatch({ type: "lost" });
+    },
+    onClosed: markClosed,
+  });
+  revealRef.current = reveal;
+
   const answer = useCallback(
     (questionId: string, value: ResponseValue) => {
       setValues((old) => ({ ...old, [questionId]: value }));
@@ -365,7 +401,8 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
 
   // Closing the page tells the server the learner left; a tab switch never does.
   const leavesOnClose =
-    holding && (phase === "exam" || phase === "review" || phase === "interrupted");
+    holding &&
+    (phase === "exam" || phase === "review" || phase === "interrupted" || phase === "practice");
   useEffect(() => {
     if (!leavesOnClose) {
       return undefined;
@@ -395,6 +432,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     active:
       holding &&
       (phase === "sound_check" ||
+        phase === "practice" ||
         phase === "exam" ||
         phase === "review" ||
         phase === "interrupted"),
@@ -506,6 +544,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       } catch {
         /* The audio position is only a convenience. */
       }
+      revealRef.current?.adopt(result.practice?.revealed ?? []);
       dispatch({ type: "claimed", token: result.lease_token });
       outbox.resume().catch(() => undefined);
       resumeAnnotations();
@@ -762,5 +801,8 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
     submitState,
     submitProblem,
     resultPath,
+    mode: status.data?.mode ?? "exam",
+    practice: status.data?.practice ?? null,
+    reveal,
   };
 }
