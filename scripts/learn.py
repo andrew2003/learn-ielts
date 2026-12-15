@@ -21,6 +21,7 @@ from typing import Callable, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import learn_accept  # noqa: E402
 import learn_backup  # noqa: E402
 from learn_slot import slot  # noqa: E402
 
@@ -113,6 +114,7 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   seed                    check the test accounts (storing them comes with the identity service)
   e2e [playwright args]   start the stack, run the end-to-end tests (API and Chrome), stop the stack
   hooks                   install the pre-push hook (no push to main, no forced push)
+  accept <step>           slice 1 acceptance kit: check, profiles, import, measure, auto, record, report
   backup                  [--slot N] [--dest DIR] [--key-file FILE] [--allow-same-drive]
   backup verify ARCHIVE   [--slot N] [--key-file FILE]
   restore ARCHIVE         [--slot N] [--key-file FILE] [--files-to DIR]
@@ -183,6 +185,7 @@ class Deps:
     root: Path = ROOT
     log_dir: Path | None = None
     backup: learn_backup.BackupDeps | None = None
+    accept: learn_accept.AcceptDeps | None = None
 
     def slot_deps(self):
         return slot.Deps(
@@ -201,6 +204,13 @@ class Deps:
             return self.backup
         return learn_backup.BackupDeps(
             slot=self.slot_deps(), out=self.out, err=self.err, environ=self.environ, root=self.root
+        )
+
+    def accept_deps(self) -> learn_accept.AcceptDeps:
+        if self.accept is not None:
+            return self.accept
+        return learn_accept.AcceptDeps(
+            environ=self.environ, out=self.out, err=self.err, clock=self.clock, sleep=self.sleep, root=self.root
         )
 
 
@@ -252,7 +262,8 @@ def service_urls(number: int) -> dict[str, str]:
 
 
 def service_environment(number: int, environ: dict[str, str]) -> dict[str, str]:
-    env = {key: value for key, value in environ.items() if key != "LEARN_IELTS_AUTO"}
+    hidden = {"LEARN_IELTS_AUTO", *learn_accept.AI_VARIABLES}
+    env = {key: value for key, value in environ.items() if key not in hidden}
     env.update(slot.service_env(number))
     env.update(service_urls(number))
     return env
@@ -375,6 +386,8 @@ def cmd_dev(deps: Deps) -> int:
     try:
         for name in SERVICES:
             env = {**base_env, **service_database_environment(name, base_env), "BIND_ADDR": f"{LOOPBACK}:{ports[name]}"}
+            if name == "ai-media":
+                env.update({key: deps.environ[key] for key in learn_accept.AI_VARIABLES if key in deps.environ})
             logs[name] = log_dir / f"{name}.log"
             children.append((name, deps.spawn([str(binary_path(name, deps))], env, deps.root, logs[name])))
             targets[name] = probe_url(name, ports[name])
@@ -560,6 +573,8 @@ def dispatch(argv: list[str], deps: Deps) -> int:
         return cmd_check(rest, deps)
     if command == "e2e":
         return cmd_e2e(rest, deps)
+    if command in learn_accept.COMMANDS:
+        return learn_accept.main(argv, deps.accept_deps())
     if command in learn_backup.COMMANDS:
         return learn_backup.main(argv, deps.backup_deps())
     raise Usage(f"Unknown command {command!r}.\n{USAGE}")
