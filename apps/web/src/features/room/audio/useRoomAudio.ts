@@ -49,9 +49,24 @@ export interface RoomAudio {
   positionMs: () => number | undefined;
   /** The part that plays now, from the audio clock. */
   playingPart: () => number | null;
+  /** Practice only: the bar's controls. Exam attempts never call them. */
+  practice: PracticeAudio;
 }
 
-const ACTIVE = new Set(["sound_check", "exam", "review", "interrupted"]);
+export interface PracticeAudio {
+  rate: number;
+  loop: { a: number | null; b: number | null };
+  /** The playhead in media milliseconds, playing or not. */
+  position: () => number;
+  toggle: () => Promise<void>;
+  seekBy: (deltaMs: number) => Promise<void>;
+  setRate: (rate: number) => Promise<void>;
+  markA: () => void;
+  markB: () => void;
+  clearLoop: () => void;
+}
+
+const ACTIVE = new Set(["sound_check", "exam", "review", "interrupted", "practice"]);
 /** The room left the exam or the event never reached the server: nothing to report. */
 const QUIET = new Set(["ATTEMPT_LEASE_LOST", "ALREADY_SUBMITTED", "STOPPED", "NO_LEASE"]);
 const SILENT_PHASES = new Set(["lost", "closed"]);
@@ -196,7 +211,7 @@ export function useRoomAudio(room: RoomHandle, content: AttemptContent | null): 
         playingRef.current = false;
         setPlaying(false);
         setEnded(true);
-        if (!endedRef.current) {
+        if (roomRef.current.mode === "exam" && !endedRef.current) {
           endedRef.current = true;
           void roomRef.current.sendEvent("audio_ended");
         }
@@ -270,6 +285,7 @@ export function useRoomAudio(room: RoomHandle, content: AttemptContent | null): 
       return;
     }
     endedRef.current = false;
+    setEnded(false);
     await engine.start(fromMs);
     if (SILENT_PHASES.has(roomRef.current.phase)) {
       engine.stop();
@@ -346,6 +362,66 @@ export function useRoomAudio(room: RoomHandle, content: AttemptContent | null): 
     void ensureEngine()?.playTestSound();
   }, [ensureEngine]);
 
+  const [rate, setRateState] = useState(1);
+  const [loop, setLoopState] = useState<{ a: number | null; b: number | null }>({
+    a: null,
+    b: null,
+  });
+  const practice = useMemo<PracticeAudio>(() => {
+    const position = () => engineRef.current?.positionMs() ?? 0;
+    const apply = (next: { a: number | null; b: number | null }) => {
+      setLoopState(next);
+      if (next.a !== null && next.b !== null && next.b > next.a) {
+        engineRef.current?.setLoop(next.a, next.b);
+      } else {
+        engineRef.current?.clearLoop();
+      }
+    };
+    return {
+      rate,
+      loop,
+      position,
+      toggle: async () => {
+        const engine = ensureEngine();
+        if (engine === null) {
+          return;
+        }
+        if (playingRef.current) {
+          engine.stop();
+          playingRef.current = false;
+          setPlaying(false);
+          return;
+        }
+        setStarting(true);
+        try {
+          await engine.resume();
+          await begin(engine.positionMs());
+        } finally {
+          setStarting(false);
+        }
+      },
+      seekBy: async (deltaMs) => {
+        const engine = ensureEngine();
+        await engine?.seek(engine.positionMs() + deltaMs);
+      },
+      setRate: async (next) => {
+        setRateState(next);
+        await ensureEngine()?.setRate(next);
+      },
+      markA: () => {
+        const at = Math.round(position());
+        apply({ a: at, b: loop.b !== null && loop.b > at ? loop.b : null });
+      },
+      markB: () => {
+        const at = Math.round(position());
+        apply({ a: loop.a, b: at });
+      },
+      clearLoop: () => {
+        apply({ a: null, b: null });
+      },
+    };
+  }, [rate, loop, ensureEngine, begin]);
+
   const firstMissing = useMemo(() => {
     for (const plan of timeline.parts) {
       const load = parts[plan.part];
@@ -385,5 +461,6 @@ export function useRoomAudio(room: RoomHandle, content: AttemptContent | null): 
         ? (timeline.parts[partIndexAt(timeline, position)]?.part ?? null)
         : null;
     },
+    practice,
   };
 }

@@ -7,6 +7,8 @@ export const PREFERENCES_KEY = "learn-ielts.prefs.v1";
 export interface Preferences {
   language?: Language;
   theme?: ThemeChoice;
+  /** Single-key shortcuts of the audio bar; on unless the learner turned them off. */
+  shortcuts?: boolean;
 }
 
 type PreferenceStorage = Pick<Storage, "getItem" | "setItem">;
@@ -32,6 +34,9 @@ export function readPreferences(storage: PreferenceStorage | null): Preferences 
     }
     if (isTheme(record["theme"])) {
       out.theme = record["theme"];
+    }
+    if (typeof record["shortcuts"] === "boolean") {
+      out.shortcuts = record["shortcuts"];
     }
     return out;
   } catch {
@@ -68,4 +73,8 @@ export function initialLanguage(
 
 export function initialTheme(storage: PreferenceStorage | null): ThemeChoice {
   return readPreferences(storage).theme ?? "system";
+}
+
+export function shortcutsEnabled(storage: PreferenceStorage | null): boolean {
+  return readPreferences(storage).shortcuts ?? true;
 }

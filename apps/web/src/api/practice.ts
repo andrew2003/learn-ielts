@@ -26,6 +26,11 @@ export type SubmitResult = Schemas["SubmitResult"];
 export type SubmitRequest = Schemas["SubmitRequest"];
 export type AttemptResult = Schemas["AttemptResult"];
 export type SyncResult = Schemas["SyncResult"];
+export type RevealRequest = Schemas["RevealRequest"];
+export type RevealResult = Schemas["RevealResult"];
+export type RevealedQuestion = Schemas["RevealedQuestion"];
+export type RevealPolicy = Schemas["RevealPolicy"];
+export type PracticeInfo = Schemas["PracticeInfo"];
 export type AttemptEventType = AttemptEventRequest["type"];
 
 export interface SendOptions {
@@ -72,6 +77,11 @@ export interface PracticeCalls {
   ) => Promise<Annotations>;
   submitAttempt: (attemptId: string, body: SubmitRequest, key: string) => Promise<SubmitResult>;
   getAttemptResult: (attemptId: string) => Promise<AttemptResult>;
+  revealAttemptAnswers: (
+    attemptId: string,
+    body: RevealRequest,
+    key: string,
+  ) => Promise<RevealResult>;
   syncAttempts: (
     items: { attempt_id: string; ops: ResponseOp[] }[],
     key: string,
@@ -154,6 +164,13 @@ export function practiceCalls(raw: Raw, write: WriteHeaders): PracticeCalls {
     getAttemptResult: (attemptId) =>
       unwrap(
         raw.GET("/api/v1/attempts/{attempt_id}/result", { params: { path: path(attemptId) } }),
+      ),
+    revealAttemptAnswers: (attemptId, body, key) =>
+      unwrap(
+        raw.POST("/api/v1/attempts/{attempt_id}/reveal", {
+          params: { path: path(attemptId), header: write(key) },
+          body,
+        }),
       ),
     syncAttempts: (items, key) =>
       unwrap(

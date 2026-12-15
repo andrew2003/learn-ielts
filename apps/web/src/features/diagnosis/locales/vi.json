@@ -1,0 +1,129 @@
+{
+  "loading": "Đang tải",
+  "retry": "Thử lại",
+  "offline": "Bạn đang ngoại tuyến. Các bước vẫn ở trang này; lưu cần có mạng.",
+  "back": "Quay lại",
+  "next": "Tiếp",
+  "save": "Lưu",
+  "problem": {
+    "NOT_GRADED": "Bài này chưa có kết quả.",
+    "EXAM_IN_PROGRESS": "Đang có một bài thi mở ở phần này; hãy làm xong trước.",
+    "NOT_A_WRONG_ANSWER": "Câu này bạn đã làm đúng nên không cần mổ lỗi.",
+    "toResult": "Đến kết quả",
+    "toExam": "Đến thư viện",
+    "toQueue": "Về danh sách"
+  },
+  "queue": {
+    "title": "Mổ lỗi của tôi",
+    "lead": "Đi qua từng câu sai để tìm ra vì sao mình sai.",
+    "empty": "Không có câu sai nào để mổ lỗi.",
+    "toResult": "Về kết quả",
+    "question": "Câu {{number}}",
+    "part": "Phần {{part}}",
+    "state": {
+      "done": "Xong",
+      "pending": "Chưa làm"
+    },
+    "reason": {
+      "REPEATED_PATTERN": "Hay gặp",
+      "RELAPSED": "Lỗi cũ quay lại",
+      "FIRST_TIME": "Lần đầu"
+    },
+    "remaining": "Còn {{count}} câu sai nữa nằm trong sổ lỗi.",
+    "finished": "Bạn đã mổ lỗi hết các câu trong danh sách.",
+    "start": "Bắt đầu"
+  },
+  "question": {
+    "title": "Mổ một câu sai",
+    "heading": "Mổ lỗi câu {{numbers}}"
+  },
+  "steps": {
+    "label": "Các bước",
+    "item": "Bước {{index}}: {{name}}",
+    "look": "Nhìn lại",
+    "keywords": "Từ khóa",
+    "listen": "Nghe lại",
+    "cause": "Nguyên nhân"
+  },
+  "look": {
+    "question": "Câu {{number}}",
+    "yours": "Bạn trả lời:",
+    "none": "Chưa trả lời",
+    "right": "Đáp án đúng:",
+    "blankAsk": "Bạn để trống. Bạn hết giờ hay không biết?",
+    "blank": {
+      "NOT_IN_TIME": "Tôi hết giờ",
+      "DID_NOT_KNOW": "Tôi không biết"
+    },
+    "guessed": "Tôi đoán",
+    "excluded": "Câu này không tính là lỗi. Bạn vẫn có thể chọn nguyên nhân và lưu."
+  },
+  "keywords": {
+    "progress": "Từ {{current}} trên {{total}}",
+    "ask": "Bạn có biết từ này không?",
+    "answered": "Bạn đã trả lời từ này rồi.",
+    "yes": "Có",
+    "no": "Không",
+    "unsure": "Không chắc"
+  },
+  "listen": {
+    "lead": "Nghe đoạn ghi âm có đáp án, rồi viết lại điều bạn nghe được.",
+    "play": "Phát",
+    "again": "Phát lại",
+    "count": "Đã nghe {{count}} lần",
+    "speed": "Tốc độ",
+    "speedOption": "{{speed}}x",
+    "transcriptAfter": "Hiện bản ghi chép",
+    "afterOption_zero": "Ngay lập tức",
+    "afterOption_one": "Sau 1 lần nghe",
+    "afterOption_other": "Sau {{count}} lần nghe",
+    "never": "Không bao giờ",
+    "transcript": "Bản ghi chép của câu này",
+    "showNow": "Hiện bản ghi chép ngay",
+    "answerAgain": "Bây giờ bạn nghe được gì?",
+    "afterOption": "Sau {{count}} lần nghe"
+  },
+  "cause": {
+    "thinking": "Đang tìm nguyên nhân có thể",
+    "confidence": "Độ chắc chắn: {{level}}.",
+    "choose": "Vì sao bạn sai?",
+    "suggested": "(Gợi ý)",
+    "NOT_HEARD": "Tôi không nghe ra",
+    "TOO_FAST": "Nói quá nhanh",
+    "UNKNOWN_WORD": "Tôi không biết từ này",
+    "SPELLING": "Lỗi chính tả",
+    "TRAP": "Tôi dính bẫy",
+    "NOT_IN_TIME": "Tôi hết giờ",
+    "CARELESS": "Bất cẩn",
+    "NEEDS_CHECK": "Cần kiểm tra lại",
+    "OTHER": "Lý do khác"
+  },
+  "confidence": {
+    "high": "cao",
+    "medium": "vừa"
+  },
+  "why": {
+    "NEAR_MISS_SPELLING": "Đáp án của bạn rất gần, có vẻ là lỗi chính tả.",
+    "SUFFIX_ONLY": "Chỉ khác phần đuôi của từ.",
+    "TRAP_PASSAGE": "Đoạn ghi âm đổi ý ở chỗ này nên có thể là bẫy.",
+    "KEYWORD_UNKNOWN": "Bạn nói là không biết một từ khóa.",
+    "REPLAYED_STILL_WRONG": "Bạn nghe lại mà vẫn sai, nên vấn đề nằm ở âm thanh.",
+    "CORRECT_AFTER_REPLAY": "Nghe lại thì bạn làm đúng, nên lần đầu khó bắt được.",
+    "BLANK_NOT_IN_TIME": "Bạn để trống vì hết giờ."
+  },
+  "fix": {
+    "legend": "Bạn sẽ sửa thế nào?",
+    "kind": "Bài tập",
+    "state": "Khi nào",
+    "kinds": {
+      "dictation": "Chép chính tả",
+      "shadowing": "Nghe nhại theo",
+      "drill": "Luyện dạng bài",
+      "none": "Không luyện"
+    },
+    "states": {
+      "later": "Để sau",
+      "now": "Làm ngay"
+    }
+  }
+}

@@ -120,6 +120,7 @@ export class FakeGain implements GainNodeLike {
 
 export class FakeSource implements SourceNodeLike {
   buffer: AudioBufferLike | null = null;
+  playbackRate = { value: 1 };
   started: Scheduled | null = null;
   stopped = false;
   disconnected = false;

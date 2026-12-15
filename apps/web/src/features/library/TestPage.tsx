@@ -9,6 +9,7 @@ import { Page } from "../../app/Page";
 import { QueryError } from "../../app/QueryError";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { ExamStart } from "./ExamStart";
+import { PracticeStart } from "./PracticeStart";
 import { TestBadges, useBadgeTexts } from "./TestRow";
 
 export function TestPage() {
@@ -76,6 +77,9 @@ export function TestPage() {
                 </Badge>
               </p>
               <ExamStart sectionId={section.id} skill={section.skill} lockReasons={lockReasons} />
+              {section.skill === "listening" ? (
+                <PracticeStart sectionId={section.id} lockReasons={lockReasons} />
+              ) : null}
             </li>
           );
         })}

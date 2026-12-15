@@ -199,3 +199,50 @@ describe("result page", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("result page of a practice attempt", () => {
+  test("f02_r02_result_page_for_practice_still_open_links_back", async () => {
+    const view = open({ state: "listening" });
+    view.gateway.practice.attempt().state = "practicing";
+    view.gateway.practice.attempt().practice = {
+      reveal: "at_end",
+      timerMs: undefined,
+      revealed: [],
+    };
+    expect(await screen.findByRole("link", { name: "Back to the practice" })).toHaveAttribute(
+      "href",
+      `/practice/${ATTEMPT_ID}`,
+    );
+  });
+
+  test("f02_r02_result_page_for_practice_diagnose_button_and_quiet_retry", async () => {
+    const view = open();
+    view.gateway.learning.seedQueue(
+      [
+        {
+          question_id: "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201",
+          number: 2,
+          state: "pending",
+          reasons: ["FIRST_TIME"],
+        },
+      ],
+      3,
+    );
+    expect(await screen.findByRole("link", { name: "Diagnose my mistakes (4)" })).toHaveAttribute(
+      "href",
+      `/attempts/${ATTEMPT_ID}/diagnosis`,
+    );
+  });
+
+  test("f02_r02_result_page_for_practice_queue_error_shows_a_quiet_retry", async () => {
+    const view = open();
+    view.gateway.script(`GET /api/v1/attempts/${ATTEMPT_ID}/diagnoses`, {
+      status: 500,
+      code: "INTERNAL",
+    });
+    expect(
+      await screen.findByRole("button", { name: /Could not load the mistakes/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Diagnose my mistakes/ })).toBeNull();
+  });
+});

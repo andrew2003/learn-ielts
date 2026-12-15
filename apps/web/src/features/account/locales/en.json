@@ -38,5 +38,7 @@
     "alreadyOut": "{{name}} was already signed out.",
     "back": "Back to account",
     "listLabel": "Signed-in devices"
-  }
+  },
+  "shortcuts": "Keyboard shortcuts",
+  "shortcutsHint": "Single keys such as Space and the arrows control the audio bar in Practice."
 }
