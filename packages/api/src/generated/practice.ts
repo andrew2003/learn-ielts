@@ -308,6 +308,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/attempts/{attempt_id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every graded question of an attempt, for the error log.
+         * @description For learning. Service token only. Lists every question the attempt covers (for a `GROUP_SELECTION` attempt only
+         *     the chosen groups), right and wrong, in number order, from the stored grade and the stored snapshot; content is
+         *     not asked. `type` is the slug of the question group (absent for attempts made before question groups existed).
+         *     `grade_version` picks one grade; without it the newest. An attempt that is not `user_id`'s answers 404; an
+         *     attempt with no grade, or without that `grade_version`, answers 409 NOT_GRADED. The body holds the learner's
+         *     answers and the keys: it is never cached and never logged.
+         */
+        get: operations["getAttemptDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -810,6 +835,62 @@ export interface components {
              *     repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
              */
             highlighted_words?: string[];
+        };
+        /** @description The graded questions of an attempt, for the error log. Holds answers and keys; never logged. */
+        AttemptDetail: {
+            /** Format: uuid */
+            attempt_id: string;
+            /** Format: uuid */
+            user_id: string;
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            mode: components["schemas"]["AttemptMode"];
+            state: components["schemas"]["AttemptState"];
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            version_id: string;
+            grade_version: number;
+            /**
+             * Format: date-time
+             * @description When this grade was made (UTC).
+             */
+            graded_at: string;
+            /** @description The flags of this grade. */
+            flags: components["schemas"]["AttemptFlag"][];
+            /** @description Every question the attempt covers, in number order. */
+            questions: components["schemas"]["DetailQuestion"][];
+        };
+        DetailQuestion: {
+            /** Format: uuid */
+            question_id: string;
+            number: number;
+            part: number;
+            /** @description Slug of the question group's type, from the snapshot. Absent when the snapshot has no groups. */
+            type?: string;
+            correct: boolean;
+            given: components["schemas"]["ResponseValue"];
+            accepted: string[];
+            evidence?: {
+                text: string;
+                /**
+                 * Format: int32
+                 * @description Play timeline: what the learner hears. Both times or none.
+                 */
+                start_ms?: number;
+                /** Format: int32 */
+                end_ms?: number;
+            };
+            /** @description For "in either order" groups. */
+            group?: {
+                /** Format: uuid */
+                id: string;
+                questions: number[];
+                /** @enum {string} */
+                order: "any" | "fixed";
+            };
         };
         SyncRequest: {
             items: {
@@ -2243,6 +2324,107 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttemptDetail: {
+        parameters: {
+            query: {
+                /** @description The learner the attempt must belong to. */
+                user_id: string;
+                /** @description The grade to read; the newest when absent. */
+                grade_version?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the user's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The graded questions of the attempt. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "user_id": "0192f9a0-0000-7000-8000-0000000000aa",
+                     *       "skill": "listening",
+                     *       "mode": "exam",
+                     *       "state": "graded",
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000010",
+                     *       "test_id": "0192f2a0-0000-7000-8000-000000000011",
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "grade_version": 1,
+                     *       "graded_at": "2026-12-15T09:30:00Z",
+                     *       "flags": [
+                     *         "INTERRUPTED"
+                     *       ],
+                     *       "questions": [
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12",
+                     *           "number": 12,
+                     *           "part": 2,
+                     *           "type": "note_completion",
+                     *           "correct": false,
+                     *           "given": "libary",
+                     *           "accepted": [
+                     *             "library"
+                     *           ],
+                     *           "evidence": {
+                     *             "text": "The City Library is open to everyone.",
+                     *             "start_ms": 184200,
+                     *             "end_ms": 188900
+                     *           }
+                     *         },
+                     *         {
+                     *           "question_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e13",
+                     *           "number": 13,
+                     *           "part": 2,
+                     *           "type": "multiple_choice_many",
+                     *           "correct": true,
+                     *           "given": [
+                     *             "north"
+                     *           ],
+                     *           "accepted": [
+                     *             "north"
+                     *           ],
+                     *           "group": {
+                     *             "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *             "questions": [
+                     *               13,
+                     *               14
+                     *             ],
+                     *             "order": "any"
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The attempt has no grade, or not that `grade_version` (code NOT_GRADED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

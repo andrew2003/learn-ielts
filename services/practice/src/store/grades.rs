@@ -53,10 +53,11 @@ pub async fn exists(conn: &mut PgConnection, attempt_id: Uuid) -> Result<bool, s
         .await
 }
 
-/// A stored grade, as the result call reads it.
+/// A stored grade, as the result and detail calls read it.
 #[derive(Debug, sqlx::FromRow)]
 pub struct GradeRow {
     pub grade_version: i32,
+    pub created_at: OffsetDateTime,
     pub raw: i32,
     pub max: i32,
     pub band: Option<f64>,
@@ -71,12 +72,24 @@ pub async fn latest(
     conn: &mut PgConnection,
     attempt_id: Uuid,
 ) -> Result<Option<GradeRow>, sqlx::Error> {
+    version(conn, attempt_id, None).await
+}
+
+/// One grade of the attempt: `grade_version`, or the newest when `None`.
+pub async fn version(
+    conn: &mut PgConnection,
+    attempt_id: Uuid,
+    grade_version: Option<i32>,
+) -> Result<Option<GradeRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT grade_version, raw, max, band::float8 AS band, band_table_version, band_note, \
-                flags, items \
-         FROM attempt_grades WHERE attempt_id = $1 ORDER BY grade_version DESC LIMIT 1",
+        "SELECT grade_version, created_at, raw, max, band::float8 AS band, band_table_version, \
+                band_note, flags, items \
+         FROM attempt_grades \
+         WHERE attempt_id = $1 AND ($2::integer IS NULL OR grade_version = $2) \
+         ORDER BY grade_version DESC LIMIT 1",
     )
     .bind(attempt_id)
+    .bind(grade_version)
     .fetch_optional(conn)
     .await
 }

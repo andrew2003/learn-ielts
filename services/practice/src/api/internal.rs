@@ -1,0 +1,205 @@
+//! Calls for other services. The detail of a graded attempt holds the learner's answers and the
+//! keys: it never goes into a log.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use axum::extract::{Path, State};
+use axum::http::{StatusCode, Uri};
+use axum::response::Response;
+use common::problem::Problem;
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use uuid::Uuid;
+
+use super::body::{field_error, parse_id};
+use super::caller::ServiceCaller;
+use super::error::{ApiError, ApiResult};
+use super::idempotent::Reply;
+use super::views::timestamp;
+use crate::app::AppState;
+use crate::domain::snapshot::Snapshot;
+use crate::store::{attempts, grades, snapshots};
+
+#[derive(Deserialize)]
+struct Evidence {
+    text: String,
+    #[serde(default)]
+    start_ms: Option<i32>,
+    #[serde(default)]
+    end_ms: Option<i32>,
+}
+
+#[derive(Deserialize)]
+struct Group {
+    id: Uuid,
+    questions: Vec<u32>,
+    order: String,
+}
+
+#[derive(Deserialize)]
+struct Item {
+    question_id: Uuid,
+    number: u32,
+    part: u32,
+    #[serde(default)]
+    given: Value,
+    correct: bool,
+    accepted: Vec<String>,
+    #[serde(default)]
+    evidence: Option<Evidence>,
+    #[serde(default)]
+    group: Option<Group>,
+}
+
+impl Item {
+    fn to_json(&self, kind: Option<&str>) -> Value {
+        let mut item = Map::new();
+        item.insert("question_id".to_owned(), json!(self.question_id));
+        item.insert("number".to_owned(), json!(self.number));
+        item.insert("part".to_owned(), json!(self.part));
+        if let Some(kind) = kind {
+            item.insert("type".to_owned(), json!(kind));
+        }
+        item.insert("correct".to_owned(), json!(self.correct));
+        item.insert("given".to_owned(), self.given.clone());
+        item.insert("accepted".to_owned(), json!(self.accepted));
+        if let Some(evidence) = &self.evidence {
+            let mut value = Map::new();
+            value.insert("text".to_owned(), json!(evidence.text));
+            if let (Some(start), Some(end)) = (evidence.start_ms, evidence.end_ms) {
+                value.insert("start_ms".to_owned(), json!(start));
+                value.insert("end_ms".to_owned(), json!(end));
+            }
+            item.insert("evidence".to_owned(), Value::Object(value));
+        }
+        if let Some(group) = &self.group {
+            item.insert(
+                "group".to_owned(),
+                json!({"id": group.id, "questions": group.questions, "order": group.order}),
+            );
+        }
+        Value::Object(item)
+    }
+}
+
+struct DetailQuery {
+    user_id: Uuid,
+    grade_version: Option<i32>,
+}
+
+/// `user_id` once and a UUID; `grade_version`, when given, once and at least 1.
+fn detail_query(uri: &Uri) -> ApiResult<DetailQuery> {
+    let pairs: Vec<(&str, &str)> = uri
+        .query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| pair.split_once('=').unwrap_or((pair, "")))
+        .collect();
+    let single = |name: &str| -> ApiResult<Option<&str>> {
+        let mut found = pairs.iter().filter(|(key, _)| *key == name);
+        match (found.next(), found.next()) {
+            (None, _) => Ok(None),
+            (Some((_, value)), None) => Ok(Some(*value)),
+            (Some(_), Some(_)) => Err(field_error(name, "INVALID")),
+        }
+    };
+    let user_id = match single("user_id")? {
+        None => return Err(field_error("user_id", "REQUIRED")),
+        Some(text) => Uuid::parse_str(text).map_err(|_| field_error("user_id", "INVALID"))?,
+    };
+    let grade_version = match single("grade_version")? {
+        None => None,
+        Some(text) => match text.parse::<i32>() {
+            Ok(version) if version >= 1 => Some(version),
+            _ => return Err(field_error("grade_version", "INVALID")),
+        },
+    };
+    Ok(DetailQuery {
+        user_id,
+        grade_version,
+    })
+}
+
+fn not_graded() -> ApiError {
+    ApiError::new(StatusCode::CONFLICT, "NOT_GRADED", "Not graded")
+        .with_detail("The attempt has no such grade.")
+}
+
+/// The type slug of each question, from the group it belongs to. Empty without groups.
+fn group_types(snapshot: Option<&Snapshot>) -> BTreeMap<Uuid, String> {
+    let Some(snapshot) = snapshot else {
+        return BTreeMap::new();
+    };
+    let Some(groups) = &snapshot.question_groups else {
+        return BTreeMap::new();
+    };
+    let by_position: BTreeMap<u32, &str> = groups
+        .iter()
+        .map(|group| (group.position, group.kind.as_str()))
+        .collect();
+    snapshot
+        .questions
+        .iter()
+        .filter_map(|question| {
+            let kind = by_position.get(&question.question_group?)?;
+            Some((question.id, (*kind).to_owned()))
+        })
+        .collect()
+}
+
+/// `GET /internal/v1/attempts/{attempt_id}/detail`
+pub async fn get_attempt_detail(
+    State(state): State<Arc<AppState>>,
+    _caller: ServiceCaller,
+    Path(attempt_id): Path<String>,
+    uri: Uri,
+) -> ApiResult<Response> {
+    let id = parse_id(&attempt_id)?;
+    let query = detail_query(&uri)?;
+    let mut conn = state.pool.acquire().await?;
+    let row = attempts::get_owned(&mut conn, query.user_id, id)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    let grade = grades::version(&mut conn, id, query.grade_version)
+        .await?
+        .ok_or_else(not_graded)?;
+    let snapshot = snapshots::get(&mut conn, id).await?;
+    drop(conn);
+    let types = group_types(snapshot.as_ref());
+    let Value::Array(stored) = &grade.items.0 else {
+        tracing::error!("a stored grade has no list of items");
+        return Err(ApiError::from(Problem::internal()));
+    };
+    let mut items = Vec::with_capacity(stored.len());
+    for value in stored {
+        match Item::deserialize(value) {
+            Ok(item) => items.push(item),
+            Err(_) => {
+                tracing::error!("a stored grade item has an unknown shape");
+                return Err(ApiError::from(Problem::internal()));
+            }
+        }
+    }
+    items.sort_by_key(|item| item.number);
+    let questions: Vec<Value> = items
+        .iter()
+        .map(|item| item.to_json(types.get(&item.question_id).map(String::as_str)))
+        .collect();
+    let body = json!({
+        "attempt_id": row.id,
+        "user_id": row.user_id,
+        "skill": row.skill,
+        "mode": row.mode,
+        "state": row.state,
+        "section_id": row.section_id,
+        "test_id": row.test_id,
+        "version_id": row.version_id,
+        "grade_version": grade.grade_version,
+        "graded_at": timestamp(grade.created_at),
+        "flags": grade.flags,
+        "questions": questions,
+    });
+    Ok(Reply::json(StatusCode::OK, body).into_response())
+}

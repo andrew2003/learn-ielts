@@ -21,6 +21,7 @@ pub mod clock;
 pub mod error;
 pub mod gate;
 pub mod idempotent;
+pub mod internal;
 pub mod responses;
 pub mod result;
 pub mod retake;
@@ -78,6 +79,10 @@ fn routes() -> Routes {
             post(retake::retake_attempt),
         ),
         ("/api/v1/sync/attempts", post(responses::sync_attempts)),
+        (
+            "/internal/v1/attempts/{attempt_id}/detail",
+            get(internal::get_attempt_detail),
+        ),
         ("/ready", get(ready)),
     ]
 }
