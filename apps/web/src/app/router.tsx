@@ -10,6 +10,10 @@ import { NotFoundPage } from "../features/coming-soon/NotFoundPage";
 import { SoonPage } from "../features/coming-soon/SoonPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
 import { HomePage } from "../features/home/HomePage";
+import { DictationPage } from "../features/listening/dictation/DictationPage";
+import { ListeningSoon } from "../features/listening/ListeningSoon";
+import { DiagnosisQuestionPage } from "../features/diagnosis/DiagnosisQuestionPage";
+import { DiagnosisQueuePage } from "../features/diagnosis/DiagnosisQueuePage";
 import { LibraryPage } from "../features/library/LibraryPage";
 import { TestPage } from "../features/library/TestPage";
 import { TestSetPage } from "../features/library/TestSetPage";
@@ -30,6 +34,10 @@ export const routes: RouteObject[] = [
     children: [
       {
         path: "/exam/:attemptId",
+        lazy: async () => ({ Component: (await import("../features/room/RoomPage")).RoomPage }),
+      },
+      {
+        path: "/practice/:attemptId",
         lazy: async () => ({ Component: (await import("../features/room/RoomPage")).RoomPage }),
       },
     ],
@@ -64,6 +72,20 @@ export const routes: RouteObject[] = [
               Component: (await import("../features/result/ResultPage")).ResultPage,
             }),
           },
+          {
+            path: "/listening/sections/:sectionId",
+            element: <ListeningSoon name="section" />,
+          },
+          {
+            path: "/listening/sections/:sectionId/shadowing",
+            element: <ListeningSoon name="shadowing" />,
+          },
+          { path: "/attempts/:attemptId/diagnosis", element: <DiagnosisQueuePage /> },
+          {
+            path: "/attempts/:attemptId/diagnosis/:questionId",
+            element: <DiagnosisQuestionPage />,
+          },
+          { path: "/listening/sections/:sectionId/dictation", element: <DictationPage /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

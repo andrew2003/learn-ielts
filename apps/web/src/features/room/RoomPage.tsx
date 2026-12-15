@@ -34,6 +34,12 @@ import { kindOf } from "./questions/registry";
 import { PHONE_QUERY } from "./PartTabs";
 import { useMediaQuery } from "../import/review/use-media-query";
 import { useWakeLock } from "./wake-lock";
+import { useSettings } from "../../app/settings";
+import { PracticeBar, SPEEDS, SKIP_MS } from "./practice/PracticeBar";
+import { PracticeClock } from "./practice/PracticeClock";
+import { useToolsHidden } from "./practice/tools-store";
+import { useListeningKeys } from "../listening/player/use-listening-keys";
+import type { PracticeView } from "./practice/RevealMark";
 import "./room.css";
 
 const MARK_KEYS = { 600: "clock10", 300: "clock5", 60: "clock1", 30: "clock30s" } as const;
@@ -86,8 +92,43 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   const view = useRoomView();
   const phone = useMediaQuery(PHONE_QUERY, false);
   const { phase } = room;
+  const practiceMode = room.mode === "practice";
   const exam = phase === "exam" || phase === "review" || phase === "interrupted";
-  const showBar = exam || phase === "lost";
+  const showBar = exam || phase === "practice" || phase === "lost";
+  const tools = useToolsHidden();
+  const viewButton = useRef<HTMLButtonElement>(null);
+  const { shortcuts } = useSettings();
+  const barShown = practiceMode && phase === "practice" && !tools.hidden;
+  const { practice: practiceAudio } = audio;
+  useListeningKeys(barShown && shortcuts, (key) => {
+    switch (key) {
+      case "toggle":
+        void practiceAudio.toggle();
+        break;
+      case "back":
+        void practiceAudio.seekBy(-SKIP_MS);
+        break;
+      case "forward":
+        void practiceAudio.seekBy(SKIP_MS);
+        break;
+      case "setA":
+        practiceAudio.markA();
+        break;
+      case "setB":
+        practiceAudio.markB();
+        break;
+      case "slower":
+      case "faster": {
+        const at = SPEEDS.indexOf(practiceAudio.rate as (typeof SPEEDS)[number]);
+        const next =
+          SPEEDS[Math.min(Math.max(at + (key === "faster" ? 1 : -1), 0), SPEEDS.length - 1)];
+        if (next !== undefined) {
+          void practiceAudio.setRate(next);
+        }
+        break;
+      }
+    }
+  });
   useWakeLock(audio.playing);
 
   useEffect(() => {
@@ -284,11 +325,26 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   ) : null;
 
   const limit = content?.rules?.interrupt_limit?.count;
+  const practiceView: PracticeView = {
+    policy: room.practice?.reveal ?? "at_end",
+    revealed: room.reveal.revealed,
+    frozen: room.reveal.frozen,
+    busy: room.reveal.busy,
+    onCheck: (scope) => {
+      void room.reveal.reveal(scope);
+    },
+  };
 
   const header = (
     <>
       <h1 className="room__title">{t("title")}</h1>
-      <Clock base={room.clock} running={phase === "exam" || phase === "review"} onMark={onMark} />
+      {practiceMode ? (
+        room.practice?.timer_ms === undefined ? null : (
+          <PracticeClock base={room.clock} />
+        )
+      ) : (
+        <Clock base={room.clock} running={phase === "exam" || phase === "review"} onMark={onMark} />
+      )}
       {room.pendingCount > 0 ? (
         <Badge tone="warning">{t("pending", { count: room.pendingCount })}</Badge>
       ) : null}
@@ -308,8 +364,8 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
       >
         {t("exit")}
       </Button>
-      <ViewMenu view={view} />
-      {phase === "exam" || phase === "review" ? (
+      <ViewMenu view={view} buttonRef={viewButton} {...(practiceMode ? { tools } : {})} />
+      {phase === "exam" || phase === "review" || phase === "practice" ? (
         <Button
           loading={room.submitState === "sending"}
           onClick={() => {
@@ -384,7 +440,9 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   );
 
   const reviewMinutes = Math.round((content?.rules?.review_ms ?? 120_000) / 60_000);
-  const needsContinue = phase === "exam" && !audio.playing && !audio.ended && !audio.starting;
+  const hiddenPractice = practiceMode && phase === "practice" && tools.hidden;
+  const needsContinue =
+    (phase === "exam" || hiddenPractice) && !audio.playing && !audio.ended && !audio.starting;
 
   const continuePanel = (
     <section className="room-panel" aria-labelledby="room-continue-title">
@@ -395,7 +453,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
         online={room.online}
         needsSound={false}
         label={t("start.continue")}
-        onPress={() => void audio.continueExam()}
+        onPress={() => void (hiddenPractice ? practiceAudio.toggle() : audio.continueExam())}
       />
     </section>
   );
@@ -461,6 +519,19 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
             }
           }}
         />
+        {barShown ? (
+          <PracticeBar
+            audio={practiceAudio}
+            playing={audio.playing}
+            disabled={!audio.allReady || audio.unsupported}
+            loading={audio}
+            online={room.online}
+            onHide={() => {
+              tools.setHidden(true);
+              viewButton.current?.focus();
+            }}
+          />
+        ) : null}
         {needsContinue ? continuePanel : null}
         {phase === "lost" ? lostBlock : null}
         {phase === "review" ? (
@@ -496,7 +567,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
             {t("audio.stuck")}
           </Button>
         ) : null}
-        {phase === "exam" ? <VolumeControl audio={audio} /> : null}
+        {phase === "exam" || phase === "practice" ? <VolumeControl audio={audio} /> : null}
         <PartView
           part={part}
           questions={questions}
@@ -512,6 +583,7 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           onCommit={room.commit}
           onFocusNumber={setCurrentNumber}
           onNextPart={nextPart}
+          practice={practiceMode ? practiceView : undefined}
         />
       </>
     );
@@ -541,6 +613,11 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           </span>
         </Notice>
       ) : null}
+      {room.reveal.problem === null ? null : (
+        <Notice kind="error">
+          <span role="alert">{t(`practice.reveal.problem.${room.reveal.problem}`)}</span>
+        </Notice>
+      )}
       {room.fixableCode === null ? null : (
         <Notice kind="error">
           <span role="alert">{t("sendProblem")}</span>
@@ -589,8 +666,8 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           <ConfirmDialog
             open={room.exitAsked}
             onOpenChange={room.askExit}
-            title={t("exitDialog.title")}
-            description={t("exitDialog.message")}
+            title={practiceMode ? t("practice.exitTitle") : t("exitDialog.title")}
+            description={practiceMode ? t("practice.exitMessage") : t("exitDialog.message")}
             closeLabel={t("exitDialog.close")}
             confirmLabel={t("exitDialog.confirm")}
             cancelLabel={t("exitDialog.cancel")}

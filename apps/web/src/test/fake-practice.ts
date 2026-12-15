@@ -77,6 +77,14 @@ export interface AttemptRecord {
   shapeResult: (base: Schemas["AttemptResult"]) => Schemas["AttemptResult"];
   /** The next `GET result` answers 503 with `Retry-After: 1` this many times. */
   resultUnavailable: number;
+  /** Set for a practice attempt. */
+  practice: {
+    reveal: Schemas["RevealPolicy"];
+    timerMs: number | undefined;
+    revealed: Schemas["RevealedQuestion"][];
+  } | null;
+  /** Every body `POST reveal` received, in order. */
+  revealCalls: unknown[];
 }
 
 export interface SeedOptions {
@@ -91,6 +99,8 @@ export interface SeedOptions {
   audioPosMs?: number;
   reviewMs?: number;
   token?: string;
+  practice?: { reveal?: Schemas["RevealPolicy"]; timerMs?: number };
+  revealed?: Schemas["RevealedQuestion"][];
 }
 
 const ID_BASE = "0192f9a0-7c3e-7b52-9a10-3d5e8f1a";
@@ -281,6 +291,15 @@ export class FakePractice {
       submitted: null,
       shapeResult: (base) => base,
       resultUnavailable: 0,
+      practice:
+        options.practice === undefined
+          ? null
+          : {
+              reveal: options.practice.reveal ?? "after_group",
+              timerMs: options.practice.timerMs,
+              revealed: options.revealed ?? [],
+            },
+      revealCalls: [],
     };
     this.attempts.set(record.id, record);
     return record;
@@ -313,7 +332,10 @@ export class FakePractice {
     if (record.remainingMs === undefined) {
       return undefined;
     }
-    const ticking = record.state === "listening" || record.state === "review_2min";
+    const ticking =
+      record.state === "listening" ||
+      record.state === "review_2min" ||
+      record.state === "practicing";
     return ticking
       ? Math.max(Math.round(record.remainingMs - (performance.now() - record.remainingAt)), 0)
       : record.remainingMs;
@@ -351,9 +373,10 @@ export class FakePractice {
       id: record.id,
       version_id: "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02",
       state: record.state,
-      mode: "exam",
+      mode: record.practice === null ? "exam" : "practice",
       server_time: new Date(this.serverNow()).toISOString(),
       ...remainingField(this.remaining(record)),
+      ...(record.practice === null ? {} : { practice: this.practiceInfo(record) }),
       ...(record.audioPosMs === undefined ? {} : { audio_pos_ms: record.audioPosMs }),
       lease: {
         device_name: record.device,
@@ -364,6 +387,48 @@ export class FakePractice {
       interruptions: record.interruptions,
       flags: record.flags as Schemas["AttemptStatus"]["flags"],
     };
+  }
+
+  private practiceInfo(record: AttemptRecord): Schemas["PracticeInfo"] {
+    const practice = record.practice;
+    return {
+      reveal: practice?.reveal ?? "after_group",
+      ...(practice?.timerMs === undefined ? {} : { timer_ms: practice.timerMs }),
+      revealed: practice?.revealed ?? [],
+    };
+  }
+
+  /** The rule the fake server grades by: odd numbers are right when something was answered. */
+  private reveal(
+    record: AttemptRecord,
+    input: Record<string, unknown>,
+  ): Schemas["RevealedQuestion"][] {
+    const scope = (input["scope"] ?? {}) as { type?: string; number?: number; position?: number };
+    const chosen = record.questions.filter((q) => {
+      if (scope.type === "question") {
+        return q.number === scope.number;
+      }
+      if (scope.type === "group") {
+        const group = record.groups?.find((g) => g.position === scope.position);
+        return (
+          group !== undefined && q.number >= group.first_question && q.number <= group.last_question
+        );
+      }
+      return true;
+    });
+    const out: Schemas["RevealedQuestion"][] = [];
+    for (const q of chosen) {
+      const value = record.responses.get(q.id)?.value ?? null;
+      const answered = value !== null && value.length > 0;
+      const item: Schemas["RevealedQuestion"] = answered
+        ? { question_id: q.id, number: q.number, answered, correct: q.number % 2 === 1 }
+        : { question_id: q.id, number: q.number, answered };
+      out.push(item);
+      if (answered && !(record.practice?.revealed ?? []).some((r) => r.question_id === q.id)) {
+        record.practice?.revealed.push(item);
+      }
+    }
+    return out;
   }
 
   private current(record: AttemptRecord): CurrentResponse[] {
@@ -411,6 +476,16 @@ export class FakePractice {
         continue;
       }
       const have = record.responses.get(op.question_id);
+      if (record.practice?.revealed.some((r) => r.question_id === op.question_id) === true) {
+        rejected.push({
+          op_id: op.op_id,
+          reason: "REVEALED",
+          ...(have === undefined
+            ? {}
+            : { current: { question_id: op.question_id, value: have.value, seq: have.seq } }),
+        });
+        continue;
+      }
       if (have !== undefined && have.seq > op.seq) {
         rejected.push({
           op_id: op.op_id,
@@ -476,6 +551,7 @@ export class FakePractice {
           version: record.version,
           responses: this.current(record),
           annotations: record.annotations,
+          ...(record.practice === null ? {} : { practice: this.practiceInfo(record) }),
         });
       case "PATCH responses": {
         if (!holds) {
@@ -551,6 +627,19 @@ export class FakePractice {
           return lost();
         }
         return this.submit(record, input);
+      case "POST reveal": {
+        if (!holds) {
+          return lost();
+        }
+        record.revealCalls.push(body);
+        if (record.practice === null) {
+          return problem(403, "NOT_IN_EXAM");
+        }
+        if (this.closed(record)) {
+          return problem(409, "ALREADY_SUBMITTED");
+        }
+        return json(200, { revealed: this.reveal(record, input) });
+      }
       case "GET result":
         return this.result(record);
       default:
@@ -560,17 +649,19 @@ export class FakePractice {
 
   private create(body: unknown, userId: string): Response {
     const input = (body ?? {}) as {
+      mode?: unknown;
       target?: { id?: unknown };
-      options?: { device_name?: unknown };
+      options?: { device_name?: unknown; timer_ms?: number; reveal?: Schemas["RevealPolicy"] };
     };
+    const practice = input.mode === "practice";
     const section = input.target?.id;
     if (typeof section !== "string" || typeof input.options?.device_name !== "string") {
       return problem(422, "VALIDATION_FAILED");
     }
     const active = [...this.attempts.values()].find(
-      (item) => item.owner === userId && !this.closed(item),
+      (item) => item.owner === userId && !this.closed(item) && item.practice === null,
     );
-    if (active !== undefined) {
+    if (active !== undefined && !practice) {
       return problem(409, "ACTIVE_ATTEMPT_EXISTS", { attempt_id: active.id });
     }
     const codes = this.refused.get(section);
@@ -588,7 +679,18 @@ export class FakePractice {
     const record = this.seed({
       id: `0192f9a0-7c3e-7b52-9a10-3d5e8f6a${String(this.attemptCounter).padStart(4, "0")}`,
       owner: userId,
-      state: "sound_check",
+      state: practice ? "practicing" : "sound_check",
+      ...(practice
+        ? {
+            practice: {
+              reveal: input.options.reveal ?? "after_group",
+              ...(input.options.timer_ms === undefined ? {} : { timerMs: input.options.timer_ms }),
+            },
+            ...(input.options.timer_ms === undefined
+              ? {}
+              : { remainingMs: input.options.timer_ms }),
+          }
+        : {}),
       audio: [1, 2, 3, 4].map((part) => ({
         part,
         media_id: mediaId(part),

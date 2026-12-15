@@ -38,5 +38,7 @@
     "alreadyOut": "{{name}} đã được đăng xuất trước đó.",
     "back": "Về tài khoản",
     "listLabel": "Thiết bị đã đăng nhập"
-  }
+  },
+  "shortcuts": "Phím tắt",
+  "shortcutsHint": "Các phím đơn như Space và mũi tên điều khiển thanh nghe trong phần Luyện."
 }

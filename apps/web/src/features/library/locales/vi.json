@@ -59,7 +59,8 @@
     "empty": "Đề này chưa có phần nào.",
     "complete": "Đủ",
     "incomplete": "Chưa đủ",
-    "exam": "Thi thử"
+    "exam": "Thi thử",
+    "practice": "Luyện"
   },
   "reason": {
     "MISSING_QUESTIONS": "Còn thiếu câu hỏi.",
@@ -84,6 +85,20 @@
       "withdrawn": "Đề này đã bị gỡ.",
       "missing": "Không tìm thấy phần thi này.",
       "mode": "Loại bài thi này chưa có."
+    }
+  },
+  "practiceStart": {
+    "title": "Bắt đầu luyện",
+    "message": "Phần luyện không có đồng hồ thi. Bạn có thể dừng, nghe lại và kiểm tra đáp án.",
+    "confirm": "Bắt đầu luyện",
+    "timer": "Đồng hồ nhắc giờ",
+    "timerNone": "Không dùng",
+    "timerValue": "{{value}} phút",
+    "reveal": "Hiện đúng và sai",
+    "policy": {
+      "after_group": "Sau mỗi nhóm câu",
+      "after_question": "Sau mỗi câu",
+      "at_end": "Chỉ khi nộp bài"
     }
   }
 }

@@ -36,5 +36,8 @@
     "WORD_LIMIT": "Over the word limit",
     "WRONG": "Wrong answer",
     "EMPTY": "No answer given"
-  }
+  },
+  "backToPractice": "Back to the practice",
+  "diagnose": "Diagnose my mistakes ({{count}})",
+  "diagnoseRetry": "Could not load the mistakes to diagnose. Try again"
 }

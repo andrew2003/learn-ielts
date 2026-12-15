@@ -78,6 +78,8 @@ export interface RoomOptions {
   segments?: FakeAudioPart["segments"];
   gateway?: FakeGateway;
   fakeAudio?: boolean;
+  /** Opens a practice attempt at `/practice/:id`. */
+  practice?: { reveal?: "after_group" | "after_question" | "at_end"; timerMs?: number };
 }
 
 export function openRoom(options: RoomOptions = {}) {
@@ -121,7 +123,8 @@ export function openRoom(options: RoomOptions = {}) {
     gateway.practice.seed({
       id,
       owner: USER,
-      state: options.state ?? "listening",
+      state: options.state ?? (options.practice === undefined ? "listening" : "practicing"),
+      ...(options.practice === undefined ? {} : { practice: options.practice }),
       ...(options.remainingMs === undefined ? {} : { remainingMs: options.remainingMs }),
       ...(options.audioPosMs === undefined ? {} : { audioPosMs: options.audioPosMs }),
       ...(options.reviewMs === undefined ? {} : { reviewMs: options.reviewMs }),
@@ -134,7 +137,10 @@ export function openRoom(options: RoomOptions = {}) {
   if (options.token !== null) {
     sessionStorage.setItem(leaseKey(id), options.token ?? existing?.token ?? TOKEN);
   }
-  const view = renderApp({ gateway, path: `/exam/${id}` });
+  const view = renderApp({
+    gateway,
+    path: `${options.practice === undefined ? "/exam" : "/practice"}/${id}`,
+  });
   return { ...view, gateway, record };
 }
 

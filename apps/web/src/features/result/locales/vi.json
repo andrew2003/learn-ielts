@@ -36,5 +36,8 @@
     "WORD_LIMIT": "Quá số từ cho phép",
     "WRONG": "Đáp án sai",
     "EMPTY": "Chưa có đáp án"
-  }
+  },
+  "backToPractice": "Về phần luyện",
+  "diagnose": "Mổ lỗi của tôi ({{count}})",
+  "diagnoseRetry": "Chưa tải được các lỗi cần mổ. Thử lại"
 }

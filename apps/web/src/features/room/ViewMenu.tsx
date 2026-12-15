@@ -1,16 +1,27 @@
 import { Button } from "@learn-ielts/ui";
 import { useId, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FONT_SCALES } from "../../app/settings";
+import type { ToolsToggle } from "./practice/tools-store";
 import type { RoomView } from "./useRoomView";
 import { CONTRASTS } from "./view-settings";
 
-export function ViewMenu({ view }: { view: RoomView }) {
+export function ViewMenu({
+  view,
+  tools,
+  buttonRef,
+}: {
+  view: RoomView;
+  tools?: ToolsToggle;
+  /** Lets the room return the focus here when a control it owns disappears. */
+  buttonRef?: RefObject<HTMLButtonElement | null>;
+}) {
   const { t } = useTranslation("room");
   const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const own = useRef<HTMLButtonElement>(null);
+  const button = buttonRef ?? own;
   const base = useId();
   const panelId = `${base}-panel`;
 
@@ -75,6 +86,16 @@ export function ViewMenu({ view }: { view: RoomView }) {
               </label>
             ))}
           </fieldset>
+          {tools === undefined ? null : (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                tools.setHidden(!tools.hidden);
+              }}
+            >
+              {tools.hidden ? t("practice.tools.show") : t("practice.tools.hide")}
+            </Button>
+          )}
         </div>
       ) : null}
     </div>

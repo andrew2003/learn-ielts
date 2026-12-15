@@ -1,0 +1,52 @@
+.dictation-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dictation-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dictation-sentence-button {
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+}
+.dictation-practice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.dictation-text {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.dictation-blank {
+  display: inline-block;
+  min-width: 3rem;
+  border-bottom: 2px solid currentcolor;
+  text-align: center;
+}
+.dictation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+.dictation-marks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dictation-mark {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}

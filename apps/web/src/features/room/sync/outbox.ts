@@ -28,6 +28,8 @@ export interface OutboxHost {
   onLeaseLost: () => void;
   onClosed: () => void;
   onAdopted: (questionIds: string[]) => void;
+  /** The server froze a revealed question; its stored value replaced the typed one. */
+  onFrozen?: () => void;
   onDropped: (count: number) => void;
   onFixable: (code: string) => void;
   onStatus: (status: OutboxStatus) => void;
@@ -228,6 +230,7 @@ export class Outbox {
     const byId = new Map(batch.map((op) => [op.op_id, op]));
     const adopted: string[] = [];
     let dropped = 0;
+    let frozen = false;
     for (const rejected of result.rejected) {
       const op = byId.get(rejected.op_id);
       if (op === undefined) {
@@ -255,7 +258,15 @@ export class Outbox {
           await markSent(userId, attemptId, [op.op_id]);
           dropped += 1;
           break;
+        case "REVEALED":
+          await markSent(userId, attemptId, [op.op_id]);
+          await this.adopt(rejected);
+          frozen = true;
+          break;
       }
+    }
+    if (frozen) {
+      this.host.onFrozen?.();
     }
     if (adopted.length > 0) {
       this.host.onAdopted(adopted);

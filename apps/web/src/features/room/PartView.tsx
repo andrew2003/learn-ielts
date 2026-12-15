@@ -16,6 +16,8 @@ import { FillQuestion } from "./questions/FillQuestion";
 import { GroupHeader } from "./questions/GroupHeader";
 import { INSTRUCTION_TYPES, isFillType, kindOf } from "./questions/registry";
 import { SelectQuestion } from "./questions/SelectQuestion";
+import { CheckButton, RevealMark } from "./practice/RevealMark";
+import type { PracticeView } from "./practice/RevealMark";
 
 type Question = AttemptContent["questions"][number];
 
@@ -41,6 +43,8 @@ export interface PartViewProps {
   onFocusNumber: (number: number) => void;
   /** Enter on the last input of the Part. */
   onNextPart: () => void;
+  /** Practice only: right and wrong marks, check buttons and the questions the server froze. */
+  practice?: PracticeView | undefined;
 }
 
 interface Run {
@@ -62,12 +66,45 @@ function runsOf(questions: Question[]): Run[] {
   return runs;
 }
 
+function PracticeExtras({
+  question,
+  ordered,
+  view,
+}: {
+  question: Question;
+  ordered: Question[];
+  view: PracticeView;
+}) {
+  const { t } = useTranslation("room");
+  const members =
+    kindOf(question.question_type) === "choice_many" ? blockOf(question, ordered) : [question];
+  const marks = members.flatMap((member) => {
+    const item = view.revealed[member.id];
+    return item === undefined ? [] : [item];
+  });
+  const open = members.some((member) => !view.frozen.has(member.id));
+  return (
+    <>
+      {marks.map((item) => (
+        <RevealMark key={item.question_id} item={item} />
+      ))}
+      {view.policy === "after_question" && open ? (
+        <CheckButton
+          view={view}
+          scope={{ type: "question", number: question.number }}
+          label={t("practice.reveal.check")}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export function PartView({
   part,
   questions,
   groups,
   values,
-  readOnly,
+  readOnly: lockedAll,
   annotations,
   noteOpen,
   onNote,
@@ -77,6 +114,7 @@ export function PartView({
   onCommit,
   onFocusNumber,
   onNextPart,
+  practice,
 }: PartViewProps) {
   const { t } = useTranslation("room");
   const ordered = useMemo(
@@ -121,6 +159,12 @@ export function PartView({
 
   const renderQuestion = (question: Question): ReactNode => {
     const kind = kindOf(question.question_type);
+    const locked =
+      practice !== undefined &&
+      (kind === "choice_many" ? blockOf(question, ordered) : [question]).some((q) =>
+        practice.frozen.has(q.id),
+      );
+    const readOnly = lockedAll || locked;
     const options = optionsOf(question, groups);
     const focus = () => {
       onFocusNumber(question.number);
@@ -245,7 +289,18 @@ export function PartView({
 
   const instructions =
     partGroups.length > 0 ? (
-      partGroups.map((group) => <GroupHeader key={group.position} group={group} />)
+      partGroups.map((group) => (
+        <div key={group.position}>
+          <GroupHeader group={group} />
+          {practice?.policy === "after_group" ? (
+            <CheckButton
+              view={practice}
+              scope={{ type: "group", position: group.position }}
+              label={t("practice.reveal.checkGroup")}
+            />
+          ) : null}
+        </div>
+      ))
     ) : (
       <ul className="room-part__instruction-lines">
         {runsOf(ordered).map((run) => (
@@ -267,11 +322,14 @@ export function PartView({
       {shown.map((question) => (
         <li key={question.id} className="room-part__item" value={question.number}>
           {renderQuestion(question)}
+          {practice === undefined ? null : (
+            <PracticeExtras question={question} ordered={ordered} view={practice} />
+          )}
           {noteOpen === question.number || noteOf(annotations, question.id) !== "" ? (
             <NoteBox
               number={question.number}
               value={noteOf(annotations, question.id)}
-              readOnly={readOnly}
+              readOnly={lockedAll}
               autoFocus={noteOpen === question.number}
               onSave={(text) => {
                 onNote(question.id, text);
