@@ -1,4 +1,4 @@
-//! Practice (Luyện) mode: create for a section or for question groups, the soft clock, reveal and
+//! Practice mode: create for a section or for question groups, the soft clock, reveal and
 //! its freeze, grading, and the retake of everything or of the wrong questions.
 
 #![cfg(test)]
