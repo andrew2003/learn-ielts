@@ -57,6 +57,9 @@ pub struct TestFilter {
     pub source: Option<String>,
     pub trust: Option<String>,
     pub title_contains: Option<String>,
+    /// Only tests the caller has finished (`Some(true)`) or has not (`Some(false)`). With a
+    /// skill, it is that skill's section that counts; without, any section.
+    pub done: Option<bool>,
 }
 
 type Cursor = Option<(OffsetDateTime, Uuid)>;
@@ -114,6 +117,10 @@ pub async fn list_tests(
            AND ($5::text IS NULL OR t.trust = $5) \
            AND ($6::text IS NULL OR t.title ILIKE '%' || $6 || '%' ESCAPE '\\') \
            AND ($7::timestamptz IS NULL OR (t.created_at, t.id) < ($7, $8)) \
+           AND ($10::boolean IS NULL OR $10 = EXISTS ( \
+                SELECT 1 FROM section_done d JOIN sections s ON s.id = d.section_id \
+                WHERE d.user_id = $1 AND s.test_id = t.id \
+                  AND ($2::text IS NULL OR s.skill = $2))) \
          ORDER BY t.created_at DESC, t.id DESC LIMIT $9"
     ))
     .bind(caller)
@@ -125,6 +132,7 @@ pub async fn list_tests(
     .bind(after.map(|(at, _)| at))
     .bind(after.map(|(_, id)| id))
     .bind(limit + 1)
+    .bind(filter.done)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(TestRow::from).collect())

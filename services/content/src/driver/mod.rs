@@ -20,6 +20,7 @@ use crate::store::Ctx;
 use crate::store::imports::{ImportEnv, ImportError, Outcome, Recorded, StepReport};
 
 pub mod db;
+pub mod done_copy;
 pub mod draft;
 pub mod events;
 pub mod jobs;

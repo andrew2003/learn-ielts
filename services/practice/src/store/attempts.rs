@@ -224,6 +224,31 @@ pub async fn open_exam(
     .await
 }
 
+/// The exam attempt of the user that is not finished, with what is needed to tell whether its
+/// time has run out. Read-only.
+#[derive(Debug, sqlx::FromRow)]
+pub struct UnfinishedExam {
+    pub id: Uuid,
+    pub section_id: Uuid,
+    pub state: String,
+    pub deadline_at: Option<OffsetDateTime>,
+    pub lease_last_seen_at: OffsetDateTime,
+}
+
+pub async fn unfinished_exam(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+) -> Result<Option<UnfinishedExam>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT id, section_id, state, deadline_at, lease_last_seen_at FROM attempts \
+         WHERE user_id = $1 AND mode = 'exam' \
+         AND state IN ('created', 'sound_check', 'listening', 'review_2min', 'interrupted')",
+    )
+    .bind(user_id)
+    .fetch_optional(conn)
+    .await
+}
+
 /// The attempt of `user_id`. One that is someone else's, or does not exist, is `None`.
 pub async fn get_owned(
     conn: &mut PgConnection,

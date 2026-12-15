@@ -83,6 +83,10 @@ fn routes() -> Routes {
             "/internal/v1/attempts/{attempt_id}/detail",
             get(internal::get_attempt_detail),
         ),
+        (
+            "/internal/v1/users/{user_id}/active-exam",
+            get(internal::get_active_exam),
+        ),
         ("/ready", get(ready)),
     ]
 }

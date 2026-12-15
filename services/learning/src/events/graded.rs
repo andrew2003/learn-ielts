@@ -14,6 +14,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use tokio::sync::watch;
 use uuid::Uuid;
 
+use crate::lock::ExamLock;
 use crate::store::graded_events::{self, GradedEvent, Kind, Mode};
 
 /// First token of the subjects of `practice`.
@@ -76,6 +77,7 @@ impl Payload {
 pub struct GradedHandler {
     subject_root: String,
     clock: Arc<dyn Clock>,
+    lock: Option<Arc<ExamLock>>,
 }
 
 impl GradedHandler {
@@ -83,7 +85,16 @@ impl GradedHandler {
         Self {
             subject_root: subject_root.to_owned(),
             clock,
+            lock: None,
         }
+    }
+
+    /// Every event of a user makes the exam lock ask `practice` again for that user: an
+    /// attempt that was just graded no longer holds the transcript closed.
+    #[must_use]
+    pub fn with_lock(mut self, lock: Arc<ExamLock>) -> Self {
+        self.lock = Some(lock);
+        self
     }
 
     /// `<root>.attempt.graded.v1` is `graded`, `<root>.attempt.regraded.v1` is `regraded`.
@@ -115,6 +126,9 @@ impl EventHandler for GradedHandler {
         }
         if event.user_id != Some(payload.user_id) {
             return Err(HandlerError::new("grading event is for another user"));
+        }
+        if let Some(lock) = &self.lock {
+            lock.forget(payload.user_id);
         }
         let row = GradedEvent {
             event_id: event.event_id,

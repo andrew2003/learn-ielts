@@ -7,8 +7,11 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use common::auth::InternalKey;
 use common::db::{Service, ServiceCredential};
-use common::events::{SystemClock, UuidV7Generator};
+use common::events::{Outbox, SystemClock, UuidV7Generator};
 use learning::app::{AppState, router};
+use learning::content::fake::FakeContent;
+use learning::lock::ExamLock;
+use learning::practice::fake::FakePractice;
 use serde_json::Value;
 use test_support::{Bind, Process, json_field, request, start_on_default_port};
 use tower::ServiceExt;
@@ -20,11 +23,18 @@ const EXE: &str = env!("CARGO_BIN_EXE_learning");
 #[tokio::test]
 async fn f09_r01_service_serves_health_and_ready_and_a_problem_404() {
     let db = support::Db::new().await;
+    let clock = Arc::new(SystemClock);
+    let ids = Arc::new(UuidV7Generator);
+    let practice = Arc::new(FakePractice::new());
     let app = router(Arc::new(AppState {
         pool: db.pool.clone(),
-        clock: Arc::new(SystemClock),
-        ids: Arc::new(UuidV7Generator),
+        clock: clock.clone(),
+        ids: ids.clone(),
         internal_key: InternalKey::development(),
+        outbox: Outbox::with_sources(Service::Learning, clock.clone(), ids),
+        practice: practice.clone(),
+        content: Arc::new(FakeContent::new()),
+        lock: Arc::new(ExamLock::new(clock, practice)),
     }));
     let get = |path: &'static str| {
         let app = app.clone();

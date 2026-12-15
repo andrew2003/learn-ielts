@@ -4,6 +4,14 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "practice"
+path = "src/main.rs"
+
+[[bin]]
+name = "practice-replay"
+path = "src/bin/practice-replay.rs"
+
 [dependencies]
 common.workspace = true
 axum.workspace = true

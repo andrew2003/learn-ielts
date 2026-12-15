@@ -16,7 +16,7 @@ use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
 use crate::domain::text::percent_decode;
-use crate::driver::events;
+use crate::driver::{done_copy, events};
 
 const NATS_RETRY: Duration = Duration::from_secs(5);
 
@@ -180,6 +180,55 @@ pub fn spawn_job_event_consumers(
             })
         })
         .collect()
+}
+
+/// Listens to the grading events of `practice` and keeps the copy "this learner has finished
+/// this section". Connecting is retried every few seconds; the durable consumer remembers where
+/// it was.
+pub fn spawn_done_copy_consumer(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let context = EventContext { clock, ids };
+        let stream = StreamSpec::for_service(Service::Practice);
+        let spec = ConsumerSpec {
+            stream: stream.name.clone(),
+            durable_name: done_copy::CONSUMER.to_owned(),
+            filter_subject: done_copy::GRADED.to_owned(),
+        };
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    let ready = match ensure_stream(&jetstream, &stream).await {
+                        Ok(()) => ensure_consumer(&jetstream, &spec).await.ok(),
+                        Err(_) => None,
+                    };
+                    if let Some(consumer) = ready {
+                        tracing::info!("done copy consumer started");
+                        run_consumer(
+                            &consumer,
+                            &pool,
+                            done_copy::CONSUMER,
+                            &done_copy::DoneCopy,
+                            &context,
+                            std::future::pending(),
+                        )
+                        .await;
+                    } else {
+                        tracing::warn!("cannot prepare the done copy consumer");
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(error = %error, "NATS is not reachable; not listening");
+                }
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
 }
 
 #[cfg(test)]

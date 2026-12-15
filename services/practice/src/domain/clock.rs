@@ -134,6 +134,21 @@ pub fn sound_check_is_stale(last_seen: OffsetDateTime, now: OffsetDateTime) -> b
     millis_between(last_seen, now) > STALE_SOUND_CHECK_MS
 }
 
+/// Whether an exam attempt that is not finished still holds its learner's place. The clock task
+/// closes one whose time has run out and one whose sound check was abandoned, but a reader must
+/// not wait for it.
+pub fn exam_is_open(
+    state: &str,
+    deadline: Option<OffsetDateTime>,
+    last_seen: OffsetDateTime,
+    now: OffsetDateTime,
+) -> bool {
+    if deadline.is_some_and(|deadline| close_due(deadline, now)) {
+        return false;
+    }
+    !(matches!(state, "created" | "sound_check") && sound_check_is_stale(last_seen, now))
+}
+
 /// The wait before the next try to grade, after `failed` tries.
 pub fn grade_backoff_ms(failed: i32) -> i64 {
     let doublings = u32::try_from(failed.saturating_sub(1).clamp(0, 30)).unwrap_or(0);

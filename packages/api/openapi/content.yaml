@@ -2203,6 +2203,238 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/sections/{section_id}/transcript:
+    get:
+      operationId: getSectionTranscriptForLearning
+      summary: The transcript and short-lived audio links of a section, for one user.
+      description: |
+        For learning. Service token only. Reads the newest complete version of a section of a test `user_id` may read.
+        Per part the transcript of the first source that has marks, in the order `user`, `book`, `stt`. Sentences without
+        marks, or whose marks are cut away, are left out; marks are on the play timeline. A section with no sentence left
+        answers 404 NO_TRANSCRIPT. `audio=true` (the default) adds one short-lived link per part that has audio;
+        `audio=false` makes no file store call. The body holds transcript text and links: never cached, never logged.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: section_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The learner who asks.
+        - name: audio
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: true
+          description: Whether to make audio links.
+      responses:
+        "200":
+          description: The transcript.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SectionTranscript"
+              example:
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                version_id: 0192f2a0-0000-7000-8000-000000000001
+                audio:
+                  - part: 1
+                    url: https://media.example.test/audio/part1.mp3?sig=abc
+                    expires_at: "2026-12-14T09:30:00Z"
+                    duration_ms: 480000
+                sentences:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+                    part: 1
+                    index: 0
+                    text: The library opens at nine on weekdays.
+                    speaker: null
+                    start_ms: 12400
+                    end_ms: 15100
+                    question_numbers:
+                      - 3
+                    words:
+                      - text: The
+                        start_ms: 12400
+                        end_ms: 12550
+                        low_confidence: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The section is not the user's (NOT_FOUND) or has no transcript with marks (NO_TRANSCRIPT).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "410":
+          description: The test was withdrawn (code WITHDRAWN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/questions/{question_id}/answer-override:
+    parameters:
+      - name: question_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: putAnswerOverride
+      summary: Correct the answer of a question for yourself.
+      description: |
+        F01-R08. Only the caller is affected. One correction per question and person: a new one supersedes the earlier
+        one. A question of an "in either order" group answers 422 ANSWER_GROUP for now. A question of a test that is not
+        the caller's answers 404. Sends `content.answer.corrected.v1` (no answer text) in the same transaction.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerOverrideRequest"
+            example:
+              accepted:
+                - library
+                - the library
+              note: The speaker says "library".
+      responses:
+        "200":
+          description: The correction was saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerCorrection"
+              example:
+                correction_id: 0192f2a0-0000-7000-8000-0000000000c1
+                version: 2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteAnswerOverride
+      summary: Go back to the answer before your correction.
+      description: |
+        F01-R08. Supersedes the caller's correction with nothing; the original (or the AI) answer counts again. Answers
+        404 when the caller has no correction. Sends `content.answer.corrected.v1`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: The correction was removed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerCorrection"
+              example:
+                correction_id: 0192f2a0-0000-7000-8000-0000000000c1
+                version: 2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/questions/{question_id}/answer-history:
+    get:
+      operationId: getAnswerHistory
+      summary: The answers a question has had, with their sources.
+      description: |
+        F01-R08. Only the owner of the test may read it (anyone else: 404). Newest first. Lists the original and AI
+        answers and the caller's own corrections; never another person's correction.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The history.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerHistory"
+              example:
+                items:
+                  - source: user
+                    accepted:
+                      - library
+                    note: The speaker says "library".
+                    created_at: "2026-12-15T09:30:00Z"
+                    mine: true
+                  - source: original
+                    accepted:
+                      - libary
+                    created_at: "2026-12-01T09:30:00Z"
+                    superseded_at: "2026-12-15T09:30:00Z"
+                    mine: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -2299,6 +2531,186 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
   schemas:
+    SectionTranscript:
+      type: object
+      additionalProperties: false
+      required:
+        - section_id
+        - version_id
+        - audio
+        - sentences
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        audio:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - part
+              - url
+              - expires_at
+              - duration_ms
+            properties:
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              url:
+                type: string
+                format: uri
+              expires_at:
+                type: string
+                format: date-time
+              duration_ms:
+                type: integer
+                format: int32
+                minimum: 0
+        sentences:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptSentence"
+      description: Times are on the play timeline.
+    TranscriptSentence:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - part
+        - index
+        - text
+        - speaker
+        - start_ms
+        - end_ms
+        - question_numbers
+        - words
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Stable for the same transcript and sentence.
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        index:
+          type: integer
+          minimum: 0
+          description: Position among the sentences of the part that are given, from 0.
+        text:
+          type: string
+        speaker:
+          type: [string, "null"]
+        start_ms:
+          type: integer
+          format: int32
+          minimum: 0
+        end_ms:
+          type: integer
+          format: int32
+          minimum: 0
+        question_numbers:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        words:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - text
+              - start_ms
+              - end_ms
+              - low_confidence
+            properties:
+              text:
+                type: string
+              start_ms:
+                type: integer
+                format: int32
+                minimum: 0
+              end_ms:
+                type: integer
+                format: int32
+                minimum: 0
+              low_confidence:
+                type: boolean
+    AnswerOverrideRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - accepted
+      properties:
+        accepted:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: Each 1 to 200 characters after trimming; no repeats ignoring case.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+        note:
+          type: string
+          maxLength: 500
+    AnswerCorrection:
+      type: object
+      additionalProperties: false
+      required:
+        - correction_id
+        - version
+      properties:
+        correction_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          description: The number of the section version the question belongs to.
+    AnswerHistory:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - source
+              - accepted
+              - created_at
+              - mine
+            properties:
+              source:
+                type: string
+                enum:
+                  - original
+                  - ai
+                  - user
+              accepted:
+                type: array
+                items:
+                  type: string
+              note:
+                type: string
+              created_at:
+                type: string
+                format: date-time
+              superseded_at:
+                type: string
+                format: date-time
+              mine:
+                type: boolean
     Rotation:
       type: integer
       enum:

@@ -28,7 +28,8 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     let ids = Arc::new(UuidV7Generator);
     match config.nats_url.clone() {
         Some(url) => {
-            startup::spawn_event_relay(pool.clone(), url, clock.clone());
+            startup::spawn_event_relay(pool.clone(), url.clone(), clock.clone());
+            startup::spawn_done_copy_consumer(pool.clone(), url, clock.clone(), ids.clone());
         }
         None => tracing::warn!("NATS_URL is not set: events stay in the outbox"),
     }

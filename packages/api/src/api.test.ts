@@ -480,6 +480,10 @@ const CONTENT_L1 = [
   "POST /api/v1/media/links",
   "POST /internal/v1/snapshots",
   "GET /internal/v1/versions/{version_id}/answers",
+  "GET /internal/v1/sections/{section_id}/transcript",
+  "PUT /api/v1/questions/{question_id}/answer-override",
+  "DELETE /api/v1/questions/{question_id}/answer-override",
+  "GET /api/v1/questions/{question_id}/answer-history",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -873,7 +877,10 @@ const PRACTICE_L1 = [
   "POST /api/v1/sync/attempts",
 ];
 
-const PRACTICE_INTERNAL = ["GET /internal/v1/attempts/{attempt_id}/detail"];
+const PRACTICE_INTERNAL = [
+  "GET /internal/v1/attempts/{attempt_id}/detail",
+  "GET /internal/v1/users/{user_id}/active-exam",
+];
 
 const PRACTICE_ERROR_CODES = [
   "EXAM_NOT_ALLOWED",
@@ -1193,7 +1200,9 @@ ${PROBLEM_RESPONSE}`;
     for (const { label, op, path } of operations(practiceDoc())) {
       for (const parameter of (op["parameters"] ?? []) as Json[]) {
         if (parameter["in"] === "path") {
-          expect(parameter["name"], label).toBe("attempt_id");
+          const expected =
+            path === "/internal/v1/users/{user_id}/active-exam" ? "user_id" : "attempt_id";
+          expect(parameter["name"], label).toBe(expected);
           expect(asJson(parameter["schema"])["format"], `${label} ${path}`).toBe("uuid");
         }
       }

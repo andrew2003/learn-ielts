@@ -770,8 +770,8 @@ async fn f01_r08_answer_history_keeps_old_rows_and_one_current_per_source() {
     assert_eq!(tree.head.revision, 4);
 
     let second_current = sqlx::query(
-        "INSERT INTO answers (id, question_id, source, accepted, created_at) \
-         SELECT $1, question_id, 'user', '[\"x\"]'::jsonb, now() FROM answers \
+        "INSERT INTO answers (id, question_id, source, accepted, created_by, created_at) \
+         SELECT $1, question_id, 'user', '[\"x\"]'::jsonb, created_by, now() FROM answers \
          WHERE source = 'user' AND superseded_at IS NULL LIMIT 1",
     )
     .bind(Uuid::now_v7())

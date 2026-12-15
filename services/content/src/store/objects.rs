@@ -346,6 +346,8 @@ struct MemoryState {
     objects: BTreeMap<String, Vec<u8>>,
     /// Keys of `create_multipart` calls, in order.
     created: Vec<String>,
+    /// Keys of `presign_get` calls, in order.
+    linked: Vec<String>,
 }
 
 /// A file store in memory, for tests that do not need a real one. A "link" is
@@ -401,6 +403,11 @@ impl MemoryStore {
 
     pub fn created_keys(&self) -> Vec<String> {
         self.with(|state| state.created.clone())
+    }
+
+    /// Keys of the read links made so far.
+    pub fn linked_keys(&self) -> Vec<String> {
+        self.with(|state| state.linked.clone())
     }
 
     pub fn has_object(&self, key: &str) -> bool {
@@ -527,7 +534,10 @@ impl ObjectStore for MemoryStore {
         key: &'a str,
         _ttl: Duration,
     ) -> BoxFuture<'a, ObjectResult<String>> {
-        Box::pin(async move { Ok(format!("memory://get/{key}")) })
+        Box::pin(async move {
+            self.with(|state| state.linked.push(key.to_owned()));
+            Ok(format!("memory://get/{key}"))
+        })
     }
 
     fn ping(&self) -> BoxFuture<'_, ObjectResult<()>> {

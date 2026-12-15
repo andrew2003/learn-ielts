@@ -443,10 +443,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/sections/{section_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The transcript and short-lived audio links of a section, for one user.
+         * @description For learning. Service token only. Reads the newest complete version of a section of a test `user_id` may read.
+         *     Per part the transcript of the first source that has marks, in the order `user`, `book`, `stt`. Sentences without
+         *     marks, or whose marks are cut away, are left out; marks are on the play timeline. A section with no sentence left
+         *     answers 404 NO_TRANSCRIPT. `audio=true` (the default) adds one short-lived link per part that has audio;
+         *     `audio=false` makes no file store call. The body holds transcript text and links: never cached, never logged.
+         */
+        get: operations["getSectionTranscriptForLearning"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/questions/{question_id}/answer-override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Correct the answer of a question for yourself.
+         * @description F01-R08. Only the caller is affected. One correction per question and person: a new one supersedes the earlier
+         *     one. A question of an "in either order" group answers 422 ANSWER_GROUP for now. A question of a test that is not
+         *     the caller's answers 404. Sends `content.answer.corrected.v1` (no answer text) in the same transaction.
+         */
+        put: operations["putAnswerOverride"];
+        post?: never;
+        /**
+         * Go back to the answer before your correction.
+         * @description F01-R08. Supersedes the caller's correction with nothing; the original (or the AI) answer counts again. Answers
+         *     404 when the caller has no correction. Sends `content.answer.corrected.v1`.
+         */
+        delete: operations["deleteAnswerOverride"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/questions/{question_id}/answer-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The answers a question has had, with their sources.
+         * @description F01-R08. Only the owner of the test may read it (anyone else: 404). Newest first. Lists the original and AI
+         *     answers and the caller's own corrections; never another person's correction.
+         */
+        get: operations["getAnswerHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Times are on the play timeline. */
+        SectionTranscript: {
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            audio: {
+                part: number;
+                /** Format: uri */
+                url: string;
+                /** Format: date-time */
+                expires_at: string;
+                /** Format: int32 */
+                duration_ms: number;
+            }[];
+            sentences: components["schemas"]["TranscriptSentence"][];
+        };
+        TranscriptSentence: {
+            /**
+             * Format: uuid
+             * @description Stable for the same transcript and sentence.
+             */
+            id: string;
+            part: number;
+            /** @description Position among the sentences of the part that are given, from 0. */
+            index: number;
+            text: string;
+            speaker: string | null;
+            /** Format: int32 */
+            start_ms: number;
+            /** Format: int32 */
+            end_ms: number;
+            question_numbers: number[];
+            words: {
+                text: string;
+                /** Format: int32 */
+                start_ms: number;
+                /** Format: int32 */
+                end_ms: number;
+                low_confidence: boolean;
+            }[];
+        };
+        AnswerOverrideRequest: {
+            /** @description Each 1 to 200 characters after trimming; no repeats ignoring case. */
+            accepted: string[];
+            note?: string;
+        };
+        AnswerCorrection: {
+            /** Format: uuid */
+            correction_id: string;
+            /** @description The number of the section version the question belongs to. */
+            version: number;
+        };
+        AnswerHistory: {
+            items: {
+                /** @enum {string} */
+                source: "original" | "ai" | "user";
+                accepted: string[];
+                note?: string;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date-time */
+                superseded_at?: string;
+                mine: boolean;
+            }[];
+        };
         /**
          * @description Degrees clockwise.
          * @enum {integer}
@@ -3331,6 +3471,238 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSectionTranscriptForLearning: {
+        parameters: {
+            query: {
+                /** @description The learner who asks. */
+                user_id: string;
+                /** @description Whether to make audio links. */
+                audio?: boolean;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transcript. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301",
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "audio": [
+                     *         {
+                     *           "part": 1,
+                     *           "url": "https://media.example.test/audio/part1.mp3?sig=abc",
+                     *           "expires_at": "2026-12-14T09:30:00Z",
+                     *           "duration_ms": 480000
+                     *         }
+                     *       ],
+                     *       "sentences": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401",
+                     *           "part": 1,
+                     *           "index": 0,
+                     *           "text": "The library opens at nine on weekdays.",
+                     *           "speaker": null,
+                     *           "start_ms": 12400,
+                     *           "end_ms": 15100,
+                     *           "question_numbers": [
+                     *             3
+                     *           ],
+                     *           "words": [
+                     *             {
+                     *               "text": "The",
+                     *               "start_ms": 12400,
+                     *               "end_ms": 12550,
+                     *               "low_confidence": false
+                     *             }
+                     *           ]
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SectionTranscript"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The section is not the user's (NOT_FOUND) or has no transcript with marks (NO_TRANSCRIPT). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The test was withdrawn (code WITHDRAWN). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    putAnswerOverride: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "accepted": [
+                 *         "library",
+                 *         "the library"
+                 *       ],
+                 *       "note": "The speaker says \"library\"."
+                 *     }
+                 */
+                "application/json": components["schemas"]["AnswerOverrideRequest"];
+            };
+        };
+        responses: {
+            /** @description The correction was saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "correction_id": "0192f2a0-0000-7000-8000-0000000000c1",
+                     *       "version": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AnswerCorrection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteAnswerOverride: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The correction was removed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "correction_id": "0192f2a0-0000-7000-8000-0000000000c1",
+                     *       "version": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AnswerCorrection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAnswerHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The history. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "source": "user",
+                     *           "accepted": [
+                     *             "library"
+                     *           ],
+                     *           "note": "The speaker says \"library\".",
+                     *           "created_at": "2026-12-15T09:30:00Z",
+                     *           "mine": true
+                     *         },
+                     *         {
+                     *           "source": "original",
+                     *           "accepted": [
+                     *             "libary"
+                     *           ],
+                     *           "created_at": "2026-12-01T09:30:00Z",
+                     *           "superseded_at": "2026-12-15T09:30:00Z",
+                     *           "mine": false
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AnswerHistory"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
