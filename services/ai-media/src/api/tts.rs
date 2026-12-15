@@ -1,0 +1,237 @@
+//! `POST /internal/v1/tts` and `GET /api/v1/voices`.
+
+use std::sync::Arc;
+
+use axum::Json;
+use axum::body::Body;
+use axum::extract::State;
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
+use common::problem::{FieldError, Problem};
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+use super::caller::{ServiceCaller, UserCaller};
+use super::error::{ApiError, ApiResult, problems};
+use super::jobs::{REQUESTERS, idempotency_key, read_body};
+use crate::app::AppState;
+use crate::domain::kinds::Priority;
+use crate::domain::profile::TTS_TASK;
+use crate::domain::tts::{
+    KIND, Owner, TextProblem, Unit, dedupe_key, normalise, resolve_voice, resource_id, text_sha256,
+};
+use crate::domain::voices::{MAX_VOICE_ID_CHARS, voices_of};
+use crate::store::jobs::{self, Created, NewJob};
+use crate::store::{profiles, tts as audio_store};
+
+const FIELDS: [&str; 6] = ["unit", "text", "voice_id", "owner", "user_id", "priority"];
+
+struct Parsed {
+    unit: Unit,
+    text: String,
+    voice_id: Option<String>,
+    owner: Owner,
+    priority: Priority,
+}
+
+fn field_errors(errors: Vec<FieldError>) -> ApiError {
+    ApiError::from(Problem::validation(errors))
+}
+
+fn string_of<'a>(map: &'a Map<String, Value>, name: &str) -> Option<Option<&'a str>> {
+    match map.get(name) {
+        None | Some(Value::Null) => Some(None),
+        Some(Value::String(text)) => Some(Some(text.as_str())),
+        Some(_) => None,
+    }
+}
+
+fn parse_request(bytes: &[u8]) -> ApiResult<Parsed> {
+    let value: Value = serde_json::from_slice(bytes)
+        .map_err(|_| ApiError::from(Problem::bad_request("The body is not valid JSON.")))?;
+    let Value::Object(map) = value else {
+        return Err(field_errors(vec![FieldError::new("body", "INVALID")]));
+    };
+    let mut errors: Vec<FieldError> = map
+        .keys()
+        .filter(|key| !FIELDS.contains(&key.as_str()))
+        .map(|key| FieldError::new(key, "UNKNOWN_FIELD"))
+        .collect();
+
+    let unit = match string_of(&map, "unit") {
+        Some(Some(text)) => Unit::parse(text),
+        _ => None,
+    };
+    if unit.is_none() {
+        errors.push(FieldError::new("unit", "UNIT_INVALID"));
+    }
+    let raw_text = string_of(&map, "text").flatten();
+    let text = match (unit, raw_text) {
+        (Some(unit), Some(raw)) => match normalise(unit, raw) {
+            Ok(text) => Some(text),
+            Err(problem) => {
+                errors.push(FieldError::new("text", problem.code()));
+                None
+            }
+        },
+        (_, None) => {
+            errors.push(FieldError::new(
+                "text",
+                if map.contains_key("text") && !map.get("text").is_some_and(Value::is_null) {
+                    TextProblem::Invalid.code()
+                } else {
+                    "REQUIRED"
+                },
+            ));
+            None
+        }
+        (None, Some(_)) => None,
+    };
+    let voice_id = match string_of(&map, "voice_id") {
+        Some(None) => None,
+        Some(Some(id)) if (1..=MAX_VOICE_ID_CHARS).contains(&id.chars().count()) => {
+            Some(id.to_owned())
+        }
+        _ => {
+            errors.push(FieldError::new("voice_id", "INVALID"));
+            None
+        }
+    };
+    let user_id = match string_of(&map, "user_id") {
+        Some(None) => None,
+        Some(Some(text)) => match Uuid::parse_str(text) {
+            Ok(id) => Some(id),
+            Err(_) => {
+                errors.push(FieldError::new("user_id", "INVALID"));
+                None
+            }
+        },
+        None => {
+            errors.push(FieldError::new("user_id", "INVALID"));
+            None
+        }
+    };
+    let owner = match (string_of(&map, "owner"), user_id) {
+        (Some(None | Some("user")), Some(id)) => Some(Owner::User(id)),
+        (Some(None | Some("user")), None) => {
+            if !errors.iter().any(|e| e.field == "user_id") {
+                errors.push(FieldError::new("user_id", "REQUIRED"));
+            }
+            None
+        }
+        (Some(Some("system")), None) => Some(Owner::System),
+        (Some(Some("system")), Some(_)) => {
+            errors.push(FieldError::new("user_id", "NOT_ALLOWED"));
+            None
+        }
+        _ => {
+            errors.push(FieldError::new("owner", "INVALID"));
+            None
+        }
+    };
+    let priority = match string_of(&map, "priority") {
+        Some(None) => Some(Priority::Now),
+        Some(Some(text)) => Priority::parse(text).filter(|p| *p != Priority::Night),
+        None => None,
+    };
+    if priority.is_none() {
+        errors.push(FieldError::new("priority", "INVALID"));
+    }
+    match (unit, text, owner, priority, errors.is_empty()) {
+        (Some(unit), Some(text), Some(owner), Some(priority), true) => Ok(Parsed {
+            unit,
+            text,
+            voice_id,
+            owner,
+            priority,
+        }),
+        _ => Err(field_errors(errors)),
+    }
+}
+
+/// `POST /internal/v1/tts`.
+pub async fn synthesize_speech(
+    State(state): State<Arc<AppState>>,
+    caller: ServiceCaller,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    if !REQUESTERS.contains(&caller.service.as_str()) {
+        return Err(ApiError::forbidden());
+    }
+    let key = idempotency_key(&headers)?;
+    let bytes = read_body(body).await?;
+    let request = parse_request(&bytes)?;
+    let profile = profiles::active(&state.pool, TTS_TASK)
+        .await?
+        .ok_or_else(problems::no_profile)?;
+    let (voices, default_voice) =
+        voices_of(&profile.params).ok_or_else(|| ApiError::from(Problem::unavailable()))?;
+    let known = |id: &str| voices.iter().any(|voice| voice.id == id);
+    let requested = request
+        .voice_id
+        .as_deref()
+        .unwrap_or(default_voice.as_str())
+        .to_owned();
+    let voice = resolve_voice(request.voice_id.as_deref(), known, &default_voice).to_owned();
+    let sha = text_sha256(&request.text);
+
+    if let Some(row) = audio_store::find(&state.pool, request.owner, &voice, &sha).await? {
+        return Ok(Json(row.view(&requested).to_json()).into_response());
+    }
+
+    let mut input = json!({
+        "unit": request.unit.as_str(),
+        "text": request.text,
+        "owner": request.owner.as_str(),
+    });
+    if let Some(id) = &request.voice_id {
+        input["voice_id"] = json!(id);
+    }
+    if let Some(user) = request.owner.user_id() {
+        input["user_id"] = json!(user);
+    }
+    let new = NewJob {
+        id: state.ids.next_id(),
+        kind: KIND.to_owned(),
+        priority: request.priority,
+        requested_by: caller.service,
+        user_id: request.owner.user_id(),
+        resource_type: "tts".to_owned(),
+        resource_id: resource_id(request.owner, &voice, &sha),
+        dedupe_key: Some(dedupe_key(request.owner, &voice, &sha)),
+        idempotency_key: key,
+        request_hash: Sha256::digest(&bytes).to_vec(),
+        input,
+        profile: Some(profile),
+        trace_id: common::trace::current(),
+        now: state.clock.now(),
+    };
+    let head = match jobs::create(&state.pool, &new).await? {
+        Created::New(head) => {
+            state.wake.notify_one();
+            head
+        }
+        Created::Existing(head) => head,
+        Created::Mismatch => return Err(problems::key_reused()),
+    };
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(json!({"job_id": head.id, "state": head.state})),
+    )
+        .into_response())
+}
+
+/// `GET /api/v1/voices`.
+pub async fn list_voices(
+    State(state): State<Arc<AppState>>,
+    _caller: UserCaller,
+) -> ApiResult<Response> {
+    let profile = profiles::active(&state.pool, TTS_TASK)
+        .await?
+        .ok_or_else(|| ApiError::from(Problem::unavailable()))?;
+    let (voices, _) =
+        voices_of(&profile.params).ok_or_else(|| ApiError::from(Problem::unavailable()))?;
+    Ok(Json(json!({"items": voices})).into_response())
+}

@@ -344,6 +344,7 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             store(),
             Arc::new(AdapterSet::fake()),
             sandbox.clone(),
+            None,
         )
     };
     let required = build(&[("SCAN_REQUIRED", "1")]);
@@ -358,7 +359,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             "import.ocr".to_owned(),
             "import.page_roles".to_owned(),
             "import.transcript".to_owned(),
-            "stt.words".to_owned()
+            "stt.words".to_owned(),
+            "tts.synthesize".to_owned()
         ]
     );
     let with_clamd = build(&[("SCAN_REQUIRED", "1"), ("CLAMD_ADDR", "127.0.0.1:3310")]);
@@ -374,6 +376,7 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
         None,
         Arc::new(AdapterSet::fake()),
         sandbox.clone(),
+        None,
     );
     assert!(none.file.is_none() && none.general.kinds().is_empty());
 }
@@ -386,6 +389,7 @@ async fn f01_r29_lanes_keep_their_kinds_apart() {
         Some(Arc::new(MemoryStore::new())),
         Arc::new(AdapterSet::fake()),
         sandbox,
+        None,
     );
     let file = lanes
         .file

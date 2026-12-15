@@ -7,6 +7,7 @@ pub mod events;
 pub mod jobs;
 pub mod profiles;
 pub mod queue;
+pub mod tts;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {

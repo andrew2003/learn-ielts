@@ -3,7 +3,8 @@
 //! never logged.
 //!
 //! This service reads only keys under `uploads/<user>/` and writes only under
-//! `imports/<user>/<import>/`, where `<user>` is the user of the job ([`KeyRules`]).
+//! `imports/<user>/<import>/`, where `<user>` is the user of the job, and under
+//! `tts/<owner>/<voice>/` for speech ([`KeyRules`]).
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -84,6 +85,27 @@ impl KeyRules {
     pub fn may_read_import(&self, import: Uuid, key: &str) -> bool {
         key.strip_prefix(&format!("imports/{}/{}/", self.user, import))
             .is_some_and(plain_segments)
+    }
+
+    /// `tts/<owner>/<voice>/<sha>.wav` or `.mp3`: made only from ids and a hash, never from the
+    /// text. `None` when a part does not have the shape of its id.
+    pub fn tts_key(
+        owner: Uuid,
+        voice_id: &str,
+        text_sha256: &str,
+        content_type: &str,
+    ) -> Option<String> {
+        let extension = match content_type {
+            "audio/wav" => "wav",
+            "audio/mpeg" => "mp3",
+            _ => return None,
+        };
+        let voice_ok = !voice_id.is_empty()
+            && voice_id
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-');
+        let sha_ok = text_sha256.len() == 64 && text_sha256.chars().all(|c| c.is_ascii_hexdigit());
+        (voice_ok && sha_ok).then(|| format!("tts/{owner}/{voice_id}/{text_sha256}.{extension}"))
     }
 
     pub fn import_prefix(&self, import: Uuid) -> String {

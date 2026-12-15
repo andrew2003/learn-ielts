@@ -207,6 +207,108 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/tts:
+    post:
+      operationId: synthesizeSpeech
+      summary: Get the speech of a word or a sentence, making it once.
+      description: |
+        Only `content`, `practice` and `learning` may call, signed as a service (a token signed for a user answers `401`, another service `403`). The same `Idempotency-Key` with the same body gives the same answer; with another body, `409 IDEMPOTENCY_MISMATCH`. The audio of one owner, one voice and one text is made once: a repeat answers `200` with the stored audio and no provider is called. When it does not exist yet a `tts.synthesize` job is made and `202` answers its id; a second call with the same owner, voice and text while that job is `queued` or `running` gets the same `job_id`. Text is trimmed and runs of white space become one space before it is compared. A voice that is unknown, revoked or fails is replaced by the default voice and `fallback` is `true`. `owner: user` keeps the audio for that person only; `owner: system` is for text the system wrote and is shared. The text is never stored, logged, put in an event or returned: only its hash and length are kept.
+      security:
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TtsRequest"
+            example:
+              unit: sentence
+              text: Please write your name.
+              owner: system
+      responses:
+        "200":
+          description: The audio exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TtsAudio"
+              example:
+                audio_id: 0192fd00-0000-7000-8000-000000000011
+                object_key: tts/00000000-0000-0000-0000-000000000000/fake-us-1/2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae.wav
+                content_type: audio/wav
+                duration_ms: 1500
+                voice_id: fake-us-1
+                requested_voice_id: fake-us-1
+                fallback: false
+                label: AI_VOICE
+                unit: sentence
+        "202":
+          description: A job makes the audio; read it again when the job has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TtsPending"
+              example:
+                job_id: 0192fd00-0000-7000-8000-000000000012
+                state: queued
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: The key was used for another request (code IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID or UNKNOWN_FIELD).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/voices:
+    get:
+      operationId: listVoices
+      summary: The voices a learner may hear.
+      description: |
+        The voices of the active `tts.synthesize` profile. Every voice carries `label: AI_VOICE`, a code the app turns into its own text. No provider, model or price is shown.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The voices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Voice"
+              example:
+                items:
+                  - id: fake-uk-1
+                    name: British 1
+                    accent: british
+                    label: AI_VOICE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -313,13 +415,15 @@ components:
                 type: string
     JobKind:
       type: string
-      description: Kinds accepted in slice 1; later slices add values.
+      description: Kinds accepted so far; later slices add values.
       enum:
         - import.page_split
         - import.align
         - import.detect_tests
         - import.ocr
         - import.transcript
+        - import.trap_mark
+        - tts.synthesize
         - stt.words
     JobPriority:
       type: string
@@ -499,3 +603,174 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/JobWarning"
+    TtsRequest:
+      type: object
+      required: [unit, text]
+      additionalProperties: false
+      properties:
+        unit:
+          type: string
+          enum: [word, sentence]
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: 1 to 40 characters without a space for a word, 1 to 500 for a sentence; no control characters.
+        voice_id:
+          type: string
+          maxLength: 40
+          description: The voice asked for. Absent means the default voice, which is not a fallback.
+        owner:
+          type: string
+          enum: [user, system]
+          default: user
+        user_id:
+          type: string
+          format: uuid
+          description: Required when `owner` is `user`, and not allowed when it is `system`.
+        priority:
+          type: string
+          enum: [now, minutes]
+          default: now
+    TtsPending:
+      type: object
+      required: [job_id, state]
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        state:
+          $ref: "#/components/schemas/JobState"
+    VoiceLabel:
+      type: string
+      description: A code the app turns into its own text ("AI voice"). It is never a provider name.
+      enum: [AI_VOICE]
+    TtsAudio:
+      type: object
+      description: Stored speech. The result of a `tts.synthesize` job (`schema` `tts_audio@1`) has these fields in `output`.
+      required:
+        [
+          audio_id,
+          object_key,
+          content_type,
+          duration_ms,
+          voice_id,
+          requested_voice_id,
+          fallback,
+          label,
+          unit,
+        ]
+      properties:
+        audio_id:
+          type: string
+          format: uuid
+        object_key:
+          type: string
+          description: Key in the shared file store, made only from ids and a hash.
+        content_type:
+          type: string
+          enum: [audio/wav, audio/mpeg]
+        duration_ms:
+          type: integer
+          minimum: 0
+        voice_id:
+          type: string
+          description: The voice that spoke.
+        requested_voice_id:
+          type: string
+          description: The voice asked for, or the default voice when none was asked for.
+        fallback:
+          type: boolean
+          description: True when the voice that spoke is not the voice asked for.
+        label:
+          $ref: "#/components/schemas/VoiceLabel"
+        unit:
+          type: string
+          enum: [word, sentence]
+    Voice:
+      type: object
+      required: [id, name, accent, label]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        accent:
+          type: string
+          enum: [british, american, australian, other]
+        label:
+          $ref: "#/components/schemas/VoiceLabel"
+    TrapMarkInput:
+      type: object
+      description: The `input` of an `import.trap_mark` job. No answer, option or transcript text is ever in it; the material is fetched from content while the job runs.
+      required: [import_id, skill]
+      additionalProperties: false
+      properties:
+        import_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+          enum: [listening]
+        only_numbers:
+          type: array
+          minItems: 1
+          maxItems: 40
+          uniqueItems: true
+          description: Question numbers to look at again. Absent means every question that can be judged.
+          items:
+            type: integer
+            minimum: 1
+            maximum: 40
+    TrapMark:
+      type: object
+      required: [letter, sentence_ids, confidence]
+      properties:
+        letter:
+          type: string
+          description: A wrong option of the question.
+        sentence_ids:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    TrapMarkQuestion:
+      type: object
+      required: [number, question_hash, marks, skipped_low_confidence]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          maximum: 40
+        question_hash:
+          type: string
+          description: Copied from the material, so content can tell the mark is for the question as it was read.
+        marks:
+          type: array
+          description: Only the marks at or above `min_confidence`. Empty means judged and no trap.
+          items:
+            $ref: "#/components/schemas/TrapMark"
+        skipped_low_confidence:
+          type: integer
+          minimum: 0
+    TrapMarkOutput:
+      type: object
+      description: The `output` of an `import.trap_mark` job (`schema` `trap_mark@1`). It holds no question, option or sentence text and no correct letter. A question that was not judged is absent.
+      required: [draft_revision, min_confidence, questions]
+      properties:
+        draft_revision:
+          type: integer
+          minimum: 0
+        min_confidence:
+          type: number
+          minimum: 0.5
+          maximum: 1
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrapMarkQuestion"

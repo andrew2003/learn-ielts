@@ -1,4 +1,4 @@
-//! The kinds of job slice 1 accepts. Later slices add values.
+//! The kinds of job the service accepts. Later slices add values.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Capability {
@@ -6,12 +6,13 @@ pub enum Capability {
     Compute,
     Llm,
     Stt,
+    Tts,
 }
 
 impl Capability {
     /// Only these need an AI profile.
     pub const fn needs_profile(self) -> bool {
-        matches!(self, Self::Llm | Self::Stt)
+        matches!(self, Self::Llm | Self::Stt | Self::Tts)
     }
 }
 
@@ -48,7 +49,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 7] = [
+pub const KINDS: [KindInfo; 9] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -80,6 +81,16 @@ pub const KINDS: [KindInfo; 7] = [
         default_priority: Priority::Now,
     },
     KindInfo {
+        name: "import.trap_mark",
+        capability: Capability::Llm,
+        default_priority: Priority::Minutes,
+    },
+    KindInfo {
+        name: "tts.synthesize",
+        capability: Capability::Tts,
+        default_priority: Priority::Now,
+    },
+    KindInfo {
         name: "stt.words",
         capability: Capability::Stt,
         default_priority: Priority::Now,
@@ -101,6 +112,8 @@ mod tests {
         assert_eq!(capability("import.align"), Some(Capability::Compute));
         assert_eq!(capability("import.ocr"), Some(Capability::Llm));
         assert_eq!(capability("stt.words"), Some(Capability::Stt));
+        assert_eq!(capability("import.trap_mark"), Some(Capability::Llm));
+        assert_eq!(capability("tts.synthesize"), Some(Capability::Tts));
         assert_eq!(capability("grade.writing"), None);
     }
 

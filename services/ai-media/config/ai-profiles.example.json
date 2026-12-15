@@ -49,6 +49,37 @@
       "state": "active"
     },
     {
+      "task": "import.trap_mark",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0, "trap_min_confidence": 0.8},
+      "prompt_version": 1,
+      "mode": "minutes",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "tts.synthesize",
+      "version": 1,
+      "provider": "fake",
+      "model": "fake-tts",
+      "params": {
+        "default_voice": "fake-us-1",
+        "voices": [
+          {"id": "fake-uk-1", "name": "British 1", "accent": "british"},
+          {"id": "fake-us-1", "name": "American 1", "accent": "american"},
+          {"id": "fake-au-1", "name": "Australian 1", "accent": "australian"}
+        ]
+      },
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
       "task": "stt.words",
       "version": 1,
       "provider": "whisper_local",

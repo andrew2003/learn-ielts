@@ -11,15 +11,18 @@ use crate::domain::profile::{
 pub mod claude;
 pub mod fake;
 pub mod llm;
+pub mod material;
 pub mod object_store;
 pub mod structured;
 pub mod stt;
+pub mod tts;
 pub mod whisper_local;
 
 use claude::{ClaudeClient, ClaudeSettings};
 use fake::FakeLlm;
 use llm::LlmClient;
 use stt::{FakeStt, SttEngine};
+use tts::{FakeTts, TtsEngine};
 use whisper_local::{WhisperLocal, WhisperSettings};
 
 /// `fake` never uses a network or a child process, whatever the profiles say.
@@ -73,6 +76,7 @@ pub struct AdapterSet {
     mode: Mode,
     fake_llm: Arc<dyn LlmClient>,
     fake_stt: Arc<dyn SttEngine>,
+    fake_tts: Arc<dyn TtsEngine>,
     claude: Option<Arc<dyn LlmClient>>,
     whisper: Option<Arc<dyn SttEngine>>,
 }
@@ -100,6 +104,7 @@ impl AdapterSet {
             mode,
             fake_llm: Arc::new(FakeLlm::new()),
             fake_stt: Arc::new(FakeStt),
+            fake_tts: Arc::new(FakeTts),
             claude,
             whisper,
         })
@@ -111,6 +116,7 @@ impl AdapterSet {
             mode: Mode::Fake,
             fake_llm: Arc::new(FakeLlm::new()),
             fake_stt: Arc::new(FakeStt),
+            fake_tts: Arc::new(FakeTts),
             claude: None,
             whisper: None,
         }
@@ -126,6 +132,13 @@ impl AdapterSet {
     #[must_use]
     pub fn with_stt(mut self, engine: Arc<dyn SttEngine>) -> Self {
         self.fake_stt = engine;
+        self
+    }
+
+    /// The same set with another fake speech engine, for tests that script the answers.
+    #[must_use]
+    pub fn with_tts(mut self, engine: Arc<dyn TtsEngine>) -> Self {
+        self.fake_tts = engine;
         self
     }
 
@@ -156,6 +169,16 @@ impl AdapterSet {
             PROVIDER_FAKE => Ok(self.fake_stt.clone()),
             PROVIDER_WHISPER_LOCAL => self.whisper.clone().ok_or_else(wrong),
             _ => Err(wrong()),
+        }
+    }
+
+    /// Only the fake engine exists; a profile that names another provider is refused when it is
+    /// loaded.
+    pub fn tts_for(&self, profile: &ProfileSnapshot) -> Result<Arc<dyn TtsEngine>, JobError> {
+        if self.mode == Mode::Fake || profile.provider == PROVIDER_FAKE {
+            Ok(self.fake_tts.clone())
+        } else {
+            Err(JobError::permanent(JobCode::Internal))
         }
     }
 }

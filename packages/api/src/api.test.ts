@@ -6,6 +6,7 @@ import { describeDrift, generateTypes } from "./generate.ts";
 import { checkHouseRules, type Contract } from "./house-rules.ts";
 import {
   createGatewayClient,
+  type AiMediaComponents,
   type AppPaths,
   type ContentComponents,
   type LearningComponents,
@@ -1867,5 +1868,15 @@ describe("t2_02 learning contract", () => {
     expectTypeOf<AppPaths>().toHaveProperty("/api/v1/listening/sections/{section_id}/transcript");
     expectTypeOf<"/internal/v1/health">().not.toExtend<keyof AppPaths>();
     expectTypeOf<LearningComponents["schemas"]["Diagnosis"]>().toHaveProperty("system_cause");
+  });
+});
+
+describe("t2_39_ai_media_voices", () => {
+  it("t2_39_app_client_reaches_voices_and_not_the_internal_speech_call", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/voices");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/jobs/{job_id}");
+    expectTypeOf<"/internal/v1/tts">().not.toExtend<keyof AppPaths>();
+    expectTypeOf<AiMediaComponents["schemas"]["TtsAudio"]>().toHaveProperty("fallback");
+    expectTypeOf<AiMediaComponents["schemas"]["TrapMarkOutput"]>().toHaveProperty("questions");
   });
 });

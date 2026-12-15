@@ -13,3 +13,6 @@ pub mod shape;
 pub mod tokens;
 pub mod transcript;
 pub mod transcript_page;
+pub mod trap_mark;
+pub mod tts;
+pub mod voices;

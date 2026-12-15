@@ -31,6 +31,7 @@ pub const WHISPER_COMMAND_VAR: &str = "WHISPER_COMMAND";
 pub const WHISPER_MODELS_VAR: &str = "WHISPER_MODELS_DIR";
 pub const STT_TIMEOUT_VAR: &str = "STT_TIMEOUT_SECS";
 pub const LLM_TIMEOUT_VAR: &str = "LLM_TIMEOUT_SECS";
+pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
 pub const S3_ENDPOINT_VAR: &str = "S3_ENDPOINT";
 pub const S3_BUCKET_VAR: &str = "S3_BUCKET";
 pub const S3_REGION_VAR: &str = "S3_REGION";
@@ -129,6 +130,8 @@ pub struct Config {
     pub stt_timeout: Duration,
     pub llm_timeout: Duration,
     pub s3: Option<S3Config>,
+    /// Where `content` listens, for the kinds that read a draft from it. No trailing slash.
+    pub content_url: Option<String>,
     pub file: FileConfig,
 }
 
@@ -155,6 +158,7 @@ impl std::fmt::Debug for Config {
             .field("stt_timeout", &self.stt_timeout)
             .field("llm_timeout", &self.llm_timeout)
             .field("s3", &self.s3.as_ref().map(|s3| &s3.bucket))
+            .field("content_url", &self.content_url)
             .field("file", &self.file)
             .finish()
     }
@@ -234,6 +238,20 @@ fn s3_from(get: &dyn Fn(&str) -> Option<String>) -> Result<Option<S3Config>, Con
         access_key_id: present(get(S3_ACCESS_KEY_ID_VAR)),
         secret_access_key: present(get(S3_SECRET_ACCESS_KEY_VAR)),
     }))
+}
+
+fn content_url_from(get: &dyn Fn(&str) -> Option<String>) -> Result<Option<String>, ConfigError> {
+    let Some(url) = present(get(CONTENT_URL_VAR)) else {
+        return Ok(None);
+    };
+    let url = url.trim().trim_end_matches('/').to_owned();
+    if !(url.starts_with("http://") || url.starts_with("https://"))
+        || host_of(&url).is_none_or(str::is_empty)
+        || url.contains(|c: char| c.is_whitespace() || c == '?' || c == '#')
+    {
+        return Err(ConfigError::Invalid(CONTENT_URL_VAR));
+    }
+    Ok(Some(url))
 }
 
 fn file_from(get: &dyn Fn(&str) -> Option<String>) -> Result<FileConfig, ConfigError> {
@@ -359,6 +377,7 @@ impl Config {
                 DEFAULT_LLM_TIMEOUT_SECS,
             )?),
             s3: s3_from(get)?,
+            content_url: content_url_from(get)?,
             file: file_from(get)?,
         };
         if config.mode == Mode::Live {
@@ -516,6 +535,39 @@ mod tests {
             assert!(
                 matches!(error, Some(ConfigError::Invalid(found)) if found == name),
                 "{name}={value}: {error:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn f03_r17_content_url_is_trimmed_and_checked() {
+        assert_eq!(config(&[URL]).unwrap().content_url, None);
+        let set = |value: &str| config(&[URL, (CONTENT_URL_VAR, value)]);
+        assert_eq!(
+            set(" http://127.0.0.1:8182/ ")
+                .unwrap()
+                .content_url
+                .as_deref(),
+            Some("http://127.0.0.1:8182")
+        );
+        assert_eq!(
+            set("https://content.internal")
+                .unwrap()
+                .content_url
+                .as_deref(),
+            Some("https://content.internal")
+        );
+        for bad in [
+            "ftp://x",
+            "content:8082",
+            "http://",
+            "http://a b",
+            "http://h/?x=1",
+        ] {
+            let error = set(bad).err();
+            assert!(
+                matches!(error, Some(ConfigError::Invalid(CONTENT_URL_VAR))),
+                "{bad}: {error:?}"
             );
         }
     }

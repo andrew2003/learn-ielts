@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::kinds::{Capability, KINDS, Priority, kind_info};
 use super::prompts::prompt_versions;
+use super::voices::parse_voices;
 
 pub const PROVIDER_FAKE: &str = "fake";
 pub const PROVIDER_CLAUDE: &str = "claude";
@@ -16,6 +17,13 @@ pub const PROVIDER_WHISPER_LOCAL: &str = "whisper_local";
 pub const STATE_ACTIVE: &str = "active";
 
 const FAKE_LLM_MODEL: &str = "fake-llm";
+const FAKE_TTS_MODEL: &str = "fake-tts";
+pub const TRAP_MARK_TASK: &str = "import.trap_mark";
+pub const TTS_TASK: &str = "tts.synthesize";
+/// The lowest confidence at which a trap mark is kept, when the profile does not say.
+pub const DEFAULT_TRAP_MIN_CONFIDENCE: f64 = 0.80;
+const TRAP_MIN_CONFIDENCE_RANGE: std::ops::RangeInclusive<f64> = 0.50..=1.00;
+const FAKE_DEFAULT_VOICE: &str = "fake-us-1";
 const DEFAULT_STT_MODEL: &str = "medium.en";
 
 /// One profile as the file describes it.
@@ -61,19 +69,24 @@ pub enum ProfileError {
 
 impl Profile {
     /// The profile every task gets when nothing was configured: the fake provider, except the
-    /// speech task, which uses the local Whisper model.
+    /// speech to text task, which uses the local Whisper model.
     pub fn built_in(task: &str, capability: Capability) -> Option<Self> {
         let (provider, model) = match capability {
             Capability::Llm => (PROVIDER_FAKE, FAKE_LLM_MODEL),
             Capability::Stt => (PROVIDER_WHISPER_LOCAL, DEFAULT_STT_MODEL),
+            Capability::Tts => (PROVIDER_FAKE, FAKE_TTS_MODEL),
             Capability::File | Capability::Compute => return None,
+        };
+        let params = match capability {
+            Capability::Tts => fake_voices(),
+            _ => Map::new(),
         };
         Some(Self {
             task: task.to_owned(),
             version: 1,
             provider: provider.to_owned(),
             model: model.to_owned(),
-            params: Map::new(),
+            params,
             prompt_version: 1,
             mode: Priority::Now.as_str().to_owned(),
             limits: Map::new(),
@@ -81,6 +94,22 @@ impl Profile {
             state: STATE_ACTIVE.to_owned(),
         })
     }
+}
+
+/// The voices of the fake speech engine: names of the engine, not of a provider.
+fn fake_voices() -> Map<String, Value> {
+    let voice = |id: &str, name: &str, accent: &str| serde_json::json!({"id": id, "name": name, "accent": accent});
+    let mut params = Map::new();
+    params.insert("default_voice".to_owned(), FAKE_DEFAULT_VOICE.into());
+    params.insert(
+        "voices".to_owned(),
+        Value::Array(vec![
+            voice("fake-uk-1", "British 1", "british"),
+            voice("fake-us-1", "American 1", "american"),
+            voice("fake-au-1", "Australian 1", "australian"),
+        ]),
+    );
+    params
 }
 
 pub const MAX_MODEL_CHARS: usize = 100;
@@ -145,12 +174,54 @@ pub fn validate(profile: &Profile) -> Result<(), ProfileError> {
             "using a name that is not allowed",
         ));
     }
+    check_task_params(profile)?;
     if let Some(fallback) = &profile.fallback
         && kind_info(fallback).is_none_or(|info| !info.capability.needs_profile())
     {
         return Err(field_error(task, "fallback", "not a task with a profile"));
     }
     Ok(())
+}
+
+/// The settings only one task has: the confidence threshold of the trap marks and the voices.
+fn check_task_params(profile: &Profile) -> Result<(), ProfileError> {
+    let task = profile.task.as_str();
+    if task == TRAP_MARK_TASK
+        && let Some(value) = profile.params.get("trap_min_confidence")
+        && !value
+            .as_f64()
+            .is_some_and(|number| TRAP_MIN_CONFIDENCE_RANGE.contains(&number))
+    {
+        return Err(field_error(
+            task,
+            "params.trap_min_confidence",
+            "not a number from 0.50 to 1.00",
+        ));
+    }
+    if task == TTS_TASK
+        && let Err(field) = parse_voices(&profile.params)
+    {
+        return Err(field_error(
+            task,
+            if field == "default_voice" {
+                "params.default_voice"
+            } else {
+                "params.voices"
+            },
+            "not a valid list of voices with one of them as the default",
+        ));
+    }
+    Ok(())
+}
+
+/// The confidence from which a trap mark is kept.
+pub fn trap_min_confidence(profile: &Profile) -> f64 {
+    profile
+        .params
+        .get("trap_min_confidence")
+        .and_then(Value::as_f64)
+        .filter(|number| TRAP_MIN_CONFIDENCE_RANGE.contains(number))
+        .unwrap_or(DEFAULT_TRAP_MIN_CONFIDENCE)
 }
 
 pub fn validate_reason(task: &str, reason: &str) -> Result<(), ProfileError> {
@@ -164,6 +235,7 @@ fn allowed_providers(capability: Capability) -> &'static [&'static str] {
     match capability {
         Capability::Llm => &[PROVIDER_CLAUDE, PROVIDER_FAKE],
         Capability::Stt => &[PROVIDER_WHISPER_LOCAL, PROVIDER_FAKE],
+        Capability::Tts => &[PROVIDER_FAKE],
         Capability::File | Capability::Compute => &[],
     }
 }

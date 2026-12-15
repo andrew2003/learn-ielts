@@ -248,6 +248,15 @@ class DevTest(unittest.TestCase):
         for name in ai:
             self.assertNotIn(name, learn.e2e_environment(2, h.deps()))
 
+    def test_f03_r17_ai_media_gets_the_address_of_content(self):
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        by_name = {Path(child.cmd[0]).name: child.env for child in h.children if "vite" not in " ".join(child.cmd)}
+        self.assertEqual(by_name["ai-media"]["CONTENT_URL"], "http://127.0.0.1:8282")
+        self.assertEqual(by_name["ai-media"]["CONTENT_URL"], by_name["content"]["CONTENT_URL"])
+
     def test_t1_16_dev_env_has_service_urls(self):
         h = harness(self)
         h.interrupt_after = 1
