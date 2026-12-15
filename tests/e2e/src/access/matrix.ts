@@ -96,4 +96,17 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "GET /api/v1/attempts/{attempt_id}/result", deferred: "T-1-57" },
   { operation: "POST /api/v1/attempts/{attempt_id}/reveal", deferred: "T-2-20" },
   { operation: "POST /api/v1/attempts/{attempt_id}/retake", deferred: "T-2-22" },
+  { operation: "GET /api/v1/attempts/{attempt_id}/diagnoses", deferred: "T-2-05" },
+  { operation: "GET /api/v1/attempts/{attempt_id}/diagnoses/{question_id}", deferred: "T-2-05" },
+  { operation: "POST /api/v1/attempts/{attempt_id}/diagnoses/{question_id}", deferred: "T-2-05" },
+  {
+    operation: "POST /api/v1/attempts/{attempt_id}/diagnoses/{question_id}/suggestion",
+    deferred: "T-2-05",
+  },
+  { operation: "GET /api/v1/listening/sections/{section_id}/transcript", deferred: "T-2-10" },
+  { operation: "GET /api/v1/error-patterns/{pattern_id}", deferred: "T-2-07" },
+  { operation: "POST /api/v1/error-patterns/{pattern_id}/status", deferred: "T-2-07" },
+  { operation: "PATCH /api/v1/errors/{error_id}", deferred: "T-2-07" },
+  { operation: "POST /api/v1/errors/{error_id}/dispute", deferred: "T-2-08" },
+  { operation: "DELETE /api/v1/errors/{error_id}/dispute", deferred: "T-2-08" },
 ];
