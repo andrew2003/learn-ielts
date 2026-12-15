@@ -105,6 +105,26 @@ impl FieldReader {
         }
     }
 
+    /// A required string whose field errors carry `name` (a path inside a nested body).
+    pub fn string_named<'a>(
+        &mut self,
+        map: &'a Map<String, Value>,
+        field: &str,
+        name: &str,
+    ) -> Option<&'a str> {
+        match map.get(field) {
+            None => {
+                self.errors.push(FieldError::new(name, "REQUIRED"));
+                None
+            }
+            Some(Value::String(text)) => Some(text),
+            Some(_) => {
+                self.invalid(name);
+                None
+            }
+        }
+    }
+
     /// A required whole number.
     pub fn integer(&mut self, map: &Map<String, Value>, field: &str) -> Option<i64> {
         match map.get(field) {

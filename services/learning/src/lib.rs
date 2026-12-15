@@ -2,11 +2,13 @@
 //! follows from them. It keeps the grading events of `practice`, the rules that suggest a
 //! cause, and serves the transcript of a Listening section to the learner.
 
+pub mod activity;
 pub mod api;
 pub mod app;
 pub mod config;
 pub mod content;
 pub mod diagnosis;
+pub mod dictation;
 pub mod events;
 pub mod http;
 pub mod lock;
