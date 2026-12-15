@@ -693,7 +693,8 @@ describe("t1_23 content contract", () => {
         if (key === "properties") {
           for (const [name, spec] of Object.entries(asJson(value))) {
             if (name.endsWith("_ms")) {
-              expect(spec, name).toMatchObject({ type: "integer", format: "int32", minimum: 0 });
+              expect(spec, name).toMatchObject({ type: "integer", format: "int32" });
+              expect(asJson(spec)["minimum"] as number, name).toBeGreaterThanOrEqual(0);
               found.push(name);
             }
           }
@@ -864,12 +865,18 @@ const PRACTICE_L1 = [
   "PUT /api/v1/attempts/{attempt_id}/annotations",
   "POST /api/v1/attempts/{attempt_id}/submit",
   "GET /api/v1/attempts/{attempt_id}/result",
+  "POST /api/v1/attempts/{attempt_id}/reveal",
+  "POST /api/v1/attempts/{attempt_id}/retake",
   "POST /api/v1/sync/attempts",
 ];
 
 const PRACTICE_ERROR_CODES = [
   "EXAM_NOT_ALLOWED",
-  "PRACTICE_MODE_NOT_AVAILABLE",
+  "NOT_ALLOWED_IN_EXAM",
+  "NOT_IN_EXAM",
+  "UNKNOWN_SCOPE",
+  "NOT_GRADED",
+  "NOTHING_TO_RETAKE",
   "ACTIVE_ATTEMPT_EXISTS",
   "TEST_WITHDRAWN",
   "INVALID_TRANSITION",
@@ -913,8 +920,6 @@ describe("t1_50 practice contract", () => {
     expect(found).toEqual([...PRACTICE_L1].sort());
     const text = readSpec("practice");
     for (const left of [
-      "/reveal",
-      "/retake",
       "/history",
       "/speaking",
       "/recordings",
@@ -1093,7 +1098,8 @@ ${PROBLEM_RESPONSE}`;
         if (key === "properties") {
           for (const [name, spec] of Object.entries(asJson(value))) {
             if (name.endsWith("_ms")) {
-              expect(spec, name).toMatchObject({ type: "integer", format: "int32", minimum: 0 });
+              expect(spec, name).toMatchObject({ type: "integer", format: "int32" });
+              expect(asJson(spec)["minimum"] as number, name).toBeGreaterThanOrEqual(0);
               found.push(name);
             }
           }
@@ -1131,6 +1137,7 @@ ${PROBLEM_RESPONSE}`;
       "FUTURE_TIMESTAMP",
       "UNKNOWN_QUESTION",
       "INVALID_VALUE",
+      "REVEALED",
     ]);
     expect(practiceSchema("SaveResult")["required"]).toEqual(
       expect.arrayContaining(["applied", "rejected", "version"]),
@@ -1150,12 +1157,15 @@ ${PROBLEM_RESPONSE}`;
       "graded",
       "interrupted",
       "expired",
+      "practicing",
     ]);
     expect(practiceSchema("AttemptFlag")["enum"]).toEqual([
       "INTERRUPTED",
       "INTERRUPT_LIMIT_EXCEEDED",
       "TIMED_OUT",
       "INCOMPLETE_TEST",
+      "RETAKE",
+      "GROUP_SELECTION",
     ]);
     const result = asJson(practiceSchema("AttemptResult")["properties"]);
     expect(asJson(result["band"])["multipleOf"]).toBe(0.5);
@@ -1256,6 +1266,248 @@ describe("t1_51 contract additions", () => {
     expectTypeOf<
       ContentComponents["schemas"]["TestDetail"]["sections"][number]["id"]
     >().toEqualTypeOf<string>();
+  });
+});
+
+function resolveRef(doc: ContentDoc, node: unknown): Json {
+  let current = asJson(node);
+  while (typeof current["$ref"] === "string") {
+    let target: unknown = doc;
+    for (const part of current["$ref"].replace(/^#\//, "").split("/")) {
+      target = asJson(target)[part];
+    }
+    current = asJson(target);
+  }
+  return current;
+}
+
+/** Small structural check of an example against a schema: types, required, enums, one-of. */
+function exampleProblems(doc: ContentDoc, schema: unknown, value: unknown, at: string): string[] {
+  const node = resolveRef(doc, schema);
+  if (Array.isArray(node["allOf"])) {
+    return (node["allOf"] as unknown[]).flatMap((part) => exampleProblems(doc, part, value, at));
+  }
+  if (Array.isArray(node["oneOf"])) {
+    const options = (node["oneOf"] as unknown[]).map((part) =>
+      exampleProblems(doc, part, value, at),
+    );
+    return options.some((found) => found.length === 0) ? [] : options.flat();
+  }
+  const type = node["type"];
+  const found: string[] = [];
+  if (Array.isArray(node["enum"]) && !(node["enum"] as unknown[]).includes(value)) {
+    found.push(`${at}: not in enum`);
+  }
+  if (type === "object") {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      return [`${at}: not an object`];
+    }
+    const object = value as Json;
+    const properties = asJson(node["properties"]);
+    for (const name of (node["required"] ?? []) as string[]) {
+      if (!(name in object)) found.push(`${at}.${name}: missing`);
+    }
+    for (const [name, child] of Object.entries(object)) {
+      if (name in properties) {
+        found.push(...exampleProblems(doc, properties[name], child, `${at}.${name}`));
+      } else if (node["additionalProperties"] === false) {
+        found.push(`${at}.${name}: unknown`);
+      }
+    }
+  } else if (type === "array") {
+    if (!Array.isArray(value)) return [`${at}: not an array`];
+    value.forEach((item, index) => {
+      found.push(...exampleProblems(doc, node["items"], item, `${at}[${String(index)}]`));
+    });
+  } else if (type === "integer" && !Number.isInteger(value)) {
+    found.push(`${at}: not an integer`);
+  } else if (type === "string" && typeof value !== "string") {
+    found.push(`${at}: not a string`);
+  } else if (type === "boolean" && typeof value !== "boolean") {
+    found.push(`${at}: not a boolean`);
+  }
+  return found;
+}
+
+function okExample(op: Json, status: string): unknown {
+  const content = asJson(
+    asJson(asJson(asJson(op["responses"])[status])["content"])["application/json"],
+  );
+  return content["example"];
+}
+
+describe("t2_20 practice mode contract", () => {
+  const doc = practiceDoc();
+
+  it("t2_20_contract_new_paths_exist_and_are_guarded_writes", () => {
+    const found = operations(doc).map((o) => o.label);
+    expect(found).toContain("POST /api/v1/attempts/{attempt_id}/reveal");
+    expect(found).toContain("POST /api/v1/attempts/{attempt_id}/retake");
+    for (const id of ["revealAttemptAnswers", "retakeAttempt"]) {
+      const refs = JSON.stringify(practiceOp(id)["parameters"]);
+      expect(refs, id).toContain("IdempotencyKey");
+      expect(refs, id).toContain("WebRequest");
+    }
+    expect(propertyNames(doc, requestSchemaOf(practiceOp("revealAttemptAnswers")))).toContain(
+      "lease_token",
+    );
+    expect(propertyNames(doc, requestSchemaOf(practiceOp("retakeAttempt")))).not.toContain(
+      "lease_token",
+    );
+  });
+
+  it("t2_20_contract_enums_and_request_options", () => {
+    expect(practiceSchema("AttemptState")["enum"]).toContain("practicing");
+    expect(practiceSchema("AttemptFlag")["enum"]).toEqual(
+      expect.arrayContaining(["RETAKE", "GROUP_SELECTION"]),
+    );
+    expect(asJson(asJson(practiceSchema("RejectedOp")["properties"])["reason"])["enum"]).toContain(
+      "REVEALED",
+    );
+    expect(practiceSchema("RevealPolicy")["enum"]).toEqual([
+      "after_group",
+      "after_question",
+      "at_end",
+    ]);
+    const options = asJson(practiceSchema("AttemptOptions")["properties"]);
+    expect(options["timer_ms"]).toMatchObject({ minimum: 60000, maximum: 14400000 });
+    const target = asJson(asJson(practiceSchema("CreateAttemptRequest")["properties"])["target"]);
+    const kinds = (target["oneOf"] as Json[]).map(
+      (one) => asJson(asJson(asJson(one["properties"])["type"])["enum"])[0] as string,
+    );
+    expect(kinds).toEqual(["section", "question_groups"]);
+    const groups = asJson(
+      asJson(asJson(asJson((target["oneOf"] as Json[])[1])["properties"])["positions"]),
+    );
+    expect(groups).toMatchObject({ minItems: 1, maxItems: 50, uniqueItems: true });
+    const description = String(practiceOp("createAttempt")["description"]);
+    expect(description).toContain("NOT_ALLOWED_IN_EXAM");
+    expect(description).not.toContain("Slice 1 allows");
+    expect(readSpec("practice")).not.toContain("PRACTICE_MODE_NOT_AVAILABLE");
+  });
+
+  it("t2_20_contract_practice_object_on_status_created_and_claimed", () => {
+    for (const name of ["AttemptStatus", "AttemptClaimed"]) {
+      const properties = asJson(practiceSchema(name)["properties"]);
+      expect(properties["practice"], name).toEqual({
+        $ref: "#/components/schemas/PracticeInfo",
+      });
+      expect(practiceSchema(name)["required"], name).not.toContain("practice");
+    }
+    const info = practiceSchema("PracticeInfo");
+    expect(Object.keys(asJson(info["properties"])).sort()).toEqual([
+      "retake_of",
+      "reveal",
+      "revealed",
+      "selection",
+      "timer_ms",
+    ]);
+    const revealed = practiceSchema("RevealedQuestion");
+    expect(revealed["required"]).toEqual(["question_id", "number", "answered"]);
+    expect(Object.keys(asJson(revealed["properties"])).sort()).toEqual([
+      "answered",
+      "correct",
+      "number",
+      "question_id",
+    ]);
+    expect(
+      propertyNames(doc, { $ref: "#/components/schemas/RevealResult" }).filter((name) =>
+        ["accepted", "key", "evidence", "transcript", "given", "value"].includes(name),
+      ),
+    ).toEqual([]);
+  });
+
+  it("t2_20_contract_reveal_and_retake_answers_and_examples", () => {
+    const reveal = practiceOp("revealAttemptAnswers");
+    expect(Object.keys(asJson(reveal["responses"]))).toEqual(
+      expect.arrayContaining(["200", "403", "404", "409", "422", "503"]),
+    );
+    expect(JSON.stringify(reveal["responses"])).toContain("Retry-After");
+    const retake = practiceOp("retakeAttempt");
+    expect(Object.keys(asJson(retake["responses"]))).toEqual(
+      expect.arrayContaining(["200", "201", "404", "409", "410", "422"]),
+    );
+    const all = JSON.stringify(doc.paths);
+    for (const code of ["NOT_IN_EXAM", "ALREADY_SUBMITTED", "NOT_GRADED", "NOTHING_TO_RETAKE"]) {
+      expect(all, code).toContain(`"code":"${code}"`);
+    }
+    expect(all).toContain('"code":"UNKNOWN_SCOPE"');
+  });
+
+  it("t2_20_contract_examples_validate_and_the_exam_example_still_does", () => {
+    const create = practiceOp("createAttempt");
+    const body = asJson(
+      asJson(asJson(asJson(create["requestBody"])["content"])["application/json"])["examples"],
+    );
+    for (const [name, one] of Object.entries(body)) {
+      expect(
+        exampleProblems(
+          doc,
+          { $ref: "#/components/schemas/CreateAttemptRequest" },
+          asJson(one)["value"],
+          name,
+        ),
+        name,
+      ).toEqual([]);
+    }
+    expect(
+      exampleProblems(
+        doc,
+        { $ref: "#/components/schemas/AttemptCreated" },
+        okExample(create, "201"),
+        "exam201",
+      ),
+    ).toEqual([]);
+    const retake = practiceOp("retakeAttempt");
+    for (const status of ["200", "201"]) {
+      expect(
+        exampleProblems(
+          doc,
+          { $ref: "#/components/schemas/AttemptCreated" },
+          okExample(retake, status),
+          `retake${status}`,
+        ),
+        status,
+      ).toEqual([]);
+    }
+    const reveal = practiceOp("revealAttemptAnswers");
+    expect(
+      exampleProblems(
+        doc,
+        { $ref: "#/components/schemas/RevealResult" },
+        okExample(reveal, "200"),
+        "reveal",
+      ),
+    ).toEqual([]);
+    const requestExample = (op: Json): unknown =>
+      asJson(asJson(asJson(op["requestBody"])["content"])["application/json"])["example"];
+    expect(
+      exampleProblems(
+        doc,
+        { $ref: "#/components/schemas/RevealRequest" },
+        requestExample(reveal),
+        "revealRequest",
+      ),
+    ).toEqual([]);
+    expect(
+      exampleProblems(
+        doc,
+        { $ref: "#/components/schemas/RetakeRequest" },
+        requestExample(retake),
+        "retakeRequest",
+      ),
+    ).toEqual([]);
+  });
+
+  it("t2_20_contract_generated_types_have_the_new_calls", () => {
+    expectTypeOf<PracticeComponents["schemas"]["AttemptState"]>().toExtend<string>();
+    expectTypeOf<"practicing">().toExtend<PracticeComponents["schemas"]["AttemptState"]>();
+    expectTypeOf<"RETAKE">().toExtend<PracticeComponents["schemas"]["AttemptFlag"]>();
+    expectTypeOf<"REVEALED">().toExtend<
+      NonNullable<PracticeComponents["schemas"]["RejectedOp"]["reason"]>
+    >();
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/attempts/{attempt_id}/reveal");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/attempts/{attempt_id}/retake");
   });
 });
 

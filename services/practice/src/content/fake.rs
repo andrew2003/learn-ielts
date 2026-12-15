@@ -5,6 +5,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use futures_util::future::BoxFuture;
 use serde_json::Value;
+use tokio::sync::oneshot;
 use uuid::Uuid;
 
 use super::{Content, ContentError};
@@ -15,6 +16,13 @@ pub struct FakeContent {
     asked: Mutex<Vec<(Uuid, Uuid)>>,
     answers_reply: Mutex<Option<Result<Value, ContentError>>>,
     answers_asked: Mutex<Vec<(Uuid, Uuid)>>,
+    hold: Mutex<Option<Hold>>,
+}
+
+/// The next answers call tells that it arrived, then waits to be released.
+struct Hold {
+    reached: oneshot::Sender<()>,
+    release: oneshot::Receiver<()>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -36,6 +44,18 @@ impl FakeContent {
     /// The next and every following answers call answers `reply`.
     pub fn answer_answers(&self, reply: Result<Value, ContentError>) {
         *lock(&self.answers_reply) = Some(reply);
+    }
+
+    /// The next answers call stops until the sender is used (or dropped). The receiver tells
+    /// that the call arrived.
+    pub fn hold_next_answers(&self) -> (oneshot::Receiver<()>, oneshot::Sender<()>) {
+        let (reached_tx, reached_rx) = oneshot::channel();
+        let (release_tx, release_rx) = oneshot::channel();
+        *lock(&self.hold) = Some(Hold {
+            reached: reached_tx,
+            release: release_rx,
+        });
+        (reached_rx, release_tx)
     }
 
     /// `(user_id, version_id)` of every answers call so far.
@@ -71,6 +91,13 @@ impl Content for FakeContent {
         let reply = lock(&self.answers_reply)
             .clone()
             .unwrap_or(Err(ContentError::Unavailable));
-        Box::pin(async move { reply })
+        let hold = lock(&self.hold).take();
+        Box::pin(async move {
+            if let Some(hold) = hold {
+                let _ = hold.reached.send(());
+                let _ = hold.release.await;
+            }
+            reply
+        })
     }
 }

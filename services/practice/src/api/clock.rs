@@ -21,7 +21,7 @@ use crate::app::AppState;
 use crate::domain::rules::REVIEW_MS;
 use crate::domain::state::{Event, State as AttemptState};
 use crate::store::attempts::{self, ApplyError, AttemptRow, apply_event};
-use crate::store::{clock, snapshots};
+use crate::store::{clock, reveals, snapshots};
 
 const EVENT_TYPES: [&str; 6] = [
     "sound_check_passed",
@@ -150,6 +150,16 @@ pub async fn post_event(
     let request = parse_event(&map)?;
     let now = state.clock.now();
     let (mut tx, row) = gate::with_lease(&state, caller.user_id, id, &request.token, now).await?;
+    if row.mode == "practice" {
+        if !matches!(request.kind.as_str(), "tab_hidden" | "tab_visible") {
+            return gate::refuse(tx, invalid_transition(&request.kind, row.state())).await;
+        }
+        let revealed = reveals::of_row(&mut tx, &row).await?;
+        tx.commit().await?;
+        return Ok(
+            Reply::json(StatusCode::OK, views::status(&row, now, &revealed)).into_response(),
+        );
+    }
     let known: Option<String> =
         sqlx::query_scalar("SELECT type FROM attempt_events WHERE attempt_id = $1 AND seq = $2")
             .bind(id)
@@ -181,8 +191,9 @@ pub async fn post_event(
     let row = attempts::get_owned(&mut tx, caller.user_id, id)
         .await?
         .ok_or_else(ApiError::not_found)?;
+    let revealed = reveals::of_row(&mut tx, &row).await?;
     tx.commit().await?;
-    Ok(Reply::json(StatusCode::OK, views::status(&row, now)).into_response())
+    Ok(Reply::json(StatusCode::OK, views::status(&row, now, &revealed)).into_response())
 }
 
 /// `POST /api/v1/attempts/{attempt_id}/heartbeat`

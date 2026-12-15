@@ -13,10 +13,12 @@ pub enum State {
     Submitted,
     Graded,
     Expired,
+    /// A practice attempt that is open: no sound check, no server clock.
+    Practicing,
 }
 
 impl State {
-    pub const ALL: [State; 8] = [
+    pub const ALL: [State; 9] = [
         State::Created,
         State::SoundCheck,
         State::Listening,
@@ -25,6 +27,7 @@ impl State {
         State::Submitted,
         State::Graded,
         State::Expired,
+        State::Practicing,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -37,6 +40,7 @@ impl State {
             State::Submitted => "submitted",
             State::Graded => "graded",
             State::Expired => "expired",
+            State::Practicing => "practicing",
         }
     }
 
@@ -137,9 +141,10 @@ pub fn next(state: State, event: Event, facts: Facts) -> Result<State, InvalidTr
             Some(back @ (State::Listening | State::Review2Min)) => Ok(back),
             _ => Err(invalid),
         },
-        (State::Listening | State::Review2Min | State::Interrupted, Event::Submit(_)) => {
-            Ok(State::Submitted)
-        }
+        (
+            State::Listening | State::Review2Min | State::Interrupted | State::Practicing,
+            Event::Submit(_),
+        ) => Ok(State::Submitted),
         (
             State::SoundCheck | State::Listening | State::Review2Min | State::Interrupted,
             Event::Expire,
@@ -177,46 +182,45 @@ mod tests {
         use Event::*;
         use State::*;
         let submit = |s: State| match s {
-            Listening | Review2Min | Interrupted => Some(Submitted),
-            _ => None,
+            Listening | Review2Min | Interrupted | Practicing => Some(Submitted),
+            Created | SoundCheck | Submitted | Graded | Expired => None,
         };
         match event {
             SoundCheckPassed | AudioReady => match state {
                 SoundCheck => Some(SoundCheck),
-                Created | Listening | Review2Min | Interrupted | Submitted | Graded | Expired => {
-                    None
-                }
+                Created | Listening | Review2Min | Interrupted | Submitted | Graded | Expired
+                | Practicing => None,
             },
             ExamStarted => match state {
                 SoundCheck => Some(Listening),
-                Created | Listening | Review2Min | Interrupted | Submitted | Graded | Expired => {
-                    None
-                }
+                Created | Listening | Review2Min | Interrupted | Submitted | Graded | Expired
+                | Practicing => None,
             },
             AudioEnded => match state {
                 Listening => Some(Review2Min),
-                Created | SoundCheck | Review2Min | Interrupted | Submitted | Graded | Expired => {
-                    None
-                }
+                Created | SoundCheck | Review2Min | Interrupted | Submitted | Graded | Expired
+                | Practicing => None,
             },
             Interrupt => match state {
                 Listening | Review2Min => Some(Interrupted),
-                Created | SoundCheck | Interrupted | Submitted | Graded | Expired => None,
+                Created | SoundCheck | Interrupted | Submitted | Graded | Expired | Practicing => {
+                    None
+                }
             },
             Resume => match state {
                 Interrupted => Some(Listening),
-                Created | SoundCheck | Listening | Review2Min | Submitted | Graded | Expired => {
-                    None
-                }
+                Created | SoundCheck | Listening | Review2Min | Submitted | Graded | Expired
+                | Practicing => None,
             },
             Submit(_) => submit(state),
             Expire => match state {
                 SoundCheck | Listening | Review2Min | Interrupted => Some(Expired),
-                Created | Submitted | Graded | Expired => None,
+                Created | Submitted | Graded | Expired | Practicing => None,
             },
             Grade => match state {
                 Submitted | Expired => Some(Graded),
-                Created | SoundCheck | Listening | Review2Min | Interrupted | Graded => None,
+                Created | SoundCheck | Listening | Review2Min | Interrupted | Graded
+                | Practicing => None,
             },
         }
     }
@@ -299,6 +303,27 @@ mod tests {
             .filter(|state| state.is_submitted())
             .collect();
         assert_eq!(submitted, [State::Submitted, State::Graded, State::Expired]);
+    }
+
+    #[test]
+    fn f02_r02_table_has_a_practicing_row_and_no_other_exit() {
+        for event in EVENTS {
+            let got = next(State::Practicing, event, READY).ok();
+            match event {
+                Event::Submit(_) => assert_eq!(got, Some(State::Submitted)),
+                other => assert_eq!(got, None, "{other:?}"),
+            }
+        }
+        assert!(!State::Practicing.is_submitted());
+    }
+
+    #[test]
+    fn f02_r02_practicing_is_the_only_state_a_practice_attempt_is_created_in() {
+        for state in State::ALL {
+            for event in EVENTS {
+                assert_ne!(next(state, event, READY).ok(), Some(State::Practicing));
+            }
+        }
     }
 
     #[test]

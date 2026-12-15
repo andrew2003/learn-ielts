@@ -291,24 +291,11 @@ async fn f02_r18_content_of_an_attempt_has_no_answers_at_any_depth() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn f02_r03_practice_mode_and_other_skills_are_refused() {
+async fn f02_r03_other_skills_are_refused() {
     let api = Api::new().await;
     let caller = Caller::new();
     let section = Uuid::now_v7();
     api.serve_snapshot(section);
-    let practice = api
-        .call(
-            caller,
-            support::post("/api/v1/attempts").fresh_key().json(&json!({
-                "mode": "practice",
-                "target": {"type": "section", "id": section},
-                "options": {"device_name": "Chrome"},
-            })),
-        )
-        .await;
-    assert_eq!(practice.status, 422);
-    assert_eq!(practice.code(), "PRACTICE_MODE_NOT_AVAILABLE");
-    assert!(api.content.asked().is_empty());
     let mut reading = snapshot_of(section, &[1, 2, 3, 4]);
     reading["skill"] = json!("reading");
     api.content.answer(Ok(reading));

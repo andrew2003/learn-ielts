@@ -29,10 +29,12 @@ paths:
         - cookieAuth: []
         - bearerAuth: []
       description:
-        "Creates an attempt in `sound_check` and gives the first `lease_token`. The same `Idempotency-Key`
-        again returns the same attempt and the same token with 200. Slice 1 allows `mode: exam` only;
-        `practice` answers 422 PRACTICE_MODE_NOT_AVAILABLE. A section that is not visible to the caller
-        answers 404, never 403."
+        "Creates an attempt and gives the first `lease_token`. An exam attempt starts in `sound_check`;
+        a practice attempt starts in `practicing` (no sound check, no server clock). The same `Idempotency-Key`
+        again returns the same attempt and the same token with 200. `timer_ms`, `reveal` and
+        `target.type: question_groups` are for `mode: practice` only; in `exam` mode they answer 422 with code
+        NOT_ALLOWED_IN_EXAM on the field. A practice attempt does not take the open-exam slot. A section that is not
+        visible to the caller answers 404, never 403."
       parameters:
         - &id009
           $ref: "#/components/parameters/WebRequest"
@@ -44,13 +46,30 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CreateAttemptRequest"
-            example:
-              mode: exam
-              target:
-                type: section
-                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03
-              options:
-                device_name: Chrome
+            examples:
+              exam:
+                summary: An exam attempt for a whole section.
+                value:
+                  mode: exam
+                  target:
+                    type: section
+                    id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03
+                  options:
+                    device_name: Chrome
+              practice:
+                summary: A practice attempt for two question groups, with a soft clock.
+                value:
+                  mode: practice
+                  target:
+                    type: question_groups
+                    id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e03
+                    positions:
+                      - 1
+                      - 3
+                  options:
+                    device_name: Chrome
+                    timer_ms: 600000
+                    reveal: after_group
       responses:
         "201":
           description: The attempt was created.
@@ -157,7 +176,7 @@ paths:
         "422":
           description:
             A field is invalid or the section cannot be taken as an exam (codes VALIDATION_FAILED,
-            EXAM_NOT_ALLOWED, PRACTICE_MODE_NOT_AVAILABLE).
+            EXAM_NOT_ALLOWED, NOT_ALLOWED_IN_EXAM).
           content:
             application/problem+json:
               schema:
@@ -174,17 +193,16 @@ paths:
                     errors:
                       - field: target.id
                         code: EXAM_NOT_ALLOWED
-                PRACTICE_MODE_NOT_AVAILABLE:
+                NOT_ALLOWED_IN_EXAM:
                   value:
                     type: about:blank
-                    title: Practice mode not available
+                    title: Not allowed in exam
                     status: 422
-                    code: PRACTICE_MODE_NOT_AVAILABLE
+                    code: VALIDATION_FAILED
                     trace_id: 0af7651916cd43dd8448eb211c80319c
-                    detail: Practice mode comes in a later slice.
                     errors:
-                      - field: mode
-                        code: PRACTICE_MODE_NOT_AVAILABLE
+                      - field: options.timer_ms
+                        code: NOT_ALLOWED_IN_EXAM
                 VALIDATION_FAILED:
                   value:
                     type: about:blank
@@ -308,7 +326,9 @@ paths:
         of silence before a signal loss instead of 30). The answer is the current `AttemptStatus`
         with `remaining_ms`. The same `seq` with the same `type` answers 200 with the current status
         and writes nothing twice; it needs no `Idempotency-Key`. The same `seq` with another `type`
-        answers 409 EVENT_SEQ_CONFLICT. A step the state does not allow answers 409 INVALID_TRANSITION."
+        answers 409 EVENT_SEQ_CONFLICT. A step the state does not allow answers 409 INVALID_TRANSITION.
+        A practice attempt takes only `tab_hidden` and `tab_visible` (they store nothing); the four exam
+        steps answer 409 INVALID_TRANSITION."
       security: *id006
       parameters:
         - *id007
@@ -395,7 +415,8 @@ paths:
       summary: Heartbeat every 10 seconds while online.
       description:
         Repeats by design, so it needs no `Idempotency-Key`. Gives the remaining time and the
-        last audio position the server knows.
+        last audio position the server knows. On a practice attempt it only stores the audio position and
+        the sign of life; it never starts an interruption.
       security: *id006
       parameters:
         - *id007
@@ -606,7 +627,9 @@ paths:
         with the same `seq` for the same question: the first received wins and the second goes to `rejected`
         with `current`. The same `seq` on different questions is not a conflict. `version` is the highest
         `seq` stored for the attempt. An `op_id` already stored counts as applied again. An operation
-        with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. After the attempt is submitted
+        with a `client_ts` in the future is rejected FUTURE_TIMESTAMP. In a practice attempt, an
+        operation for a question the server already revealed (`revealAttemptAnswers`) is rejected REVEALED
+        with `current`. After the attempt is submitted
         the operations are stored aside, not graded, and the call answers 409 ALREADY_SUBMITTED."
       security: *id006
       parameters:
@@ -984,6 +1007,265 @@ paths:
                     code: NOT_SUBMITTED
                     trace_id: 0af7651916cd43dd8448eb211c80319c
                     detail: Submit the attempt first.
+  /api/v1/attempts/{attempt_id}/reveal:
+    post:
+      operationId: revealAttemptAnswers
+      summary: Tell correct or wrong for answered questions of a practice attempt.
+      description:
+        "Practice attempts only, while the attempt is open. Needs the lease. `scope` is one question
+        (`number`), one group (`position` of `question_groups`) or all questions. The answer lists every
+        question of the scope: `answered: false` for a blank question (not revealed, not frozen), otherwise
+        `answered: true` and `correct`. It never carries a key, an accepted answer, evidence or a transcript.
+        A question that was revealed once keeps its stored value, and its answer can no longer be changed (a later
+        op for it is rejected with `REVEALED`). The learner's `reveal` setting is a preference of the app: this call
+        is always allowed. An exam attempt answers 403 NOT_IN_EXAM; a submitted one 409 ALREADY_SUBMITTED; when the
+        content service cannot give the keys the answer is 503 with `Retry-After`."
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevealRequest"
+            example:
+              lease_token: ls_8Kd93mQzV2xLp0aT
+              scope:
+                type: group
+                position: 1
+      responses:
+        "200":
+          description: Correct or wrong for every question of the scope.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevealResult"
+              example:
+                revealed:
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                    number: 1
+                    answered: true
+                    correct: true
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e13
+                    number: 2
+                    answered: true
+                    correct: false
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e14
+                    number: 3
+                    answered: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The attempt is an exam attempt (code NOT_IN_EXAM).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_IN_EXAM:
+                  value:
+                    type: about:blank
+                    title: Not available in an exam
+                    status: 403
+                    code: NOT_IN_EXAM
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam attempt never tells correct or wrong before the result.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The lease belongs to another tab, or the attempt was submitted (codes ATTEMPT_LEASE_LOST, ALREADY_SUBMITTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ATTEMPT_LEASE_LOST:
+                  value:
+                    type: about:blank
+                    title: Lease lost
+                    status: 409
+                    code: ATTEMPT_LEASE_LOST
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Another device continued this attempt.
+                ALREADY_SUBMITTED:
+                  value:
+                    type: about:blank
+                    title: Already submitted
+                    status: 409
+                    code: ALREADY_SUBMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt was submitted.
+        "422":
+          description: The scope names a question or group the attempt does not have (code VALIDATION_FAILED, field error UNKNOWN_SCOPE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                UNKNOWN_SCOPE:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: scope
+                        code: UNKNOWN_SCOPE
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: The content service cannot give the keys now (code UNAVAILABLE). Ask again after `Retry-After`. Nothing was stored.
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v1/attempts/{attempt_id}/retake:
+    post:
+      operationId: retakeAttempt
+      summary: Start a practice retake of a graded attempt.
+      description:
+        "Always creates a practice attempt from the stored content of the source attempt (same version).
+        `scope: all` takes every question of the source (and its selection); `scope: wrong` takes the
+        questions that were wrong or blank in the latest grade, with the whole of any group that may be
+        answered in any order. The new attempt has flag `RETAKE` and `practice.retake_of`; a graded
+        retake is left out of the band by the progress service. The source must be `graded` (409
+        NOT_GRADED). The same `Idempotency-Key` again returns the same attempt and token with 200. A
+        source that is not the caller's answers 404."
+      security: *id006
+      parameters:
+        - *id007
+        - *id009
+        - *id011
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetakeRequest"
+            example:
+              scope: wrong
+              options:
+                device_name: Chrome
+                reveal: after_group
+      responses:
+        "201":
+          description: The retake was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptCreated"
+              example: &id020
+                id: 0192fa00-7c3e-7b52-9a10-3d5e8f1a2b09
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e02
+                state: practicing
+                mode: practice
+                server_time: "2026-11-24T03:00:00Z"
+                lease:
+                  device_name: Chrome
+                  claimed_at: "2026-11-24T03:00:00Z"
+                  last_seen_at: "2026-11-24T03:00:00Z"
+                  possibly_gone: false
+                interruptions:
+                  count: 0
+                  total_ms: 0
+                flags:
+                  - RETAKE
+                lease_token: ls_Qm81xTz4Ww0aKd3N
+                audio:
+                  - part: 1
+                    media_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e04
+                    duration_ms: 421000
+                    sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                rules:
+                  replay: false
+                  review_ms: 120000
+                  interrupt_limit:
+                    count: 2
+                    total_ms: 600000
+                practice:
+                  reveal: after_group
+                  selection:
+                    type: retake_wrong
+                    numbers:
+                      - 2
+                      - 7
+                  retake_of: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                  revealed: []
+        "200":
+          description: "The same key was sent again: the same attempt and the same token."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptCreated"
+              example: *id020
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The source attempt is not graded yet (code NOT_GRADED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Only a graded attempt can be taken again.
+        "410": *id008
+        "422":
+          description: A field is invalid, or no question was wrong (codes VALIDATION_FAILED, NOTHING_TO_RETAKE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOTHING_TO_RETAKE:
+                  value:
+                    type: about:blank
+                    title: Nothing to retake
+                    status: 422
+                    code: NOTHING_TO_RETAKE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Every question was right.
+                VALIDATION_FAILED:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: options.device_name
+                        code: TOO_LONG
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/sync/attempts:
     post:
       operationId: syncAttempts
@@ -1166,7 +1448,8 @@ components:
         - graded
         - interrupted
         - expired
-      description: The client shows "Other" for a value it does not know (Reading states come later).
+        - practicing
+      description: The client shows "Other" for a value it does not know (Reading states come later). `practicing` is the open state of a practice attempt.
     AttemptMode:
       type: string
       enum:
@@ -1179,7 +1462,9 @@ components:
         - INTERRUPT_LIMIT_EXCEEDED
         - TIMED_OUT
         - INCOMPLETE_TEST
-      description: The client shows "Other" for an unknown value.
+        - RETAKE
+        - GROUP_SELECTION
+      description: The client shows "Other" for an unknown value. `RETAKE` marks a practice attempt made from an earlier graded one; `GROUP_SELECTION` marks a practice attempt of chosen question groups (no band).
     Lease:
       type: object
       required:
@@ -1223,7 +1508,7 @@ components:
           type: integer
           format: int32
           minimum: 0
-          description: Omitted until the clock runs.
+          description: Omitted until the clock runs. For a practice attempt it is the soft clock (never closes anything) and is omitted when there is no timer.
         audio_pos_ms:
           type: integer
           format: int32
@@ -1249,6 +1534,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AttemptFlag"
+        practice:
+          $ref: "#/components/schemas/PracticeInfo"
     AttemptAudio:
       type: object
       required:
@@ -1609,16 +1896,195 @@ components:
         mode:
           $ref: "#/components/schemas/AttemptMode"
         target:
-          type: object
+          oneOf:
+            - type: object
+              required:
+                - type
+                - id
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - section
+                id: *id017
+            - type: object
+              description: "Chosen question groups of one section (only for a practice attempt). Positions are `question_groups[].position` of the content."
+              required:
+                - type
+                - id
+                - positions
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - question_groups
+                id: *id017
+                positions:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  uniqueItems: true
+                  items:
+                    type: integer
+                    minimum: 1
+        options:
+          $ref: "#/components/schemas/AttemptOptions"
+    AttemptOptions:
+      type: object
+      required:
+        - device_name
+      properties:
+        device_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        timer_ms:
+          type: integer
+          format: int32
+          minimum: 60000
+          maximum: 14400000
+          description: "Soft clock of a practice attempt. It never closes the attempt. Only for a practice attempt."
+        reveal:
+          $ref: "#/components/schemas/RevealPolicy"
+    RevealPolicy:
+      type: string
+      enum:
+        - after_group
+        - after_question
+        - at_end
+      description: "When the app shows correct or wrong. The learner's preference; the server stores it and still answers every reveal call on an open practice attempt. Default after_group. Only for a practice attempt."
+    PracticeSelection:
+      oneOf:
+        - type: object
           required:
             - type
-            - id
+            - positions
           properties:
             type:
               type: string
               enum:
-                - section
-            id: *id017
+                - question_groups
+            positions:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+        - type: object
+          required:
+            - type
+            - numbers
+          properties:
+            type:
+              type: string
+              enum:
+                - retake_wrong
+            numbers:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+    RevealedQuestion:
+      type: object
+      required:
+        - question_id
+        - number
+        - answered
+      properties:
+        question_id: *id017
+        number:
+          type: integer
+          minimum: 1
+        answered:
+          type: boolean
+        correct:
+          type: boolean
+          description: Present only when `answered` is true. Never the key or an accepted answer.
+    PracticeInfo:
+      type: object
+      description: "Present only for a practice attempt. `timer_ms`, `selection` and `retake_of` are omitted when there is none."
+      required:
+        - reveal
+        - revealed
+      properties:
+        reveal:
+          $ref: "#/components/schemas/RevealPolicy"
+        timer_ms:
+          type: integer
+          format: int32
+          minimum: 60000
+          maximum: 14400000
+        selection:
+          $ref: "#/components/schemas/PracticeSelection"
+        retake_of:
+          type: string
+          format: uuid
+        revealed:
+          type: array
+          description: "Every question the server already told correct or wrong for. They are frozen: a later answer for one is rejected with REVEALED."
+          items:
+            $ref: "#/components/schemas/RevealedQuestion"
+    RevealRequest:
+      type: object
+      required:
+        - lease_token
+        - scope
+      properties:
+        lease_token:
+          $ref: "#/components/schemas/LeaseToken"
+        scope:
+          oneOf:
+            - type: object
+              required:
+                - type
+                - number
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - question
+                number:
+                  type: integer
+                  minimum: 1
+            - type: object
+              required:
+                - type
+                - position
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - group
+                position:
+                  type: integer
+                  minimum: 1
+            - type: object
+              required:
+                - type
+              properties:
+                type:
+                  type: string
+                  enum:
+                    - all
+    RevealResult:
+      type: object
+      required:
+        - revealed
+      properties:
+        revealed:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevealedQuestion"
+    RetakeRequest:
+      type: object
+      required:
+        - scope
+        - options
+      properties:
+        scope:
+          type: string
+          enum:
+            - all
+            - wrong
         options:
           type: object
           required:
@@ -1628,6 +2094,13 @@ components:
               type: string
               minLength: 1
               maxLength: 100
+            timer_ms:
+              type: integer
+              format: int32
+              minimum: 60000
+              maximum: 14400000
+            reveal:
+              $ref: "#/components/schemas/RevealPolicy"
     AttemptEventRequest:
       type: object
       required:
@@ -1773,6 +2246,7 @@ components:
             - FUTURE_TIMESTAMP
             - UNKNOWN_QUESTION
             - INVALID_VALUE
+            - REVEALED
         current:
           $ref: "#/components/schemas/CurrentResponse"
     SaveRequest:
@@ -1893,6 +2367,8 @@ components:
             $ref: "#/components/schemas/CurrentResponse"
         annotations:
           $ref: "#/components/schemas/Annotations"
+        practice:
+          $ref: "#/components/schemas/PracticeInfo"
     SubmitRequest:
       type: object
       required:
