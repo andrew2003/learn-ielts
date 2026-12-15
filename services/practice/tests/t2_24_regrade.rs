@@ -875,6 +875,22 @@ struct LearningPayload {
     wrong_question_ids: Vec<Uuid>,
 }
 
+/// The event with every UUID string blanked, so that a short answer such as `a30` is not found
+/// by chance inside the hex digits of a random id.
+fn without_uuids(value: &Value) -> Value {
+    match value {
+        Value::String(text) if Uuid::parse_str(text).is_ok() => json!("<uuid>"),
+        Value::Array(items) => Value::Array(items.iter().map(without_uuids).collect()),
+        Value::Object(fields) => Value::Object(
+            fields
+                .iter()
+                .map(|(name, field)| (name.clone(), without_uuids(field)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn f09_r14_regraded_event_passes_the_learning_reader() {
     let api = Api::new().await;
@@ -910,7 +926,9 @@ async fn f09_r14_regraded_event_passes_the_learning_reader() {
         );
     }
     assert_eq!(read.wrong_question_ids.len(), 10);
-    let text = events[0].to_string();
+    let planted = without_uuids(&json!({"given": "a30", "id": Uuid::now_v7()})).to_string();
+    assert!(planted.contains("a30") && planted.contains("<uuid>"));
+    let text = without_uuids(&events[0]).to_string();
     for secret in [MINE, "secretkey77", "a30", "a5\""] {
         assert!(!text.contains(secret), "the event holds {secret}");
     }
