@@ -14,7 +14,8 @@ use crate::ai_media::{ClientError, JobResult, ResultWarning};
 use crate::domain::audio_names;
 use crate::domain::canon::{hash_json, hex};
 use crate::domain::flow::ImportKind;
-use crate::domain::tree::{SectionContent, Skill};
+use crate::domain::stt_transcript::{HeardWord, sentences_from_words};
+use crate::domain::tree::{SectionContent, Skill, Transcript, TranscriptSource};
 use crate::store::Ctx;
 use crate::store::tree::{NewTest, SaveError, create_test, create_test_set, save_section_draft};
 
@@ -37,6 +38,11 @@ const MAX_ALIGN_SENTENCES: usize = 600;
 const TITLE_CHARS: usize = 80;
 const DEFAULT_TITLE: &str = "Imported test";
 const SOURCE_KIND: &str = "user_upload";
+/// A words file may hold 8 MiB and 200 000 words, as ai-media writes it.
+const MAX_WORDS_FILE_BYTES: usize = 8 * 1_048_576;
+const MAX_WORDS: usize = 200_000;
+/// A Word file cannot be read into pages yet.
+const CODE_WORD_NOT_SUPPORTED: &str = "WORD_NOT_SUPPORTED_YET";
 const NOTE_DRAFT_KEPT: &str = "DRAFT_KEPT";
 
 macro_rules! early {
@@ -103,12 +109,52 @@ fn title_of(name: &str) -> String {
     }
 }
 
+/// What reading the words file of a part came to.
+enum Heard {
+    Words(Vec<HeardWord>),
+    /// The file store did not answer: try again later.
+    Unavailable,
+    /// The file is missing, too big or not what the speech engine writes.
+    Unusable,
+}
+
+fn parse_words(bytes: &[u8]) -> Option<Vec<HeardWord>> {
+    let value: Value = serde_json::from_slice(bytes).ok()?;
+    let items = value["words"].as_array()?;
+    if items.len() > MAX_WORDS {
+        return None;
+    }
+    items
+        .iter()
+        .map(|item| {
+            Some(HeardWord {
+                text: item["text"].as_str()?.to_owned(),
+                start_ms: item["start_ms"].as_i64()?,
+                end_ms: item["end_ms"].as_i64()?,
+                confidence: serde_json::from_value::<f32>(item["confidence"].clone()).ok()?,
+            })
+        })
+        .collect()
+}
+
 enum Saved {
     Written { revision: i32, questions: usize },
     Kept { revision: i32 },
 }
 
 impl Driver {
+    async fn heard_words(&self, key: &str) -> Heard {
+        let Some(objects) = &self.objects else {
+            return Heard::Unusable;
+        };
+        match objects.read_head(key, MAX_WORDS_FILE_BYTES + 1).await {
+            Ok(bytes) if bytes.len() > MAX_WORDS_FILE_BYTES => Heard::Unusable,
+            Ok(bytes) => parse_words(&bytes).map_or(Heard::Unusable, Heard::Words),
+            Err(crate::store::objects::ObjectError::NoSuchKey) => Heard::Unusable,
+            Err(_) => Heard::Unavailable,
+        }
+    }
+
     async fn fetch(
         &self,
         step: &AskedStep,
@@ -130,12 +176,30 @@ impl Driver {
             return Ok(StepEnd::fail("FILE_REJECTED", false));
         }
         let ids: Vec<Uuid> = files.iter().map(|file| file.id).collect();
-        Ok(done(json!({"files": files.len(), "ids": ids}), 0))
+        let words: Vec<&FileInfo> = files.iter().filter(|file| file.kind == "word").collect();
+        let readable = files
+            .iter()
+            .any(|file| matches!(file.kind.as_str(), "pdf" | "image"));
+        if !words.is_empty() && !readable {
+            return Ok(StepEnd::fail(CODE_WORD_NOT_SUPPORTED, false));
+        }
+        let mut result = json!({"files": files.len(), "ids": ids});
+        if let (false, Some(map)) = (words.is_empty(), result.as_object_mut()) {
+            let skipped: Vec<Value> = words
+                .iter()
+                .map(|file| json!({"file_id": file.id, "code": CODE_WORD_NOT_SUPPORTED}))
+                .collect();
+            map.insert("skipped".to_owned(), Value::Array(skipped));
+        }
+        Ok(done(result, i32::try_from(words.len()).unwrap_or(i32::MAX)))
     }
 
     pub(super) async fn paged(&self, step: &AskedStep) -> Result<StepEnd, DriverError> {
         let files = db::files(&self.pool, step.import_id).await?;
-        let pdfs: Vec<&FileInfo> = files.iter().filter(|file| file.kind == "pdf").collect();
+        let pdfs: Vec<&FileInfo> = files
+            .iter()
+            .filter(|file| matches!(file.kind.as_str(), "pdf" | "image"))
+            .collect();
         let specs: Vec<Spec> = pdfs
             .iter()
             .map(|file| Spec {
@@ -213,6 +277,7 @@ impl Driver {
                     rotation: i32::try_from(page["rotation"].as_i64().unwrap_or(0)).unwrap_or(0),
                     storage_key: key,
                     clean_key: clean.as_deref(),
+                    rotation_unsure: page["rotation_unsure"].as_bool().unwrap_or(false),
                     now,
                 })
                 .collect();
@@ -681,7 +746,33 @@ impl Driver {
                 .and_then(|page| page.printed_number.as_deref())
                 .and_then(|text| text.parse::<i32>().ok())
         };
-        let merged = merge::build(transcript.as_ref(), &good, &aligned, &printed);
+        let mut merged = merge::build(transcript.as_ref(), &good, &aligned, &printed);
+        for part in good.iter().filter(|_| self.objects.is_some()) {
+            if !sentences_of(transcript.as_ref(), part.part).is_empty() {
+                continue;
+            }
+            let key = format!(
+                "imports/{}/{}/stt/part{}.json",
+                step.owner_id, step.import_id, part.part
+            );
+            match self.heard_words(&key).await {
+                Heard::Words(words) => {
+                    let sentences = sentences_from_words(&words);
+                    if !sentences.is_empty() {
+                        merged.transcripts.push(Transcript {
+                            part: part.part,
+                            source: TranscriptSource::Stt,
+                            revision: 1,
+                            sentences,
+                        });
+                    }
+                }
+                Heard::Unavailable => return Ok(StepEnd::fail("STT_WORDS_UNAVAILABLE", true)),
+                Heard::Unusable => {
+                    failures.insert(part.part, "STT_FAILED".to_owned());
+                }
+            }
+        }
         let mut tx = self.pool.begin().await?;
         let ctx = Ctx {
             now: self.clock.now(),
@@ -689,6 +780,9 @@ impl Driver {
         };
         merge::apply(&mut tx, ctx, version, &merged).await?;
         tx.commit().await?;
+        if let Err(error) = self.start_suggestion(step, version).await {
+            tracing::warn!(import_id = %step.import_id, error = %error, "the answers could not be asked for");
+        }
         let mut parts: Vec<Value> = Vec::new();
         for (part, _) in &audio {
             match failures.get(part) {

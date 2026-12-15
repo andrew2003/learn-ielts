@@ -130,6 +130,16 @@ pub async fn complete(
     .bind(env.ctx.now)
     .execute(&mut **tx)
     .await?;
+    sqlx::query(
+        "UPDATE import_jobs SET state = 'failed', code = 'IMPORT_COMPLETED', applied_at = $3, \
+         finished_at = COALESCE(finished_at, $3) \
+         WHERE import_id = $1 AND kind = $2 AND applied_at IS NULL",
+    )
+    .bind(import_id)
+    .bind(crate::domain::answer_suggest::KIND)
+    .bind(env.ctx.now)
+    .execute(&mut **tx)
+    .await?;
     let skills: Vec<&str> = drafts.iter().map(|(_, skill)| skill.as_str()).collect();
     let first_version = drafts.first().map(|(version_id, _)| *version_id);
     emit(

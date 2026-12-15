@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Cuts a PDF from a stranger into page images, inside the file sandbox.
+"""Cuts a PDF or a photo from a stranger into page images, inside the file sandbox.
 
     file_tool.py split --pdf /in/source.pdf --out /out --dpi 150 --max-pages 600 \
         --max-page-points 2000 --deadline-secs 590
+    file_tool.py image --image /in/source.img --out /out --max-image-bytes 5242880 \
+        --deadline-secs 590
 
 Writes, for every page N: pNNN.jpg (the original page), pNNNc.png (a copy with the boxes of QR
-codes painted white, only when a page has QR codes), and result.json. Prints nothing on success.
+codes painted white, only when a page has QR codes), pNNN.txt (the text layer, only for a page
+that has one) and result.json. A photo (PNG, JPEG or WebP) is one page: it is turned upright by
+its EXIF orientation, else by the orientation Tesseract reports when it is sure, else it stays
+as it is and the page says `rotation_unsure`. Prints nothing on success.
 On failure prints one line, a code, and exits with:
   10 corrupt, unreadable or encrypted      11 too many pages or a page too big
-  12 own deadline passed                   1  anything else
+  12 own deadline passed                   13 a photo too small or not an image
+  1  anything else
 
 The text of a page and the payload of a QR code never leave this process: result.json holds
-digit tokens of the page margins, numbers and boxes only. The standard library only.
+digit tokens of the page margins, numbers and boxes only. The text layer goes to its own file,
+never to result.json or the output line.
 
 Programs run as separate processes (never linked): Poppler (GPL-2.0/3.0), ZBar (LGPL-2.1),
-Tesseract (Apache-2.0).
+Tesseract (Apache-2.0). Pillow (HPND) is imported only by the photo path.
 """
 
 import argparse
@@ -35,12 +42,20 @@ EXIT_INTERNAL = 1
 EXIT_CORRUPT = 10
 EXIT_TOO_LARGE = 11
 EXIT_TIMEOUT = 12
+EXIT_IMAGE = 13
 
 BOTTOM_BAND = (0.82, 1.0)
 TOP_BAND = (0.0, 0.12)
 BAND_DPI = 300
 QR_PAD_PX = 8
 TEXT_MIN_CHARS = 20
+MAX_TEXT_BYTES = 100 * 1024
+MIN_IMAGE_SIDE = 600
+MAX_IMAGE_SIDE = 2400
+MAX_IMAGE_PIXELS = 100_000_000
+OSD_MAX_SIDE = 1600
+OSD_MIN_CONFIDENCE = 2.0
+JPEG_QUALITIES = (85, 75, 65)
 SMALLER_DPIS = (110, 80)
 THREADS = 2
 MAX_RESULT_BYTES = 1 << 20
@@ -66,6 +81,10 @@ def too_large():
 
 def timed_out():
     return ToolError("FILE_TIMEOUT", EXIT_TIMEOUT)
+
+
+def unreadable_image():
+    return ToolError("IMAGE_UNREADABLE", EXIT_IMAGE)
 
 
 class Deadline:
@@ -318,6 +337,19 @@ def encode_png(width, height, pixels, channels=3):
     )
 
 
+def has_text_layer(text):
+    """Whether the text of a page is a real text layer: enough characters that are not spaces."""
+    return sum(1 for char in text if not char.isspace()) >= TEXT_MIN_CHARS
+
+
+def clip_text(text):
+    """The text as UTF-8 bytes, at most MAX_TEXT_BYTES, never cut inside a character."""
+    data = text.replace("\x00", "").encode("utf-8")
+    if len(data) <= MAX_TEXT_BYTES:
+        return data
+    return data[:MAX_TEXT_BYTES].decode("utf-8", "ignore").encode("utf-8")
+
+
 def write_atomic(path, data):
     temporary = path + ".tmp"
     with open(temporary, "wb") as handle:
@@ -417,15 +449,16 @@ class Job:
                     pass
         return tokens
 
-    def has_text(self, page):
+    def page_text(self, page):
+        """The text layer of a page, laid out as printed, or "" when it has none."""
         code, out = run(
             self.deadline,
-            ["pdftotext", "-f", str(page), "-l", str(page), "-q", self.pdf, "-"],
+            ["pdftotext", "-layout", "-f", str(page), "-l", str(page), "-q", self.pdf, "-"],
         )
         if code != 0:
-            return False
+            return ""
         text = out.decode("utf-8", "replace")
-        return sum(1 for char in text if not char.isspace()) >= TEXT_MIN_CHARS
+        return text if has_text_layer(text) else ""
 
     def find_qr(self, page):
         """Boxes of the QR codes of a page, in pixels of its 150 dpi render."""
@@ -472,7 +505,10 @@ class Job:
         )
         image_path = base + ".jpg"
         width, height = jpeg_size(self.read_file(image_path))
-        has_text = self.has_text(page)
+        text = self.page_text(page)
+        has_text = text != ""
+        if has_text:
+            write_atomic(os.path.join(self.out, "p%03d.txt" % page), clip_text(text))
         qr_width, qr_height, found = self.find_qr(page)
         if (qr_width, qr_height) != (width, height):
             raise corrupt()
@@ -520,6 +556,156 @@ class Job:
         write_atomic(os.path.join(self.out, "result.json"), data)
 
 
+EXIF_ORIENTATION = 0x0112
+# Degrees clockwise that the EXIF orientation value turns a photo (a mirrored value is the
+# nearest turn).
+EXIF_ROTATION = {1: 0, 2: 0, 3: 180, 4: 180, 5: 270, 6: 90, 7: 90, 8: 270}
+OSD_ROTATE = re.compile(r"^Rotate:\s+(\d+)\s*$", re.MULTILINE)
+OSD_CONFIDENCE = re.compile(r"^Orientation confidence:\s+([0-9.]+)\s*$", re.MULTILINE)
+
+
+def parse_osd(text):
+    """(degrees clockwise to turn the page upright, confidence) from `tesseract --psm 0`, or
+    None when the output has no usable answer."""
+    turn = OSD_ROTATE.search(text)
+    confidence = OSD_CONFIDENCE.search(text)
+    if not turn or not confidence:
+        return None
+    degrees = int(turn.group(1))
+    if degrees not in (0, 90, 180, 270):
+        return None
+    try:
+        return degrees, float(confidence.group(1))
+    except ValueError:
+        return None
+
+
+def turn_clockwise(image, degrees):
+    from PIL import Image
+
+    methods = {
+        0: None,
+        90: Image.Transpose.ROTATE_270,
+        180: Image.Transpose.ROTATE_180,
+        270: Image.Transpose.ROTATE_90,
+    }
+    method = methods[degrees]
+    return image if method is None else image.transpose(method)
+
+
+def to_rgb(image):
+    """The image on a white ground, 8 bits and 3 channels."""
+    from PIL import Image
+
+    if image.mode in ("RGBA", "LA", "P"):
+        image = image.convert("RGBA")
+        ground = Image.new("RGB", image.size, (255, 255, 255))
+        ground.paste(image, mask=image.getchannel("A"))
+        return ground
+    return image.convert("RGB")
+
+
+def osd_degrees(deadline, image, work):
+    """Asks Tesseract which way a photo without EXIF is turned. None when it is not sure."""
+    sample = image.convert("L")
+    if max(sample.size) > OSD_MAX_SIDE:
+        sample.thumbnail((OSD_MAX_SIDE, OSD_MAX_SIDE))
+    path = os.path.join(work, "osd.png")
+    sample.save(path, "PNG")
+    code, out = run(deadline, ["tesseract", path, "stdout", "--psm", "0"])
+    if code != 0:
+        return None
+    found = parse_osd(out.decode("utf-8", "replace"))
+    if found is None or found[1] < OSD_MIN_CONFIDENCE:
+        return None
+    return found[0]
+
+
+def straighten(deadline, image, work, osd=osd_degrees):
+    """(upright image, degrees clockwise applied, whether the turn is unsure)."""
+    orientation = None
+    try:
+        orientation = image.getexif().get(EXIF_ORIENTATION)
+    except Exception:
+        orientation = None
+    if orientation in EXIF_ROTATION:
+        from PIL import ImageOps
+
+        return ImageOps.exif_transpose(image), EXIF_ROTATION[orientation], False
+    degrees = osd(deadline, image, work)
+    if degrees is None:
+        return image, 0, True
+    return turn_clockwise(image, degrees), degrees, False
+
+
+def encode_jpeg(image, limit):
+    """JPEG bytes of at most `limit`: lower quality first, then a smaller picture."""
+    import io
+
+    picture = image
+    if max(picture.size) > MAX_IMAGE_SIDE:
+        picture = picture.copy()
+        picture.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+    for _ in range(6):
+        for quality in JPEG_QUALITIES:
+            buffer = io.BytesIO()
+            picture.save(buffer, "JPEG", quality=quality)
+            if buffer.tell() <= limit:
+                return buffer.getvalue()
+        picture = picture.resize((max(1, picture.width * 4 // 5), max(1, picture.height * 4 // 5)))
+    raise too_large()
+
+
+def split_image(options, osd=osd_degrees):
+    """Makes the one page of a photo: p001.jpg and result.json in options.out."""
+    import tempfile
+
+    from PIL import Image
+
+    deadline = Deadline(options.deadline_secs)
+    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+    try:
+        with open(options.image, "rb") as handle:
+            data = handle.read()
+    except OSError:
+        raise unreadable_image() from None
+    try:
+        import io
+
+        image = Image.open(io.BytesIO(data))
+        if image.format not in ("PNG", "JPEG", "WEBP"):
+            raise unreadable_image()
+        image.load()
+    except ToolError:
+        raise
+    except Exception:
+        raise unreadable_image() from None
+    if min(image.size) < MIN_IMAGE_SIDE:
+        raise unreadable_image()
+    with tempfile.TemporaryDirectory(dir="/tmp") as work:
+        upright, rotation, unsure = straighten(deadline, image, work, osd)
+    page = to_rgb(upright)
+    write_atomic(os.path.join(options.out, "p001.jpg"), encode_jpeg(page, options.max_image_bytes))
+    result = {
+        "pages_total": 1,
+        "pages": [
+            {
+                "n": 1,
+                "rotation": rotation,
+                "has_text": False,
+                "bottom": [],
+                "top": [],
+                "qr": [],
+                "clean": False,
+                "rotation_unsure": unsure,
+            }
+        ],
+    }
+    write_atomic(
+        os.path.join(options.out, "result.json"), json.dumps(result, separators=(",", ":")).encode()
+    )
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="Cut a PDF into page images (file sandbox).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -531,9 +717,17 @@ def main(argv):
     split.add_argument("--max-page-points", type=int, default=2000)
     split.add_argument("--max-image-bytes", type=int, default=5 * 1048576)
     split.add_argument("--deadline-secs", type=int, default=590)
+    photo = sub.add_parser("image", help="make the one page of a photo")
+    photo.add_argument("--image", required=True)
+    photo.add_argument("--out", required=True)
+    photo.add_argument("--max-image-bytes", type=int, default=5 * 1048576)
+    photo.add_argument("--deadline-secs", type=int, default=590)
     options = parser.parse_args(argv)
     try:
-        Job(options).split()
+        if options.command == "image":
+            split_image(options)
+        else:
+            Job(options).split()
     except ToolError as error:
         print(error.code)
         return error.exit_code

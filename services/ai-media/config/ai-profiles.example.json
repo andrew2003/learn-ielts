@@ -61,6 +61,18 @@
       "state": "active"
     },
     {
+      "task": "import.answer_suggest",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0, "answer_min_confidence": 0.75},
+      "prompt_version": 1,
+      "mode": "minutes",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
       "task": "tts.synthesize",
       "version": 1,
       "provider": "fake",

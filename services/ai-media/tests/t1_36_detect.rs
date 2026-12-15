@@ -12,7 +12,7 @@ use ai_media::handlers::detect_tests::{self, DetectTestsHandler};
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
 use support::Api;
-use support::files::{everything_stored, result_of, run_all, submit};
+use support::files::{everything_stored, result_of, run_all, submit, with_text_layers};
 use uuid::Uuid;
 
 struct Book {
@@ -124,7 +124,7 @@ async fn f01_r25_only_the_given_pages_reach_the_model() {
         .await;
     assert_eq!(book.api.state_of(id).await, "succeeded");
     let expected: Vec<String> = (1..=5).map(|page| book.image_key(page)).collect();
-    assert_eq!(book.store.reads(), expected);
+    assert_eq!(book.store.reads(), with_text_layers(&expected));
     let request = &llm.requests()[0];
     let images = request
         .parts

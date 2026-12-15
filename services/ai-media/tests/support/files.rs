@@ -92,6 +92,18 @@ pub fn builtin_scanner() -> Arc<dyn Scanner> {
     Arc::new(BuiltinScanner::new())
 }
 
+/// The keys a page-reading kind reads for these page images: the text layer first, then the image.
+pub fn with_text_layers(images: &[String]) -> Vec<String> {
+    images
+        .iter()
+        .flat_map(|key| {
+            ai_media::domain::page_input::text_key_of(key)
+                .into_iter()
+                .chain(std::iter::once(key.clone()))
+        })
+        .collect()
+}
+
 pub fn upload_key(user: Uuid, upload: Uuid) -> String {
     format!("uploads/{user}/{upload}")
 }

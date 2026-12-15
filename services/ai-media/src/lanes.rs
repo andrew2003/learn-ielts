@@ -13,6 +13,7 @@ use crate::adapters::object_store::ObjectStore;
 use crate::adapters::{AdapterError, AdapterSet};
 use crate::config::{Config, FileConfig};
 use crate::handlers::align::{self, AlignHandler};
+use crate::handlers::answer_suggest::{self, AnswerSuggestHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_roles::{self, PageRolesHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
@@ -82,12 +83,19 @@ pub fn build(
     let mut general = Registry::new();
     match material {
         Some(source) => {
-            general = general.with(
-                trap_mark::KIND,
-                Arc::new(TrapMarkHandler::new(source, adapters.clone())),
-            );
+            general = general
+                .with(
+                    trap_mark::KIND,
+                    Arc::new(TrapMarkHandler::new(source.clone(), adapters.clone())),
+                )
+                .with(
+                    answer_suggest::KIND,
+                    Arc::new(AnswerSuggestHandler::new(source, adapters.clone())),
+                );
         }
-        None => tracing::warn!("CONTENT_URL is not set: import.trap_mark has no handler"),
+        None => tracing::warn!(
+            "CONTENT_URL is not set: import.trap_mark and import.answer_suggest have no handler"
+        ),
     }
     let Some(store) = store else {
         tracing::warn!("S3_ENDPOINT is not set: the file and book kinds have no handler");

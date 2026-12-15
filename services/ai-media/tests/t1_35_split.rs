@@ -393,10 +393,10 @@ async fn f01_r09_split_is_repeatable_and_two_pdfs_do_not_mix() {
     seen_a.dedup();
     assert_eq!(
         seen_a.len(),
-        2,
-        "the same job twice writes the same two keys"
+        4,
+        "the same job twice writes the same keys: two images and two text layers"
     );
-    assert_eq!(puts.iter().filter(|k| k.starts_with(&prefix_b)).count(), 1);
+    assert_eq!(puts.iter().filter(|k| k.starts_with(&prefix_b)).count(), 2);
     assert!(
         puts.iter()
             .filter(|k| k.starts_with(&prefix_b))

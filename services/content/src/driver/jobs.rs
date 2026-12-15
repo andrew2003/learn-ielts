@@ -128,7 +128,7 @@ impl Driver {
         Ok(Phase::Finished(finished))
     }
 
-    async fn ask(
+    pub(super) async fn ask(
         &self,
         step: &AskedStep,
         phase: &str,

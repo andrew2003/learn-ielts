@@ -92,6 +92,13 @@ fn state_json(view: &ImportView) -> Value {
                 if let Some(retryable) = step.retryable {
                     map.insert("retryable".to_owned(), json!(retryable));
                 }
+                if let Some(skipped) = &step.skipped {
+                    let list: Vec<Value> = skipped
+                        .iter()
+                        .map(|(file_id, code)| json!({"file_id": file_id, "code": code}))
+                        .collect();
+                    map.insert("skipped".to_owned(), json!(list));
+                }
                 if let Some(parts) = &step.parts {
                     let list: Vec<Value> = parts
                         .iter()

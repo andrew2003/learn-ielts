@@ -489,7 +489,7 @@ async fn clear_content(
     Ok(())
 }
 
-pub(super) struct AnswerWrite<'a> {
+pub(crate) struct AnswerWrite<'a> {
     pub source: Source,
     pub accepted: &'a [String],
     pub note: Option<&'a str>,
@@ -497,7 +497,7 @@ pub(super) struct AnswerWrite<'a> {
     pub answer_group_id: Option<Uuid>,
 }
 
-pub(super) async fn insert_answer(
+pub(crate) async fn insert_answer(
     tx: &mut Transaction<'_, Postgres>,
     ctx: Ctx<'_>,
     question_id: Uuid,

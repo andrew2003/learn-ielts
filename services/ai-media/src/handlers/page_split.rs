@@ -1,8 +1,10 @@
-//! `import.page_split`: a PDF from the file store becomes page images, made inside the sandbox.
+//! `import.page_split`: a PDF or a photo (PNG, JPEG, WebP) from the file store becomes page
+//! images, made inside the sandbox. A photo is one page, turned upright when the tool can tell.
 //!
 //! Order: check the input and the key prefix, read the object with a size limit, look at the
 //! first bytes, scan for viruses, run the tool in the sandbox, check everything it wrote, upload
-//! the images. No page text, no QR payload and no file name goes into the output or a log.
+//! the images and the text layers (`pNNN.txt`, only for pages that have one). No page text, no QR
+//! payload and no file name goes into the output or a log.
 
 use std::path::Path;
 use std::sync::Arc;
@@ -44,6 +46,10 @@ const PROGRESS_SCANNED: u8 = 20;
 const PROGRESS_UPLOADED: u8 = 95;
 const JPEG_MAGIC: &[u8] = &[0xff, 0xd8, 0xff];
 const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
+const PDF_MAGIC: &[u8] = b"%PDF-";
+/// The largest photo content accepts.
+const MAX_PHOTO_BYTES: u64 = 20 * 1_048_576;
+const MAX_TEXT_FILE_BYTES: u64 = 100 * 1024;
 
 #[derive(Debug, Clone)]
 pub struct PageSplitSettings {
@@ -88,12 +94,40 @@ struct ToolPage {
     top: Vec<String>,
     qr: Vec<ToolBox>,
     clean: bool,
+    /// Only a photo can be unsure about its turn; the tool leaves it out for a PDF.
+    #[serde(default)]
+    rotation_unsure: bool,
 }
 
 #[derive(Deserialize)]
 struct ToolResult {
     pages_total: u32,
     pages: Vec<ToolPage>,
+}
+
+/// What the first bytes of the file say it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Pdf,
+    Photo,
+}
+
+fn kind_of(bytes: &[u8]) -> Option<Kind> {
+    if bytes.starts_with(PDF_MAGIC) {
+        Some(Kind::Pdf)
+    } else if bytes.starts_with(PNG_MAGIC)
+        || bytes.starts_with(JPEG_MAGIC)
+        || (bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP")
+    {
+        Some(Kind::Photo)
+    } else {
+        None
+    }
+}
+
+/// The key of the text layer of a page: `p001.txt` next to `p001.jpg`.
+pub fn text_key(rules: &KeyRules, import: Uuid, file: Uuid, page: u32) -> String {
+    format!("{}{file}/p{page:03}.txt", rules.import_prefix(import))
 }
 
 /// The key of a page image: the original (`p001.jpg`) or its copy with the QR boxes painted
@@ -155,6 +189,7 @@ fn exit_error(exit_code: i32) -> JobError {
         10 => JobError::permanent(JobCode::FileCorrupt),
         11 => JobError::permanent(JobCode::InputTooLarge),
         12 => JobError::retryable(JobCode::FileTimeout),
+        13 => JobError::permanent(JobCode::ImageUnreadable),
         _ => internal(),
     }
 }
@@ -180,35 +215,54 @@ impl PageSplitHandler {
         }
     }
 
-    fn command(&self) -> Vec<String> {
+    fn command(&self, kind: Kind) -> Vec<String> {
         let deadline = self
             .settings
             .job_timeout
             .as_secs()
             .saturating_sub(TOOL_DEADLINE_MARGIN_SECS)
             .max(1);
-        [
-            "python3",
-            TOOL,
-            "split",
-            "--pdf",
-            "/in/source.pdf",
-            "--out",
-            "/out",
-            "--dpi",
-            &DPI.to_string(),
-            "--max-pages",
-            &self.settings.max_pages.to_string(),
-            "--max-page-points",
-            &self.settings.max_page_points.to_string(),
-            "--max-image-bytes",
-            &MAX_IMAGE_BYTES.to_string(),
-            "--deadline-secs",
-            &deadline.to_string(),
-        ]
-        .iter()
-        .map(|part| (*part).to_owned())
-        .collect()
+        let parts: Vec<String> = match kind {
+            Kind::Pdf => [
+                "python3",
+                TOOL,
+                "split",
+                "--pdf",
+                "/in/source.pdf",
+                "--out",
+                "/out",
+                "--dpi",
+                &DPI.to_string(),
+                "--max-pages",
+                &self.settings.max_pages.to_string(),
+                "--max-page-points",
+                &self.settings.max_page_points.to_string(),
+                "--max-image-bytes",
+                &MAX_IMAGE_BYTES.to_string(),
+                "--deadline-secs",
+                &deadline.to_string(),
+            ]
+            .iter()
+            .map(|part| (*part).to_owned())
+            .collect(),
+            Kind::Photo => [
+                "python3",
+                TOOL,
+                "image",
+                "--image",
+                "/in/source.img",
+                "--out",
+                "/out",
+                "--max-image-bytes",
+                &MAX_IMAGE_BYTES.to_string(),
+                "--deadline-secs",
+                &deadline.to_string(),
+            ]
+            .iter()
+            .map(|part| (*part).to_owned())
+            .collect(),
+        };
+        parts
     }
 
     fn limits(&self) -> SandboxLimits {
@@ -222,7 +276,7 @@ impl PageSplitHandler {
         }
     }
 
-    async fn read_source(&self, key: &str) -> Result<Vec<u8>, JobError> {
+    async fn read_source(&self, key: &str) -> Result<(Vec<u8>, Kind), JobError> {
         let size = self.store.head(key).await.map_err(|e| e.job_error())?;
         if size == 0 {
             return Err(JobError::permanent(JobCode::FileCorrupt));
@@ -235,10 +289,11 @@ impl PageSplitHandler {
             .get(key, self.settings.max_pdf_bytes)
             .await
             .map_err(|e| e.job_error())?;
-        if !bytes.starts_with(b"%PDF-") {
-            return Err(JobError::permanent(JobCode::FileCorrupt));
+        let kind = kind_of(&bytes).ok_or_else(|| JobError::permanent(JobCode::FileCorrupt))?;
+        if kind == Kind::Photo && u64::try_from(bytes.len()).unwrap_or(u64::MAX) > MAX_PHOTO_BYTES {
+            return Err(JobError::permanent(JobCode::InputTooLarge));
         }
-        Ok(bytes)
+        Ok((bytes, kind))
     }
 
     async fn run_job(&self, context: &JobContext) -> Result<JobOutput, JobError> {
@@ -249,7 +304,7 @@ impl PageSplitHandler {
             return Err(invalid());
         }
         context.set_step("download").await;
-        let bytes = self.read_source(&input.source_key).await?;
+        let (bytes, kind) = self.read_source(&input.source_key).await?;
         context.report_progress(PROGRESS_DOWNLOADED).await;
 
         context.set_step("scan").await;
@@ -265,9 +320,13 @@ impl PageSplitHandler {
             .sandbox
             .run(SandboxJob {
                 label: format!("{}-{}", context.id, context.attempt),
-                command: self.command(),
+                command: self.command(kind),
                 inputs: vec![InputFile {
-                    name: "source.pdf".to_owned(),
+                    name: match kind {
+                        Kind::Pdf => "source.pdf",
+                        Kind::Photo => "source.img",
+                    }
+                    .to_owned(),
                     bytes,
                 }],
                 limits: self.limits(),
@@ -290,6 +349,11 @@ impl PageSplitHandler {
             }
         }
         check_images(&uploads).await?;
+        for page in result.pages.iter().filter(|page| page.has_text) {
+            if let Some(upload) = text_upload_of(&rules, &input, &out_dir, page.n).await? {
+                uploads.push(upload);
+            }
+        }
         if context.is_cancelled().await {
             return Err(JobError::permanent(JobCode::Cancelled));
         }
@@ -334,6 +398,32 @@ fn upload_of(rules: &KeyRules, input: &Input, out_dir: &Path, page: u32, clean: 
         path: out_dir.join(name),
         content_type: if clean { "image/png" } else { "image/jpeg" },
     }
+}
+
+/// The text layer of a page, when the tool wrote one: a plain file of at most 100 KiB that is
+/// valid UTF-8. A page with no such file is read from its image.
+async fn text_upload_of(
+    rules: &KeyRules,
+    input: &Input,
+    out_dir: &Path,
+    page: u32,
+) -> Result<Option<Upload>, JobError> {
+    let path = out_dir.join(format!("p{page:03}.txt"));
+    let Ok(meta) = tokio::fs::symlink_metadata(&path).await else {
+        return Ok(None);
+    };
+    if !meta.is_file() || meta.len() > MAX_TEXT_FILE_BYTES {
+        return Err(internal());
+    }
+    let bytes = tokio::fs::read(&path).await.map_err(|_| internal())?;
+    if std::str::from_utf8(&bytes).is_err() {
+        return Err(internal());
+    }
+    Ok(Some(Upload {
+        key: text_key(rules, input.import_id, input.file_id, page),
+        path,
+        content_type: "text/plain; charset=utf-8",
+    }))
 }
 
 async fn read_result(out_dir: &Path) -> Result<ToolResult, JobError> {
@@ -416,6 +506,7 @@ fn output_of(result: &ToolResult, verdict: crate::scan::ScanVerdict, attempt: u3
                 "number_source": number.source,
                 "rotation": page.rotation,
                 "has_text": page.has_text,
+                "rotation_unsure": page.rotation_unsure,
                 "qr": page.qr.iter().map(|b| json!({"x": b.x, "y": b.y, "w": b.w, "h": b.h})).collect::<Vec<_>>(),
                 "clean": page.clean,
             })
@@ -452,6 +543,7 @@ mod tests {
             top: vec![],
             qr: vec![],
             clean: false,
+            rotation_unsure: false,
         }
     }
 
@@ -504,6 +596,35 @@ mod tests {
         assert_eq!(exit_error(12).code, JobCode::FileTimeout);
         assert!(exit_error(12).retryable);
         assert_eq!(exit_error(1).code, JobCode::Internal);
+    }
+
+    #[test]
+    fn f01_r02_photo_signatures_are_told_by_their_first_bytes() {
+        assert_eq!(kind_of(b"%PDF-1.7"), Some(Kind::Pdf));
+        assert_eq!(kind_of(b"\x89PNG\r\n\x1a\nrest"), Some(Kind::Photo));
+        assert_eq!(kind_of(&[0xff, 0xd8, 0xff, 0xe0, 0]), Some(Kind::Photo));
+        assert_eq!(kind_of(b"RIFF\x10\0\0\0WEBPVP8 "), Some(Kind::Photo));
+        assert_eq!(kind_of(b"RIFF\x10\0\0\0WAVEfmt "), None);
+        assert_eq!(kind_of(b"GIF89a"), None);
+        assert_eq!(kind_of(b""), None);
+    }
+
+    #[test]
+    fn f01_r02_tool_exit_thirteen_is_an_unreadable_image() {
+        assert_eq!(exit_error(13).code, JobCode::ImageUnreadable);
+        assert!(!exit_error(13).retryable);
+    }
+
+    #[test]
+    fn f01_r25_text_key_sits_next_to_the_page_image() {
+        let rules = KeyRules {
+            user: Uuid::now_v7(),
+        };
+        let (import, file) = (Uuid::now_v7(), Uuid::now_v7());
+        assert_eq!(
+            text_key(&rules, import, file, 3),
+            page_key(&rules, import, file, 3, false).replace(".jpg", ".txt")
+        );
     }
 
     #[test]
