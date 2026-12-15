@@ -34,7 +34,7 @@ SEED_FILE = ROOT / "tests" / "fixtures" / "seed-users.json"
 DOCKER_TEST_LOCK = "/tmp/learn-ielts-docker-tests.lock"
 
 DEV_SLOTS = range(8)
-SERVICES = ("gateway", "identity", "content", "practice", "ai-media")
+SERVICES = ("gateway", "identity", "content", "practice", "learning", "ai-media")
 APP_PORT_BASES = {
     "gateway": 8080,
     "identity": 8081,
@@ -270,7 +270,13 @@ def service_environment(number: int, environ: dict[str, str]) -> dict[str, str]:
 
 
 # Services that own a Postgres schema and the account of the same name (the gateway has none).
-DATABASE_ACCOUNTS = {"identity": "identity", "content": "content", "practice": "practice", "ai-media": "ai_media"}
+DATABASE_ACCOUNTS = {
+    "identity": "identity",
+    "content": "content",
+    "practice": "practice",
+    "learning": "learning",
+    "ai-media": "ai_media",
+}
 
 
 def service_database_environment(name: str, base_env: dict[str, str]) -> dict[str, str]:

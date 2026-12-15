@@ -80,9 +80,7 @@ mod tests {
         let services = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../services");
         for service in Service::all() {
             let folder = services.join(service.migrations_dir_name());
-            if service != Service::Learning {
-                assert!(folder.is_dir(), "{}", folder.display());
-            }
+            assert!(folder.is_dir(), "{}", folder.display());
         }
     }
 

@@ -1,0 +1,15 @@
+//! SQL. Every query on a learner's rows carries `user_id`, so another person's row is the same
+//! as one that does not exist.
+
+pub mod error_instances;
+pub mod graded_events;
+
+/// What can go wrong in a store function.
+#[derive(Debug, thiserror::Error)]
+pub enum StoreError {
+    #[error("database error: {0}")]
+    Db(#[from] sqlx::Error),
+    /// A stored value is not one the code knows: a row changed by hand or a newer version wrote it.
+    #[error("a stored value is not readable")]
+    Corrupt,
+}

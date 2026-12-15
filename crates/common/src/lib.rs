@@ -7,4 +7,5 @@ pub mod health;
 pub mod logging;
 pub mod problem;
 pub mod server;
+pub mod taxonomy;
 pub mod trace;

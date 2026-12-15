@@ -180,7 +180,7 @@ class DevTest(unittest.TestCase):
             self.assertIn(name, cargo[0])
         self.assertLess(h.docker_calls.index(docker[0]), h.docker_calls.index(cargo[0]))
         services = [c for c in h.children if "vite" not in " ".join(c.cmd)]
-        self.assertEqual(len(services), 5)
+        self.assertEqual(len(services), 6)
         for child in services:
             name = Path(child.cmd[0]).name
             self.assertEqual(child.env["BIND_ADDR"], f"127.0.0.1:{learn.app_ports(2)[name]}")
@@ -194,6 +194,22 @@ class DevTest(unittest.TestCase):
         self.assertIn("http://127.0.0.1:5373/", answered)
         self.assertIn("ready", out)
         self.assertIn("http://127.0.0.1:8280", out)
+
+    def test_learn_py_starts_learning_in_the_dev_stack(self):
+        services = list(learn.SERVICES)
+        self.assertIn("learning", services)
+        self.assertGreater(services.index("learning"), services.index("practice"))
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        admin_url = learn.slot.service_env(2)["DATABASE_URL"]
+        pg = admin_url.split("@")[1]
+        by_name = {Path(child.cmd[0]).name: child for child in h.children if "vite" not in " ".join(child.cmd)}
+        settings = by_name["learning"].env
+        self.assertEqual(settings["DATABASE_URL"], f"postgres://learning:learning_dev@{pg}")
+        self.assertEqual(settings["DATABASE_ADMIN_URL"], admin_url)
+        self.assertEqual(settings["BIND_ADDR"], "127.0.0.1:8284")
 
     def test_t1_15_learn_dev_passes_database_urls(self):
         h = harness(self)
@@ -226,7 +242,7 @@ class DevTest(unittest.TestCase):
         seen["web"] = next(child.env for child in h.children if "vite" in " ".join(child.cmd))
         for name, value in ai.items():
             self.assertEqual(seen["ai-media"][name], value)
-        for service in ("gateway", "identity", "content", "practice", "web"):
+        for service in ("gateway", "identity", "content", "practice", "learning", "web"):
             for name in ai:
                 self.assertNotIn(name, seen[service], f"{service} {name}")
         for name in ai:
@@ -237,7 +253,7 @@ class DevTest(unittest.TestCase):
         h.interrupt_after = 1
         code, _, _ = h.run("dev")
         self.assertEqual(code, 0)
-        self.assertEqual(len(h.children), 6)
+        self.assertEqual(len(h.children), 7)
         expected = {
             "GATEWAY_URL": "http://127.0.0.1:8280",
             "IDENTITY_URL": "http://127.0.0.1:8281",
@@ -272,7 +288,7 @@ class DevTest(unittest.TestCase):
         h.interrupt_after = 3
         code, _, _ = h.run("dev")
         self.assertEqual(code, 0)
-        self.assertEqual(len(h.children), 6)
+        self.assertEqual(len(h.children), 7)
         for child in h.children:
             self.assertIn("terminate", child.events)
             self.assertIsNotNone(child.state)
@@ -283,7 +299,7 @@ class DevTest(unittest.TestCase):
         code, _, err = h.run("dev")
         self.assertEqual(code, 1)
         self.assertIn("identity", err)
-        self.assertEqual(len(h.children), 6)
+        self.assertEqual(len(h.children), 7)
         for child in h.children:
             self.assertIsNotNone(child.state)
             if child.dies_on_poll is None:
