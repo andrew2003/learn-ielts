@@ -94,4 +94,6 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "POST /api/v1/attempts/{attempt_id}/leave", deferred: "T-1-56" },
   { operation: "POST /api/v1/attempts/{attempt_id}/submit", deferred: "T-1-55" },
   { operation: "GET /api/v1/attempts/{attempt_id}/result", deferred: "T-1-57" },
+  { operation: "POST /api/v1/attempts/{attempt_id}/reveal", deferred: "T-2-20" },
+  { operation: "POST /api/v1/attempts/{attempt_id}/retake", deferred: "T-2-22" },
 ];
