@@ -71,6 +71,13 @@ impl ScriptedAiMedia {
         self.lock().asks.clone()
     }
 
+    /// Changes how a job ends, for a job that was made to hang and is finished later.
+    pub fn set_outcome(&self, job_id: Uuid, outcome: Scripted) {
+        if let Some((_, current)) = self.lock().jobs.get_mut(&job_id) {
+            *current = outcome;
+        }
+    }
+
     pub fn outcome_of(&self, job_id: Uuid) -> Option<Scripted> {
         self.lock().jobs.get(&job_id).map(|(_, out)| out.clone())
     }

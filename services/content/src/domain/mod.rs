@@ -1,5 +1,6 @@
 //! Pure rules of the exam library: no database, no network, no clock.
 
+pub mod answer_suggest;
 pub mod answers;
 pub mod audio_names;
 pub mod canon;
@@ -14,7 +15,9 @@ pub mod parts;
 pub mod playback;
 pub mod preview;
 pub mod snapshot;
+pub mod stt_transcript;
 pub mod text;
 pub mod transcript;
+pub mod transcript_edit;
 pub mod tree;
 pub mod youtube;

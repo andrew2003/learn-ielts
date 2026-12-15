@@ -21,12 +21,14 @@ pub mod error;
 pub mod idempotent;
 pub mod imports;
 pub mod library;
+pub mod material;
 pub mod media;
 pub mod overrides;
 pub mod paging;
 pub mod sections;
 pub mod snapshots;
 pub mod transcript;
+pub mod transcript_edit;
 pub mod uploads;
 pub mod views;
 
@@ -97,6 +99,15 @@ fn routes() -> Routes {
         (
             "/api/v1/questions/{question_id}/answer-history",
             get(overrides::get_answer_history),
+        ),
+        (
+            "/api/v1/sections/{section_id}/transcript",
+            get(transcript_edit::get_section_transcript)
+                .patch(transcript_edit::edit_section_transcript),
+        ),
+        (
+            "/internal/v1/imports/{import_id}/material",
+            get(material::get_material),
         ),
         ("/internal/v1/snapshots", post(snapshots::create_snapshot)),
         (

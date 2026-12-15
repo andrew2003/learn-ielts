@@ -799,7 +799,12 @@ async fn f03_r17_without_content_url_the_job_waits() {
         idle_sandbox(),
         source,
     );
-    assert_eq!(lanes_with.general.kinds(), vec![KIND.to_owned()]);
+    let mut kinds = lanes_with.general.kinds();
+    kinds.sort();
+    assert_eq!(
+        kinds,
+        vec!["import.answer_suggest".to_owned(), KIND.to_owned()]
+    );
     assert!(lanes_with.file.is_none());
 }
 

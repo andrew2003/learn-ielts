@@ -37,6 +37,12 @@ struct Script {
     hang: bool,
     /// `certain` of the evidence of question 1.
     certain: bool,
+    /// Questions the recognised section prints no answer for.
+    unanswered: Vec<i64>,
+    /// The page of the book that `import.page_split` could not turn upright.
+    unsure_page: Option<i64>,
+    /// `import.page_split` fails with this code (not retryable).
+    split_fails: Option<&'static str>,
 }
 
 fn fixture_role(page: i64) -> &'static str {
@@ -50,7 +56,7 @@ fn fixture_role(page: i64) -> &'static str {
     }
 }
 
-fn page_split() -> Value {
+fn page_split(unsure: Option<i64>) -> Value {
     let pages: Vec<Value> = (1..=PAGES)
         .map(|n| {
             let qr = if n == QR_PAGE {
@@ -63,6 +69,7 @@ fn page_split() -> Value {
                 "printed": if n > 2 { json!((n - 2).to_string()) } else { Value::Null },
                 "number_source": if n > 2 { "read" } else { "none" },
                 "rotation": 0,
+                "rotation_unsure": unsure == Some(n),
                 "has_text": true,
                 "qr": qr,
                 "clean": n == QR_PAGE,
@@ -195,7 +202,11 @@ fn respond(script: &Script, job: &NewJob) -> Scripted {
         return Scripted::Hang;
     }
     match job.kind.as_str() {
-        "import.page_split" => result("page_split@1", page_split()),
+        "import.page_split" if script.split_fails.is_some() => Scripted::Failed {
+            code: script.split_fails.unwrap_or_default().to_owned(),
+            retryable: false,
+        },
+        "import.page_split" => result("page_split@1", page_split(script.unsure_page)),
         "import.page_roles" => {
             let role = script.roles.unwrap_or(fixture_role);
             let pages: Vec<Value> = job.input["pages"]
@@ -223,7 +234,21 @@ fn respond(script: &Script, job: &NewJob) -> Scripted {
                 code: "NEEDS_CHECK".to_owned(),
             }],
         }),
-        "import.ocr" => result("listening_section@1", ocr_output()),
+        "import.ocr" => {
+            let mut output = ocr_output();
+            for group in output["groups"].as_array_mut().unwrap() {
+                for question in group["questions"].as_array_mut().unwrap() {
+                    if script
+                        .unanswered
+                        .contains(&question["number"].as_i64().unwrap())
+                    {
+                        question["answer"] = Value::Null;
+                    }
+                }
+            }
+            result("listening_section@1", output)
+        }
+        "import.answer_suggest" => Scripted::Hang,
         "stt.words" => {
             let part = job.input["part"].as_i64().unwrap();
             if script.stt_fails.contains(&part) {
@@ -281,6 +306,16 @@ impl Flow {
     }
 
     async fn with_kind(script: Script, kind: &str) -> Self {
+        Self::with_files(script, kind, ("pdf", "pdf"), &[]).await
+    }
+
+    /// `main` is the `(kind, extension)` of the book file; `extra` are more files of the import.
+    async fn with_files(
+        script: Script,
+        kind: &str,
+        main: (&str, &str),
+        extra: &[(&str, &str)],
+    ) -> Self {
         let api = Api::with_memory().await;
         let owner = Caller::new();
         let ai = Arc::new(ScriptedAiMedia::new(move |job| respond(&script, job)));
@@ -290,10 +325,17 @@ impl Flow {
             api.state.ids.clone(),
             ai.clone(),
             JOB_WAIT,
-        );
+        )
+        .with_objects(api.state.objects.clone());
         let pdf = api
             .db
-            .insert_file(owner.user_id, "pdf", "pdf", "My Practice Test.pdf", &sha(1))
+            .insert_file(
+                owner.user_id,
+                main.0,
+                main.1,
+                &format!("My Practice Test.{}", main.1),
+                &sha(1),
+            )
             .await;
         let mut audio = Vec::new();
         for part in 1..=4u8 {
@@ -310,6 +352,19 @@ impl Flow {
             );
         }
         let mut files = vec![pdf];
+        for (number, (kind, extension)) in (30u8..).zip(extra) {
+            files.push(
+                api.db
+                    .insert_file(
+                        owner.user_id,
+                        kind,
+                        extension,
+                        &format!("extra.{extension}"),
+                        &sha(number),
+                    )
+                    .await,
+            );
+        }
         files.extend(audio.iter().copied());
         let reply = api.create_import(owner, kind, &files).await;
         assert_eq!(reply.status, 202, "{}", reply.text());
@@ -1278,4 +1333,609 @@ fn contract_the_generated_client_and_the_contract_carry_parts_on_steps() {
     assert!(yaml.contains("parts:") && yaml.contains("Only on `transcribed` and `aligned`"));
     let client = std::fs::read_to_string(root.join("src/generated/content.ts")).unwrap();
     assert!(client.contains("parts?: {"), "regenerate packages/api");
+}
+
+fn no_transcript_roles(page: i64) -> &'static str {
+    match page {
+        8 | 9 => "other",
+        other => fixture_role(other),
+    }
+}
+
+/// Words the way the speech engine stores them: two sentences, one doubtful word.
+fn words_file() -> Vec<u8> {
+    let word = |text: &str, start: i64, confidence: f64| json!({"text": text, "start_ms": start, "end_ms": start + 400, "confidence": confidence});
+    serde_json::to_vec(&json!({
+        "language": "en", "duration_ms": 600_000, "provider": "fake", "model": "fake",
+        "words": [
+            word("Welcome", 1_000, 0.95), word("to", 1_500, 0.9),
+            word("the", 2_000, 0.9), word("library.", 2_500, 0.59),
+            word("Please", 9_000, 0.9), word("sit.", 9_500, 0.9),
+        ]
+    }))
+    .unwrap()
+}
+
+async fn put_words(flow: &Flow, parts: std::ops::RangeInclusive<i64>) {
+    for part in parts {
+        let key = format!(
+            "imports/{}/{}/stt/part{part}.json",
+            flow.owner.user_id, flow.import
+        );
+        flow.api
+            .state
+            .objects
+            .put_object(&key, words_file())
+            .await
+            .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn f01_r07_part_without_book_transcript_gets_a_stt_transcript() {
+    let script = Script {
+        roles: Some(no_transcript_roles),
+        ..Script::default()
+    };
+    let flow = Flow::new(script).await;
+    flow.confirm_audio().await;
+    put_words(&flow, 1..=4).await;
+    flow.pump().await;
+    assert_eq!(flow.state().await["state"], "preview");
+    let db = &flow.api.db;
+    assert_eq!(
+        db.count("SELECT count(*) FROM transcripts WHERE source = 'stt'")
+            .await,
+        4
+    );
+    assert_eq!(
+        db.count("SELECT count(*) FROM transcripts WHERE source = 'book'")
+            .await,
+        0
+    );
+    assert_eq!(
+        db.count("SELECT count(*) FROM transcript_sentences").await,
+        8
+    );
+    assert_eq!(
+        db.count(
+            "SELECT count(*) FROM transcript_sentences, jsonb_array_elements(words) w \
+             WHERE (w->>'confidence')::float < 0.6"
+        )
+        .await,
+        4
+    );
+}
+
+#[tokio::test]
+async fn f01_r07_a_part_with_a_book_transcript_keeps_the_book_transcript() {
+    let flow = Flow::new(Script::default()).await;
+    flow.confirm_audio().await;
+    put_words(&flow, 1..=4).await;
+    flow.pump().await;
+    let db = &flow.api.db;
+    assert_eq!(
+        db.count("SELECT count(*) FROM transcripts WHERE source = 'stt'")
+            .await,
+        0
+    );
+    assert_eq!(
+        db.count("SELECT count(*) FROM transcripts WHERE source = 'book'")
+            .await,
+        4
+    );
+}
+
+#[tokio::test]
+async fn f01_r07_unreadable_words_fail_only_their_part() {
+    let script = Script {
+        roles: Some(no_transcript_roles),
+        ..Script::default()
+    };
+    let flow = Flow::new(script).await;
+    flow.confirm_audio().await;
+    put_words(&flow, 1..=3).await;
+    flow.pump().await;
+    let aligned = flow.step("aligned").await;
+    let parts = aligned["parts"].as_array().unwrap();
+    assert_eq!(parts[3]["status"], "failed");
+    assert_eq!(parts[3]["code"], "STT_FAILED");
+    assert_eq!(
+        flow.api
+            .db
+            .count("SELECT count(*) FROM transcripts WHERE source = 'stt'")
+            .await,
+        3
+    );
+}
+
+const SUGGEST_KIND: &str = "import.answer_suggest";
+
+async fn unanswered_flow() -> Flow {
+    finished(Script {
+        unanswered: vec![1, 2, 3, 4],
+        ..Script::default()
+    })
+    .await
+}
+
+async fn suggest_job(flow: &Flow) -> Uuid {
+    let jobs: Vec<Uuid> = flow
+        .ai
+        .created()
+        .into_iter()
+        .filter(|(_, job)| job.kind == SUGGEST_KIND)
+        .map(|(id, _)| id)
+        .collect();
+    assert_eq!(jobs.len(), 1, "one suggestion job per draft revision");
+    jobs[0]
+}
+
+async fn hash_of(flow: &Flow, number: i32) -> String {
+    sqlx::query_scalar("SELECT encode(question_hash, 'hex') FROM questions WHERE number = $1")
+        .bind(number)
+        .fetch_one(&flow.api.db.pool)
+        .await
+        .unwrap()
+}
+
+/// The id of sentence `seq` of the book transcript of `part`, as the material names it.
+async fn sentence_of(flow: &Flow, part: i32, seq: i32) -> String {
+    let transcript: Uuid =
+        sqlx::query_scalar("SELECT id FROM transcripts WHERE part = $1 AND source = 'book'")
+            .bind(part)
+            .fetch_one(&flow.api.db.pool)
+            .await
+            .unwrap();
+    content::domain::transcript::sentence_id(transcript, seq).to_string()
+}
+
+async fn proposal(flow: &Flow, number: i32, answer: &str, part: i32, seq: i32) -> Value {
+    json!({
+        "number": number,
+        "question_hash": hash_of(flow, number).await,
+        "answer": answer,
+        "sentence_ids": [sentence_of(flow, part, seq).await],
+        "confidence": 0.9,
+    })
+}
+
+fn suggest_output(items: Vec<Value>) -> Value {
+    json!({"draft_revision": 1, "min_confidence": 0.75, "skipped": 0, "questions": items})
+}
+
+async fn end_job(flow: &Flow, job_id: Uuid, outcome: Scripted) {
+    let done = matches!(outcome, Scripted::Done(_));
+    flow.ai.set_outcome(job_id, outcome);
+    let resource = json!({"type": "import", "id": flow.import});
+    if done {
+        let payload = json!({"job_id": job_id, "kind": SUGGEST_KIND, "requested_by": "content",
+            "resource": resource, "result_version": 1});
+        flow.deliver(COMPLETED, payload).await;
+    } else {
+        let payload = json!({"job_id": job_id, "kind": SUGGEST_KIND, "code": "PROVIDER_UNAVAILABLE",
+            "retryable": true, "resource": resource});
+        flow.deliver(FAILED, payload).await;
+    }
+    flow.driver.drive_once().await.unwrap();
+}
+
+fn done_with(output: Value) -> Scripted {
+    result("answer_suggest@1", output)
+}
+
+fn import_id(flow: &Flow) -> Uuid {
+    Uuid::parse_str(&flow.import).unwrap()
+}
+
+async fn current_ai(flow: &Flow, number: i32) -> Option<Value> {
+    sqlx::query_scalar(
+        "SELECT a.accepted FROM answers a JOIN questions q ON q.id = a.question_id \
+         WHERE q.number = $1 AND a.source = 'ai' AND a.superseded_at IS NULL",
+    )
+    .bind(number)
+    .fetch_optional(&flow.api.db.pool)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn f01_r07_the_job_is_asked_once_for_a_draft_with_free_questions() {
+    let flow = unanswered_flow().await;
+    let job = flow
+        .ai
+        .created()
+        .into_iter()
+        .find(|(_, job)| job.kind == SUGGEST_KIND)
+        .unwrap()
+        .1;
+    assert_eq!(
+        job.input,
+        json!({"import_id": flow.import, "skill": "listening"})
+    );
+    assert_eq!(job.priority(), "minutes");
+    assert_eq!(flow.state().await["state"], "preview");
+    suggest_job(&flow).await;
+    flow.pump().await;
+    suggest_job(&flow).await;
+
+    let complete = finished(Script::default()).await;
+    assert!(complete.jobs_of(SUGGEST_KIND).await.is_empty());
+}
+
+#[tokio::test]
+async fn f01_r07_content_applies_only_to_unanswered_unchanged_questions() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    let items = vec![
+        proposal(&flow, 1, "library", 1, 2).await,
+        proposal(&flow, 2, "Monday", 1, 3).await,
+        proposal(&flow, 3, "ignored", 1, 1).await,
+        proposal(&flow, 4, "stale", 1, 1).await,
+    ];
+    let import = import_id(&flow);
+    let preview = flow.api.section_get(flow.owner, import, "listening").await;
+    let etag = preview.header("etag").unwrap();
+    let edited = flow
+        .api
+        .section_patch(
+            flow.owner,
+            import,
+            "listening",
+            Some(&etag),
+            &json!([{"op": "set_answer", "op_id": Uuid::now_v7(), "question": 3, "accepted": ["mine"]}]),
+        )
+        .await;
+    assert_eq!(edited.status, 200, "{}", edited.text());
+    sqlx::query(
+        "UPDATE questions SET question_hash = decode(repeat('ab', 32), 'hex') WHERE number = 4",
+    )
+    .execute(&flow.api.db.pool)
+    .await
+    .unwrap();
+    let before: String = sqlx::query_scalar("SELECT text FROM question_evidence e JOIN questions q ON q.id = e.question_id WHERE q.number = 1")
+        .fetch_one(&flow.api.db.pool)
+        .await
+        .unwrap();
+
+    end_job(&flow, job, done_with(suggest_output(items))).await;
+
+    assert_eq!(current_ai(&flow, 1).await, Some(json!(["library"])));
+    assert_eq!(current_ai(&flow, 2).await, Some(json!(["Monday"])));
+    assert_eq!(current_ai(&flow, 3).await, None);
+    assert_eq!(current_ai(&flow, 4).await, None);
+    let evidence = |number: i32| {
+        let pool = flow.api.db.pool.clone();
+        async move {
+            sqlx::query_scalar::<_, String>(
+                "SELECT e.text FROM question_evidence e JOIN questions q ON q.id = e.question_id WHERE q.number = $1",
+            )
+            .bind(number)
+            .fetch_optional(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    assert_eq!(evidence(1).await, Some(before));
+    assert_eq!(evidence(2).await.as_deref(), Some("Part 1 sentence 3"));
+    assert_eq!(evidence(3).await, None);
+    let user: Value = sqlx::query_scalar(
+        "SELECT a.accepted FROM answers a JOIN questions q ON q.id = a.question_id \
+         WHERE q.number = 3 AND a.source = 'user' AND a.superseded_at IS NULL",
+    )
+    .fetch_one(&flow.api.db.pool)
+    .await
+    .unwrap();
+    assert_eq!(user, json!(["mine"]));
+    let after = flow.api.section_get(flow.owner, import, "listening").await;
+    assert_ne!(after.header("etag").unwrap(), etag);
+}
+
+#[tokio::test]
+async fn f01_r07_ai_answer_is_labelled_and_never_replaces_the_learner() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    let first = proposal(&flow, 1, "library", 1, 2).await;
+    end_job(&flow, job, done_with(suggest_output(vec![first.clone()]))).await;
+    let import = import_id(&flow);
+
+    let preview = flow.api.section_get(flow.owner, import, "listening").await;
+    let question = support::question_of(&preview.json(), 1);
+    assert_eq!(question["answers"]["effective"]["source"], "ai");
+    assert_eq!(
+        question["answers"]["effective"]["accepted"],
+        json!(["library"])
+    );
+    assert_eq!(question["answers"]["ai"]["accepted"], json!(["library"]));
+    let warned: Vec<Value> = preview.json()["warnings"].as_array().unwrap().clone();
+    assert!(
+        !warned
+            .iter()
+            .any(|w| w["code"] == "NO_ANSWER" && w["question"] == 1)
+    );
+
+    let etag = preview.header("etag").unwrap();
+    let edited = flow
+        .api
+        .section_patch(
+            flow.owner,
+            import,
+            "listening",
+            Some(&etag),
+            &json!([{"op": "set_answer", "op_id": Uuid::now_v7(), "question": 1, "accepted": ["the library"]}]),
+        )
+        .await;
+    assert_eq!(edited.status, 200, "{}", edited.text());
+    let question = support::question_of(&edited.json(), 1);
+    assert_eq!(question["answers"]["effective"]["source"], "user");
+    assert_eq!(question["answers"]["ai"]["accepted"], json!(["library"]));
+
+    let version: Uuid = sqlx::query_scalar("SELECT id FROM section_versions")
+        .fetch_one(&flow.api.db.pool)
+        .await
+        .unwrap();
+    let later = content::domain::answer_suggest::parse_output(&suggest_output(vec![
+        proposal(&flow, 1, "something else", 1, 2).await,
+    ]));
+    let mut tx = flow.api.db.pool.begin().await.unwrap();
+    let applied = content::store::suggest::apply(&mut tx, flow.api.db.ctx(), version, &later)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(applied.answers, 0);
+    assert_eq!(applied.dropped, 1);
+    let again = flow.api.section_get(flow.owner, import, "listening").await;
+    let question = support::question_of(&again.json(), 1);
+    assert_eq!(
+        question["answers"]["effective"]["accepted"],
+        json!(["the library"])
+    );
+}
+
+#[tokio::test]
+async fn f01_r07_a_second_proposal_supersedes_the_first_ai_answer() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    end_job(
+        &flow,
+        job,
+        done_with(suggest_output(vec![
+            proposal(&flow, 2, "first", 1, 3).await,
+        ])),
+    )
+    .await;
+    let version: Uuid = sqlx::query_scalar("SELECT id FROM section_versions")
+        .fetch_one(&flow.api.db.pool)
+        .await
+        .unwrap();
+    let again = content::domain::answer_suggest::parse_output(&suggest_output(vec![
+        proposal(&flow, 2, "second", 1, 3).await,
+    ]));
+    let mut tx = flow.api.db.pool.begin().await.unwrap();
+    content::store::suggest::apply(&mut tx, flow.api.db.ctx(), version, &again)
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(current_ai(&flow, 2).await, Some(json!(["second"])));
+    let rows: i64 = flow
+        .api
+        .db
+        .count("SELECT count(*) FROM answers a JOIN questions q ON q.id = a.question_id WHERE q.number = 2 AND a.source = 'ai'")
+        .await;
+    assert_eq!(rows, 2);
+}
+
+#[tokio::test]
+async fn f01_r07_complete_early_is_allowed_and_cancels_the_job() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    let late = proposal(&flow, 1, "library", 1, 2).await;
+    let reply = flow
+        .api
+        .complete_import(flow.owner, import_id(&flow), true, Uuid::now_v7())
+        .await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+    let (state, code): (String, Option<String>) =
+        sqlx::query_as("SELECT state, code FROM import_jobs WHERE kind = $1")
+            .bind(SUGGEST_KIND)
+            .fetch_one(&flow.api.db.pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        (state.as_str(), code.as_deref()),
+        ("failed", Some("IMPORT_COMPLETED"))
+    );
+
+    end_job(&flow, job, done_with(suggest_output(vec![late]))).await;
+    assert_eq!(current_ai(&flow, 1).await, None);
+    assert_eq!(
+        flow.api
+            .db
+            .count("SELECT count(*) FROM answers WHERE source = 'ai'")
+            .await,
+        0
+    );
+}
+
+#[tokio::test]
+async fn f01_r07_failed_job_is_a_soft_warning() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    end_job(
+        &flow,
+        job,
+        Scripted::Failed {
+            code: "PROVIDER_UNAVAILABLE".to_owned(),
+            retryable: true,
+        },
+    )
+    .await;
+    let import = import_id(&flow);
+    let preview = flow.api.section_get(flow.owner, import, "listening").await;
+    let warning = preview.json()["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w["code"] == "AI_ANSWERS_UNAVAILABLE")
+        .cloned()
+        .unwrap();
+    assert!(warning.get("question").is_none());
+    let blocked = flow
+        .api
+        .complete_import(flow.owner, import, false, Uuid::now_v7())
+        .await;
+    assert_eq!(blocked.status, 422, "{}", blocked.text());
+    let reply = flow
+        .api
+        .complete_import(flow.owner, import, true, Uuid::now_v7())
+        .await;
+    assert_eq!(reply.status, 200, "{}", reply.text());
+
+    let calm = finished(Script {
+        unanswered: vec![1],
+        ..Script::default()
+    })
+    .await;
+    let job = suggest_job(&calm).await;
+    end_job(
+        &calm,
+        job,
+        done_with(suggest_output(vec![proposal(&calm, 1, "x", 1, 2).await])),
+    )
+    .await;
+    let preview = calm
+        .api
+        .section_get(calm.owner, import_id(&calm), "listening")
+        .await;
+    assert!(
+        !preview.json()["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|w| w["code"] == "AI_ANSWERS_UNAVAILABLE")
+    );
+}
+
+#[tokio::test]
+async fn f01_r07_a_wrong_shape_result_is_dropped_softly() {
+    let flow = unanswered_flow().await;
+    let job = suggest_job(&flow).await;
+    end_job(&flow, job, result("something_else@1", json!({}))).await;
+    assert_eq!(
+        flow.api
+            .db
+            .count("SELECT count(*) FROM answers WHERE source = 'ai'")
+            .await,
+        0
+    );
+    let (state, code): (String, Option<String>) =
+        sqlx::query_as("SELECT state, code FROM import_jobs WHERE kind = $1")
+            .bind(SUGGEST_KIND)
+            .fetch_one(&flow.api.db.pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        (state.as_str(), code.as_deref()),
+        ("failed", Some("NEEDS_CHECK"))
+    );
+}
+
+#[tokio::test]
+async fn f01_r02_word_file_is_refused_clearly() {
+    let only = Flow::with_files(Script::default(), "test", ("word", "docx"), &[]).await;
+    only.confirm_audio().await;
+    only.pump().await;
+    let step = only.step("checked").await;
+    assert_eq!(step["status"], "failed", "{step}");
+    assert_eq!(step["code"], "WORD_NOT_SUPPORTED_YET");
+    assert_eq!(step["retryable"], false);
+    assert!(only.jobs_of("import.page_split").await.is_empty());
+
+    let mixed = Flow::with_files(
+        Script::default(),
+        "test",
+        ("pdf", "pdf"),
+        &[("word", "docx")],
+    )
+    .await;
+    mixed.confirm_audio().await;
+    mixed.pump().await;
+    let state = mixed.state().await;
+    assert_eq!(state["state"], "preview", "{state}");
+    let step = mixed.step("checked").await;
+    assert_eq!(step["status"], "done");
+    let word: Uuid = sqlx::query_scalar("SELECT id FROM files WHERE format = 'docx'")
+        .fetch_one(&mixed.api.db.pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        step["skipped"],
+        json!([{"file_id": word, "code": "WORD_NOT_SUPPORTED_YET"}])
+    );
+    assert_eq!(step["warnings"], 1);
+    let splits = mixed.jobs_of("import.page_split").await;
+    assert_eq!(splits.len(), 1);
+    assert_eq!(splits[0].input["file_id"], json!(mixed.pdf));
+}
+
+#[tokio::test]
+async fn f01_r02_photo_enters_the_pipeline_as_one_page_job_and_keeps_the_doubt() {
+    let flow = Flow::with_files(
+        Script {
+            unsure_page: Some(3),
+            ..Script::default()
+        },
+        "test",
+        ("image", "png"),
+        &[],
+    )
+    .await;
+    flow.confirm_audio().await;
+    flow.pump().await;
+    assert_eq!(flow.state().await["state"], "preview");
+    let splits = flow.jobs_of("import.page_split").await;
+    assert_eq!(splits.len(), 1);
+    assert_eq!(splits[0].input["file_id"], json!(flow.pdf));
+    let doubtful: Vec<i32> = sqlx::query_scalar(
+        "SELECT pdf_page FROM import_pages WHERE rotation_unsure ORDER BY pdf_page",
+    )
+    .fetch_all(&flow.api.db.pool)
+    .await
+    .unwrap();
+    assert_eq!(doubtful, [3]);
+    let preview = flow
+        .api
+        .section_get(flow.owner, import_id(&flow), "listening")
+        .await;
+    let warnings = preview.json()["warnings"].as_array().unwrap().clone();
+    let hint = warnings
+        .iter()
+        .find(|w| w["code"] == "PAGE_ROTATION_UNSURE")
+        .unwrap_or_else(|| panic!("{warnings:?}"));
+    assert_eq!(hint["page"], 3);
+    let done = flow
+        .api
+        .complete_import(flow.owner, import_id(&flow), true, Uuid::now_v7())
+        .await;
+    assert_eq!(done.status, 200, "{}", done.text());
+}
+
+#[tokio::test]
+async fn f01_r02_an_unreadable_photo_ends_the_step_with_its_code() {
+    let flow = Flow::with_files(
+        Script {
+            split_fails: Some("IMAGE_UNREADABLE"),
+            ..Script::default()
+        },
+        "test",
+        ("image", "png"),
+        &[],
+    )
+    .await;
+    flow.confirm_audio().await;
+    flow.pump().await;
+    let step = flow.step("paged").await;
+    assert_eq!(step["status"], "failed", "{step}");
+    assert_eq!(step["code"], "IMAGE_UNREADABLE");
+    assert_eq!(step["retryable"], false);
 }

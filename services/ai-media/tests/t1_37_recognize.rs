@@ -14,7 +14,7 @@ use ai_media::domain::listening::LISTENING_GROUP_TYPES;
 use ai_media::handlers::recognize::{self, RecognizeHandler, page_sentence};
 use ai_media::worker::Registry;
 use serde_json::{Value, json};
-use support::files::{result_of, run_all, submit};
+use support::files::{result_of, run_all, submit, with_text_layers};
 use support::listening::{fixture_answers, fixture_reply};
 use support::{Api, Caller};
 use uuid::Uuid;
@@ -298,7 +298,7 @@ async fn f01_r25_only_the_listed_pages_are_read_in_order() {
         .iter()
         .map(|p| pages.key(*p))
         .collect();
-    assert_eq!(pages.store.reads(), expected);
+    assert_eq!(pages.store.reads(), with_text_layers(&expected));
     let request = &llm.requests()[0];
     let images: Vec<&Vec<u8>> = request
         .parts

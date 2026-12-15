@@ -9,11 +9,12 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::adapters::AdapterSet;
-use crate::adapters::llm::{LlmPart, LlmRequest, MAX_IMAGE_BYTES};
+use crate::adapters::llm::{LlmPart, LlmRequest};
 use crate::adapters::object_store::{KeyRules, ObjectStore};
 use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::output::{IssueEntry, JobMeta, JobOutput, NEEDS_CHECK, Warning};
+use crate::domain::page_input::{PageSources, read_page};
 use crate::domain::prompts::prompt_for;
 use crate::domain::transcript_page::{PageRead, join_pages, page_shape, sentences_of};
 use crate::worker::{JobContext, JobHandler};
@@ -88,7 +89,7 @@ impl TranscriptHandler {
         let system = prompt_for(KIND, profile.prompt_version)
             .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
         let shape = page_shape();
-        let max_image = u64::try_from(MAX_IMAGE_BYTES).unwrap_or(u64::MAX);
+        let mut sources = PageSources::default();
 
         let mut meta = JobMeta::new(
             client.provider(),
@@ -101,18 +102,15 @@ impl TranscriptHandler {
         let total = input.pages.len();
         for (index, (page, media)) in input.pages.iter().zip(kinds).enumerate() {
             context.set_step("read_page").await;
-            let bytes = self
-                .store
-                .get(&page.image_key, max_image)
-                .await
-                .map_err(|e| e.job_error())?;
-            let parts = vec![
-                LlmPart::Text(PAGE_SENTENCE.to_owned()),
-                LlmPart::Image {
-                    media_type: media.to_owned(),
-                    bytes,
-                },
-            ];
+            let page_part = read_page(
+                self.store.as_ref(),
+                &page.image_key,
+                media,
+                page.pdf_page,
+                &mut sources,
+            )
+            .await?;
+            let parts = vec![LlmPart::Text(PAGE_SENTENCE.to_owned()), page_part];
             let request = LlmRequest::new(&profile.model, &system, parts, MAX_TOKENS);
             let reply =
                 call_structured(client.as_ref(), request, &shape, &profile, context.attempt)
@@ -157,6 +155,7 @@ impl TranscriptHandler {
             (Some(value), warnings)
         };
         tracing::info!(job_id = %context.id, pages = total, "the transcript pages were read");
+        meta.page_sources = Some(sources);
         Ok(JobOutput {
             schema: SCHEMA.to_owned(),
             meta,

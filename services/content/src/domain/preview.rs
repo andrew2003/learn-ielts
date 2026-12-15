@@ -26,6 +26,9 @@ pub struct Warning {
     pub code: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub question: Option<i32>,
+    /// The page of the import a hint is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub part: Option<i32>,
     /// An edit that answers the warning, ready to be sent.
@@ -41,6 +44,18 @@ pub struct Suggestion {
 }
 
 impl Warning {
+    /// A hint that never stops the person from finishing.
+    pub fn hint(code: &str, page: Option<i32>) -> Self {
+        Self {
+            kind: WarningKind::Hint,
+            code: code.to_owned(),
+            question: None,
+            page,
+            part: None,
+            suggestion: None,
+        }
+    }
+
     /// Finishing needs `confirm_warnings` while one of these is present.
     pub fn blocks_completion(&self) -> bool {
         !matches!(self.kind, WarningKind::Hint)
@@ -63,6 +78,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
                 kind: WarningKind::Flag,
                 code: flag.clone(),
                 question: Some(question.number),
+                page: None,
                 part: None,
                 suggestion: None,
             });
@@ -72,6 +88,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
                 kind: WarningKind::NoAnswer,
                 code: "NO_ANSWER".to_owned(),
                 question: Some(question.number),
+                page: None,
                 part: None,
                 suggestion: None,
             });
@@ -82,6 +99,7 @@ pub fn warnings(skill: Skill, content: &SectionContent) -> Vec<Warning> {
             kind: WarningKind::MissingQuestion,
             code: "MISSING_QUESTION".to_owned(),
             question: Some(number),
+            page: None,
             part: None,
             suggestion: None,
         });
@@ -240,6 +258,7 @@ fn all_warnings(skill: Skill, content: &SectionContent, dismissed_hints: &[i32])
                 kind: WarningKind::Hint,
                 code: NO_READING_TIME.to_owned(),
                 question: None,
+                page: None,
                 part: Some(hint.part),
                 suggestion: Some(Suggestion {
                     op: "insert_silence",
@@ -403,6 +422,7 @@ mod tests {
             kind: WarningKind::Hint,
             code: "READING_TIME".to_owned(),
             question: None,
+            page: None,
             part: Some(2),
             suggestion: None,
         };

@@ -22,6 +22,7 @@ use crate::domain::preview::{self, Ids};
 use crate::domain::tree::{Skill, variants_error};
 use crate::store::Ctx;
 use crate::store::sections::{self, EditRequest, SectionError};
+use crate::store::suggest;
 use crate::store::tree::load_section_version;
 
 const MAX_FLAG_CHARS: usize = 100;
@@ -44,13 +45,13 @@ fn parse_skill(text: &str) -> ApiResult<Skill> {
 }
 
 /// `W/"7"`, `"7"` and `7` all mean revision 7.
-fn parse_revision(value: &str) -> Option<i32> {
+pub(super) fn parse_revision(value: &str) -> Option<i32> {
     let value = value.trim();
     let value = value.strip_prefix("W/").unwrap_or(value);
     value.trim_matches('"').parse().ok()
 }
 
-fn etag(revision: i32) -> String {
+pub(super) fn etag(revision: i32) -> String {
     format!("W/\"{revision}\"")
 }
 
@@ -65,13 +66,17 @@ async fn preview_reply(state: &AppState, owner: Uuid, version_id: Uuid) -> ApiRe
         answer_groups: &tree.answer_group_ids,
     };
     let dismissed = sections::dismissed_hint_parts(&state.pool, version_id).await?;
-    let view = preview::build(
+    let mut view = preview::build(
         tree.head.skill,
         tree.head.revision,
         &tree.content,
         ids,
         &dismissed,
     );
+    let mut conn = state.pool.acquire().await?;
+    view.warnings
+        .extend(suggest::import_hints(&mut conn, version_id).await?);
+    drop(conn);
     let body = serde_json::to_value(&view).map_err(|error| {
         tracing::error!(error = %error, "cannot write the preview");
         ApiError::from(Problem::internal())

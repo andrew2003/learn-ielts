@@ -10,11 +10,12 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::adapters::AdapterSet;
-use crate::adapters::llm::{LlmPart, LlmRequest, MAX_IMAGE_BYTES};
+use crate::adapters::llm::LlmRequest;
 use crate::adapters::object_store::{KeyRules, ObjectStore};
 use crate::adapters::structured::call_structured;
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::output::{JobOutput, Warning};
+use crate::domain::page_input::{PageSources, read_page};
 use crate::domain::pages::pdf_page_for_printed;
 use crate::domain::prompts::prompt_for;
 use crate::domain::shape::{Field, Shape};
@@ -120,18 +121,19 @@ impl DetectTestsHandler {
         let client = self.adapters.llm_for(&profile)?;
 
         context.set_step("read_pages").await;
-        let max_image = u64::try_from(MAX_IMAGE_BYTES).unwrap_or(u64::MAX);
+        let mut sources = PageSources::default();
         let mut parts = Vec::with_capacity(input.pages.len());
         for (page, media) in input.pages.iter().zip(kinds) {
-            let bytes = self
-                .store
-                .get(&page.image_key, max_image)
-                .await
-                .map_err(|e| e.job_error())?;
-            parts.push(LlmPart::Image {
-                media_type: media.to_owned(),
-                bytes,
-            });
+            parts.push(
+                read_page(
+                    self.store.as_ref(),
+                    &page.image_key,
+                    media,
+                    page.pdf_page,
+                    &mut sources,
+                )
+                .await?,
+            );
         }
         context.report_progress(30).await;
 
@@ -148,6 +150,7 @@ impl DetectTestsHandler {
         )
         .await?;
         let mut output = reply.into_job_output(SCHEMA);
+        output.meta.page_sources = Some(sources);
         if let Some(value) = output.output.take() {
             let map: Vec<(u32, String)> = input
                 .page_map

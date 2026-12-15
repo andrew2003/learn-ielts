@@ -23,12 +23,13 @@ pub enum JobCode {
     FileCorrupt,
     FileInfected,
     FileTimeout,
+    ImageUnreadable,
     SandboxUnavailable,
     Internal,
 }
 
 impl JobCode {
-    pub const ALL: [JobCode; 17] = [
+    pub const ALL: [JobCode; 18] = [
         Self::ProviderUnavailable,
         Self::ProviderRateLimited,
         Self::ProviderTimeout,
@@ -44,6 +45,7 @@ impl JobCode {
         Self::FileCorrupt,
         Self::FileInfected,
         Self::FileTimeout,
+        Self::ImageUnreadable,
         Self::SandboxUnavailable,
         Self::Internal,
     ];
@@ -65,6 +67,7 @@ impl JobCode {
             Self::FileCorrupt => "FILE_CORRUPT",
             Self::FileInfected => "FILE_INFECTED",
             Self::FileTimeout => "FILE_TIMEOUT",
+            Self::ImageUnreadable => "IMAGE_UNREADABLE",
             Self::SandboxUnavailable => "SANDBOX_UNAVAILABLE",
             Self::Internal => "INTERNAL",
         }
@@ -143,6 +146,7 @@ mod tests {
             "FILE_CORRUPT",
             "FILE_INFECTED",
             "FILE_TIMEOUT",
+            "IMAGE_UNREADABLE",
             "SANDBOX_UNAVAILABLE",
         ] {
             assert!(JobCode::parse(name).is_some(), "{name}");

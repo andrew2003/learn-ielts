@@ -112,4 +112,6 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "PUT /api/v1/questions/{question_id}/answer-override", deferred: "T-2-23" },
   { operation: "DELETE /api/v1/questions/{question_id}/answer-override", deferred: "T-2-23" },
   { operation: "GET /api/v1/questions/{question_id}/answer-history", deferred: "T-2-23" },
+  { operation: "GET /api/v1/sections/{section_id}/transcript", deferred: "T-2-28" },
+  { operation: "PATCH /api/v1/sections/{section_id}/transcript", deferred: "T-2-28" },
 ];

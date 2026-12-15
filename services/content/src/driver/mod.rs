@@ -18,6 +18,7 @@ use crate::ai_media::AiMedia;
 use crate::domain::flow::Step;
 use crate::store::Ctx;
 use crate::store::imports::{ImportEnv, ImportError, Outcome, Recorded, StepReport};
+use crate::store::objects::ObjectStore;
 
 pub mod db;
 pub mod done_copy;
@@ -26,6 +27,7 @@ pub mod events;
 pub mod jobs;
 pub mod merge;
 pub mod steps;
+pub mod suggest;
 
 const MOVES_PER_IMPORT: usize = 10;
 const IMPORTS_PER_PASS: i64 = 50;
@@ -71,6 +73,9 @@ pub struct Driver {
     pub(crate) outbox: Outbox,
     pub(crate) client: Arc<dyn AiMedia>,
     pub(crate) job_wait: Duration,
+    /// The file store, to read the words a speech engine wrote. Without it a part with no book
+    /// transcript gets no speech-to-text transcript.
+    pub(crate) objects: Option<Arc<dyn ObjectStore>>,
 }
 
 impl Driver {
@@ -89,7 +94,15 @@ impl Driver {
             outbox,
             client,
             job_wait,
+            objects: None,
         }
+    }
+
+    /// Lets the driver read the words files of the speech engine.
+    #[must_use]
+    pub fn with_objects(mut self, objects: Arc<dyn ObjectStore>) -> Self {
+        self.objects = Some(objects);
+        self
     }
 
     /// Starts the driver as one task. Keep the handle: dropping it does not stop the task.
@@ -110,6 +123,9 @@ impl Driver {
         let expired = db::time_out_jobs(&self.pool, cutoff).await?;
         if expired > 0 {
             tracing::warn!(jobs = expired, "jobs waited too long and were failed");
+        }
+        if let Err(error) = self.apply_suggestions().await {
+            tracing::warn!(error = %error, "the suggestions could not be looked at");
         }
         let asked = db::asked_steps(&self.pool, None, IMPORTS_PER_PASS).await?;
         let mut looked = 0;

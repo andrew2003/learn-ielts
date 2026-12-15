@@ -20,6 +20,18 @@ pub struct NewJob {
     pub input: Value,
 }
 
+impl NewJob {
+    /// How soon the job should run. Answers an AI proposes to a draft can wait a few minutes; the
+    /// steps a person waits for cannot.
+    pub fn priority(&self) -> &'static str {
+        if self.kind == crate::domain::answer_suggest::KIND {
+            "minutes"
+        } else {
+            "now"
+        }
+    }
+}
+
 /// What a finished job answers. A wrong shape from the model is `output: None` with a
 /// `NEEDS_CHECK` warning at the root.
 #[derive(Debug, Clone, PartialEq)]

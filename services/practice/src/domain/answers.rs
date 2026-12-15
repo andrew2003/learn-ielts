@@ -51,11 +51,22 @@ fn lenient_evidence<'de, D: Deserializer<'de>>(
     }))
 }
 
+/// The source of a key an AI proposed and nobody reviewed.
+pub const SOURCE_AI: &str = "ai";
+
+fn original_source() -> String {
+    "original".to_owned()
+}
+
 #[derive(Clone, PartialEq, Eq, Deserialize)]
 pub struct AnswerItem {
     pub question_id: Uuid,
     pub number: u32,
     pub accepted: Vec<String>,
+    /// Where the key came from: `original`, `ai` or `user`. A key `content` did not label counts as
+    /// `original`.
+    #[serde(default = "original_source")]
+    pub source: String,
     #[serde(default)]
     pub group: Option<AnswerGroup>,
     #[serde(default, deserialize_with = "lenient_evidence")]
@@ -66,6 +77,12 @@ pub struct AnswerItem {
 pub struct VersionAnswers {
     pub version_id: Uuid,
     pub items: Vec<AnswerItem>,
+}
+
+impl AnswerItem {
+    pub fn is_ai(&self) -> bool {
+        self.source == SOURCE_AI
+    }
 }
 
 impl VersionAnswers {

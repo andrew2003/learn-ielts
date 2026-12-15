@@ -163,16 +163,16 @@ export interface components {
          * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.ocr" | "import.transcript" | "import.trap_mark" | "tts.synthesize" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
         JobState: "queued" | "running" | "succeeded" | "failed" | "cancelled";
         /**
-         * @description Why a job failed or was cancelled. A fixed list. FILE_CORRUPT: the file is not a PDF, cannot be read, or needs a password (permanent). FILE_INFECTED: the virus scan found something (permanent). FILE_TIMEOUT: the file work took too long (retryable). SANDBOX_UNAVAILABLE: the isolated file runner or the virus scanner cannot answer (retryable).
+         * @description Why a job failed or was cancelled. A fixed list. FILE_CORRUPT: the file is not a PDF, cannot be read, or needs a password (permanent). FILE_INFECTED: the virus scan found something (permanent). FILE_TIMEOUT: the file work took too long (retryable). SANDBOX_UNAVAILABLE: the isolated file runner or the virus scanner cannot answer (retryable). IMAGE_UNREADABLE: a photographed page is under 600 pixels on a side or cannot be decoded (permanent).
          * @enum {string}
          */
-        JobCode: "PROVIDER_UNAVAILABLE" | "PROVIDER_RATE_LIMITED" | "PROVIDER_TIMEOUT" | "PROVIDER_REJECTED" | "PROVIDER_BAD_REPLY" | "INPUT_INVALID" | "INPUT_TOO_LARGE" | "STT_FAILED" | "STT_TIMEOUT" | "AUDIO_NOT_FOUND" | "CANCELLED" | "LEASE_EXPIRED" | "FILE_CORRUPT" | "FILE_INFECTED" | "FILE_TIMEOUT" | "SANDBOX_UNAVAILABLE" | "INTERNAL";
+        JobCode: "PROVIDER_UNAVAILABLE" | "PROVIDER_RATE_LIMITED" | "PROVIDER_TIMEOUT" | "PROVIDER_REJECTED" | "PROVIDER_BAD_REPLY" | "INPUT_INVALID" | "INPUT_TOO_LARGE" | "STT_FAILED" | "STT_TIMEOUT" | "AUDIO_NOT_FOUND" | "CANCELLED" | "LEASE_EXPIRED" | "FILE_CORRUPT" | "FILE_INFECTED" | "FILE_TIMEOUT" | "SANDBOX_UNAVAILABLE" | "IMAGE_UNREADABLE" | "INTERNAL";
         JobStatus: {
             /** Format: uuid */
             job_id: string;
@@ -304,6 +304,45 @@ export interface components {
             /** @enum {string} */
             accent: "british" | "american" | "australian" | "other";
             label: components["schemas"]["VoiceLabel"];
+        };
+        /** @description The `input` of an `import.answer_suggest` job. No answer, option or transcript text is ever in it; the material (transcript sentences and unanswered questions, never a key) is fetched from content while the job runs. */
+        AnswerSuggestInput: {
+            /** Format: uuid */
+            import_id: string;
+            /** @enum {string} */
+            skill: "listening";
+            /** @description Question numbers to answer again. Absent means every question that has no answer. */
+            only_numbers?: number[];
+        };
+        AnswerSuggestion: {
+            number: number;
+            /** @description Copied from the material, so content can tell the proposal is for the question as it was read. */
+            question_hash: string;
+            /** @description The text for a fill-in question, the option letter for a choice question. Always found in an evidence sentence (fill-in) or among the options (choice). */
+            answer: string;
+            /** @description The sentences of the material that carry the answer. */
+            sentence_ids: string[];
+            confidence: number;
+        };
+        /** @description The `output` of an `import.answer_suggest` job (`schema` `answer_suggest@1`). It holds the proposed answers of the questions that passed the checks (a proposal with no existing evidence sentence, an answer text not in its evidence, a letter that is not an option or a confidence under `min_confidence` is dropped and counted in `skipped`). Content labels every one of them `ai`. */
+        AnswerSuggestOutput: {
+            draft_revision: number;
+            min_confidence: number;
+            skipped: number;
+            /**
+             * @example [
+             *       {
+             *         "number": 12,
+             *         "question_hash": "5b1f6a0c9d0f4c53b0a1d2a6e4f1c0aa21f9d6c7a1b6d2f4e0a9c8b7d6e5f4a3",
+             *         "answer": "library",
+             *         "sentence_ids": [
+             *           "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401"
+             *         ],
+             *         "confidence": 0.91
+             *       }
+             *     ]
+             */
+            questions: components["schemas"]["AnswerSuggestion"][];
         };
         /** @description The `input` of an `import.trap_mark` job. No answer, option or transcript text is ever in it; the material is fetched from content while the job runs. */
         TrapMarkInput: {

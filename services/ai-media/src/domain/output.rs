@@ -3,6 +3,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
+use super::page_input::PageSources;
 use super::shape::ShapeIssue;
 
 /// A note on one place of the output: `NEEDS_CHECK` or `LOW_CONFIDENCE`.
@@ -44,6 +45,9 @@ pub struct JobMeta {
     pub account: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub issues: Vec<IssueEntry>,
+    /// Only the kinds that read pages: how many were sent as text and how many as images.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_sources: Option<PageSources>,
 }
 
 impl JobMeta {
@@ -66,6 +70,7 @@ impl JobMeta {
             calls: 0,
             account: account.to_owned(),
             issues: Vec::new(),
+            page_sources: None,
         }
     }
 }

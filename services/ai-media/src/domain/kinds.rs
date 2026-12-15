@@ -49,7 +49,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 9] = [
+pub const KINDS: [KindInfo; 10] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -86,6 +86,11 @@ pub const KINDS: [KindInfo; 9] = [
         default_priority: Priority::Minutes,
     },
     KindInfo {
+        name: "import.answer_suggest",
+        capability: Capability::Llm,
+        default_priority: Priority::Minutes,
+    },
+    KindInfo {
         name: "tts.synthesize",
         capability: Capability::Tts,
         default_priority: Priority::Now,
@@ -113,6 +118,7 @@ mod tests {
         assert_eq!(capability("import.ocr"), Some(Capability::Llm));
         assert_eq!(capability("stt.words"), Some(Capability::Stt));
         assert_eq!(capability("import.trap_mark"), Some(Capability::Llm));
+        assert_eq!(capability("import.answer_suggest"), Some(Capability::Llm));
         assert_eq!(capability("tts.synthesize"), Some(Capability::Tts));
         assert_eq!(capability("grade.writing"), None);
     }

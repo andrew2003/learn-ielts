@@ -384,10 +384,10 @@ export interface components {
         /** @enum {string} */
         AttemptMode: "exam" | "practice";
         /**
-         * @description The client shows "Other" for an unknown value. `RETAKE` marks a practice attempt made from an earlier graded one; `GROUP_SELECTION` marks a practice attempt of chosen question groups (no band).
+         * @description The client shows "Other" for an unknown value. `RETAKE` marks a practice attempt made from an earlier graded one; `GROUP_SELECTION` marks a practice attempt of chosen question groups (no band); `AI_ANSWER_KEY` marks a grade where some key was proposed by an AI and not yet reviewed (those questions make no error entry until the key is reviewed).
          * @enum {string}
          */
-        AttemptFlag: "INTERRUPTED" | "INTERRUPT_LIMIT_EXCEEDED" | "TIMED_OUT" | "INCOMPLETE_TEST" | "RETAKE" | "GROUP_SELECTION";
+        AttemptFlag: "INTERRUPTED" | "INTERRUPT_LIMIT_EXCEEDED" | "TIMED_OUT" | "INCOMPLETE_TEST" | "RETAKE" | "GROUP_SELECTION" | "AI_ANSWER_KEY";
         Lease: {
             device_name: string;
             /** Format: date-time */
