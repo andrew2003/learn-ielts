@@ -1321,6 +1321,123 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/attempts/{attempt_id}/detail:
+    get:
+      operationId: getAttemptDetail
+      summary: Every graded question of an attempt, for the error log.
+      description: |
+        For learning. Service token only. Lists every question the attempt covers (for a `GROUP_SELECTION` attempt only
+        the chosen groups), right and wrong, in number order, from the stored grade and the stored snapshot; content is
+        not asked. `type` is the slug of the question group (absent for attempts made before question groups existed).
+        `grade_version` picks one grade; without it the newest. An attempt that is not `user_id`'s answers 404; an
+        attempt with no grade, or without that `grade_version`, answers 409 NOT_GRADED. The body holds the learner's
+        answers and the keys: it is never cached and never logged.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          description: The attempt; one that is not the user's answers 404.
+          schema:
+            type: string
+            format: uuid
+        - name: user_id
+          in: query
+          required: true
+          description: The learner the attempt must belong to.
+          schema:
+            type: string
+            format: uuid
+        - name: grade_version
+          in: query
+          required: false
+          description: The grade to read; the newest when absent.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: The graded questions of the attempt.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptDetail"
+              example:
+                attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                user_id: 0192f9a0-0000-7000-8000-0000000000aa
+                skill: listening
+                mode: exam
+                state: graded
+                section_id: 0192f2a0-0000-7000-8000-000000000010
+                test_id: 0192f2a0-0000-7000-8000-000000000011
+                version_id: 0192f2a0-0000-7000-8000-000000000001
+                grade_version: 1
+                graded_at: "2026-12-15T09:30:00Z"
+                flags:
+                  - INTERRUPTED
+                questions:
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12
+                    number: 12
+                    part: 2
+                    type: note_completion
+                    correct: false
+                    given: libary
+                    accepted:
+                      - library
+                    evidence:
+                      text: The City Library is open to everyone.
+                      start_ms: 184200
+                      end_ms: 188900
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e13
+                    number: 13
+                    part: 2
+                    type: multiple_choice_many
+                    correct: true
+                    given:
+                      - north
+                    accepted:
+                      - north
+                    group:
+                      id: 0192f2a0-0000-7000-8000-000000000001
+                      questions:
+                        - 13
+                        - 14
+                      order: any
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The attempt has no grade, or not that `grade_version` (code NOT_GRADED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt has no such grade.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -1330,6 +1447,10 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Auth
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -2542,6 +2663,134 @@ components:
             repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
           items:
             type: string
+    AttemptDetail:
+      type: object
+      description: The graded questions of an attempt, for the error log. Holds answers and keys; never logged.
+      required:
+        - attempt_id
+        - user_id
+        - skill
+        - mode
+        - state
+        - section_id
+        - test_id
+        - version_id
+        - grade_version
+        - graded_at
+        - flags
+        - questions
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+          enum:
+            - listening
+            - reading
+            - writing
+            - speaking
+        mode:
+          $ref: "#/components/schemas/AttemptMode"
+        state:
+          $ref: "#/components/schemas/AttemptState"
+        section_id:
+          type: string
+          format: uuid
+        test_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        grade_version:
+          type: integer
+          minimum: 1
+        graded_at:
+          type: string
+          format: date-time
+          description: When this grade was made (UTC).
+        flags:
+          type: array
+          description: The flags of this grade.
+          items:
+            $ref: "#/components/schemas/AttemptFlag"
+        questions:
+          type: array
+          description: Every question the attempt covers, in number order.
+          items:
+            $ref: "#/components/schemas/DetailQuestion"
+    DetailQuestion:
+      type: object
+      required:
+        - question_id
+        - number
+        - part
+        - correct
+        - given
+        - accepted
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        type:
+          type: string
+          description: Slug of the question group's type, from the snapshot. Absent when the snapshot has no groups.
+        correct:
+          type: boolean
+        given:
+          $ref: "#/components/schemas/ResponseValue"
+        accepted:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: object
+          required:
+            - text
+          properties:
+            text:
+              type: string
+            start_ms:
+              type: integer
+              format: int32
+              minimum: 0
+              description: "Play timeline: what the learner hears. Both times or none."
+            end_ms:
+              type: integer
+              format: int32
+              minimum: 0
+        group:
+          type: object
+          description: For "in either order" groups.
+          required:
+            - id
+            - questions
+            - order
+          properties:
+            id:
+              type: string
+              format: uuid
+            questions:
+              type: array
+              items:
+                type: integer
+                minimum: 1
+            order:
+              type: string
+              enum:
+                - any
+                - fixed
     SyncRequest:
       type: object
       required:

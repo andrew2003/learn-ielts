@@ -873,6 +873,8 @@ const PRACTICE_L1 = [
   "POST /api/v1/sync/attempts",
 ];
 
+const PRACTICE_INTERNAL = ["GET /internal/v1/attempts/{attempt_id}/detail"];
+
 const PRACTICE_ERROR_CODES = [
   "EXAM_NOT_ALLOWED",
   "NOT_ALLOWED_IN_EXAM",
@@ -920,19 +922,21 @@ describe("t1_50 practice contract", () => {
       .map((o) => o.label)
       .sort();
 
-    expect(found).toEqual([...PRACTICE_L1].sort());
+    expect(found).toEqual([...PRACTICE_L1, ...PRACTICE_INTERNAL].sort());
     const text = readSpec("practice");
     for (const left of [
       "/history",
       "/speaking",
       "/recordings",
       "/admin",
-      "/internal",
       "/grades",
       "/submissions",
     ]) {
       expect(text, left).not.toContain(left);
     }
+    expect(text.match(/\/internal\/[^\s:"]*/g)).toEqual(
+      PRACTICE_INTERNAL.map((label) => label.split(" ")[1]),
+    );
   });
 
   it("t1_50_every_operation_has_example_and_error_codes", () => {
@@ -1002,9 +1006,12 @@ ${PROBLEM_RESPONSE}`;
   it("t1_50_security_every_operation_uses_cookie_or_bearer", () => {
     for (const { label, path, op } of operations(practiceDoc())) {
       if (path === "/health") continue;
-      expect(op["security"], label).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+      if (PRACTICE_INTERNAL.includes(label)) {
+        expect(op["security"], label).toEqual([{ serviceToken: [] }]);
+      } else {
+        expect(op["security"], label).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+      }
     }
-    expect(readSpec("practice")).not.toContain("serviceToken");
   });
 
   it("t1_50_content_has_no_answers_at_any_depth", () => {
@@ -1878,5 +1885,49 @@ describe("t2_39_ai_media_voices", () => {
     expectTypeOf<"/internal/v1/tts">().not.toExtend<keyof AppPaths>();
     expectTypeOf<AiMediaComponents["schemas"]["TtsAudio"]>().toHaveProperty("fallback");
     expectTypeOf<AiMediaComponents["schemas"]["TrapMarkOutput"]>().toHaveProperty("questions");
+  });
+});
+
+describe("t2_06 practice attempt detail contract", () => {
+  it("f09_r14_detail_is_internal_uncached_and_has_every_question_field", () => {
+    const op = practiceOp("getAttemptDetail");
+    expect(op["security"]).toEqual([{ serviceToken: [] }]);
+    const parameters = (op["parameters"] ?? []) as Json[];
+    expect(parameters.map((p) => [p["name"], p["in"], p["required"]])).toEqual([
+      ["attempt_id", "path", true],
+      ["user_id", "query", true],
+      ["grade_version", "query", false],
+    ]);
+    const responses = asJson(op["responses"]);
+    expect(Object.keys(asJson(asJson(responses["200"])["headers"]))).toContain("Cache-Control");
+    expect(JSON.stringify(responses["409"])).toContain('"code":"NOT_GRADED"');
+    expect(practiceSchema("AttemptDetail")["required"]).toEqual([
+      "attempt_id",
+      "user_id",
+      "skill",
+      "mode",
+      "state",
+      "section_id",
+      "test_id",
+      "version_id",
+      "grade_version",
+      "graded_at",
+      "flags",
+      "questions",
+    ]);
+    const question = practiceSchema("DetailQuestion");
+    expect(Object.keys(asJson(question["properties"])).sort()).toEqual([
+      "accepted",
+      "correct",
+      "evidence",
+      "given",
+      "group",
+      "number",
+      "part",
+      "question_id",
+      "type",
+    ]);
+    expect(question["required"]).not.toContain("type");
+    expectTypeOf<"/internal/v1/attempts/{attempt_id}/detail">().not.toExtend<keyof AppPaths>();
   });
 });
