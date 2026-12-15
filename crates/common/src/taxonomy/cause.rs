@@ -7,9 +7,9 @@ code_enum! {
     Cause {
         /// Chosen only by the learner. The suggestion rules never produce it.
         Careless => "CARELESS",
-        /// Shown as `Khác`. The learner may choose it; the machine never picks it by itself.
+        /// Shown as "Other". The learner may choose it; the machine never picks it by itself.
         Other => "OTHER",
-        /// Shown as `Cần kiểm tra`: the label that came in was not on the list.
+        /// Shown as "Needs check": the label that came in was not on the list.
         NeedsCheck => "NEEDS_CHECK",
         Spelling => "SPELLING",
         Trap => "TRAP",

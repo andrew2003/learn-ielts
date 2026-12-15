@@ -1,4 +1,4 @@
-//! Rows of the error log ("Lần sai"). Every query carries `user_id`.
+//! Rows of the error log (one row per wrong answer, F09-R06). Every query carries `user_id`.
 
 use common::taxonomy::Skill;
 use sqlx::{PgConnection, Row};

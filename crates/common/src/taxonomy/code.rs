@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use super::macros::code_enum;
 
 code_enum! {
-    /// Group of a grammar error code (F08 "Nhóm mã lỗi"). A code is `ABC-NN`.
+    /// Group of a grammar error code (F08, error code groups). A code is `ABC-NN`.
     ErrorCodeGroup {
         Article => "ART",
         Number => "NUM",

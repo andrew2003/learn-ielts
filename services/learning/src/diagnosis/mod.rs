@@ -61,7 +61,7 @@ pub struct DiagnosisInput {
     pub correct: Vec<String>,
     /// The exam was interrupted while this question was open.
     pub interrupted: bool,
-    /// "Tôi đoán".
+    /// The learner marked the answer "I guessed".
     pub guessed: bool,
     /// The section has an evidence sentence and a transcript.
     pub has_evidence: bool,
@@ -76,7 +76,7 @@ pub struct DiagnosisInput {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExcludedReason {
-    /// "Tôi đoán" is not an error (F03-R10).
+    /// An answer marked "I guessed" is not an error (F03-R10).
     Guessed,
     /// A blank answer while the exam was interrupted (F09-R05).
     InterruptedBlank,
