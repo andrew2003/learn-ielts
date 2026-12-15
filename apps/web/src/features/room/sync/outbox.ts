@@ -130,11 +130,13 @@ export class Outbox {
     return this.flush();
   }
 
+  /** A room that left the screen hears nothing: its state no longer exists. */
   async report(): Promise<void> {
-    this.host.onStatus({
-      pending: await unsentCountOf(this.host.userId, this.host.attemptId),
-      failing: this.failing,
-    });
+    const unsent = await unsentCountOf(this.host.userId, this.host.attemptId);
+    if (this.detached) {
+      return;
+    }
+    this.host.onStatus({ pending: unsent, failing: this.failing });
   }
 
   private clearTimers(): void {
