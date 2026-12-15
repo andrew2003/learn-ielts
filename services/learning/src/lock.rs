@@ -13,8 +13,8 @@ use crate::practice::{ActiveExam, Practice};
 
 /// An answer of `practice` is used without asking again for this long.
 pub const FRESH: Duration = Duration::seconds(5);
-/// When `practice` does not answer, the last answer is used if it is younger than this
-/// (VC-08). With nothing known the section is open: a missing lock never blocks study.
+/// When `practice` does not answer, the last answer is used if it is younger than this.
+/// With nothing known the section is open: a missing lock never blocks study.
 pub const STALE_LIMIT: Duration = Duration::seconds(120);
 /// Users remembered at most; the oldest answer is dropped first.
 pub const MAX_USERS: usize = 10_000;
