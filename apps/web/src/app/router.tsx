@@ -1,4 +1,4 @@
-import { Outlet, createBrowserRouter, createMemoryRouter } from "react-router";
+import { Navigate, Outlet, createBrowserRouter, createMemoryRouter } from "react-router";
 import type { RouteObject } from "react-router";
 
 import { RequireSession } from "../api/session";
@@ -11,7 +11,9 @@ import { SoonPage } from "../features/coming-soon/SoonPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
 import { HomePage } from "../features/home/HomePage";
 import { DictationPage } from "../features/listening/dictation/DictationPage";
-import { ListeningSoon } from "../features/listening/ListeningSoon";
+import { ListeningRoute } from "../features/listening/page/ListeningPage";
+import { SentenceToolPage } from "../features/listening/sentence-tool/SentenceToolPage";
+import { ShadowingPage } from "../features/listening/shadowing/ShadowingPage";
 import { DiagnosisQuestionPage } from "../features/diagnosis/DiagnosisQuestionPage";
 import { DiagnosisQueuePage } from "../features/diagnosis/DiagnosisQueuePage";
 import { LibraryPage } from "../features/library/LibraryPage";
@@ -72,14 +74,10 @@ export const routes: RouteObject[] = [
               Component: (await import("../features/result/ResultPage")).ResultPage,
             }),
           },
-          {
-            path: "/listening/sections/:sectionId",
-            element: <ListeningSoon name="section" />,
-          },
-          {
-            path: "/listening/sections/:sectionId/shadowing",
-            element: <ListeningSoon name="shadowing" />,
-          },
+          { path: "/listening", element: <Navigate to="/listening/learn" replace /> },
+          { path: "/listening/:tab", element: <ListeningRoute /> },
+          { path: "/listening/sections/:sectionId", element: <SentenceToolPage /> },
+          { path: "/listening/sections/:sectionId/shadowing", element: <ShadowingPage /> },
           { path: "/attempts/:attemptId/diagnosis", element: <DiagnosisQueuePage /> },
           {
             path: "/attempts/:attemptId/diagnosis/:questionId",

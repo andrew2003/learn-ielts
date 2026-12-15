@@ -359,6 +359,24 @@ test("f03_r02_dictation_from_the_diagnosis_fix", async () => {
   expect(view.router.state.location.search).toBe(`?sentence=${sentence}`);
 });
 
+test("f03_r15_shadowing_from_the_diagnosis_fix", async () => {
+  const gateway = setup([prompt(2)]);
+  const view = open(gateway, questionPath(2));
+  await looked();
+  await userEvent.click(screen.getByRole("button", { name: en("next") }));
+  await userEvent.click(screen.getByRole("button", { name: en("next") }));
+  await userEvent.click(
+    await screen.findByRole("radio", { name: new RegExp(en("cause.NOT_HEARD")) }),
+  );
+  await userEvent.selectOptions(screen.getByLabelText(en("fix.kind")), "shadowing");
+  await userEvent.selectOptions(screen.getByLabelText(en("fix.state")), "now");
+  await userEvent.click(screen.getByRole("button", { name: en("save") }));
+  await waitFor(() => {
+    expect(view.router.state.location.pathname).toBe(`/listening/sections/${SECTION}/shadowing`);
+  });
+  expect(view.router.state.location.search).toBe(`?sentence=${sentence}`);
+});
+
 test("f13_r08_diagnosis_screens_pass_axe", async () => {
   const gateway = setup([prompt(2, { keywords: [{ word: "library" }] })]);
   const view = open(gateway, queuePath);

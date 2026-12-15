@@ -103,7 +103,7 @@ test("f02_r01_not_found_route_shows_message_and_link_home", async () => {
 
 test("f02_r01_soon_pages_show_one_action", async () => {
   const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-  await appAt("/listening");
+  await appAt("/reading");
   const main = screen.getByRole("main");
   expect(within(main).getAllByText("Soon").length).toBeGreaterThan(0);
   expect(within(main).getAllByRole("button")).toHaveLength(1);

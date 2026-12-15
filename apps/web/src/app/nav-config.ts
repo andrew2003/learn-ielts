@@ -30,7 +30,7 @@ const item = (
 ): NavItem => ({ path, labelKey, icon, status });
 
 const HOME = item("/", "menu.home", "home", "available");
-const LISTENING = item("/listening", "menu.listening", "listening");
+const LISTENING = item("/listening", "menu.listening", "listening", "available");
 const READING = item("/reading", "menu.reading", "reading");
 const WRITING = item("/writing", "menu.writing", "writing");
 const SPEAKING = item("/speaking", "menu.speaking", "speaking");

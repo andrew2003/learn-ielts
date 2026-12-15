@@ -8,7 +8,7 @@ import { useApi } from "../../api/context";
 import { uuidv7 } from "../../api/uuid";
 import { Page } from "../../app/Page";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
-import { dictationPath } from "../listening/routes";
+import { dictationPath, shadowingPath } from "../listening/routes";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { initialFacts, reduceFacts, toFacts } from "./diagnosis-state";
 import { ProblemState, diagnosisProblem } from "./ProblemState";
@@ -101,6 +101,10 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
       const sentence = prompt.data?.evidence?.sentence_id;
       if (fix.kind === "dictation" && fix.state === "now" && sectionId !== undefined) {
         void navigate(dictationPath(sectionId, sentence ?? undefined));
+        return;
+      }
+      if (fix.kind === "shadowing" && fix.state === "now" && sectionId !== undefined) {
+        void navigate(shadowingPath(sectionId, sentence ?? undefined));
         return;
       }
       const queue = await api.listDiagnosisQueue(attemptId);
