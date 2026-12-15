@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
 use crate::app::AppState;
@@ -61,14 +61,63 @@ async fn record_failure(
     Ok(())
 }
 
+/// The band of a grade and where it came from.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub(crate) struct BandOutcome {
+    pub value: Option<f64>,
+    pub version: Option<i32>,
+    pub note: Option<&'static str>,
+}
+
+/// The band of a score: a whole Listening section only (40 questions, all with keys, no
+/// selection). `table_version` picks that version of the band table; `None` takes the active one.
+pub(crate) async fn band_of(
+    conn: &mut PgConnection,
+    row: &AttemptRow,
+    computed: &compute::Computed,
+    table_version: Option<i32>,
+) -> Result<BandOutcome, sqlx::Error> {
+    let mut outcome = BandOutcome::default();
+    if computed.incomplete
+        || computed.max != band::EXAM_QUESTIONS
+        || row.skill != "listening"
+        || row.selection.is_some()
+    {
+        return Ok(outcome);
+    }
+    let table = match table_version {
+        Some(version) => band_tables::version(conn, &row.skill, version).await?,
+        None => band_tables::active(conn, &row.skill).await?,
+    };
+    if let Some(table) = table {
+        if band::lowest_raw(&table.rows).is_some_and(|lowest| computed.raw < lowest) {
+            outcome.note = Some(NOTE_BELOW_4);
+        } else if let Some(found) = band::lookup(&table.rows, computed.raw) {
+            outcome.value = Some(f64::from(found));
+            outcome.version = Some(table.version);
+        }
+    }
+    Ok(outcome)
+}
+
 pub(crate) async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<VersionAnswers> {
-    match state.content.answers(row.user_id, row.version_id).await {
+    fetch_answers(state, row.user_id, row.version_id).await
+}
+
+/// The keys `content` gives `user_id` for the version; `None` when it cannot answer or answers
+/// in the wrong shape.
+pub(crate) async fn fetch_answers(
+    state: &AppState,
+    user_id: Uuid,
+    version_id: Uuid,
+) -> Option<VersionAnswers> {
+    match state.content.answers(user_id, version_id).await {
         Ok(value) => {
             let read = VersionAnswers::from_value(value);
             if read.is_none() {
                 tracing::error!("content sent answers of the wrong shape");
             }
-            read.filter(|read| read.version_id == row.version_id)
+            read.filter(|read| read.version_id == version_id)
         }
         Err(error) => {
             tracing::warn!(error = %error, "content cannot give the answers to grade");
@@ -77,7 +126,7 @@ pub(crate) async fn answers_of(state: &AppState, row: &AttemptRow) -> Option<Ver
     }
 }
 
-fn flags_of(row: &AttemptRow, incomplete: bool, ai_key: bool) -> Vec<String> {
+pub(crate) fn flags_of(row: &AttemptRow, incomplete: bool, ai_key: bool) -> Vec<String> {
     let mut flags: Vec<String> = [
         FLAG_INTERRUPTED,
         FLAG_LIMIT_EXCEEDED,
@@ -136,22 +185,7 @@ pub async fn ensure_graded(state: &AppState, attempt_id: Uuid) -> Result<Outcome
         .collect();
     let computed = compute::compute(&snapshot, &answers, &responses);
     let flags = flags_of(&row, computed.incomplete, computed.ai_key);
-    let mut band_value = None;
-    let mut band_version = None;
-    let mut band_note = None;
-    if !computed.incomplete
-        && computed.max == band::EXAM_QUESTIONS
-        && row.skill == "listening"
-        && row.selection.is_none()
-        && let Some(table) = band_tables::active(&mut tx, &row.skill).await?
-    {
-        if band::lowest_raw(&table.rows).is_some_and(|lowest| computed.raw < lowest) {
-            band_note = Some(NOTE_BELOW_4);
-        } else if let Some(found) = band::lookup(&table.rows, computed.raw) {
-            band_value = Some(f64::from(found));
-            band_version = Some(table.version);
-        }
-    }
+    let band = band_of(&mut tx, &row, &computed, None).await?;
     let event_id = events::graded(
         &mut tx,
         &state.outbox,
@@ -159,7 +193,7 @@ pub async fn ensure_graded(state: &AppState, attempt_id: Uuid) -> Result<Outcome
             row: &row,
             grade_version: GRADE_VERSION,
             raw: computed.raw,
-            band: band_value,
+            band: band.value,
             flags: &flags,
             wrong_question_ids: &computed.wrong_question_ids,
         },
@@ -173,12 +207,13 @@ pub async fn ensure_graded(state: &AppState, attempt_id: Uuid) -> Result<Outcome
             grade_version: GRADE_VERSION,
             raw: computed.raw,
             max: computed.max,
-            band: band_value,
-            band_table_version: band_version,
-            band_note,
+            band: band.value,
+            band_table_version: band.version,
+            band_note: band.note,
             flags: &flags,
             items: &computed.items,
             event_id,
+            correction_id: None,
             now,
         },
     )

@@ -1534,6 +1534,51 @@ describe("t2_20 practice mode contract", () => {
   });
 });
 
+describe("t2_24 regrade contract", () => {
+  const doc = practiceDoc();
+
+  it("t2_24_contract_result_has_an_optional_regrade_object", () => {
+    const schema = practiceSchema("AttemptResult");
+    expect((schema["required"] as string[]).includes("regrade")).toBe(false);
+    expect(Object.keys(asJson(schema["properties"]))).toContain("regrade");
+    const regrade = practiceSchema("AttemptRegrade");
+    expect(regrade["required"]).toEqual(["correction_id", "regraded_at", "previous"]);
+    const previous = asJson(asJson(regrade["properties"])["previous"]);
+    expect(previous["required"]).toEqual(["grade_version", "raw", "max"]);
+    expect(Object.keys(asJson(previous["properties"]))).toContain("band");
+  });
+
+  it("t2_24_contract_old_example_validates_and_so_does_the_regrade_one", () => {
+    const old = okExample(practiceOp("getAttemptResult"), "200");
+    expect(
+      exampleProblems(doc, { $ref: "#/components/schemas/AttemptResult" }, old, "old"),
+    ).toEqual([]);
+    const regrade = practiceSchema("AttemptRegrade")["example"];
+    expect(
+      exampleProblems(doc, { $ref: "#/components/schemas/AttemptRegrade" }, regrade, "regrade"),
+    ).toEqual([]);
+    const regraded = { ...asJson(old), grade_version: 2, raw: 23, regrade };
+    expect(
+      exampleProblems(doc, { $ref: "#/components/schemas/AttemptResult" }, regraded, "full"),
+    ).toEqual([]);
+    expect(
+      exampleProblems(
+        doc,
+        { $ref: "#/components/schemas/AttemptRegrade" },
+        { correction_id: "x", previous: { grade_version: 1 } },
+        "bad",
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("t2_24_contract_generated_type_has_the_regrade_field", () => {
+    expectTypeOf<PracticeComponents["schemas"]["AttemptResult"]>().toHaveProperty("regrade");
+    expectTypeOf<
+      NonNullable<PracticeComponents["schemas"]["AttemptResult"]["regrade"]>["correction_id"]
+    >().toBeString();
+  });
+});
+
 type PublicPracticeCheck = Pick<AppPaths, "/api/v1/attempts">;
 
 const LEARNING_OPERATION_IDS = [

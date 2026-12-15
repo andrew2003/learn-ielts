@@ -7,11 +7,15 @@ use std::time::Duration;
 use common::db::{
     ProvisionRequest, Service, ServiceCredential, connect, provision, run_service_migrations,
 };
-use common::events::{Clock, Relay, StreamSpec, ensure_stream};
+use common::events::{
+    Clock, ConsumerSpec, EventContext, IdGenerator, Relay, StreamSpec, ensure_consumer,
+    ensure_stream, run_consumer,
+};
 use sqlx::postgres::PgConnectOptions;
 use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
+use crate::events::corrections::{self, Corrections};
 
 #[derive(Debug, thiserror::Error)]
 pub enum BootstrapError {
@@ -133,6 +137,56 @@ pub fn spawn_event_relay(
                     }
                 }
                 Err(error) => tracing::warn!(error = %error, "NATS is not reachable; events wait"),
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
+}
+
+/// Listens to the corrections of answer keys made by `content` and keeps one request for each,
+/// for the regrade worker. Connecting is retried every few seconds; the durable consumer
+/// remembers where it was.
+pub fn spawn_corrections_consumer(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let handler = Corrections::new(clock.clone());
+        let context = EventContext { clock, ids };
+        let stream = StreamSpec::for_service(Service::Content);
+        let spec = ConsumerSpec {
+            stream: stream.name.clone(),
+            durable_name: corrections::CONSUMER.to_owned(),
+            filter_subject: corrections::CORRECTED.to_owned(),
+        };
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    let ready = match ensure_stream(&jetstream, &stream).await {
+                        Ok(()) => ensure_consumer(&jetstream, &spec).await.ok(),
+                        Err(_) => None,
+                    };
+                    if let Some(consumer) = ready {
+                        tracing::info!("corrections consumer started");
+                        run_consumer(
+                            &consumer,
+                            &pool,
+                            corrections::CONSUMER,
+                            &handler,
+                            &context,
+                            std::future::pending(),
+                        )
+                        .await;
+                    } else {
+                        tracing::warn!("cannot prepare the corrections consumer");
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(error = %error, "NATS is not reachable; not listening");
+                }
             }
             tokio::time::sleep(NATS_RETRY).await;
         }

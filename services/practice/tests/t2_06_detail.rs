@@ -196,6 +196,7 @@ async fn f09_r14_detail_picks_the_grade_version() {
             flags: &flags,
             items: &items,
             event_id: Uuid::now_v7(),
+            correction_id: None,
             now: api.now(),
         },
     )

@@ -146,6 +146,18 @@ describe("outbox", () => {
     expect(r.gateway.practice.attempt().stored).toHaveLength(1);
   });
 
+  test("a room that leaves the screen during a send hears no status", async () => {
+    const r = rig();
+    await type(1, "cat");
+    const sending = r.outbox.flush();
+    r.outbox.detach();
+    await sending;
+    expect(r.gateway.practice.attempt().stored).toHaveLength(1);
+    expect(r.seen.status).toEqual([]);
+    await r.outbox.report();
+    expect(r.seen.status).toEqual([]);
+  });
+
   test("a failing network retries with growing waits and sends once when it returns", async () => {
     const r = rig();
     await type(1, "cat");

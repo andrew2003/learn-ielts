@@ -1,4 +1,4 @@
-//! Sending the grading events again. The rows of `practice.attempt.graded.v1` in the outbox are
+//! Sending the grading events again. The rows of `practice.attempt.graded.v1` and `practice.attempt.regraded.v1` in the outbox are
 //! kept for ever; arming them again makes the relay send them with their old event ids, so a
 //! consumer that has handled one skips it and a consumer that was not there yet takes it. Only
 //! the columns that say "waiting to be sent" change; no payload is read or logged.
@@ -11,6 +11,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub const GRADED_SUBJECT: &str = "practice.attempt.graded.v1";
+pub const REGRADED_SUBJECT: &str = "practice.attempt.regraded.v1";
 
 pub const EXIT_DONE: u8 = 0;
 pub const EXIT_FAILED: u8 = 1;
@@ -24,7 +25,7 @@ pub enum Scope {
     All,
 }
 
-/// Re-arms the graded events of `scope` for the relay and returns how many rows there are.
+/// Re-arms the graded and regraded events of `scope` for the relay and returns how many rows there are.
 pub async fn replay_graded(
     pool: &PgPool,
     now: OffsetDateTime,
@@ -36,12 +37,13 @@ pub async fn replay_graded(
     };
     let done = sqlx::query(
         "UPDATE outbox_events SET published_at = NULL, attempts = 0, next_attempt_at = $1, \
-         last_error = NULL WHERE subject = $2 AND ($3 OR user_id = $4)",
+         last_error = NULL WHERE subject IN ($2, $5) AND ($3 OR user_id = $4)",
     )
     .bind(now)
     .bind(GRADED_SUBJECT)
     .bind(all)
     .bind(user)
+    .bind(REGRADED_SUBJECT)
     .execute(pool)
     .await?;
     Ok(done.rows_affected())

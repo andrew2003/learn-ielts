@@ -9,6 +9,7 @@ use practice::clock::sweeper;
 use practice::config::{Config, resolve_internal_key};
 use practice::content::http::HttpContent;
 use practice::content::{Content, Unconfigured};
+use practice::regrade;
 use practice::{DEFAULT_PORT, SERVICE, startup};
 
 fn main() -> ExitCode {
@@ -34,13 +35,14 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             Arc::new(Unconfigured)
         }
     };
+    let ids = Arc::new(UuidV7Generator);
     match config.nats_url.clone() {
         Some(url) => {
-            startup::spawn_event_relay(pool.clone(), url, clock.clone());
+            startup::spawn_event_relay(pool.clone(), url.clone(), clock.clone());
+            startup::spawn_corrections_consumer(pool.clone(), url, clock.clone(), ids.clone());
         }
         None => tracing::warn!("NATS_URL is not set: events stay in the outbox"),
     }
-    let ids = Arc::new(UuidV7Generator);
     let state = Arc::new(AppState {
         pool,
         clock: clock.clone(),
@@ -50,5 +52,6 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         outbox: Outbox::with_sources(common::db::Service::Practice, clock, ids),
     });
     sweeper::spawn(state.clone(), config.clock_sweep);
+    regrade::spawn(state.clone(), regrade::INTERVAL);
     Ok(router(state))
 }

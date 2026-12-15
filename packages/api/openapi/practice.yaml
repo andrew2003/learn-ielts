@@ -921,6 +921,8 @@ paths:
         before it started ("This attempt has no result"). If the attempt is submitted but not graded yet, the call
         tries to grade it once; when the keys are still not available it answers 503 UNAVAILABLE with `Retry-After`
         and the client asks again. No lease token is needed. Never cached.
+        After the learner corrects an answer key, a newer grade can be added: `grade_version` rises and `regrade` says which
+        correction did it and what the score was before.
       security: *id006
       parameters:
         - *id007
@@ -2719,6 +2721,55 @@ components:
             repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
           items:
             type: string
+        regrade:
+          $ref: "#/components/schemas/AttemptRegrade"
+    AttemptRegrade:
+      type: object
+      description: |
+        Present only when the newest grade of the attempt was made again because the learner corrected an answer key.
+        `previous` is the grade just before this one; all older grades are kept.
+      required:
+        - correction_id
+        - regraded_at
+        - previous
+      properties:
+        correction_id:
+          type: string
+          format: uuid
+          description: The correction that caused this grade; the same id travels in `practice.attempt.regraded.v1`.
+        regraded_at:
+          type: string
+          format: date-time
+        previous:
+          type: object
+          required:
+            - grade_version
+            - raw
+            - max
+          properties:
+            grade_version:
+              type: integer
+              minimum: 1
+            raw:
+              type: integer
+              minimum: 0
+            max:
+              type: integer
+              minimum: 1
+            band:
+              type: number
+              multipleOf: 0.5
+              minimum: 0
+              maximum: 9
+              description: Absent when the previous grade had no band.
+      example:
+        correction_id: 0192fa11-5b3c-7a40-9c21-4d6e7f8a9b02
+        regraded_at: "2026-12-17T09:30:00Z"
+        previous:
+          grade_version: 1
+          raw: 22
+          max: 40
+          band: 5.5
     ActiveExam:
       type: object
       additionalProperties: false

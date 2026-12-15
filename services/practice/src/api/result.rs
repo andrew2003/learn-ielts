@@ -15,6 +15,7 @@ use super::body::parse_id;
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult};
 use super::idempotent::Reply;
+use super::views;
 use crate::app::AppState;
 use crate::domain::highlights;
 use crate::domain::state::State as AttemptState;
@@ -183,6 +184,28 @@ async fn result(state: &AppState, user_id: Uuid, id: Uuid) -> ApiResult<Response
         }
         if let Some(note) = &grade.band_note {
             map.insert("band_note".to_owned(), json!(note));
+        }
+        if let Some(correction_id) = grade.correction_id {
+            let before =
+                grades::version(&mut conn, id, Some(grade.grade_version.saturating_sub(1))).await?;
+            if let Some(before) = before {
+                let mut previous = json!({
+                    "grade_version": before.grade_version,
+                    "raw": before.raw,
+                    "max": before.max,
+                });
+                if let (Some(band), Some(fields)) = (before.band, previous.as_object_mut()) {
+                    fields.insert("band".to_owned(), json!(band));
+                }
+                map.insert(
+                    "regrade".to_owned(),
+                    json!({
+                        "correction_id": correction_id,
+                        "regraded_at": views::timestamp(grade.created_at),
+                        "previous": previous,
+                    }),
+                );
+            }
         }
         let words = snapshot
             .map(|snapshot| highlights::words(&snapshot, &notes))

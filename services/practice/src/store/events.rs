@@ -11,6 +11,7 @@ use super::error::StoreError;
 
 pub const SUBMITTED: &str = "practice.attempt.submitted.v1";
 pub const GRADED: &str = "practice.attempt.graded.v1";
+pub const REGRADED: &str = "practice.attempt.regraded.v1";
 
 async fn enqueue(
     tx: &mut Transaction<'_, Postgres>,
@@ -59,12 +60,7 @@ pub struct Graded<'a> {
     pub wrong_question_ids: &'a [Uuid],
 }
 
-/// Returns the id of the event, which the grade row keeps.
-pub async fn graded(
-    tx: &mut Transaction<'_, Postgres>,
-    outbox: &Outbox,
-    graded: &Graded<'_>,
-) -> Result<Uuid, StoreError> {
+fn graded_payload(graded: &Graded<'_>) -> Value {
     let mut payload = json!({
         "attempt_id": graded.row.id,
         "user_id": graded.row.user_id,
@@ -79,5 +75,36 @@ pub async fn graded(
     if let (Some(band), Some(map)) = (graded.band, payload.as_object_mut()) {
         map.insert("band".to_owned(), json!(band));
     }
-    enqueue(tx, outbox, GRADED, graded.row.user_id, payload).await
+    payload
+}
+
+/// Returns the id of the event, which the grade row keeps.
+pub async fn graded(
+    tx: &mut Transaction<'_, Postgres>,
+    outbox: &Outbox,
+    graded: &Graded<'_>,
+) -> Result<Uuid, StoreError> {
+    enqueue(
+        tx,
+        outbox,
+        GRADED,
+        graded.row.user_id,
+        graded_payload(graded),
+    )
+    .await
+}
+
+/// A grade added after the learner corrected an answer key: the graded payload plus the id of the
+/// correction. Returns the id of the event, which the grade row keeps.
+pub async fn regraded(
+    tx: &mut Transaction<'_, Postgres>,
+    outbox: &Outbox,
+    graded: &Graded<'_>,
+    correction_id: Uuid,
+) -> Result<Uuid, StoreError> {
+    let mut payload = graded_payload(graded);
+    if let Some(map) = payload.as_object_mut() {
+        map.insert("correction_id".to_owned(), json!(correction_id));
+    }
+    enqueue(tx, outbox, REGRADED, graded.row.user_id, payload).await
 }

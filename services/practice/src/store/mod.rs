@@ -9,6 +9,7 @@ pub mod error;
 pub mod events;
 pub mod grades;
 pub mod idempotency;
+pub mod regrades;
 pub mod reveals;
 pub mod save;
 pub mod snapshots;
