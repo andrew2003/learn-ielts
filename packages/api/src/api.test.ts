@@ -8,6 +8,7 @@ import {
   createGatewayClient,
   type AppPaths,
   type ContentComponents,
+  type LearningComponents,
   type PracticeComponents,
 } from "./index.ts";
 import { API_SERVICES, type ApiService } from "./services.ts";
@@ -114,6 +115,7 @@ describe("contract files", () => {
           "content.yaml",
           "ai-media.yaml",
           "practice.yaml",
+          "learning.yaml",
         ].includes(file)
       ) {
         expect(Object.keys(doc.paths), file).toEqual(["/health"]);
@@ -1512,3 +1514,358 @@ describe("t2_20 practice mode contract", () => {
 });
 
 type PublicPracticeCheck = Pick<AppPaths, "/api/v1/attempts">;
+
+const LEARNING_OPERATION_IDS = [
+  "learningHealth",
+  "listDiagnosisQueue",
+  "getDiagnosisPrompt",
+  "suggestDiagnosisCause",
+  "saveDiagnosis",
+  "saveDictation",
+  "getSectionTranscript",
+  "recordActivity",
+  "listErrorPatterns",
+  "getErrorPattern",
+  "setErrorPatternStatus",
+  "updateError",
+  "disputeError",
+  "withdrawErrorDispute",
+  "getErrorStats",
+];
+
+const LEARNING_PROBLEM_CODES = [
+  "NOT_GRADED",
+  "EXAM_IN_PROGRESS",
+  "NO_TRANSCRIPT",
+  "NOT_A_WRONG_ANSWER",
+  "INVALID_CAUSE",
+  "INVALID_CODE",
+  "INVALID_BLANK_REASON",
+  "INVALID_STATUS_CHANGE",
+  "IDEMPOTENCY_MISMATCH",
+];
+
+function isJson(value: unknown): value is Json {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function learningDoc(): Json {
+  return parse(readSpec("learning")) as Json;
+}
+
+function learningSchemas(doc: Json): Json {
+  const components = doc["components"];
+  const schemas = isJson(components) ? components["schemas"] : undefined;
+  return isJson(schemas) ? schemas : {};
+}
+
+interface LearningOperation {
+  label: string;
+  operationId: string;
+  operation: Json;
+}
+
+function learningOperations(doc: Json): LearningOperation[] {
+  const found: LearningOperation[] = [];
+  const paths = doc["paths"];
+  for (const [path, item] of Object.entries(isJson(paths) ? paths : {})) {
+    for (const method of ["get", "post", "put", "patch", "delete"]) {
+      const operation = isJson(item) ? item[method] : undefined;
+      if (isJson(operation)) {
+        found.push({
+          label: `${method.toUpperCase()} ${path}`,
+          operationId: String(operation["operationId"]),
+          operation,
+        });
+      }
+    }
+  }
+  return found;
+}
+
+function derefLearning(doc: Json, node: unknown): unknown {
+  if (isJson(node) && typeof node["$ref"] === "string") {
+    let current: unknown = doc;
+    for (const part of node["$ref"].replace(/^#\//, "").split("/")) {
+      current = isJson(current) ? current[part] : undefined;
+    }
+    return current;
+  }
+  return node;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DATE_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** Returns the problems found when `value` is checked against `schema`; an empty list means it fits. */
+function checkAgainst(doc: Json, schema: unknown, value: unknown, where: string): string[] {
+  const resolved = derefLearning(doc, schema);
+  if (!isJson(resolved)) {
+    return [`${where}: schema not found`];
+  }
+  if (Array.isArray(resolved["oneOf"])) {
+    const branches = (resolved["oneOf"] as unknown[]).map((b) =>
+      checkAgainst(doc, b, value, where),
+    );
+    return branches.some((b) => b.length === 0)
+      ? []
+      : [`${where}: no oneOf branch fits`, ...branches.flat()];
+  }
+  const problems: string[] = [];
+  const types = ([] as unknown[]).concat(resolved["type"] ?? []).map(String);
+  if (value === null) {
+    return types.includes("null") ? [] : [`${where}: null is not allowed`];
+  }
+  const actual = Array.isArray(value)
+    ? "array"
+    : typeof value === "number"
+      ? Number.isInteger(value)
+        ? "integer"
+        : "number"
+      : typeof value;
+  if (
+    types.length > 0 &&
+    !types.some((t) => t === actual || (t === "number" && actual === "integer"))
+  ) {
+    return [`${where}: expected ${types.join("|")}, got ${actual}`];
+  }
+  if (Array.isArray(resolved["enum"]) && !resolved["enum"].includes(value)) {
+    problems.push(`${where}: ${JSON.stringify(value)} is not in the enum`);
+  }
+  if (typeof value === "string") {
+    if (typeof resolved["pattern"] === "string" && !new RegExp(resolved["pattern"]).test(value)) {
+      problems.push(`${where}: does not match ${resolved["pattern"]}`);
+    }
+    if (resolved["format"] === "uuid" && !UUID_RE.test(value)) {
+      problems.push(`${where}: not a uuid`);
+    }
+    if (resolved["format"] === "date-time" && !DATE_TIME_RE.test(value)) {
+      problems.push(`${where}: not a date-time`);
+    }
+    if (typeof resolved["maxLength"] === "number" && value.length > resolved["maxLength"]) {
+      problems.push(`${where}: longer than ${String(resolved["maxLength"])}`);
+    }
+    if (typeof resolved["minLength"] === "number" && value.length < resolved["minLength"]) {
+      problems.push(`${where}: shorter than ${String(resolved["minLength"])}`);
+    }
+  }
+  if (typeof value === "number") {
+    if (typeof resolved["minimum"] === "number" && value < resolved["minimum"]) {
+      problems.push(`${where}: below ${String(resolved["minimum"])}`);
+    }
+    if (typeof resolved["maximum"] === "number" && value > resolved["maximum"]) {
+      problems.push(`${where}: above ${String(resolved["maximum"])}`);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (typeof resolved["maxItems"] === "number" && value.length > resolved["maxItems"]) {
+      problems.push(`${where}: more than ${String(resolved["maxItems"])} items`);
+    }
+    if (typeof resolved["minItems"] === "number" && value.length < resolved["minItems"]) {
+      problems.push(`${where}: fewer than ${String(resolved["minItems"])} items`);
+    }
+    value.forEach((item: unknown, index) => {
+      problems.push(...checkAgainst(doc, resolved["items"], item, `${where}[${String(index)}]`));
+    });
+  }
+  if (isJson(value)) {
+    const properties = isJson(resolved["properties"]) ? resolved["properties"] : {};
+    for (const name of Array.isArray(resolved["required"]) ? resolved["required"] : []) {
+      if (!(String(name) in value)) {
+        problems.push(`${where}: missing required ${String(name)}`);
+      }
+    }
+    for (const [name, child] of Object.entries(value)) {
+      if (name in properties) {
+        problems.push(...checkAgainst(doc, properties[name], child, `${where}.${name}`));
+      }
+    }
+  }
+  return problems;
+}
+
+function jsonContentOf(doc: Json, holder: unknown): Json | undefined {
+  const resolved = derefLearning(doc, holder);
+  const content = isJson(resolved) ? resolved["content"] : undefined;
+  const json = isJson(content) ? content["application/json"] : undefined;
+  return isJson(json) ? json : undefined;
+}
+
+/** Every (name, schema, example) of the JSON bodies of one operation. */
+function exampleCases(doc: Json, op: LearningOperation) {
+  const cases: { where: string; schema: unknown; value: unknown }[] = [];
+  const bodies: [string, Json | undefined][] = [
+    [
+      "request",
+      jsonContentOf(doc, isJson(op.operation["requestBody"]) ? op.operation["requestBody"] : {}),
+    ],
+  ];
+  const responses = isJson(op.operation["responses"]) ? op.operation["responses"] : {};
+  for (const [status, response] of Object.entries(responses)) {
+    if (status.startsWith("2")) {
+      bodies.push([status, jsonContentOf(doc, response)]);
+    }
+  }
+  for (const [name, body] of bodies) {
+    if (body === undefined) {
+      continue;
+    }
+    if ("example" in body) {
+      cases.push({ where: `${op.label} ${name}`, schema: body["schema"], value: body["example"] });
+    }
+    if (isJson(body["examples"])) {
+      for (const [key, entry] of Object.entries(body["examples"])) {
+        cases.push({
+          where: `${op.label} ${name} ${key}`,
+          schema: body["schema"],
+          value: isJson(entry) ? entry["value"] : undefined,
+        });
+      }
+    }
+  }
+  return cases;
+}
+
+describe("t2_02 learning contract", () => {
+  const doc = learningDoc();
+  const ops = learningOperations(doc);
+
+  it("t2_02_learning_contract_has_the_13_operations", () => {
+    expect(ops.map((o) => o.operationId).sort()).toEqual([...LEARNING_OPERATION_IDS].sort());
+    for (const { label } of ops) {
+      expect(label.split(" ")[1] ?? "").toMatch(/^\/(api\/v1\/|health$)/);
+    }
+  });
+
+  it("t2_02_house_rules_pass_for_learning", () => {
+    expect(checkHouseRules(readContracts())).toEqual([]);
+  });
+
+  it("t2_02_every_operation_has_an_example", () => {
+    for (const op of ops.filter((o) => o.operationId !== "learningHealth")) {
+      const responses = isJson(op.operation["responses"]) ? op.operation["responses"] : {};
+      const success = Object.entries(responses).filter(([status]) => status.startsWith("2"));
+      expect(success.length, op.label).toBeGreaterThan(0);
+      for (const [status, response] of success) {
+        const body = jsonContentOf(doc, response);
+        expect(
+          body !== undefined && ("example" in body || "examples" in body),
+          `${op.label} ${status}`,
+        ).toBe(true);
+      }
+      const request = isJson(op.operation["requestBody"]) ? op.operation["requestBody"] : undefined;
+      if (request !== undefined) {
+        const body = jsonContentOf(doc, request);
+        expect(
+          body !== undefined && ("example" in body || "examples" in body),
+          `${op.label} request`,
+        ).toBe(true);
+      }
+    }
+    const text = readSpec("learning");
+    for (const code of LEARNING_PROBLEM_CODES) {
+      expect(text, code).toContain(code);
+    }
+  });
+
+  it("t2_02_examples_match_their_schemas", () => {
+    let checked = 0;
+    for (const op of ops) {
+      for (const c of exampleCases(doc, op)) {
+        checked += 1;
+        expect(checkAgainst(doc, c.schema, c.value, c.where), c.where).toEqual([]);
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(20);
+
+    const schema = {
+      type: "object",
+      required: ["id", "n"],
+      properties: {
+        id: { type: "string", format: "uuid" },
+        n: { type: "integer", minimum: 1, maximum: 5 },
+      },
+    };
+    const good = { id: "0192e1b4-2a6d-7c80-8f44-6b7a9c0d1e12", n: 3 };
+    expect(checkAgainst(doc, schema, good, "x")).toEqual([]);
+    expect(checkAgainst(doc, schema, { n: 3 }, "x")).not.toEqual([]);
+    expect(checkAgainst(doc, schema, { ...good, id: "nope" }, "x")).not.toEqual([]);
+    expect(checkAgainst(doc, schema, { ...good, n: 9 }, "x")).not.toEqual([]);
+  });
+
+  it("t2_02_example_causes_are_in_the_taxonomy_and_pattern_code_takes_a_slug", () => {
+    const allowed = new Set([
+      "CARELESS",
+      "OTHER",
+      "NEEDS_CHECK",
+      "SPELLING",
+      "TRAP",
+      "UNKNOWN_WORD",
+      "NOT_HEARD",
+      "TOO_FAST",
+      "NOT_IN_TIME",
+    ]);
+    const causeKeys = new Set(["cause", "final_cause", "suggested_cause", "system_cause"]);
+    const unknown: string[] = [];
+    const walk = (value: unknown, where: string): void => {
+      if (Array.isArray(value)) {
+        value.forEach((item, index) => {
+          walk(item, `${where}[${String(index)}]`);
+        });
+      } else if (isJson(value)) {
+        for (const [key, child] of Object.entries(value)) {
+          if (causeKeys.has(key) && typeof child === "string" && !allowed.has(child)) {
+            unknown.push(`${where}.${key}=${child}`);
+          }
+          walk(child, `${where}.${key}`);
+        }
+      }
+    };
+    for (const op of ops) {
+      for (const c of exampleCases(doc, op)) {
+        walk(c.value, c.where);
+      }
+    }
+    expect(unknown).toEqual([]);
+
+    const summary = learningSchemas(doc)["ErrorPatternSummary"];
+    const code =
+      (isJson(summary) && isJson(summary["properties"]) && summary["properties"]["code"]) || {};
+    expect(checkAgainst(doc, code, "FORM_COMPLETION", "code")).toEqual([]);
+    expect(checkAgainst(doc, code, "ART-01", "code")).toEqual([]);
+    expect(checkAgainst(doc, code, "form completion", "code")).not.toEqual([]);
+  });
+
+  it("t2_02_no_system_cause_in_the_save_request", () => {
+    const schemas = learningSchemas(doc);
+    const names = (name: string): string[] => {
+      const schema = schemas[name] as Json | undefined;
+      return Object.keys(isJson(schema?.["properties"]) ? schema["properties"] : {});
+    };
+    expect(names("SaveDiagnosisRequest")).toContain("final_cause");
+    expect(names("SaveDiagnosisRequest")).not.toContain("system_cause");
+    expect(names("DiagnosisFacts")).not.toContain("system_cause");
+    expect(names("Diagnosis")).toContain("system_cause");
+  });
+
+  it("t2_02_cause_fields_are_open_strings", () => {
+    const schemas = learningSchemas(doc);
+    const cause = schemas["CauseCode"] as Json;
+    expect(cause["pattern"]).toBeTypeOf("string");
+    expect(cause["enum"]).toBeUndefined();
+    const stats = schemas["ErrorStats"] as Json;
+    const range = (stats["properties"] as Json)["range"] as Json;
+    expect(range["enum"]).toEqual(["7d", "30d", "90d"]);
+    const summary = schemas["ErrorPatternSummary"] as Json;
+    const status = (summary["properties"] as Json)["status"] as Json;
+    expect(status["enum"]).toEqual(["new", "fixing", "stable", "fixed", "relapsed"]);
+  });
+
+  it("t2_02_app_client_reaches_learning_routes", () => {
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/error-patterns");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/attempts/{attempt_id}/diagnoses");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/listening/sections/{section_id}/transcript");
+    expectTypeOf<"/internal/v1/health">().not.toExtend<keyof AppPaths>();
+    expectTypeOf<LearningComponents["schemas"]["Diagnosis"]>().toHaveProperty("system_cause");
+  });
+});
