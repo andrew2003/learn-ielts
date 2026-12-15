@@ -1981,7 +1981,9 @@ describe("t2_28 transcript correction and AI answers contract", () => {
   it("t2_28_contract_app_client_reaches_the_two_transcript_calls", () => {
     expectTypeOf<AppPaths>().toHaveProperty("/api/v1/sections/{section_id}/transcript");
     expectTypeOf<ContentComponents["schemas"]["EditableTranscript"]>().toHaveProperty("revision");
-    expectTypeOf<ContentComponents["schemas"]["OpEditSentence"]["op"]>().toEqualTypeOf<"edit_sentence">();
+    expectTypeOf<
+      ContentComponents["schemas"]["OpEditSentence"]["op"]
+    >().toEqualTypeOf<"edit_sentence">();
   });
 
   it("t2_28_contract_answer_source_and_codes_are_described", () => {
