@@ -238,6 +238,8 @@ export interface paths {
          *     before it started ("This attempt has no result"). If the attempt is submitted but not graded yet, the call
          *     tries to grade it once; when the keys are still not available it answers 503 UNAVAILABLE with `Retry-After`
          *     and the client asks again. No lease token is needed. Never cached.
+         *     After the learner corrects an answer key, a newer grade can be added: `grade_version` rises and `regrade` says which
+         *     correction did it and what the score was before.
          */
         get: operations["getAttemptResult"];
         put?: never;
@@ -860,6 +862,37 @@ export interface components {
              *     repeats removed ignoring case, in order of first appearance. Phrases are not listed. Absent when there is none.
              */
             highlighted_words?: string[];
+            regrade?: components["schemas"]["AttemptRegrade"];
+        };
+        /**
+         * @description Present only when the newest grade of the attempt was made again because the learner corrected an answer key.
+         *     `previous` is the grade just before this one; all older grades are kept.
+         * @example {
+         *       "correction_id": "0192fa11-5b3c-7a40-9c21-4d6e7f8a9b02",
+         *       "regraded_at": "2026-12-17T09:30:00Z",
+         *       "previous": {
+         *         "grade_version": 1,
+         *         "raw": 22,
+         *         "max": 40,
+         *         "band": 5.5
+         *       }
+         *     }
+         */
+        AttemptRegrade: {
+            /**
+             * Format: uuid
+             * @description The correction that caused this grade; the same id travels in `practice.attempt.regraded.v1`.
+             */
+            correction_id: string;
+            /** Format: date-time */
+            regraded_at: string;
+            previous: {
+                grade_version: number;
+                raw: number;
+                max: number;
+                /** @description Absent when the previous grade had no band. */
+                band?: number;
+            };
         };
         ActiveExam: {
             /**

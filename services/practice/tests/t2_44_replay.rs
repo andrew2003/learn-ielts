@@ -7,7 +7,7 @@ mod support;
 use std::process::Command;
 
 use common::db::{Service, ServiceCredential};
-use practice::replay::{GRADED_SUBJECT, Scope, parse_args, replay_graded};
+use practice::replay::{GRADED_SUBJECT, REGRADED_SUBJECT, Scope, parse_args, replay_graded};
 use serde_json::json;
 use sqlx::PgPool;
 use support::Db;
@@ -115,6 +115,44 @@ async fn f02_r02_replay_of_one_user_leaves_the_others() {
             .unwrap(),
         0
     );
+}
+
+#[tokio::test]
+async fn f01_r08_replay_rearms_regraded_rows() {
+    let db = Db::new().await;
+    let then = OffsetDateTime::now_utc() - Duration::hours(1);
+    let (mine, theirs) = (Uuid::now_v7(), Uuid::now_v7());
+    published(&db.pool, GRADED_SUBJECT, mine, then).await;
+    published(&db.pool, REGRADED_SUBJECT, mine, then).await;
+    published(&db.pool, REGRADED_SUBJECT, theirs, then).await;
+    let other = published(&db.pool, "practice.attempt.submitted.v1", mine, then).await;
+    let before = rows(&db.pool).await;
+    let now = OffsetDateTime::now_utc();
+
+    assert_eq!(
+        replay_graded(&db.pool, now, Scope::User(mine))
+            .await
+            .unwrap(),
+        2
+    );
+    let after = rows(&db.pool).await;
+    for (old, new) in before.iter().zip(&after) {
+        assert_eq!((old.event_id, &old.payload), (new.event_id, &new.payload));
+        let armed = new.subject == GRADED_SUBJECT
+            || (new.subject == REGRADED_SUBJECT && new.next_attempt_at > old.next_attempt_at);
+        if new.event_id == other {
+            assert_eq!(old, new, "other events are not touched");
+        } else if armed {
+            assert!(!new.published && new.attempts == 0 && new.last_error.is_none());
+        }
+    }
+    assert_eq!(
+        db.count("SELECT count(*) FROM outbox_events WHERE published_at IS NULL")
+            .await,
+        2
+    );
+    assert_eq!(replay_graded(&db.pool, now, Scope::All).await.unwrap(), 3);
+    assert_eq!(db.count("SELECT count(*) FROM outbox_events").await, 4);
 }
 
 #[test]

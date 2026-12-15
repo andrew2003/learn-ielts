@@ -43,6 +43,26 @@ pub async fn active(
     }))
 }
 
+/// One stored version of the table of `skill`, active or not.
+pub async fn version(
+    conn: &mut PgConnection,
+    skill: &str,
+    version: i32,
+) -> Result<Option<ActiveTable>, sqlx::Error> {
+    let found: Option<(i32, Value)> = sqlx::query_as(
+        "SELECT version, rows FROM band_table_versions WHERE skill = $1 AND version = $2",
+    )
+    .bind(skill)
+    .bind(version)
+    .fetch_optional(conn)
+    .await?;
+    Ok(found.and_then(|(version, rows)| {
+        band::validate_rows(&rows)
+            .ok()
+            .map(|rows| ActiveTable { version, rows })
+    }))
+}
+
 /// A new version of the table of `skill`, checked before it is stored. With `activate` it
 /// becomes the one new grades use. Returns the new version number. Nothing is stored when the
 /// rows are refused.
