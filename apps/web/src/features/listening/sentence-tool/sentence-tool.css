@@ -1,0 +1,99 @@
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.tool-panel {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-border, currentcolor);
+  border-radius: var(--radius);
+}
+.tool-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.tool-panel__problem {
+  margin: 0;
+  font-weight: 600;
+}
+.tool-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-sentence {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--color-border, currentcolor);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tool-row--active .tool-sentence {
+  font-weight: 700;
+  border-width: 2px;
+}
+.tool-sentence__marker {
+  min-width: 1.5rem;
+  text-align: center;
+}
+.tool-sentence__body {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.tool-bar {
+  display: block;
+  height: 0.75rem;
+  background: currentcolor;
+  opacity: 0.2;
+  border-radius: 4px;
+}
+.tool-word--doubtful {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.tool-translation {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  font-style: italic;
+}
+.tool-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.tool-keys__row {
+  display: flex;
+  gap: var(--space-3);
+}
+.tool-keys__row dt {
+  min-width: 4rem;
+}
+.tool-keys__row dd {
+  margin: 0;
+}

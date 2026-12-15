@@ -14,7 +14,7 @@ function NavEntry({ entry, showSoon }: { entry: NavItem; showSoon: boolean }) {
   const { t } = useTranslation("app");
   return (
     <li>
-      <NavLink to={entry.path} end className="shell-link">
+      <NavLink to={entry.path} end={entry.path === "/"} className="shell-link">
         <Icon name={entry.icon} />
         <span className="shell-link__label">{t(entry.labelKey)}</span>
         {showSoon && entry.status === "soon" ? <Badge>{t("soon.badge")}</Badge> : null}

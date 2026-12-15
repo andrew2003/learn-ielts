@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { FakeAudio } from "../../../test/fake-audio";
-import { listeningKeyOf } from "./use-listening-keys";
+import { listeningKeyOf, toolKeyOf } from "./use-listening-keys";
 import { SegmentPlayer } from "./segment-player";
 import type { PlayerEnv } from "./segment-player";
 
@@ -112,4 +112,49 @@ test("f03_r02_segment_player_basics_keys_ignore_fields_and_modifiers", () => {
   expect(press({ key: "a" }, document.createElement("input"))).toBeNull();
   expect(press({ key: "a" }, document.createElement("textarea"))).toBeNull();
   expect(press({ key: "x" })).toBeNull();
+});
+
+test("f03_r02_loop_does_not_drift_at_half_and_double_speed", async () => {
+  for (const rate of [0.5, 2]) {
+    const { player, elements, frame } = setup();
+    player.setRate(rate);
+    await player.playSegment({ part: 1, startMs: 4000, endMs: 6500 }, { loop: true });
+    for (let cycle = 0; cycle < 500; cycle += 1) {
+      first(elements).currentTime = 6.5 + (rate === 2 ? 0.08 : 0.01);
+      frame();
+      expect(Math.abs(first(elements).currentTime * 1000 - 4000)).toBeLessThanOrEqual(1);
+      if (cycle === 250) {
+        player.setRate(rate === 2 ? 0.5 : 2);
+      }
+    }
+    expect(player.state.loop).toEqual({ a: 4000, b: 6500 });
+    expect(first(elements).playbackRate).toBe(rate === 2 ? 0.5 : 2);
+  }
+});
+
+test("f03_r02_loop_near_the_end_of_the_audio_restarts_at_a_when_the_audio_ends", async () => {
+  const { player, elements } = setup();
+  player.load([{ part: 1, url: "https://media.test/p1.mp3" }]);
+  await player.playSegment({ part: 1, startMs: 9000, endMs: 9990 }, { loop: true });
+  first(elements).currentTime = 10;
+  first(elements).emit("ended");
+  expect(first(elements).currentTime).toBeCloseTo(9);
+  expect(first(elements).paused).toBe(false);
+  expect(player.state.ended).toBe(false);
+});
+
+test("f03_r02_tool_keys_add_sentence_moves_repeat_and_help", () => {
+  const press = (key: string) => {
+    const event = new KeyboardEvent("keydown", { key, bubbles: true });
+    Object.defineProperty(event, "target", { value: document.body });
+    return toolKeyOf(event);
+  };
+  expect(press("ArrowUp")).toBe("previous");
+  expect(press("ArrowDown")).toBe("next");
+  expect(press("R")).toBe("repeat");
+  expect(press("?")).toBe("help");
+  expect(press(" ")).toBe("toggle");
+  const bar = new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true });
+  Object.defineProperty(bar, "target", { value: document.body });
+  expect(listeningKeyOf(bar)).toBeNull();
 });

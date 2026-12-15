@@ -1,9 +1,175 @@
 {
-  "soon": {
-    "badge": "Coming soon",
-    "message": "This page is not ready yet.",
-    "section": "Listening section",
-    "shadowing": "Shadowing"
+  "gate": {
+    "loading": "Loading",
+    "retry": "Try again",
+    "noTranscript": "This section has no transcript, so the sentence tools are off. You can still practise it in the library.",
+    "toLibrary": "Go to the library",
+    "examInProgress": "An exam is open on this section; finish it first.",
+    "toExam": "Go to the library"
+  },
+  "page": {
+    "tabs": "Listening",
+    "tab": {
+      "learn": "Learn",
+      "practice": "Practice",
+      "exam": "Exam",
+      "history": "History"
+    },
+    "loading": "Loading your Listening sections",
+    "retry": "Try again",
+    "loadMore": "Load more",
+    "list": "Listening sections",
+    "empty": "You have no Listening test yet. Import your first test to start.",
+    "import": "Import your first test",
+    "learnHint": "Pick a tool for a section: listen sentence by sentence, type what you hear, or repeat after the speaker.",
+    "tools": "Tools for {{title}}",
+    "toSentence": "Listen by sentence",
+    "toDictation": "Dictation",
+    "toShadowing": "Shadowing",
+    "complete": "Complete",
+    "incomplete": "Incomplete"
+  },
+  "history": {
+    "badge": "Soon",
+    "soon": "Your Listening history will appear here soon.",
+    "toLibrary": "Go to the library"
+  },
+  "tool": {
+    "title": "Listen by sentence",
+    "lead": "Pick a sentence to hear it. The text is hidden so you listen first.",
+    "empty": "This section has no sentences.",
+    "partHeading": "Part {{part}}",
+    "hiddenSentence": "Sentence {{n}}, text hidden",
+    "nowPlaying": "Now playing",
+    "doubtfulWord": "(the computer was not sure)",
+    "legend": "The computer was not sure about these words.",
+    "legendSample": "word",
+    "controls": "Player controls",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous sentence",
+    "next": "Next sentence",
+    "repeatOn": "Repeat: on",
+    "repeatOff": "Repeat: off",
+    "speed": "Speed",
+    "rate": "{{rate}}x",
+    "setA": "Set A",
+    "setB": "Set B",
+    "clearLoop": "Clear loop",
+    "looping": "Looping from A to B",
+    "keyHelp": "Keys",
+    "showText": "Show transcript",
+    "showTranslation": "Show translation",
+    "audioError": "The audio could not be played. Try again in a moment.",
+    "toShadowing": "Practise this sentence with shadowing",
+    "problem": {
+      "DIFFERENT_PARTS": "A and B must be in the same part.",
+      "B_BEFORE_A": "B must come after A."
+    },
+    "keys": {
+      "title": "Keyboard keys",
+      "lead": "These keys work when no field or button is focused.",
+      "close": "Close",
+      "toggle": "Play or pause",
+      "back": "Back 3 seconds",
+      "forward": "Forward 3 seconds",
+      "previous": "Previous sentence",
+      "next": "Next sentence",
+      "repeat": "Repeat the sentence on or off",
+      "setA": "Set A at this sentence",
+      "setB": "Set B at this sentence",
+      "slower": "Slower",
+      "faster": "Faster",
+      "help": "Show this list"
+    }
+  },
+  "shadow": {
+    "title": "Shadowing",
+    "lead": "Listen to the model, record yourself saying the same sentence, then compare the two.",
+    "privacy": "Your recording stays on this device. It is not uploaded or saved.",
+    "noScore": "Pronunciation scoring comes later. For now, listen and compare by ear.",
+    "empty": "This section has no sentences.",
+    "pick": "Pick a sentence",
+    "step1": "1 Listen",
+    "step2": "2 Record",
+    "step3": "3 Compare",
+    "playModel": "Play the model",
+    "speed": "Model speed",
+    "headphones": "Use headphones so the microphone does not pick up the model.",
+    "record": "Record",
+    "recordAgain": "Record again",
+    "stop": "Stop recording",
+    "level": "Microphone level",
+    "elapsed": "Recording time",
+    "noTakes": "Record a take to compare it with the model.",
+    "takes": "Your takes",
+    "takeName": "{{which}} take",
+    "ordinal": {
+      "first": "First",
+      "second": "Second",
+      "third": "Third"
+    },
+    "play": "Play",
+    "both": "Model, then take",
+    "remove": "Remove",
+    "playTake": "Play the {{name}}",
+    "playBoth": "Play the model, then the {{name}}",
+    "removeTake": "Remove the {{name}}",
+    "stopPlaying": "Stop",
+    "playing": {
+      "model": "Playing the model",
+      "take": "Playing your take",
+      "both_model": "Playing the model, your take is next",
+      "both_take": "Playing your take"
+    },
+    "toTool": "Back to listening by sentence",
+    "mic": {
+      "retry": "Try again",
+      "toTool": "Use the sentence tool instead",
+      "stepsTitle": "How to allow the microphone",
+      "denied": {
+        "title": "The microphone is blocked",
+        "message": "This site needs your permission to use the microphone."
+      },
+      "no_device": {
+        "title": "No microphone found",
+        "message": "Plug in or turn on a microphone, then try again."
+      },
+      "busy": {
+        "title": "The microphone cannot be used",
+        "message": "Another app may be using the microphone. Close it, then try again."
+      },
+      "unsupported": {
+        "title": "This browser cannot record",
+        "message": "Try a recent version of Chrome, Edge, Firefox or Safari."
+      },
+      "insecure": {
+        "title": "Recording needs a secure page",
+        "message": "Recording works only on a secure (HTTPS) page."
+      },
+      "steps": {
+        "chrome": {
+          "1": "Click the icon at the left of the address bar.",
+          "2": "Set Microphone to Allow.",
+          "3": "Reload the page or press Try again."
+        },
+        "safari": {
+          "1": "Open Safari, then Settings, then Websites, then Microphone.",
+          "2": "Set this site to Allow.",
+          "3": "Reload the page or press Try again."
+        },
+        "firefox": {
+          "1": "Click the microphone icon in the address bar.",
+          "2": "Remove the block for this site.",
+          "3": "Reload the page or press Try again."
+        },
+        "other": {
+          "1": "Open the site settings of your browser.",
+          "2": "Allow the microphone for this site.",
+          "3": "Reload the page or press Try again."
+        }
+      }
+    }
   },
   "dictation": {
     "title": "Dictation",
