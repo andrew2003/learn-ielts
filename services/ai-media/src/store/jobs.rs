@@ -243,7 +243,11 @@ pub async fn cancel(
 
 pub enum ResultLookup {
     NotFound,
-    NotReady,
+    /// The job has not succeeded: where it is, and for a failed job the code that ended it.
+    NotReady {
+        state: String,
+        failure: Option<String>,
+    },
     Found(Value),
 }
 
@@ -251,6 +255,7 @@ pub enum ResultLookup {
 struct ResultRow {
     kind: String,
     state: String,
+    code: Option<String>,
     version: Option<i32>,
     schema: Option<String>,
     meta: Option<Value>,
@@ -265,7 +270,7 @@ pub async fn result_for_service(
     service: &str,
 ) -> Result<ResultLookup, sqlx::Error> {
     let row: Option<ResultRow> = sqlx::query_as(
-        "SELECT j.kind, j.state, r.version, r.schema, r.meta, r.output, r.warnings \
+        "SELECT j.kind, j.state, j.code, r.version, r.schema, r.meta, r.output, r.warnings \
          FROM jobs j LEFT JOIN LATERAL ( \
              SELECT version, schema, meta, output, warnings FROM job_results \
              WHERE job_id = j.id ORDER BY version DESC LIMIT 1) r ON true \
@@ -278,6 +283,7 @@ pub async fn result_for_service(
     let Some(row) = row else {
         return Ok(ResultLookup::NotFound);
     };
+    let failure = (row.state == "failed").then(|| row.code.clone()).flatten();
     let (true, Some(version), Some(schema), Some(meta), Some(warnings)) = (
         row.state == "succeeded",
         row.version,
@@ -285,7 +291,10 @@ pub async fn result_for_service(
         row.meta,
         row.warnings,
     ) else {
-        return Ok(ResultLookup::NotReady);
+        return Ok(ResultLookup::NotReady {
+            state: row.state,
+            failure,
+        });
     };
     Ok(ResultLookup::Found(json!({
         "job_id": id,

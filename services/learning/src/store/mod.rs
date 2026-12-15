@@ -5,6 +5,7 @@ pub mod activity;
 pub mod dictation;
 pub mod error_instances;
 pub mod graded_events;
+pub mod translations;
 
 /// What can go wrong in a store function.
 #[derive(Debug, thiserror::Error)]

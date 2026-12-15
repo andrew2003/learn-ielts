@@ -4,6 +4,10 @@ use std::sync::Arc;
 
 use common::error::StartupError;
 use common::events::{Outbox, SystemClock, UuidV7Generator};
+use std::time::Duration;
+
+use learning::ai_media::http::HttpAiMedia;
+use learning::ai_media::{self, AiMedia};
 use learning::app::{AppState, router};
 use learning::config::{Config, resolve_internal_key};
 use learning::content::http::HttpContent;
@@ -47,6 +51,19 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             Arc::new(content::Unconfigured)
         }
     };
+    let ai_media: Arc<dyn AiMedia> = match config.ai_media_url.clone() {
+        Some(url) => Arc::new(
+            HttpAiMedia::new(&url, internal_key.clone(), clock.clone())
+                .map_err(|_| fail("the ai-media client cannot be built".to_owned()))?,
+        ),
+        None => {
+            tracing::warn!(
+                "AI_MEDIA_URL is not set: sentences that are not stored cannot be translated"
+            );
+            Arc::new(ai_media::Unconfigured)
+        }
+    };
+    let translate_wait = Duration::from_secs(config.translate_wait_seconds);
     let lock = Arc::new(ExamLock::new(clock.clone(), practice.clone()));
     match config.nats_url.clone() {
         Some(url) => {
@@ -70,6 +87,8 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         practice,
         content,
         lock,
+        ai_media,
+        translate_wait,
     });
     Ok(router(state))
 }

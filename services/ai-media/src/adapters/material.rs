@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 use super::AdapterError;
 use crate::domain::answer_suggest::{self, AnswerMaterial};
+use crate::domain::classify::{self, CompletedTest};
 use crate::domain::codes::{JobCode, JobError};
 use crate::domain::trap_mark::{self, MAX_MATERIAL_BYTES, Material, SKILL};
 
@@ -44,6 +45,27 @@ pub trait MaterialSource: Send + Sync {
         &'a self,
         request: &'a MaterialRequest,
     ) -> BoxFuture<'a, Result<AnswerMaterial, JobError>>;
+}
+
+/// Which completed test, for which job.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClassifyRequest {
+    pub version_id: Uuid,
+    pub job_id: Uuid,
+    pub trace_id: String,
+}
+
+/// The completed test of a version, read from `content` while a classify job runs. It holds no
+/// answer and no key. Kept apart from [`MaterialSource`] so the fakes of the import kinds stay as
+/// they are.
+pub trait ClassifyMaterial: Send + Sync {
+    /// The checked material. A version that does not exist or is refused is a permanent
+    /// `INPUT_INVALID`; a server that cannot answer is retryable; a body over 1 MiB is
+    /// `INPUT_TOO_LARGE`.
+    fn fetch<'a>(
+        &'a self,
+        request: &'a ClassifyRequest,
+    ) -> BoxFuture<'a, Result<CompletedTest, JobError>>;
 }
 
 pub struct HttpMaterial {
@@ -86,10 +108,10 @@ fn retryable() -> JobError {
 }
 
 /// The body, read up to the limit. One byte over is `INPUT_TOO_LARGE`.
-async fn read_capped(mut response: reqwest::Response) -> Result<Vec<u8>, JobError> {
+async fn read_capped(mut response: reqwest::Response, limit: usize) -> Result<Vec<u8>, JobError> {
     let mut bytes: Vec<u8> = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| retryable())? {
-        if bytes.len() + chunk.len() > MAX_MATERIAL_BYTES {
+        if bytes.len() + chunk.len() > limit {
             return Err(JobError::permanent(JobCode::InputTooLarge));
         }
         bytes.extend_from_slice(&chunk);
@@ -100,15 +122,19 @@ async fn read_capped(mut response: reqwest::Response) -> Result<Vec<u8>, JobErro
 impl HttpMaterial {
     /// The body of the `material` call of one purpose, read up to the limit.
     async fn body(&self, purpose: &str, request: &MaterialRequest) -> Result<Vec<u8>, JobError> {
-        let claims = InternalClaims::for_service(ISSUER, &request.trace_id, self.clock.now());
-        let token = self
-            .key
-            .sign(&claims)
-            .map_err(|_| JobError::permanent(JobCode::Internal))?;
         let url = format!(
             "{}/internal/v1/imports/{}/material?purpose={purpose}&skill={SKILL}&job_id={}",
             self.base, request.import_id, request.job_id
         );
+        self.get(&url, &request.trace_id, MAX_MATERIAL_BYTES).await
+    }
+
+    async fn get(&self, url: &str, trace_id: &str, limit: usize) -> Result<Vec<u8>, JobError> {
+        let claims = InternalClaims::for_service(ISSUER, trace_id, self.clock.now());
+        let token = self
+            .key
+            .sign(&claims)
+            .map_err(|_| JobError::permanent(JobCode::Internal))?;
         let response = self
             .http
             .get(url)
@@ -123,7 +149,29 @@ impl HttpMaterial {
         if !status.is_success() {
             return Err(JobError::permanent(JobCode::InputInvalid));
         }
-        read_capped(response).await
+        read_capped(response, limit).await
+    }
+}
+
+impl ClassifyMaterial for HttpMaterial {
+    fn fetch<'a>(
+        &'a self,
+        request: &'a ClassifyRequest,
+    ) -> BoxFuture<'a, Result<CompletedTest, JobError>> {
+        Box::pin(async move {
+            let url = format!(
+                "{}/internal/v1/versions/{}/material?purpose={}&skill={}&job_id={}",
+                self.base,
+                request.version_id,
+                classify::PURPOSE,
+                classify::SKILL,
+                request.job_id
+            );
+            let body = self
+                .get(&url, &request.trace_id, classify::MAX_MATERIAL_BYTES)
+                .await?;
+            CompletedTest::parse(&body)
+        })
     }
 }
 
@@ -141,6 +189,46 @@ impl MaterialSource for HttpMaterial {
     ) -> BoxFuture<'a, Result<AnswerMaterial, JobError>> {
         Box::pin(async move {
             AnswerMaterial::parse(&self.body(answer_suggest::PURPOSE, request).await?)
+        })
+    }
+}
+
+/// Serves a fixed completed test and remembers what was asked, for tests.
+pub struct FakeClassifyMaterial {
+    answer: Mutex<Result<CompletedTest, JobError>>,
+    asked: Mutex<Vec<ClassifyRequest>>,
+}
+
+impl FakeClassifyMaterial {
+    pub fn new(answer: Result<CompletedTest, JobError>) -> Self {
+        Self {
+            answer: Mutex::new(answer),
+            asked: Mutex::new(Vec::new()),
+        }
+    }
+
+    pub fn requests(&self) -> Vec<ClassifyRequest> {
+        self.asked
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl ClassifyMaterial for FakeClassifyMaterial {
+    fn fetch<'a>(
+        &'a self,
+        request: &'a ClassifyRequest,
+    ) -> BoxFuture<'a, Result<CompletedTest, JobError>> {
+        Box::pin(async move {
+            self.asked
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .push(request.clone());
+            self.answer
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .clone()
         })
     }
 }

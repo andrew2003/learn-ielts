@@ -306,7 +306,9 @@ pub async fn get_job_result(
     let id = path_id(&job_id)?;
     match jobs::result_for_service(&state.pool, id, &caller.service).await? {
         ResultLookup::NotFound => Err(ApiError::not_found()),
-        ResultLookup::NotReady => Err(problems::not_ready()),
+        ResultLookup::NotReady { state, failure } => {
+            Ok(problems::not_ready(&state, failure.as_deref()))
+        }
         ResultLookup::Found(result) => Ok(Json(result).into_response()),
     }
 }

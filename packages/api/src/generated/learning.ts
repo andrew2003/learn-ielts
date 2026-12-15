@@ -125,6 +125,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listening/sections/{section_id}/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Translate or explain up to 20 transcript sentences.
+         * @description F03-R02, F03-R20, F10-R11. `lang` is `vi` (default), `en` or `both`: `vi` is a Vietnamese translation with a short note for an idiom, `en` a plain-English restatement with a gloss of a hard word. While the learner has an exam open on the section: 409 EXAM_IN_PROGRESS, the stored translations are not read either. A sentence id that is not in the section: 422, field `sentence_ids`, code UNKNOWN_SENTENCE. A translation is stored per learner and per sentence text, so an edited sentence is translated again. The call waits for the job a few seconds; when it is not done the answer is `202 {state: pending}` with `Retry-After` and the same call again finds the work. The language preference is not stored on the server: the web sends `lang`. Always `Cache-Control: private, no-store`. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["translateSectionSentences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activity": {
         parameters: {
             query?: never;
@@ -466,6 +486,34 @@ export interface components {
             start_ms: number;
             end_ms: number;
             low_confidence: boolean;
+        };
+        TranslateSentencesRequest: {
+            sentence_ids: string[];
+            /**
+             * @default vi
+             * @enum {string}
+             */
+            lang: "vi" | "en" | "both";
+        };
+        SentenceTranslation: {
+            /** Format: uuid */
+            sentence_id: string;
+            /** @description Only when `vi` or `both` was asked. */
+            vi?: string;
+            /** @description Only when `en` or `both` was asked. */
+            en?: string;
+        };
+        SentenceTranslations: {
+            /** @enum {string} */
+            lang: "vi" | "en" | "both";
+            /** @description In the order of the request, only the asked language fields. */
+            items: components["schemas"]["SentenceTranslation"][];
+            /** @description Sentences the model did not answer; the web shows "try again". */
+            unavailable: string[];
+        };
+        TranslationPending: {
+            /** @enum {string} */
+            state: "pending";
         };
         TranscriptSentence: {
             /** Format: uuid */
@@ -1304,6 +1352,111 @@ export interface operations {
                 };
             };
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    translateSectionSentences: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The section. */
+                section_id: components["parameters"]["SectionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "sentence_ids": [
+                 *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401"
+                 *       ],
+                 *       "lang": "vi"
+                 *     }
+                 */
+                "application/json": components["schemas"]["TranslateSentencesRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    /** @description Always `private, no-store`. */
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "lang": "both",
+                     *       "items": [
+                     *         {
+                     *           "sentence_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401",
+                     *           "vi": "(a Vietnamese translation of the sentence)",
+                     *           "en": "The library starts its day at nine o'clock from Monday to Friday."
+                     *         }
+                     *       ],
+                     *       "unavailable": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SentenceTranslations"];
+                };
+            };
+            /** @description The translation is not ready yet; ask again after `Retry-After` seconds. */
+            202: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    /** @description Always `private, no-store`. */
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "state": "pending"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TranslationPending"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The section is not the caller's (code NOT_FOUND) or has no transcript (code NO_TRANSCRIPT). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS, IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED). A sentence that is not in the section is field `sentence_ids`, code UNKNOWN_SENTENCE. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];

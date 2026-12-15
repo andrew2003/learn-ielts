@@ -1,0 +1,208 @@
+{
+  "origin": "ai_composed",
+  "level": 2,
+  "part": 1,
+  "context": "social_dialogue",
+  "accent": "australian",
+  "topic": "travel_tourism",
+  "title": "Booking a hotel room",
+  "speakers": [
+    {
+      "id": "A",
+      "role": "receptionist"
+    },
+    {
+      "id": "B",
+      "role": "guest"
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "speaker": "A",
+      "text": "Good afternoon, Harbour View Hotel, Sydney."
+    },
+    {
+      "index": 1,
+      "speaker": "B",
+      "text": "Hello, I would like to book a room for next month."
+    },
+    {
+      "index": 2,
+      "speaker": "A",
+      "text": "Of course. What name is the booking under?"
+    },
+    {
+      "index": 3,
+      "speaker": "B",
+      "text": "The name is Pemberton, P-E-M-B-E-R-T-O-N."
+    },
+    {
+      "index": 4,
+      "speaker": "A",
+      "text": "Thanks. And how many nights will you be staying?"
+    },
+    {
+      "index": 5,
+      "speaker": "B",
+      "text": "Four nights, please."
+    },
+    {
+      "index": 6,
+      "speaker": "A",
+      "text": "What date would you like to arrive?"
+    },
+    {
+      "index": 7,
+      "speaker": "B",
+      "text": "I will arrive on the 21st of June."
+    },
+    {
+      "index": 8,
+      "speaker": "A",
+      "text": "Would you like a room with a view of the harbour or the garden?"
+    },
+    {
+      "index": 9,
+      "speaker": "B",
+      "text": "A harbour view would be lovely."
+    },
+    {
+      "index": 10,
+      "speaker": "A",
+      "text": "That room costs 180 dollars a night."
+    },
+    {
+      "index": 11,
+      "speaker": "B",
+      "text": "That is fine. Does that include breakfast?"
+    },
+    {
+      "index": 12,
+      "speaker": "A",
+      "text": "Breakfast is extra, but there is free parking."
+    },
+    {
+      "index": 13,
+      "speaker": "B",
+      "text": "Wonderful. I will need parking, I am driving from Melbourne."
+    },
+    {
+      "index": 14,
+      "speaker": "A",
+      "text": "Do you have any special requests?"
+    },
+    {
+      "index": 15,
+      "speaker": "B",
+      "text": "Yes, we are celebrating, so could you put some flowers in the room?"
+    },
+    {
+      "index": 16,
+      "speaker": "A",
+      "text": "Certainly. I will add that to the booking."
+    },
+    {
+      "index": 17,
+      "speaker": "B",
+      "text": "And what time is check-in?"
+    },
+    {
+      "index": 18,
+      "speaker": "A",
+      "text": "Check-in starts at two in the afternoon."
+    },
+    {
+      "index": 19,
+      "speaker": "B",
+      "text": "Perfect. Can I pay by card?"
+    },
+    {
+      "index": 20,
+      "speaker": "A",
+      "text": "Yes, we accept all major cards."
+    },
+    {
+      "index": 21,
+      "speaker": "B",
+      "text": "Thank you, goodbye."
+    },
+    {
+      "index": 22,
+      "speaker": "A",
+      "text": "Goodbye, and thank you for choosing Harbour View."
+    }
+  ],
+  "groups": [
+    {
+      "type": "form_completion",
+      "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",
+      "word_limit": 1,
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Name: ____",
+          "answer": "Pemberton",
+          "accepted": [],
+          "evidence": [
+            3
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Number of nights: ____",
+          "answer": "Four",
+          "accepted": [
+            "4"
+          ],
+          "evidence": [
+            5
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Arrival date: ____ of June",
+          "answer": "21st",
+          "accepted": [
+            "21"
+          ],
+          "evidence": [
+            7
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "View of the ____",
+          "answer": "harbour",
+          "accepted": [],
+          "evidence": [
+            9
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Price per night: $____",
+          "answer": "180",
+          "accepted": [],
+          "evidence": [
+            10
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Special request: ____ in the room",
+          "answer": "flowers",
+          "accepted": [],
+          "evidence": [
+            15
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "asked": 6,
+    "kept": 6,
+    "dropped": []
+  }
+}

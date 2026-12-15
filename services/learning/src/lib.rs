@@ -3,6 +3,7 @@
 //! cause, and serves the transcript of a Listening section to the learner.
 
 pub mod activity;
+pub mod ai_media;
 pub mod api;
 pub mod app;
 pub mod config;
