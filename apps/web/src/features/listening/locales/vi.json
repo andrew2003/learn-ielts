@@ -1,9 +1,175 @@
 {
-  "soon": {
+  "gate": {
+    "loading": "Đang tải",
+    "retry": "Thử lại",
+    "noTranscript": "Phần này chưa có bản ghi lời, nên các công cụ nghe từng câu đang tắt. Bạn vẫn có thể luyện phần này trong thư viện.",
+    "toLibrary": "Đến thư viện",
+    "examInProgress": "Bạn đang có một bài thi mở ở phần này; hãy nộp bài trước.",
+    "toExam": "Đến thư viện"
+  },
+  "page": {
+    "tabs": "Nghe",
+    "tab": {
+      "learn": "Học",
+      "practice": "Luyện tập",
+      "exam": "Thi",
+      "history": "Lịch sử"
+    },
+    "loading": "Đang tải các phần Nghe của bạn",
+    "retry": "Thử lại",
+    "loadMore": "Tải thêm",
+    "list": "Các phần Nghe",
+    "empty": "Bạn chưa có đề Nghe nào. Hãy nhập đề đầu tiên để bắt đầu.",
+    "import": "Nhập đề đầu tiên",
+    "learnHint": "Chọn công cụ cho một phần: nghe từng câu, chép chính tả hoặc nhại theo người nói.",
+    "tools": "Công cụ cho {{title}}",
+    "toSentence": "Nghe từng câu",
+    "toDictation": "Chép chính tả",
+    "toShadowing": "Nhại giọng",
+    "complete": "Đầy đủ",
+    "incomplete": "Chưa đầy đủ"
+  },
+  "history": {
     "badge": "Sắp có",
-    "message": "Trang này chưa sẵn sàng.",
-    "section": "Phần Nghe",
-    "shadowing": "Nghe nhại theo"
+    "soon": "Lịch sử bài Nghe của bạn sẽ sớm xuất hiện ở đây.",
+    "toLibrary": "Đến thư viện"
+  },
+  "tool": {
+    "title": "Nghe từng câu",
+    "lead": "Chọn một câu để nghe. Chữ đang được ẩn để bạn nghe trước.",
+    "empty": "Phần này chưa có câu nào.",
+    "partHeading": "Phần {{part}}",
+    "hiddenSentence": "Câu {{n}}, chữ đang ẩn",
+    "nowPlaying": "Đang phát",
+    "doubtfulWord": "(máy nghe không chắc)",
+    "legend": "Máy nghe không chắc về những từ này.",
+    "legendSample": "từ",
+    "controls": "Điều khiển phát",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "previous": "Câu trước",
+    "next": "Câu sau",
+    "repeatOn": "Lặp lại: bật",
+    "repeatOff": "Lặp lại: tắt",
+    "speed": "Tốc độ",
+    "rate": "{{rate}}x",
+    "setA": "Đặt điểm A",
+    "setB": "Đặt điểm B",
+    "clearLoop": "Xóa đoạn lặp",
+    "looping": "Đang lặp từ A đến B",
+    "keyHelp": "Phím tắt",
+    "showText": "Hiện bản ghi lời",
+    "showTranslation": "Hiện bản dịch",
+    "audioError": "Không phát được âm thanh. Hãy thử lại sau ít phút.",
+    "toShadowing": "Luyện nhại giọng câu này",
+    "problem": {
+      "DIFFERENT_PARTS": "A và B phải nằm trong cùng một phần.",
+      "B_BEFORE_A": "B phải nằm sau A."
+    },
+    "keys": {
+      "title": "Phím tắt",
+      "lead": "Các phím này dùng được khi không có ô nhập hay nút nào đang được chọn.",
+      "close": "Đóng",
+      "toggle": "Phát hoặc tạm dừng",
+      "back": "Lùi 3 giây",
+      "forward": "Tiến 3 giây",
+      "previous": "Câu trước",
+      "next": "Câu sau",
+      "repeat": "Bật hoặc tắt lặp lại câu",
+      "setA": "Đặt A ở câu này",
+      "setB": "Đặt B ở câu này",
+      "slower": "Chậm hơn",
+      "faster": "Nhanh hơn",
+      "help": "Hiện danh sách này"
+    }
+  },
+  "shadow": {
+    "title": "Nhại giọng",
+    "lead": "Nghe câu mẫu, tự thu giọng mình đọc cùng câu đó, rồi so sánh hai bản.",
+    "privacy": "Bản thu chỉ nằm trên thiết bị của bạn. Nó không được tải lên hay lưu lại.",
+    "noScore": "Chấm điểm phát âm sẽ có sau. Bây giờ hãy nghe và so sánh bằng tai.",
+    "empty": "Phần này chưa có câu nào.",
+    "pick": "Chọn một câu",
+    "step1": "1 Nghe",
+    "step2": "2 Thu âm",
+    "step3": "3 So sánh",
+    "playModel": "Phát câu mẫu",
+    "speed": "Tốc độ câu mẫu",
+    "headphones": "Hãy đeo tai nghe để micro không thu lại tiếng câu mẫu.",
+    "record": "Thu âm",
+    "recordAgain": "Thu lại",
+    "stop": "Dừng thu",
+    "level": "Mức âm của micro",
+    "elapsed": "Thời gian thu",
+    "noTakes": "Hãy thu một lần để so sánh với câu mẫu.",
+    "takes": "Các bản thu của bạn",
+    "takeName": "Bản thu {{which}}",
+    "ordinal": {
+      "first": "thứ nhất",
+      "second": "thứ hai",
+      "third": "thứ ba"
+    },
+    "play": "Phát",
+    "both": "Câu mẫu rồi bản thu",
+    "remove": "Xóa",
+    "playTake": "Phát {{name}}",
+    "playBoth": "Phát câu mẫu rồi {{name}}",
+    "removeTake": "Xóa {{name}}",
+    "stopPlaying": "Dừng",
+    "playing": {
+      "model": "Đang phát câu mẫu",
+      "take": "Đang phát bản thu của bạn",
+      "both_model": "Đang phát câu mẫu, tiếp theo là bản thu",
+      "both_take": "Đang phát bản thu của bạn"
+    },
+    "toTool": "Quay lại nghe từng câu",
+    "mic": {
+      "retry": "Thử lại",
+      "toTool": "Dùng công cụ nghe từng câu",
+      "stepsTitle": "Cách cho phép micro",
+      "denied": {
+        "title": "Micro đang bị chặn",
+        "message": "Trang này cần bạn cho phép dùng micro."
+      },
+      "no_device": {
+        "title": "Không tìm thấy micro",
+        "message": "Hãy cắm hoặc bật micro rồi thử lại."
+      },
+      "busy": {
+        "title": "Không dùng được micro",
+        "message": "Có thể một ứng dụng khác đang dùng micro. Hãy đóng nó rồi thử lại."
+      },
+      "unsupported": {
+        "title": "Trình duyệt này không thu âm được",
+        "message": "Hãy dùng bản mới của Chrome, Edge, Firefox hoặc Safari."
+      },
+      "insecure": {
+        "title": "Thu âm cần trang an toàn",
+        "message": "Chỉ thu âm được trên trang an toàn (HTTPS)."
+      },
+      "steps": {
+        "chrome": {
+          "1": "Bấm vào biểu tượng ở bên trái thanh địa chỉ.",
+          "2": "Đặt Micro thành Cho phép.",
+          "3": "Tải lại trang hoặc bấm Thử lại."
+        },
+        "safari": {
+          "1": "Mở Safari, vào Cài đặt, rồi Trang web, rồi Micro.",
+          "2": "Đặt trang này thành Cho phép.",
+          "3": "Tải lại trang hoặc bấm Thử lại."
+        },
+        "firefox": {
+          "1": "Bấm vào biểu tượng micro trên thanh địa chỉ.",
+          "2": "Bỏ chặn cho trang này.",
+          "3": "Tải lại trang hoặc bấm Thử lại."
+        },
+        "other": {
+          "1": "Mở phần cài đặt trang web của trình duyệt.",
+          "2": "Cho phép micro với trang này.",
+          "3": "Tải lại trang hoặc bấm Thử lại."
+        }
+      }
+    }
   },
   "dictation": {
     "title": "Chép chính tả",

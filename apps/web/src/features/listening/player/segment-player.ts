@@ -177,7 +177,10 @@ export class SegmentPlayer {
     this.update({ loop: { a, b } });
   }
 
-  clearLoop(): void {
+  clearLoop(stopAtMs?: number): void {
+    if (stopAtMs !== undefined) {
+      this.stopAt = stopAtMs;
+    }
     this.update({ loop: null });
   }
 
@@ -225,6 +228,15 @@ export class SegmentPlayer {
     };
     const onEnded = () => {
       if (this.active === part) {
+        const loop = this.snapshot.loop;
+        if (loop !== null) {
+          element.currentTime = loop.a / 1000;
+          this.update({ positionMs: loop.a });
+          element.play().catch(() => {
+            this.update({ playing: false, error: true });
+          });
+          return;
+        }
         this.stopFrames();
         this.update({ playing: false, ended: true, positionMs: this.positionMs() });
       }
