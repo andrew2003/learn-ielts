@@ -224,6 +224,34 @@ impl Api {
         .await
     }
 
+    /// `POST path` with a JSON body as the signed-in `user_id`; `key` is the `Idempotency-Key`.
+    pub async fn post_as(
+        &self,
+        user_id: Uuid,
+        path: &str,
+        body: &Value,
+        key: Option<&str>,
+    ) -> Reply {
+        let claims =
+            InternalClaims::for_service("gateway", &Uuid::now_v7().to_string(), self.clock.now())
+                .with_user(
+                    user_id,
+                    Uuid::now_v7(),
+                    Uuid::now_v7(),
+                    vec![Role::Learner],
+                    vec![],
+                );
+        let token = self.internal_key.sign(&claims).unwrap();
+        let mut request = Request::post(path)
+            .header("X-Internal-Auth", token)
+            .header("Content-Type", "application/json");
+        if let Some(key) = key {
+            request = request.header("Idempotency-Key", key);
+        }
+        self.send(request.body(Body::from(body.to_string())).unwrap())
+            .await
+    }
+
     pub async fn send(&self, request: Request<Body>) -> Reply {
         let response = self.router.clone().oneshot(request).await.unwrap();
         let (parts, body) = response.into_parts();
@@ -233,5 +261,12 @@ impl Api {
             headers: parts.headers,
             bytes,
         }
+    }
+}
+
+impl Api {
+    /// The time of the manual clock.
+    pub fn now(&self) -> OffsetDateTime {
+        self.clock.now()
     }
 }
