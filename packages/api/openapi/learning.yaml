@@ -14,12 +14,1183 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
                 properties:
                   status:
                     type: string
-                    enum: [ok]
+                    enum:
+                      - ok
+                required:
+                  - status
+  /api/v1/attempts/{attempt_id}/diagnoses:
+    get:
+      operationId: listDiagnosisQueue
+      summary: List the wrong questions to diagnose after an attempt.
+      description:
+        F03-R06. Gives the first `limit` wrong questions in the order the learner should look at them,
+        and how many more stay in the error log. Questions already diagnosed stay in the list with state `done`
+        so a learner who left returns to the right one. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/DiagnosisLimit"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosisQueue"
+              example:
+                limit: 5
+                queue:
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                    number: 3
+                    part: 1
+                    question_type: form_completion
+                    state: pending
+                    reasons:
+                      - REPEATED_PATTERN
+                    pair_question_id: null
+                  - question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0202
+                    number: 7
+                    part: 1
+                    question_type: form_completion
+                    state: done
+                    reasons:
+                      - FIRST_TIME
+                    pair_question_id: null
+                remaining: 2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes NOT_GRADED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded yet
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt has no result yet.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/attempts/{attempt_id}/diagnoses/{question_id}:
+    get:
+      operationId: getDiagnosisPrompt
+      summary: Get what is needed to diagnose one question.
+      description:
+        "F03-R06, F03-R22. Gives the evidence, the keywords and the first suggestion (the one known before
+        the replay step: spelling, trap, ask why blank). The evidence is a transcript, so it has the transcript
+        lock of F02-R18: while the learner has an exam open on that section the answer is 409 EXAM_IN_PROGRESS.
+        Practice mode does not lock. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/QuestionId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosisPrompt"
+              example:
+                question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                number: 3
+                part: 1
+                question_type: form_completion
+                pair_question_ids: []
+                has_evidence: true
+                evidence:
+                  sentence_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+                  part: 1
+                  text: The library opens at nine on weekdays.
+                  start_ms: 12400
+                  end_ms: 15100
+                keywords:
+                  - word: library
+                    start_ms: 12400
+                    end_ms: 12900
+                first_suggestion:
+                  suggestion:
+                    cause: SPELLING
+                    confidence: medium
+                    why: NEAR_MISS_SPELLING
+                  ask_blank_reason: false
+                  excluded: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes NOT_GRADED, EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded yet
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt has no result yet.
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open on this section; the transcript is locked until it is submitted.
+        "422":
+          description:
+            The question was answered right, so there is nothing to diagnose (code VALIDATION_FAILED,
+            field error NOT_A_WRONG_ANSWER).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_A_WRONG_ANSWER:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: question_id
+                        code: NOT_A_WRONG_ANSWER
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: saveDiagnosis
+      summary: Save the diagnosis of one question.
+      description:
+        "F03-R06, F03-R10, F03-R11. Saves the facts and the cause the learner chose. The server computes
+        `system_cause` itself and keeps it next to `final_cause`. The same `op_id` again answers 200 with the stored
+        body and `Idempotent-Replayed: true`. The same `Idempotency-Key` with another body answers 422 with code
+        IDEMPOTENCY_MISMATCH. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/QuestionId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDiagnosisRequest"
+            example:
+              op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0701
+              user_answer: nine
+              replays: 2
+              speed: 1.0
+              keyword_checks:
+                - word: library
+                  known: true
+              blank_reason: null
+              guessed: false
+              transcript_shown_after: 2
+              final_cause: NOT_HEARD
+              fix:
+                kind: dictation
+                state: later
+              duration_ms: 41000
+      responses:
+        "200":
+          description: Already saved with this `op_id`; the stored body is returned.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Diagnosis"
+              example:
+                user_answer: nine
+                replays: 2
+                speed: 1.0
+                keyword_checks:
+                  - word: library
+                    known: true
+                blank_reason: null
+                guessed: false
+                transcript_shown_after: 2
+                final_cause: NOT_HEARD
+                fix:
+                  kind: dictation
+                  state: later
+                duration_ms: 41000
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0801
+                attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                question_ids:
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                system_cause: SPELLING
+                created_at: "2026-12-14T09:30:00Z"
+          headers:
+            Idempotent-Replayed:
+              description: "`true` when this is the stored answer of an earlier call with the same op_id."
+              schema:
+                type: string
+                enum:
+                  - "true"
+        "201":
+          description: The diagnosis was saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Diagnosis"
+              example:
+                user_answer: nine
+                replays: 2
+                speed: 1.0
+                keyword_checks:
+                  - word: library
+                    known: true
+                blank_reason: null
+                guessed: false
+                transcript_shown_after: 2
+                final_cause: NOT_HEARD
+                fix:
+                  kind: dictation
+                  state: later
+                duration_ms: 41000
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0801
+                attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                question_ids:
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                system_cause: SPELLING
+                created_at: "2026-12-14T09:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes NOT_GRADED, EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded yet
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt has no result yet.
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open on this section; the transcript is locked until it is submitted.
+        "422":
+          description: A field is invalid (code VALIDATION_FAILED) or the key was used with another body (code IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                INVALID_CAUSE:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: final_cause
+                        code: INVALID_CAUSE
+                INVALID_BLANK_REASON:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: blank_reason
+                        code: INVALID_BLANK_REASON
+                IDEMPOTENCY_MISMATCH:
+                  value:
+                    type: about:blank
+                    title: Idempotency key reused
+                    status: 422
+                    code: IDEMPOTENCY_MISMATCH
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: This key was used with another body.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/attempts/{attempt_id}/diagnoses/{question_id}/suggestion:
+    post:
+      operationId: suggestDiagnosisCause
+      summary: Ask the suggested cause for the facts so far; nothing is saved.
+      description:
+        F03-R22 steps 4 to 6. The cause the machine suggests depends on the replay, the keyword answers
+        and the second answer, which all exist before the save. It is a POST only because the facts are a body;
+        it stores nothing. Same lock as `getDiagnosisPrompt`. A record that is not the caller's answers 404, never
+        403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AttemptId"
+        - $ref: "#/components/parameters/QuestionId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosisFacts"
+            example:
+              user_answer: nine
+              replays: 2
+              speed: 1.0
+              keyword_checks:
+                - word: library
+                  known: true
+              blank_reason: null
+              guessed: false
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CauseSuggestion"
+              example:
+                suggestion:
+                  cause: SPELLING
+                  confidence: medium
+                  why: NEAR_MISS_SPELLING
+                ask_blank_reason: false
+                excluded: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes NOT_GRADED, EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_GRADED:
+                  value:
+                    type: about:blank
+                    title: Not graded yet
+                    status: 409
+                    code: NOT_GRADED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The attempt has no result yet.
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open on this section; the transcript is locked until it is submitted.
+        "422":
+          description:
+            The question was answered right, so there is nothing to diagnose (code VALIDATION_FAILED,
+            field error NOT_A_WRONG_ANSWER).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_A_WRONG_ANSWER:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: question_id
+                        code: NOT_A_WRONG_ANSWER
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/dictations:
+    post:
+      operationId: saveDictation
+      summary: Save one dictated sentence and get the next level.
+      description:
+        F03-R19, F03-R21. Saves the score of one sentence and says whether the next level goes up, down
+        or stays. The same `op_id` again counts once. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDictationRequest"
+            example:
+              op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0701
+              section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+              sentence_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+              level: words
+              input: the library opens at nine on weekdays
+              score:
+                total: 7
+                correct: 6
+                missing: 0
+                extra: 0
+                misspelled: 1
+                wrong_form: 0
+                ratio: 0.86
+              hints_used: 1
+              duration_ms: 52000
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictationSaved"
+              example:
+                next_level: half
+                change: raise
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/sections/{section_id}/transcript:
+    get:
+      operationId: getSectionTranscript
+      summary: Get the transcript and short-lived audio links of a section.
+      description:
+        "F03-R03, F02-R18. Answers `Cache-Control: private, no-store`. While the learner has an exam
+        open on the section: 409 EXAM_IN_PROGRESS. A section without a transcript: 404 NO_TRANSCRIPT (the web turns
+        the per-sentence tools off). A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SectionId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SectionTranscript"
+              example:
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                audio:
+                  - part: 1
+                    url: https://media.example.test/audio/part1.mp3?sig=abc
+                    expires_at: "2026-12-14T09:30:00Z"
+                    duration_ms: 480000
+                sentences:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+                    part: 1
+                    index: 0
+                    text: The library opens at nine on weekdays.
+                    speaker: null
+                    start_ms: 12400
+                    end_ms: 15100
+                    question_numbers:
+                      - 3
+                    words:
+                      - text: The
+                        start_ms: 12400
+                        end_ms: 12550
+                        low_confidence: false
+                    translation:
+                      en: The library opens at nine on weekdays.
+          headers:
+            Cache-Control:
+              description: Always `private, no-store`.
+              schema:
+                type: string
+                enum:
+                  - private, no-store
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: The section is not the caller's (code NOT_FOUND) or has no transcript (code NO_TRANSCRIPT).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: about:blank
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                NO_TRANSCRIPT:
+                  value:
+                    type: about:blank
+                    title: No transcript
+                    status: 404
+                    code: NO_TRANSCRIPT
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: This section has no transcript.
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open on this section; the transcript is locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/activity:
+    post:
+      operationId: recordActivity
+      summary: Send minutes of study in a batch.
+      description:
+        "F12-R02. One to 100 rows. The answer is 200 with a list per row (`applied`, `duplicates`, `rejected`):
+        one wrong row never makes the others fail, so a phone that was offline for days loses nothing. A row code
+        is FUTURE_TIME or INVALID_RANGE. `user_id` is never taken from the body."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityBatch"
+            example:
+              items:
+                - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0701
+                  device: web-3f9a
+                  from: "2026-12-14T09:00:00Z"
+                  to: "2026-12-14T09:20:00Z"
+                  kind: listening_session
+                  ref:
+                    type: section
+                    id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0702
+                  device: web-3f9a
+                  from: "2027-12-14T09:00:00Z"
+                  to: "2027-12-14T09:20:00Z"
+                  kind: dictation
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityResult"
+              example:
+                applied:
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0701
+                duplicates: []
+                rejected:
+                  - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0702
+                    code: FUTURE_TIME
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/error-patterns:
+    get:
+      operationId: listErrorPatterns
+      summary: List the error patterns of the learner.
+      description:
+        F09-R01, F09-R02. `tab=to_fix` is the short list (the web sends the learner's own number as `limit`,
+        default 3 for this tab), `all` lists everything, `fixed` the ones the learner closed. Newest first within
+        the same priority.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatternTab"
+        - $ref: "#/components/parameters/SkillFilter"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorPatternList"
+              example:
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                    skill: listening
+                    code: FORM_COMPLETION
+                    cause: SPELLING
+                    count_7d: 4
+                    priority: 820
+                    reasons:
+                      - REPEATED
+                      - RECENT
+                    status: fixing
+                    suggest_fixed: false
+                    last_seen_at: "2026-12-14T09:30:00Z"
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/error-patterns/{pattern_id}:
+    get:
+      operationId: getErrorPattern
+      summary: Get one pattern and its errors, newest first.
+      description:
+        F09-R04. `answers_locked` is true on an instance while an exam is open on its section; `given`
+        and `correct` are then left out (F02-R18). A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatternId"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorPatternDetail"
+              example:
+                pattern:
+                  id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                  skill: listening
+                  code: FORM_COMPLETION
+                  cause: SPELLING
+                  count_7d: 4
+                  priority: 820
+                  reasons:
+                    - REPEATED
+                    - RECENT
+                  status: fixing
+                  suggest_fixed: false
+                  last_seen_at: "2026-12-14T09:30:00Z"
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0601
+                    pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                    skill: listening
+                    attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                    question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                    question_number: 3
+                    part: 1
+                    section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                    question_type: form_completion
+                    mode: practice
+                    cause: SPELLING
+                    suggested_cause: SPELLING
+                    cause_by: system
+                    code: null
+                    excluded_reason: null
+                    disputed: false
+                    removed_reason: null
+                    occurred_at: "2026-12-14T09:30:00Z"
+                    answers_locked: false
+                    given: ten
+                    correct:
+                      - nine
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0602
+                    pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                    skill: listening
+                    attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                    question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                    question_number: 3
+                    part: 1
+                    section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                    question_type: form_completion
+                    mode: practice
+                    cause: SPELLING
+                    suggested_cause: SPELLING
+                    cause_by: system
+                    code: null
+                    excluded_reason: null
+                    disputed: false
+                    removed_reason: null
+                    occurred_at: "2026-12-14T09:30:00Z"
+                    answers_locked: true
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/error-patterns/{pattern_id}/status:
+    post:
+      operationId: setErrorPatternStatus
+      summary: Mark a pattern fixed or reopen it.
+      description:
+        F09-R03. Only the learner closes a pattern; the server never does it by itself. A record that
+        is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PatternId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetErrorPatternStatusRequest"
+            example:
+              status: fixed
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorPatternSummary"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                skill: listening
+                code: FORM_COMPLETION
+                cause: SPELLING
+                count_7d: 4
+                priority: 820
+                reasons:
+                  - REPEATED
+                  - RECENT
+                status: fixed
+                suggest_fixed: false
+                last_seen_at: "2026-12-14T09:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description:
+            The change does not fit the state (code INVALID_STATUS_CHANGE), for example `fixed` on a
+            pattern that is already fixed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                INVALID_STATUS_CHANGE:
+                  value:
+                    type: about:blank
+                    title: Invalid status change
+                    status: 409
+                    code: INVALID_STATUS_CHANGE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The pattern is already fixed.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/errors/{error_id}:
+    patch:
+      operationId: updateError
+      summary: Change the cause or the code of one error.
+      description:
+        F09-R06. Sets `cause_by` to `user`; the learner's edit always wins over the machine's. An empty
+        body, a cause that is not in the list of the skill (INVALID_CAUSE) or a code that is not in the list (INVALID_CODE)
+        answers 422. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ErrorId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateErrorRequest"
+            example:
+              cause: NOT_HEARD
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInstance"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0601
+                pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                skill: listening
+                attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                question_number: 3
+                part: 1
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                question_type: form_completion
+                mode: practice
+                cause: NOT_HEARD
+                suggested_cause: SPELLING
+                cause_by: user
+                code: null
+                excluded_reason: null
+                disputed: false
+                removed_reason: null
+                occurred_at: "2026-12-14T09:30:00Z"
+                answers_locked: false
+                given: ten
+                correct:
+                  - nine
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: A field is invalid (code VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                INVALID_CAUSE:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: cause
+                        code: INVALID_CAUSE
+                INVALID_CODE:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: code
+                        code: INVALID_CODE
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/errors/{error_id}/dispute:
+    post:
+      operationId: disputeError
+      summary: Say the machine's marking of this error is wrong.
+      description:
+        F09-R05. The error leaves the statistics and the patterns. Repeating the call answers 200 with
+        the same state. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ErrorId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInstance"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0601
+                pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                skill: listening
+                attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                question_number: 3
+                part: 1
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                question_type: form_completion
+                mode: practice
+                cause: SPELLING
+                suggested_cause: SPELLING
+                cause_by: system
+                code: null
+                excluded_reason: DISPUTED
+                disputed: true
+                removed_reason: null
+                occurred_at: "2026-12-14T09:30:00Z"
+                answers_locked: false
+                given: ten
+                correct:
+                  - nine
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: withdrawErrorDispute
+      summary: Take the dispute back.
+      description:
+        F09-R05. The error counts again. Repeating the call answers 200 with the same state. A record
+        that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ErrorId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorInstance"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0601
+                pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0501
+                skill: listening
+                attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0101
+                question_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                question_number: 3
+                part: 1
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                question_type: form_completion
+                mode: practice
+                cause: SPELLING
+                suggested_cause: SPELLING
+                cause_by: system
+                code: null
+                excluded_reason: null
+                disputed: false
+                removed_reason: null
+                occurred_at: "2026-12-14T09:30:00Z"
+                answers_locked: false
+                given: ten
+                correct:
+                  - nine
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/errors/stats:
+    get:
+      operationId: getErrorStats
+      summary: Get error rates for a period.
+      description:
+        F09-R07, F09-R12. Counts only what the learner answered; disputed and other excluded errors are
+        left out. `rate_per_100` is null when nothing was answered. `enough_data` false means the web says there
+        is not enough data.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StatsRange"
+        - $ref: "#/components/parameters/StatsMode"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorStats"
+              example:
+                range: 30d
+                mode: all
+                from: "2026-11-15T00:00:00Z"
+                to: "2026-12-14T09:30:00Z"
+                enough_data: true
+                min_answers: 30
+                totals:
+                  answered: 120
+                  wrong: 30
+                  rate_per_100: 25.0
+                previous:
+                  answered: 100
+                  wrong: 35
+                  rate_per_100: 35.0
+                by_skill:
+                  - skill: listening
+                    answered: 120
+                    wrong: 30
+                    rate_per_100: 25.0
+                  - skill: reading
+                    answered: 0
+                    wrong: 0
+                    rate_per_100: null
+                by_cause:
+                  - cause: SPELLING
+                    count: 12
+                    share: 0.4
+                other_count: 3
+                by_question_type:
+                  - question_type: form_completion
+                    answered: 40
+                    wrong: 8
+                    rate_per_100: 20.0
+                timeline:
+                  - date: "2026-12-14"
+                    answered: 20
+                    wrong: 4
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ielts_at
+    bearerAuth:
+      type: http
+      scheme: bearer
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -29,11 +1200,178 @@ components:
       schema:
         type: string
         format: uuid
+    WebRequest:
+      name: X-Requested-With
+      in: header
+      required: true
+      description: Fixed value that the web app sends on every write; the gateway rejects a write without it.
+      schema:
+        type: string
+        enum:
+          - ielts-web
+    AttemptId:
+      name: attempt_id
+      in: path
+      required: true
+      description: The attempt.
+      schema:
+        type: string
+        format: uuid
+    QuestionId:
+      name: question_id
+      in: path
+      required: true
+      description: The question.
+      schema:
+        type: string
+        format: uuid
+    SectionId:
+      name: section_id
+      in: path
+      required: true
+      description: The section.
+      schema:
+        type: string
+        format: uuid
+    PatternId:
+      name: pattern_id
+      in: path
+      required: true
+      description: The error pattern.
+      schema:
+        type: string
+        format: uuid
+    ErrorId:
+      name: error_id
+      in: path
+      required: true
+      description: The error.
+      schema:
+        type: string
+        format: uuid
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Page size.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor of the previous page (`next_cursor`).
+      schema:
+        type: string
+    DiagnosisLimit:
+      name: limit
+      in: query
+      required: false
+      description: How many wrong questions to list.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 40
+        default: 5
+    PatternTab:
+      name: tab
+      in: query
+      required: false
+      description: Which list.
+      schema:
+        type: string
+        enum:
+          - to_fix
+          - all
+          - fixed
+        default: to_fix
+    SkillFilter:
+      name: skill
+      in: query
+      required: false
+      description: Only this skill.
+      schema:
+        $ref: "#/components/schemas/Skill"
+    StatsRange:
+      name: range
+      in: query
+      required: false
+      description: Period ending now.
+      schema:
+        type: string
+        enum:
+          - 7d
+          - 30d
+          - 90d
+        default: 30d
+    StatsMode:
+      name: mode
+      in: query
+      required: false
+      description: Which attempts to count.
+      schema:
+        type: string
+        enum:
+          - exam
+          - practice
+          - all
+        default: all
+  responses:
+    BadRequest:
+      description: The request is malformed (code BAD_REQUEST).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: No valid session (code UNAUTHENTICATED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The record does not exist or is not the caller's (code NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unprocessable:
+      description: A field is invalid; errors[] lists each field and code (code VALIDATION_FAILED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: Too many requests; see the Retry-After header (code RATE_LIMITED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalError:
+      description: Unexpected failure (code INTERNAL).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: The service cannot answer now (code UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
   schemas:
     Problem:
       type: object
       description: Error body, served as application/problem+json.
-      required: [type, title, status, code, trace_id]
+      required:
+        - type
+        - title
+        - status
+        - code
+        - trace_id
       properties:
         type:
           type: string
@@ -52,9 +1390,1166 @@ components:
           type: array
           items:
             type: object
-            required: [field, code]
             properties:
               field:
                 type: string
               code:
                 type: string
+            required:
+              - field
+              - code
+    Skill:
+      type: string
+      enum:
+        - listening
+        - reading
+        - writing
+        - speaking
+    AttemptMode:
+      type: string
+      enum:
+        - exam
+        - practice
+    CauseCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9_]*$
+      maxLength: 60
+      description:
+        "A cause of the list of the skill (`common::taxonomy`, version 1). Open string: the client shows
+        `Other` for a value it does not know. A cause that is not in the list of the skill is refused with 422 and
+        the field error INVALID_CAUSE."
+    ErrorCode:
+      type: string
+      pattern: ^[A-Z]{3}-[0-9]{2}$
+      description: A grammar error code such as `ART-01`. Open string; the client shows `Other` for an unknown value.
+    PatternCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9_]*(-[0-9]{2})?$
+      maxLength: 60
+      description:
+        "The code of an error pattern: an upper-case question type slug for Listening and Reading (for example
+        `FORM_COMPLETION`), or a grammar code `ABC-NN` once one exists. Open string; the client shows `Other` for an
+        unknown value."
+    QuestionTypeSlug:
+      type: string
+      pattern: ^[a-z][a-z0-9_]*$
+      maxLength: 60
+      description: Lower-case slug of a question type. Open string; the client shows `Other` for an unknown value.
+    Confidence:
+      type: string
+      enum:
+        - high
+        - medium
+    CauseSource:
+      type: string
+      enum:
+        - system
+        - ai
+        - user
+      description: Who set the cause. A cause set by the learner always wins over the other two.
+    DiagnosisQueueItem:
+      type: object
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+          maximum: 40
+        part:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 4
+            - type: "null"
+        question_type:
+          oneOf:
+            - $ref: "#/components/schemas/QuestionTypeSlug"
+            - type: "null"
+        state:
+          type: string
+          enum:
+            - pending
+            - done
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+              - REPEATED_PATTERN
+              - RELAPSED
+              - FIRST_TIME
+        pair_question_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: "null"
+      required:
+        - question_id
+        - number
+        - state
+        - reasons
+      description:
+        One wrong question to diagnose. `pair_question_id` is the other question of an either-order pair,
+        which is diagnosed once.
+    DiagnosisQueue:
+      type: object
+      properties:
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 40
+        queue:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiagnosisQueueItem"
+        remaining:
+          type: integer
+          minimum: 0
+          description: Wrong questions that are not in `queue`; they stay in the error log (F03-R06).
+      required:
+        - limit
+        - queue
+        - remaining
+    Evidence:
+      type: object
+      properties:
+        sentence_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        text:
+          type: string
+          maxLength: 1000
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+      required:
+        - part
+        - text
+      description:
+        The transcript sentence that holds the answer. `start_ms` and `end_ms` come together or not at
+        all; times are on the play timeline.
+    Keyword:
+      type: object
+      properties:
+        word:
+          type: string
+          minLength: 1
+          maxLength: 60
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+      required:
+        - word
+    KeywordCheck:
+      type: object
+      properties:
+        word:
+          type: string
+          minLength: 1
+          maxLength: 60
+        known:
+          type:
+            - boolean
+            - "null"
+      required:
+        - word
+        - known
+    CauseSuggestion:
+      type: object
+      properties:
+        suggestion:
+          oneOf:
+            - type: object
+              properties:
+                cause:
+                  $ref: "#/components/schemas/CauseCode"
+                confidence:
+                  $ref: "#/components/schemas/Confidence"
+                why:
+                  type: string
+                  enum:
+                    - NEAR_MISS_SPELLING
+                    - SUFFIX_ONLY
+                    - TRAP_PASSAGE
+                    - KEYWORD_UNKNOWN
+                    - REPLAYED_STILL_WRONG
+                    - CORRECT_AFTER_REPLAY
+                    - BLANK_NOT_IN_TIME
+                  description: Upper-case key the web translates.
+              required:
+                - cause
+                - confidence
+                - why
+            - type: "null"
+        ask_blank_reason:
+          type: boolean
+        excluded:
+          oneOf:
+            - type: string
+              enum:
+                - GUESSED
+                - INTERRUPTED_BLANK
+            - type: "null"
+      required:
+        - suggestion
+        - ask_blank_reason
+        - excluded
+      description:
+        "What the machine suggests. `excluded` set means the answer is not an error (F03-R10, F09-R05):
+        the web does not ask for a cause."
+    BlankReason:
+      type: string
+      enum:
+        - NOT_IN_TIME
+        - DID_NOT_KNOW
+    DiagnosisFacts:
+      type: object
+      properties:
+        user_answer:
+          oneOf:
+            - type: string
+              maxLength: 200
+            - type: array
+              items:
+                type: string
+                maxLength: 200
+            - type: "null"
+          description: The answer given again after listening.
+        replays:
+          type: integer
+          minimum: 0
+          maximum: 50
+        speed:
+          type: number
+          minimum: 0.5
+          maximum: 2.0
+        keyword_checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeywordCheck"
+          maxItems: 3
+        blank_reason:
+          oneOf:
+            - $ref: "#/components/schemas/BlankReason"
+            - type: "null"
+        guessed:
+          type: boolean
+      required:
+        - replays
+        - speed
+        - keyword_checks
+        - guessed
+      description:
+        What the learner did while diagnosing one question. The server computes the suggested cause from
+        it (F03-R22 steps 4 to 6).
+    SaveDiagnosisRequest:
+      type: object
+      properties:
+        user_answer:
+          oneOf:
+            - type: string
+              maxLength: 200
+            - type: array
+              items:
+                type: string
+                maxLength: 200
+            - type: "null"
+          description: The answer given again after listening.
+        replays:
+          type: integer
+          minimum: 0
+          maximum: 50
+        speed:
+          type: number
+          minimum: 0.5
+          maximum: 2.0
+        keyword_checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeywordCheck"
+          maxItems: 3
+        blank_reason:
+          oneOf:
+            - $ref: "#/components/schemas/BlankReason"
+            - type: "null"
+        guessed:
+          type: boolean
+        op_id:
+          type: string
+          format: uuid
+        transcript_shown_after:
+          oneOf:
+            - type: integer
+              minimum: 0
+            - type: "null"
+        final_cause:
+          $ref: "#/components/schemas/CauseCode"
+        fix:
+          oneOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - dictation
+                    - shadowing
+                    - drill
+                    - none
+                state:
+                  type: string
+                  enum:
+                    - later
+                    - now
+                    - done
+              required:
+                - kind
+                - state
+            - type: "null"
+        duration_ms:
+          type: integer
+          minimum: 0
+      required:
+        - op_id
+        - replays
+        - speed
+        - keyword_checks
+        - guessed
+        - final_cause
+        - duration_ms
+      description:
+        "The facts plus the cause the learner chose. It never carries `system_cause`: the server computes
+        it, so the rate of accepted suggestions can be measured (F03-R11)."
+    Diagnosis:
+      type: object
+      properties:
+        user_answer:
+          oneOf:
+            - type: string
+              maxLength: 200
+            - type: array
+              items:
+                type: string
+                maxLength: 200
+            - type: "null"
+          description: The answer given again after listening.
+        replays:
+          type: integer
+          minimum: 0
+          maximum: 50
+        speed:
+          type: number
+          minimum: 0.5
+          maximum: 2.0
+        keyword_checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeywordCheck"
+          maxItems: 3
+        blank_reason:
+          oneOf:
+            - $ref: "#/components/schemas/BlankReason"
+            - type: "null"
+        guessed:
+          type: boolean
+        op_id:
+          type: string
+          format: uuid
+        transcript_shown_after:
+          oneOf:
+            - type: integer
+              minimum: 0
+            - type: "null"
+        final_cause:
+          $ref: "#/components/schemas/CauseCode"
+        fix:
+          oneOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - dictation
+                    - shadowing
+                    - drill
+                    - none
+                state:
+                  type: string
+                  enum:
+                    - later
+                    - now
+                    - done
+              required:
+                - kind
+                - state
+            - type: "null"
+        duration_ms:
+          type: integer
+          minimum: 0
+        id:
+          type: string
+          format: uuid
+        attempt_id:
+          type: string
+          format: uuid
+        question_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          maxItems: 2
+        system_cause:
+          oneOf:
+            - $ref: "#/components/schemas/CauseCode"
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - attempt_id
+        - question_ids
+        - system_cause
+        - final_cause
+        - created_at
+      description: A saved diagnosis. `final_cause` always wins; `system_cause` is kept next to it (F03-R11). The stored body does not return `op_id`.
+    DiagnosisPrompt:
+      type: object
+      properties:
+        question_id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          minimum: 1
+          maximum: 40
+        part:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 4
+            - type: "null"
+        question_type:
+          oneOf:
+            - $ref: "#/components/schemas/QuestionTypeSlug"
+            - type: "null"
+        pair_question_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1
+        has_evidence:
+          type: boolean
+        evidence:
+          $ref: "#/components/schemas/Evidence"
+        keywords:
+          type: array
+          items:
+            $ref: "#/components/schemas/Keyword"
+          maxItems: 3
+        first_suggestion:
+          $ref: "#/components/schemas/CauseSuggestion"
+        saved:
+          $ref: "#/components/schemas/Diagnosis"
+      required:
+        - question_id
+        - number
+        - pair_question_ids
+        - has_evidence
+        - keywords
+        - first_suggestion
+      description:
+        "What the web needs to diagnose one question. `evidence` is absent when `has_evidence` is false:
+        the replay step is skipped and the learner chooses."
+    DictationLevel:
+      type: string
+      enum:
+        - words
+        - half
+        - full
+    DictationScore:
+      type: object
+      properties:
+        total:
+          type: integer
+          minimum: 1
+        correct:
+          type: integer
+          minimum: 0
+        missing:
+          type: integer
+          minimum: 0
+        extra:
+          type: integer
+          minimum: 0
+        misspelled:
+          type: integer
+          minimum: 0
+        wrong_form:
+          type: integer
+          minimum: 0
+        ratio:
+          type: number
+          minimum: 0
+          maximum: 1
+      required:
+        - total
+        - correct
+        - missing
+        - extra
+        - misspelled
+        - wrong_form
+        - ratio
+      description: The five outcomes of F03-R21.
+    SaveDictationRequest:
+      type: object
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        sentence_id:
+          type: string
+          format: uuid
+        level:
+          $ref: "#/components/schemas/DictationLevel"
+        input:
+          type: string
+          maxLength: 500
+        score:
+          $ref: "#/components/schemas/DictationScore"
+        hints_used:
+          type: integer
+          minimum: 0
+          maximum: 3
+        duration_ms:
+          type: integer
+          minimum: 0
+      required:
+        - op_id
+        - section_id
+        - sentence_id
+        - level
+        - input
+        - score
+        - hints_used
+        - duration_ms
+    DictationSaved:
+      type: object
+      properties:
+        next_level:
+          $ref: "#/components/schemas/DictationLevel"
+        change:
+          type: string
+          enum:
+            - raise
+            - lower
+            - keep
+      required:
+        - next_level
+        - change
+    TranscriptWord:
+      type: object
+      properties:
+        text:
+          type: string
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+        low_confidence:
+          type: boolean
+      required:
+        - text
+        - start_ms
+        - end_ms
+        - low_confidence
+    TranscriptSentence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        index:
+          type: integer
+          minimum: 0
+        text:
+          type: string
+        speaker:
+          type:
+            - string
+            - "null"
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+        question_numbers:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 40
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptWord"
+        translation:
+          type: object
+          properties:
+            vi:
+              type: string
+            en:
+              type: string
+      required:
+        - id
+        - part
+        - index
+        - text
+        - speaker
+        - start_ms
+        - end_ms
+        - question_numbers
+    SectionTranscript:
+      type: object
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        audio:
+          type: array
+          items:
+            type: object
+            properties:
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              url:
+                type: string
+                format: uri
+              expires_at:
+                type: string
+                format: date-time
+              duration_ms:
+                type: integer
+                minimum: 0
+            required:
+              - part
+              - url
+              - expires_at
+              - duration_ms
+        sentences:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptSentence"
+      required:
+        - section_id
+        - audio
+        - sentences
+      description:
+        Times are on the play timeline. `url` is short-lived and only given to someone who may read the
+        section.
+    ActivityItem:
+      type: object
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        device:
+          type: string
+          minLength: 1
+          maxLength: 100
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          pattern: ^[a-z][a-z_]*$
+          description:
+            "Known: listening_session, dictation, shadowing, diagnosis, practice, exam, reading, writing,
+            speaking, vocab, grammar."
+        ref:
+          type: object
+          properties:
+            type:
+              type: string
+            id:
+              type: string
+              format: uuid
+          required:
+            - type
+            - id
+      required:
+        - op_id
+        - device
+        - from
+        - to
+        - kind
+    ActivityBatch:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+          minItems: 1
+          maxItems: 100
+      required:
+        - items
+    ActivityResult:
+      type: object
+      properties:
+        applied:
+          type: array
+          items:
+            type: string
+            format: uuid
+        duplicates:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rejected:
+          type: array
+          items:
+            type: object
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              code:
+                type: string
+                enum:
+                  - FUTURE_TIME
+                  - INVALID_RANGE
+            required:
+              - op_id
+              - code
+      required:
+        - applied
+        - duplicates
+        - rejected
+      description: "One answer per row: a wrong row never makes the others fail."
+    ErrorPatternSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        skill:
+          $ref: "#/components/schemas/Skill"
+        code:
+          $ref: "#/components/schemas/PatternCode"
+        cause:
+          $ref: "#/components/schemas/CauseCode"
+        count_7d:
+          type: integer
+          minimum: 0
+        priority:
+          type: integer
+          minimum: 0
+          description: "Opaque: higher comes first, never shown as a number."
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+              - REPEATED
+              - RELAPSED
+              - WEAKEST_SKILL
+              - RECENT
+        status:
+          type: string
+          enum:
+            - new
+            - fixing
+            - stable
+            - fixed
+            - relapsed
+        suggest_fixed:
+          type: boolean
+          description: "Only a soft strip: nothing becomes `fixed` by itself (F09-R03)."
+        last_seen_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - skill
+        - code
+        - cause
+        - count_7d
+        - priority
+        - reasons
+        - status
+        - suggest_fixed
+        - last_seen_at
+    ErrorInstance:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pattern_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        skill:
+          $ref: "#/components/schemas/Skill"
+        attempt_id:
+          type: string
+          format: uuid
+        question_id:
+          type: string
+          format: uuid
+        question_number:
+          type: integer
+          minimum: 1
+          maximum: 40
+        part:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 4
+            - type: "null"
+        section_id:
+          type: string
+          format: uuid
+        question_type:
+          oneOf:
+            - $ref: "#/components/schemas/QuestionTypeSlug"
+            - type: "null"
+        mode:
+          $ref: "#/components/schemas/AttemptMode"
+        cause:
+          oneOf:
+            - $ref: "#/components/schemas/CauseCode"
+            - type: "null"
+        suggested_cause:
+          oneOf:
+            - $ref: "#/components/schemas/CauseCode"
+            - type: "null"
+        cause_by:
+          $ref: "#/components/schemas/CauseSource"
+        code:
+          oneOf:
+            - $ref: "#/components/schemas/ErrorCode"
+            - type: "null"
+        excluded_reason:
+          oneOf:
+            - type: string
+              enum:
+                - DISPUTED
+                - AI_UNREVIEWED
+                - POOR_AUDIO
+                - REPORTED_WRONG
+                - INTERRUPTED_BLANK
+            - type: "null"
+        disputed:
+          type: boolean
+        removed_reason:
+          oneOf:
+            - type: string
+              enum:
+                - REGRADED_CORRECT
+            - type: "null"
+        occurred_at:
+          type: string
+          format: date-time
+        answers_locked:
+          type: boolean
+          description: True while an exam is open on that section; `given` and `correct` are then absent.
+        given:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        correct:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - pattern_id
+        - skill
+        - attempt_id
+        - question_id
+        - question_number
+        - part
+        - section_id
+        - question_type
+        - mode
+        - cause
+        - suggested_cause
+        - cause_by
+        - code
+        - excluded_reason
+        - disputed
+        - removed_reason
+        - occurred_at
+        - answers_locked
+    ErrorPatternList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorPatternSummary"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+      required:
+        - items
+        - next_cursor
+        - has_more
+    ErrorPatternDetail:
+      type: object
+      properties:
+        pattern:
+          $ref: "#/components/schemas/ErrorPatternSummary"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorInstance"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+      required:
+        - pattern
+        - items
+        - next_cursor
+        - has_more
+      description: Newest instance first.
+    SetErrorPatternStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - fixed
+            - reopen
+      required:
+        - status
+    UpdateErrorRequest:
+      type: object
+      properties:
+        cause:
+          $ref: "#/components/schemas/CauseCode"
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+      minProperties: 1
+      description: At least one field. Sets `cause_by` to `user`.
+    ErrorStats:
+      type: object
+      properties:
+        range:
+          type: string
+          enum:
+            - 7d
+            - 30d
+            - 90d
+        mode:
+          type: string
+          enum:
+            - exam
+            - practice
+            - all
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        enough_data:
+          type: boolean
+          description: False means the web writes "not enough data" instead of the rates (F09-R12).
+        min_answers:
+          type: integer
+          minimum: 0
+        totals:
+          type: object
+          properties:
+            answered:
+              type: integer
+              minimum: 0
+            wrong:
+              type: integer
+              minimum: 0
+            rate_per_100:
+              type:
+                - number
+                - "null"
+              minimum: 0
+              description: Wrong answers per 100 answered; null when nothing was answered (never a division by zero).
+          required:
+            - answered
+            - wrong
+            - rate_per_100
+        previous:
+          oneOf:
+            - type: object
+              properties:
+                answered:
+                  type: integer
+                  minimum: 0
+                wrong:
+                  type: integer
+                  minimum: 0
+                rate_per_100:
+                  type:
+                    - number
+                    - "null"
+                  minimum: 0
+                  description:
+                    Wrong answers per 100 answered; null when nothing was answered (never a division by
+                    zero).
+              required:
+                - answered
+                - wrong
+                - rate_per_100
+              description: The period of the same length just before.
+            - type: "null"
+        by_skill:
+          type: array
+          items:
+            type: object
+            properties:
+              skill:
+                $ref: "#/components/schemas/Skill"
+              answered:
+                type: integer
+                minimum: 0
+              wrong:
+                type: integer
+                minimum: 0
+              rate_per_100:
+                type:
+                  - number
+                  - "null"
+                minimum: 0
+                description:
+                  Wrong answers per 100 answered; null when nothing was answered (never a division by
+                  zero).
+            required:
+              - skill
+              - answered
+              - wrong
+              - rate_per_100
+        by_cause:
+          type: array
+          items:
+            type: object
+            properties:
+              cause:
+                $ref: "#/components/schemas/CauseCode"
+              count:
+                type: integer
+                minimum: 0
+              share:
+                type: number
+                minimum: 0
+                maximum: 1
+            required:
+              - cause
+              - count
+              - share
+          maxItems: 5
+        other_count:
+          type: integer
+          minimum: 0
+          description: Errors of the causes that are not in the top 5.
+        by_question_type:
+          type: array
+          items:
+            type: object
+            properties:
+              question_type:
+                $ref: "#/components/schemas/QuestionTypeSlug"
+              answered:
+                type: integer
+                minimum: 0
+              wrong:
+                type: integer
+                minimum: 0
+              rate_per_100:
+                type:
+                  - number
+                  - "null"
+                minimum: 0
+                description:
+                  Wrong answers per 100 answered; null when nothing was answered (never a division by
+                  zero).
+            required:
+              - question_type
+              - answered
+              - wrong
+              - rate_per_100
+        timeline:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                pattern: ^\d{4}-\d{2}-\d{2}$
+                description: Day in the learner's time zone.
+              answered:
+                type: integer
+                minimum: 0
+              wrong:
+                type: integer
+                minimum: 0
+            required:
+              - date
+              - answered
+              - wrong
+      required:
+        - range
+        - mode
+        - from
+        - to
+        - enough_data
+        - min_answers
+        - totals
+        - previous
+        - by_skill
+        - by_cause
+        - other_count
+        - by_question_type
+        - timeline
+      description: Disputed and the other excluded errors (F09-R05) are not counted.
