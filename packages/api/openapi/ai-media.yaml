@@ -983,7 +983,13 @@ components:
                     minimum: 1
                   code:
                     type: string
-                    enum: [ANSWER_NOT_IN_EVIDENCE, OVER_WORD_LIMIT, DUPLICATE, TOO_MANY_NUMBERS, SELF_CHECK_MISMATCH, BAD_EVIDENCE]
+                    enum:
+                      - ANSWER_NOT_IN_EVIDENCE
+                      - OVER_WORD_LIMIT
+                      - DUPLICATE
+                      - TOO_MANY_NUMBERS
+                      - SELF_CHECK_MISMATCH
+                      - BAD_EVIDENCE
     AnswerSuggestInput:
       type: object
       description: The `input` of an `import.answer_suggest` job. No answer, option or transcript text is ever in it; the material (transcript sentences and unanswered questions, never a key) is fetched from content while the job runs.
