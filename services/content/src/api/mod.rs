@@ -33,6 +33,7 @@ pub mod transcript_edit;
 pub mod uploads;
 pub mod version_material;
 pub mod views;
+pub mod word_clips;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 
@@ -149,6 +150,10 @@ fn routes() -> Routes {
         (
             "/internal/v1/sections/{section_id}/transcript",
             get(transcript::get_section_transcript),
+        ),
+        (
+            "/internal/v1/transcripts/search",
+            get(word_clips::search_transcript_clips),
         ),
         ("/ready", get(ready)),
     ]

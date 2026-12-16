@@ -31,25 +31,27 @@ struct Query {
     audio: bool,
 }
 
-fn invalid(field: &str, code: &str) -> ApiError {
+pub(super) fn invalid(field: &str, code: &str) -> ApiError {
     ApiError::from(Problem::validation(vec![FieldError::new(field, code)]))
+}
+
+/// The value of a query parameter that may be given once. Given twice is refused.
+pub(super) fn single<'a>(pairs: &'a [(String, String)], name: &str) -> ApiResult<Option<&'a str>> {
+    let mut found = pairs.iter().filter(|(key, _)| key == name);
+    match (found.next(), found.next()) {
+        (None, _) => Ok(None),
+        (Some((_, value)), None) => Ok(Some(value.as_str())),
+        (Some(_), Some(_)) => Err(invalid(name, "INVALID")),
+    }
 }
 
 fn read_query(uri: &Uri) -> ApiResult<Query> {
     let pairs = query_pairs(uri);
-    let once = |name: &str| -> ApiResult<Option<&str>> {
-        let mut found = pairs.iter().filter(|(key, _)| key == name);
-        match (found.next(), found.next()) {
-            (None, _) => Ok(None),
-            (Some((_, value)), None) => Ok(Some(value.as_str())),
-            (Some(_), Some(_)) => Err(invalid(name, "INVALID")),
-        }
-    };
-    let user_id = match once("user_id")? {
+    let user_id = match single(&pairs, "user_id")? {
         None => return Err(invalid("user_id", "REQUIRED")),
         Some(text) => Uuid::parse_str(text).map_err(|_| invalid("user_id", "INVALID"))?,
     };
-    let audio = match once("audio")? {
+    let audio = match single(&pairs, "audio")? {
         None | Some("true") => true,
         Some("false") => false,
         Some(_) => return Err(invalid("audio", "INVALID")),

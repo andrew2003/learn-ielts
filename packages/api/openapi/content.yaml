@@ -3026,6 +3026,88 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/transcripts/search:
+    get:
+      operationId: searchTranscriptClips
+      summary: The places where a word is said in the audio of one user.
+      description: |
+        For learning. Service token only. Searches the sentences of the newest complete version of every Listening section
+        of the finished tests `user_id` owns that are neither deleted nor withdrawn. Per part only the transcript that
+        `getSectionTranscriptForLearning` reads is searched; sentences cut away from the audio and parts without an audio
+        file are left out, and the marks of a sentence partly cut away are trimmed to the audio that is kept. Matching is on whole words, ignores case, and takes the regular English endings of the searched
+        word (study, studies, studied, studying); a phrase of up to 5 words matches consecutive words. Irregular forms are
+        not found.
+
+        The result is random: at most 3 pieces per section, taken one per section in turn, up to `limit`, from at most 20
+        sections. Marks are positions inside the file behind `audio.url`, not on the play timeline, so no playback plan is
+        needed. The caller must leave out sections under an open exam: this service knows nothing about exams.
+
+        The word, the text and the links are never logged; the answer is never cached.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The learner who asks, as the caller verified it.
+        - name: word
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+          description: A word or a phrase of at most 5 words, with at least one letter. The length is counted after trimming.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: The pieces found. Nothing found is an empty list.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptClipList"
+              example:
+                items:
+                  - test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201
+                    test_title: Museum visit
+                    section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                    version_id: 0192f2a0-0000-7000-8000-000000000001
+                    sentence_id: 0192e1b4-2a6d-8c80-8f44-6b7a9c0d0401
+                    part: 1
+                    text: The curator opened the new gallery.
+                    accent: british
+                    audio:
+                      url: https://media.example.test/audio/part1.mp3?sig=abc
+                      expires_at: "2026-12-16T13:00:00Z"
+                    start_ms: 12400
+                    end_ms: 15100
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /internal/v1/imports/{import_id}/material:
     get:
       operationId: getImportMaterial
@@ -3629,6 +3711,79 @@ components:
                       type: string
                     text:
                       type: string
+    TranscriptClipList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/TranscriptClip"
+    TranscriptClip:
+      type: object
+      additionalProperties: false
+      required:
+        - test_id
+        - test_title
+        - section_id
+        - version_id
+        - sentence_id
+        - part
+        - text
+        - accent
+        - audio
+        - start_ms
+        - end_ms
+      description: "`start_ms` and `end_ms` are positions inside the file behind `audio.url`, with `start_ms` < `end_ms`."
+      properties:
+        test_id:
+          type: string
+          format: uuid
+        test_title:
+          type: string
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        sentence_id:
+          type: string
+          format: uuid
+          description: The same id `getSectionTranscriptForLearning` gives the sentence.
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        text:
+          type: string
+        accent:
+          type: [string, "null"]
+          description: The accent label of the part; a label set by the owner wins over one set by the AI.
+        audio:
+          type: object
+          additionalProperties: false
+          required:
+            - url
+            - expires_at
+          properties:
+            url:
+              type: string
+              format: uri
+            expires_at:
+              type: string
+              format: date-time
+        start_ms:
+          type: integer
+          format: int32
+          minimum: 0
+        end_ms:
+          type: integer
+          format: int32
+          minimum: 0
     SectionTranscript:
       type: object
       additionalProperties: false

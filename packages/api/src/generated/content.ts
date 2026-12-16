@@ -649,6 +649,37 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/transcripts/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The places where a word is said in the audio of one user.
+         * @description For learning. Service token only. Searches the sentences of the newest complete version of every Listening section
+         *     of the finished tests `user_id` owns that are neither deleted nor withdrawn. Per part only the transcript that
+         *     `getSectionTranscriptForLearning` reads is searched; sentences cut away from the audio and parts without an audio
+         *     file are left out, and the marks of a sentence partly cut away are trimmed to the audio that is kept. Matching is on whole words, ignores case, and takes the regular English endings of the searched
+         *     word (study, studies, studied, studying); a phrase of up to 5 words matches consecutive words. Irregular forms are
+         *     not found.
+         *
+         *     The result is random: at most 3 pieces per section, taken one per section in turn, up to `limit`, from at most 20
+         *     sections. Marks are positions inside the file behind `audio.url`, not on the play timeline, so no playback plan is
+         *     needed. The caller must leave out sections under an open exam: this service knows nothing about exams.
+         *
+         *     The word, the text and the links are never logged; the answer is never cached.
+         */
+        get: operations["searchTranscriptClips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/imports/{import_id}/material": {
         parameters: {
             query?: never;
@@ -800,6 +831,38 @@ export interface components {
                     text: string;
                 }[];
             }[];
+        };
+        TranscriptClipList: {
+            items: components["schemas"]["TranscriptClip"][];
+        };
+        /** @description `start_ms` and `end_ms` are positions inside the file behind `audio.url`, with `start_ms` < `end_ms`. */
+        TranscriptClip: {
+            /** Format: uuid */
+            test_id: string;
+            test_title: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            /**
+             * Format: uuid
+             * @description The same id `getSectionTranscriptForLearning` gives the sentence.
+             */
+            sentence_id: string;
+            part: number;
+            text: string;
+            /** @description The accent label of the part; a label set by the owner wins over one set by the AI. */
+            accent: string | null;
+            audio: {
+                /** Format: uri */
+                url: string;
+                /** Format: date-time */
+                expires_at: string;
+            };
+            /** Format: int32 */
+            start_ms: number;
+            /** Format: int32 */
+            end_ms: number;
         };
         /** @description Times are on the play timeline. */
         SectionTranscript: {
@@ -4941,6 +5004,61 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    searchTranscriptClips: {
+        parameters: {
+            query: {
+                /** @description The learner who asks, as the caller verified it. */
+                user_id: string;
+                /** @description A word or a phrase of at most 5 words, with at least one letter. The length is counted after trimming. */
+                word: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pieces found. Nothing found is an empty list. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201",
+                     *           "test_title": "Museum visit",
+                     *           "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301",
+                     *           "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "sentence_id": "0192e1b4-2a6d-8c80-8f44-6b7a9c0d0401",
+                     *           "part": 1,
+                     *           "text": "The curator opened the new gallery.",
+                     *           "accent": "british",
+                     *           "audio": {
+                     *             "url": "https://media.example.test/audio/part1.mp3?sig=abc",
+                     *             "expires_at": "2026-12-16T13:00:00Z"
+                     *           },
+                     *           "start_ms": 12400,
+                     *           "end_ms": 15100
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TranscriptClipList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];

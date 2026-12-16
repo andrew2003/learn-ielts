@@ -23,6 +23,7 @@ pub mod transcripts;
 pub mod trash;
 pub mod tree;
 pub mod uploads;
+pub mod word_clips;
 
 /// The time and the id source of one write, so a test can fix both.
 #[derive(Clone, Copy)]
