@@ -101,7 +101,7 @@ pub async fn reseen(
     Ok(())
 }
 
-/// "Chữa ngay": a pattern that was new starts being fixed.
+/// "Fix now": a pattern that was new starts being fixed.
 pub async fn start_fixing(
     conn: &mut PgConnection,
     user_id: Uuid,
