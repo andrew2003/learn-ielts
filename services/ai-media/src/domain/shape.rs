@@ -74,13 +74,23 @@ impl Field {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Shape {
     Object(Vec<Field>),
-    Array { item: Box<Shape>, max_items: usize },
-    Str { max_len: usize },
-    Int { min: i64, max: i64 },
+    Array {
+        item: Box<Shape>,
+        max_items: usize,
+    },
+    Str {
+        max_len: usize,
+    },
+    Int {
+        min: i64,
+        max: i64,
+    },
     Number,
     Bool,
     Enum(Vec<&'static str>),
     Nullable(Box<Shape>),
+    /// Kept as it is, for a part that the caller checks value by value.
+    Any,
 }
 
 fn join(path: &str, name: &str) -> String {
@@ -125,6 +135,7 @@ impl Shape {
                     inner.walk(value, path, issues)
                 }
             }
+            Self::Any => Some(value.clone()),
             Self::Bool => value.as_bool().map(Value::Bool).or_else(|| {
                 issues.push(ShapeIssue::new(path, IssueCode::WrongType));
                 None
@@ -241,7 +252,7 @@ impl Shape {
             Self::Enum(allowed) => allowed
                 .first()
                 .map_or(Value::Null, |first| Value::String((*first).to_owned())),
-            Self::Nullable(_) => Value::Null,
+            Self::Nullable(_) | Self::Any => Value::Null,
         }
     }
 }

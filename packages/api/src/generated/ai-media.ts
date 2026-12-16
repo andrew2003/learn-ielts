@@ -163,7 +163,7 @@ export interface components {
          * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "tts.synthesize" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "vocab.autofill" | "vocab.collocations" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
@@ -253,6 +253,11 @@ export interface components {
             text: string;
             /** @description The voice asked for. Absent means the default voice, which is not a fallback. */
             voice_id?: string;
+            /**
+             * @description Ask for an accent instead of a voice. The first voice of that accent in the active profile is used and becomes `requested_voice_id`. Not allowed together with `voice_id`.
+             * @enum {string}
+             */
+            accent?: "british" | "american" | "australian";
             /**
              * @default user
              * @enum {string}
@@ -370,6 +375,83 @@ export interface components {
             /** @enum {string} */
             lang: "vi" | "en" | "both";
             items: components["schemas"]["TranslateItem"][];
+        };
+        /** @enum {string} */
+        VocabField: "pos" | "ipa_uk" | "ipa_us" | "meaning_vi" | "meaning_en" | "word_family" | "paraphrases" | "collocations" | "topic" | "cefr";
+        /** @description The `input` of a `vocab.autofill` job (resource `{type: card, id: card_id}`, `user_id` required). The word, context and meanings are data; they are never logged. */
+        VocabAutofillInput: {
+            word: string;
+            pos?: string;
+            context?: string;
+            meaning_en?: string;
+            meaning_vi?: string;
+            /** @description The empty fields to fill. Only these can come back. */
+            want: components["schemas"]["VocabField"][];
+        };
+        /** @description Only names of `want`. Every value was written by the AI and the caller labels it so. */
+        VocabFields: {
+            /** @enum {string} */
+            pos?: "noun" | "verb" | "adjective" | "adverb" | "preposition" | "conjunction" | "pronoun" | "determiner" | "interjection" | "phrase" | "other";
+            /** @description Without surrounding slashes or brackets. */
+            ipa_uk?: string;
+            ipa_us?: string;
+            meaning_vi?: string;
+            meaning_en?: string;
+            word_family?: components["schemas"]["VocabList"];
+            paraphrases?: components["schemas"]["VocabList"];
+            collocations?: components["schemas"]["VocabList"];
+            /** @description A topic code. */
+            topic?: string;
+            /** @enum {string} */
+            cefr?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        };
+        VocabList: string[];
+        /** @description The `output` of a `vocab.autofill` job (`schema` `vocab_autofill@1`). `known` false means the model does not know the word; `fields` is then empty and `warnings` holds `NEEDS_CHECK` with an empty path. A wanted field that is missing or invalid has `NEEDS_CHECK` with the path `fields.<name>`. */
+        VocabAutofillOutput: {
+            known: boolean;
+            fields: components["schemas"]["VocabFields"];
+        };
+        /** @description The `input` of a `vocab.collocations` job (resource `{type: section, id: section_id}`, `user_id` required). The caller checks that the learner may see the lesson. At most 20000 characters in all; the sentences are never logged. */
+        CollocationsInput: {
+            sentences: {
+                /** Format: uuid */
+                id: string;
+                text: string;
+            }[];
+        };
+        /** @enum {string} */
+        CollocationPattern: "verb_noun" | "adj_noun" | "noun_noun" | "adv_adj" | "verb_prep" | "adj_or_noun_prep";
+        Collocation: {
+            /** @description 2 to 6 words, each found in the sentence of `sentence_id`. */
+            phrase: string;
+            pattern: components["schemas"]["CollocationPattern"];
+            /**
+             * Format: uuid
+             * @description The input sentence that is the evidence.
+             */
+            sentence_id: string;
+            /**
+             * @description Whether a word for word translation from Vietnamese gives these English words.
+             * @enum {string}
+             */
+            l1_match: "same" | "different" | "unknown";
+            /** @description Empty when the model gave none; `needs_check` is then true. */
+            meaning_vi: string;
+            /** @enum {string} */
+            register?: "formal" | "neutral" | "informal";
+            topic?: string;
+            wrong_pairing?: string;
+            needs_check: boolean;
+        };
+        CollocationDrop: {
+            /** @enum {string} */
+            code: "BAD_ITEM" | "UNKNOWN_PATTERN" | "NO_EVIDENCE" | "NOT_IN_SENTENCE" | "DUPLICATE";
+            count: number;
+        };
+        /** @description The `output` of a `vocab.collocations` job (`schema` `collocations@1`). At most 30 items; an item with `needs_check` also has `NEEDS_CHECK` at `items[<index>]`. */
+        CollocationsOutput: {
+            items: components["schemas"]["Collocation"][];
+            dropped: components["schemas"]["CollocationDrop"][];
         };
         /** @description The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required). */
         ComposeInput: {
@@ -900,7 +982,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID or UNKNOWN_FIELD). */
+            /** @description A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID, UNKNOWN_FIELD or NO_VOICE, the last one on `accent` when no voice has that accent). */
             422: {
                 headers: {
                     [name: string]: unknown;

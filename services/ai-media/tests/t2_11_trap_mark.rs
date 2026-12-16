@@ -788,7 +788,9 @@ async fn f03_r17_without_content_url_the_job_waits() {
         without_kinds,
         vec![
             "listening.compose".to_owned(),
-            "translate.sentences".to_owned()
+            "translate.sentences".to_owned(),
+            "vocab.autofill".to_owned(),
+            "vocab.collocations".to_owned()
         ]
     );
     let id = submit(&api, KIND, Some(Uuid::now_v7()), Run::input(None)).await;
@@ -815,7 +817,9 @@ async fn f03_r17_without_content_url_the_job_waits() {
             "import.answer_suggest".to_owned(),
             KIND.to_owned(),
             "listening.compose".to_owned(),
-            "translate.sentences".to_owned()
+            "translate.sentences".to_owned(),
+            "vocab.autofill".to_owned(),
+            "vocab.collocations".to_owned()
         ]
     );
     assert!(lanes_with.file.is_none());

@@ -14,7 +14,9 @@ use crate::adapters::{AdapterError, AdapterSet};
 use crate::config::{Config, FileConfig};
 use crate::handlers::align::{self, AlignHandler};
 use crate::handlers::answer_suggest::{self, AnswerSuggestHandler};
+use crate::handlers::autofill::{self, AutofillHandler};
 use crate::handlers::classify::{self, ClassifyHandler};
+use crate::handlers::collocations::{self, CollocationsHandler};
 use crate::handlers::compose::{self, ComposeHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_roles::{self, PageRolesHandler};
@@ -124,6 +126,14 @@ pub fn build(
         .with(
             compose::KIND,
             Arc::new(ComposeHandler::new(adapters.clone())),
+        )
+        .with(
+            autofill::KIND,
+            Arc::new(AutofillHandler::new(adapters.clone())),
+        )
+        .with(
+            collocations::KIND,
+            Arc::new(CollocationsHandler::new(adapters.clone())),
         );
     match material {
         Some(source) => {
