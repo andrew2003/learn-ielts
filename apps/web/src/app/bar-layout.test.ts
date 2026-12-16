@@ -31,3 +31,18 @@ test("t1_20_phone_bar_items_may_shrink_and_labels_may_break", () => {
   expect(rule(".shell__bar .shell-link")).toContain("min-width: 0");
   expect(rule(".shell__bar .shell-link__label")).toContain("overflow-wrap: anywhere");
 });
+
+test("f07_r01_a_dialog_is_drawn_above_the_phone_bar", () => {
+  const shell = readFileSync(join(__dirname, "shell.css"), "utf8");
+  const ui = readFileSync(join(__dirname, "../../../../packages/ui/src/components.css"), "utf8");
+  const level = (css: string, selector: string) => {
+    const start = css.indexOf(`${selector} {`);
+    expect(start).toBeGreaterThan(-1);
+    const rule = css.slice(start, css.indexOf("}", start));
+    return Number(/z-index:\s*(\d+)/.exec(rule)?.[1] ?? 0);
+  };
+  const bar = level(shell.slice(shell.indexOf("@media (width <= 768px)")), ".shell__bar");
+  expect(bar).toBeGreaterThan(0);
+  expect(level(ui, ".ui-dialog__overlay")).toBeGreaterThan(bar);
+  expect(level(ui, ".ui-dialog__content")).toBeGreaterThan(bar);
+});

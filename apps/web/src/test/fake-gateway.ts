@@ -3,6 +3,7 @@ import type { IdentityComponents } from "@learn-ielts/api";
 import { FakeContent } from "./fake-content";
 import { FakeLearning } from "./fake-learning";
 import { FakePractice } from "./fake-practice";
+import { FakeVocabulary } from "./fake-vocabulary";
 
 type Schemas = IdentityComponents["schemas"];
 type Me = Schemas["Me"];
@@ -72,6 +73,7 @@ export class FakeGateway {
   readonly content = new FakeContent();
   readonly practice = new FakePractice();
   readonly learning = new FakeLearning();
+  readonly vocabulary = new FakeVocabulary();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -302,6 +304,14 @@ export class FakeGateway {
           const denied = this.authed();
           if (denied !== null) {
             return denied;
+          }
+          const vocabularyAnswer = this.vocabulary.handle(
+            endpoint.split(" ")[0] ?? "GET",
+            url,
+            body,
+          );
+          if (vocabularyAnswer !== null) {
+            return vocabularyAnswer;
           }
           const learningAnswer = this.learning.handle(endpoint.split(" ")[0] ?? "GET", url, body);
           if (learningAnswer !== null) {

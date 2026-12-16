@@ -1,0 +1,18 @@
+{
+  "catch": {
+    "title": "Bạn nghe thấy từ nào?",
+    "play": "Phát",
+    "choices": "Các lựa chọn",
+    "time": "Bạn có {{seconds}} giây.",
+    "left": "Thời gian còn lại",
+    "right": "Đúng",
+    "wrong": "Sai",
+    "timeout": "Hết giờ",
+    "chosen": "Bạn chọn: {{word}}",
+    "correct": "Từ đúng: {{word}}",
+    "next": "Tiếp",
+    "nextDue": "Ôn lại: {{when}}",
+    "replay": "Phát lại",
+    "pressPlay": "Bấm Phát để nghe từ."
+  }
+}

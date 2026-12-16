@@ -140,13 +140,16 @@
   background: var(--color-surface);
 }
 
+/* Above the bottom navigation of a phone, below the offline banner. */
 .ui-dialog__overlay {
   position: fixed;
+  z-index: 45;
   inset: 0;
   background: var(--color-overlay);
 }
 .ui-dialog__content {
   position: fixed;
+  z-index: 45;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

@@ -1,0 +1,61 @@
+import type { QueryClient } from "@tanstack/react-query";
+
+import { ApiError } from "../../api/errors";
+
+export const vocabKeys = {
+  all: ["vocab"] as const,
+  queues: ["vocab", "queue"] as const,
+  queue: (games: boolean) => ["vocab", "queue", games] as const,
+  cards: ["vocab", "cards"] as const,
+  card: (cardId: string) => ["vocab", "card", cardId] as const,
+};
+
+/** What a read answers while an exam is open: it replaces any word that was held before. */
+export const LOCKED = { examLocked: true } as const;
+export type Locked = typeof LOCKED;
+
+// Compared by shape: the query cache may hand back a copy.
+export const isLocked = (value: unknown): value is Locked =>
+  typeof value === "object" && value !== null && "examLocked" in value;
+
+export const isExamError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 409 && error.code === "EXAM_IN_PROGRESS";
+
+const examListeners = new Set<() => void>();
+
+const announceExam = () => {
+  for (const listener of examListeners) {
+    listener();
+  }
+};
+
+/** For words held outside the query cache. Returns the unsubscribe. */
+export function onExamFound(listener: () => void): () => void {
+  examListeners.add(listener);
+  return () => {
+    examListeners.delete(listener);
+  };
+}
+
+/** Takes every word off the screen, also on the pages behind a dialog. */
+export async function lockVocab(queries: QueryClient): Promise<void> {
+  announceExam();
+  await queries.cancelQueries({ queryKey: vocabKeys.all });
+  queries.setQueriesData({ queryKey: vocabKeys.cards }, { pages: [LOCKED], pageParams: [null] });
+  queries.setQueriesData(
+    { queryKey: vocabKeys.all, predicate: (query) => query.queryKey[1] !== vocabKeys.cards[1] },
+    LOCKED,
+  );
+}
+
+export async function orLocked<T>(pending: Promise<T>): Promise<T | Locked> {
+  try {
+    return await pending;
+  } catch (error) {
+    if (isExamError(error)) {
+      announceExam();
+      return LOCKED;
+    }
+    throw error;
+  }
+}

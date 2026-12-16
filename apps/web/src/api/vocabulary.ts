@@ -1,0 +1,136 @@
+import type { LearningComponents, createGatewayClient } from "@learn-ielts/api";
+
+import { unwrap } from "./unwrap";
+
+type Schemas = LearningComponents["schemas"];
+type Raw = ReturnType<typeof createGatewayClient>;
+type WriteHeaders = (key: string) => { "Idempotency-Key": string; "X-Requested-With": "ielts-web" };
+
+export type Card = Schemas["Card"];
+export type CardMerged = Schemas["CardMerged"];
+export type CardPage = Schemas["CardPage"];
+export type CardSummary = Schemas["CardSummary"];
+export type CardState = Schemas["CardState"];
+export type CardField = Schemas["CardField"];
+export type CardEditOp = Schemas["CardEditOp"];
+export type CardUpdateResult = Schemas["CardUpdateResult"];
+export type CreateCardRequest = Schemas["CreateCardRequest"];
+export type SetCardStateRequest = Schemas["SetCardStateRequest"];
+export type DictionaryLookup = Schemas["DictionaryLookup"];
+export type DictionaryEntry = Schemas["DictionaryEntry"];
+export type LocalizedText = Schemas["LocalizedText"];
+export type MemoryKind = Schemas["MemoryKind"];
+export type ReviewRating = Schemas["ReviewRating"];
+export type ReviewGame = Schemas["ReviewGame"];
+export type GameKind = Schemas["GameKind"];
+export type GameChoice = Schemas["GameChoice"];
+export type GameItem = Schemas["GameItem"];
+export type GameRound = Schemas["GameRound"];
+export type NextDue = Schemas["NextDue"];
+export type ReviewItem = Schemas["ReviewItem"];
+export type ReviewQueue = Schemas["ReviewQueue"];
+export type ReviewInput = Schemas["ReviewInput"];
+export type ReviewUndoInput = Schemas["ReviewUndoInput"];
+export type ReviewOp = ReviewInput | ReviewUndoInput;
+export type SyncReviewsResult = Schemas["SyncReviewsResult"];
+
+export interface CardQuery {
+  q?: string;
+  state?: CardState;
+  needsCheck?: boolean;
+  limit: number;
+}
+
+export interface VocabularyCalls {
+  lookupWord: (q: string) => Promise<DictionaryLookup>;
+  listCards: (query: CardQuery, cursor: string | null) => Promise<CardPage>;
+  createCard: (body: CreateCardRequest, key: string) => Promise<Card | CardMerged>;
+  getCard: (cardId: string) => Promise<Card>;
+  updateCard: (cardId: string, ops: CardEditOp[], key: string) => Promise<CardUpdateResult>;
+  deleteCard: (cardId: string, revision: number, key: string) => Promise<void>;
+  restoreCard: (cardId: string, key: string) => Promise<Card>;
+  setCardState: (cardId: string, body: SetCardStateRequest, key: string) => Promise<Card>;
+  verifyCardWithCambridge: (cardId: string, verified: boolean, key: string) => Promise<Card>;
+  autofillCard: (cardId: string, key: string) => Promise<unknown>;
+  getReviewQueue: (games: boolean) => Promise<ReviewQueue>;
+  syncReviews: (items: ReviewOp[], key: string) => Promise<SyncReviewsResult>;
+  startGameRound: (kind: GameKind, size: number, key: string) => Promise<GameRound>;
+}
+
+export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls {
+  const card = (cardId: string) => ({ card_id: cardId });
+  return {
+    lookupWord: (q) => unwrap(raw.GET("/api/v1/dictionary/lookup", { params: { query: { q } } })),
+    listCards: (query, cursor) =>
+      unwrap(
+        raw.GET("/api/v1/cards", {
+          params: {
+            query: {
+              limit: query.limit,
+              ...(query.q === undefined ? {} : { q: query.q }),
+              ...(query.state === undefined ? {} : { state: query.state }),
+              ...(query.needsCheck === undefined ? {} : { needs_check: query.needsCheck }),
+              ...(cursor === null ? {} : { cursor }),
+            },
+          },
+        }),
+      ),
+    createCard: (body, key) =>
+      unwrap<Card | CardMerged>(
+        raw.POST("/api/v1/cards", { params: { header: write(key) }, body }),
+      ),
+    getCard: (cardId) =>
+      unwrap(raw.GET("/api/v1/cards/{card_id}", { params: { path: card(cardId) } })),
+    updateCard: (cardId, ops, key) =>
+      unwrap(
+        raw.PATCH("/api/v1/cards/{card_id}", {
+          params: { path: card(cardId), header: write(key) },
+          body: { ops },
+        }),
+      ),
+    deleteCard: async (cardId, revision, key) => {
+      await unwrap(
+        raw.DELETE("/api/v1/cards/{card_id}", {
+          params: { path: card(cardId), query: { revision }, header: write(key) },
+        }),
+      );
+    },
+    restoreCard: (cardId, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/{card_id}/restore", {
+          params: { path: card(cardId), header: write(key) },
+        }),
+      ),
+    setCardState: (cardId, body, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/{card_id}/state", {
+          params: { path: card(cardId), header: write(key) },
+          body,
+        }),
+      ),
+    verifyCardWithCambridge: (cardId, verified, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/{card_id}/verify-cambridge", {
+          params: { path: card(cardId), header: write(key) },
+          body: { verified },
+        }),
+      ),
+    autofillCard: (cardId, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/{card_id}/autofill", {
+          params: { path: card(cardId), header: write(key) },
+        }),
+      ),
+    getReviewQueue: (games) =>
+      unwrap(raw.GET("/api/v1/reviews/queue", { params: { query: { games } } })),
+    syncReviews: (items, key) =>
+      unwrap(raw.POST("/api/v1/sync/reviews", { params: { header: write(key) }, body: { items } })),
+    startGameRound: (kind, size, key) =>
+      unwrap(
+        raw.POST("/api/v1/games/{kind}/rounds", {
+          params: { path: { kind }, header: write(key) },
+          body: { size },
+        }),
+      ),
+  };
+}

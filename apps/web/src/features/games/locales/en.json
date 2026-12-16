@@ -1,0 +1,18 @@
+{
+  "catch": {
+    "title": "Which word do you hear?",
+    "play": "Play",
+    "choices": "Choices",
+    "time": "You have {{seconds}} seconds.",
+    "left": "Time left",
+    "right": "Right",
+    "wrong": "Wrong",
+    "timeout": "Time is up",
+    "chosen": "You chose: {{word}}",
+    "correct": "Correct word: {{word}}",
+    "next": "Next",
+    "nextDue": "Next review: {{when}}",
+    "replay": "Play again",
+    "pressPlay": "Press Play to hear the word."
+  }
+}

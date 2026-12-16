@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import type { MouseEvent } from "react";
 
+import { AddWordButton } from "../features/vocab/AddWordButton";
 import { APP_NAME } from "./app-name";
 import { DESKTOP_MENU, PHONE_BAR } from "./nav-config";
 import type { NavItem } from "./nav-config";
@@ -43,6 +44,7 @@ export function AppShell() {
         <span className="shell__brand">{APP_NAME}</span>
         <div className="shell__tools">
           <PreferenceSwitches />
+          <AddWordButton />
           <Link to="/account" className="shell-link shell__account">
             <Icon name="account" />
             <span className="shell-link__label">{t("menu.account")}</span>

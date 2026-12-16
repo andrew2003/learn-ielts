@@ -25,7 +25,7 @@ describe("fix target", () => {
     ["SPELLING", S, { kind: "tool", path: `/listening/sections/${S}/dictation` }],
     ["NOT_HEARD", undefined, { kind: "tool", path: "/listening/learn" }],
     ["SPELLING", undefined, { kind: "tool", path: "/listening/learn" }],
-    ["UNKNOWN_WORD", S, { kind: "soon", path: "/vocabulary" }],
+    ["UNKNOWN_WORD", S, { kind: "tool", path: "/vocabulary" }],
     ["SENTENCE_STRUCTURE", S, { kind: "soon", path: "/grammar" }],
     ["PARAPHRASE", S, { kind: "soon", path: "/reading" }],
     ["TFNG_CONFUSION", S, { kind: "soon", path: "/reading" }],
