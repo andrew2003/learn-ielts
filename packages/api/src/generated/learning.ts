@@ -3210,7 +3210,7 @@ export interface operations {
                      *             {
                      *               "sense_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0a01",
                      *               "meaning": {
-                     *                 "vi": "người phụ trách bảo tàng",
+                     *                 "vi": null,
                      *                 "en": "a person who looks after a museum collection"
                      *               },
                      *               "examples": [
@@ -3292,7 +3292,7 @@ export interface operations {
                      *           "headword": "curator",
                      *           "pos": "noun",
                      *           "meaning": {
-                     *             "vi": "người phụ trách bảo tàng",
+                     *             "vi": null,
                      *             "en": "a person who looks after a museum collection"
                      *           },
                      *           "state": "active",
@@ -3387,7 +3387,7 @@ export interface operations {
                      *         "headword": "curator",
                      *         "pos": "noun",
                      *         "meaning": {
-                     *           "vi": "người phụ trách bảo tàng",
+                     *           "vi": null,
                      *           "en": "a person who looks after a museum collection"
                      *         },
                      *         "state": "active",
@@ -3475,7 +3475,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -3591,7 +3591,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -3772,7 +3772,7 @@ export interface operations {
                      *         "headword": "curator",
                      *         "pos": "noun",
                      *         "meaning": {
-                     *           "vi": "người phụ trách bảo tàng",
+                     *           "vi": null,
                      *           "en": "a person who looks after a museum collection"
                      *         },
                      *         "state": "active",
@@ -3900,7 +3900,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -4034,7 +4034,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -4164,7 +4164,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -4294,7 +4294,7 @@ export interface operations {
                      *       "headword": "curator",
                      *       "pos": "noun",
                      *       "meaning": {
-                     *         "vi": "người phụ trách bảo tàng",
+                     *         "vi": null,
                      *         "en": "a person who looks after a museum collection"
                      *       },
                      *       "state": "active",
@@ -4500,7 +4500,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "kind": "paste",
-                 *       "text": "curator - người phụ trách bảo tàng"
+                 *       "text": "curator"
                  *     }
                  */
                 "application/json": components["schemas"]["CardImportRequest"];
@@ -4524,7 +4524,7 @@ export interface operations {
                      *         {
                      *           "n": 1,
                      *           "headword": "curator",
-                     *           "meaning_vi": "người phụ trách bảo tàng",
+                     *           "meaning_vi": null,
                      *           "status": "new",
                      *           "code": null
                      *         }
@@ -4655,8 +4655,8 @@ export interface operations {
                      *             "ipa_uk": "kjʊəˈreɪtə",
                      *             "ipa_us": "ˈkjʊreɪtər",
                      *             "meaning": {
-                     *               "vi": "người phụ trách bảo tàng",
-                     *               "en": null
+                     *               "vi": null,
+                     *               "en": "a person who looks after a museum collection"
                      *             },
                      *             "sentence": "The curator opened the new gallery.",
                      *             "audio_uk_url": "https://media.example.test/words/curator-uk.mp3?sig=abc",
@@ -4927,7 +4927,7 @@ export interface operations {
                      *           "headword": "curator",
                      *           "pos": "noun",
                      *           "meaning": {
-                     *             "vi": "người phụ trách bảo tàng",
+                     *             "vi": null,
                      *             "en": "a person who looks after a museum collection"
                      *           },
                      *           "card_id": null
@@ -5156,8 +5156,8 @@ export interface operations {
                      *           "headword": "curator",
                      *           "pos": "noun",
                      *           "meaning": {
-                     *             "vi": "người phụ trách bảo tàng",
-                     *             "en": null
+                     *             "vi": null,
+                     *             "en": "a person who looks after a museum collection"
                      *           },
                      *           "ipa_uk": "kjʊəˈreɪtə",
                      *           "ipa_us": null,
