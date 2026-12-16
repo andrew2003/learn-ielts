@@ -520,6 +520,145 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/level:
+    get:
+      operationId: getListeningLevel
+      summary: Get the learner's Listening level.
+      description:
+        F10-R01, F03-R04. A learner who has not placed or skipped is at level 1 with reason
+        DEFAULT_LEVEL. Level 1 to 4 is the `level` of the AI lessons. `open_part` is 1 in this version.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningLevel"
+              example:
+                level: 1
+                open_part: 1
+                reason: DEFAULT_LEVEL
+                placed_at: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/placement:
+    post:
+      operationId: placeListeningLevel
+      summary: Place the learner's Listening level, or skip placing.
+      description:
+        "F10-R01. Send `{skip: true}` for level 1 (reason SKIPPED), or the three self-check answers (step 1 slow everyday talk, step 2 normal-speed talk of two people, step 3 a short talk or lecture; each yes, partly or no). The level is 1 plus the number of `yes` answers counted from step 1 until the first answer that is not `yes`. A new call replaces the old one. The answers themselves are not stored."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceListeningLevelRequest"
+            example:
+              answers:
+                - step: 1
+                  result: "yes"
+                - step: 2
+                  result: "yes"
+                - step: 3
+                  result: partly
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningLevel"
+              example:
+                level: 3
+                open_part: 1
+                reason: PLACED
+                placed_at: "2026-12-14T09:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/listening/suggested:
+    get:
+      operationId: getListeningSuggested
+      summary: Get suggested AI lessons of the learner's level.
+      description:
+        "F03-R04. Only AI lessons of the learner's level; the learner's own tests are not in this list (the web shows them from the library first). A lesson with `audio` missing has no audio yet. When there are too few lessons of the level the service asks for one to be written and answers `composing` true; that request is limited per learner and per day, and a failed one waits an hour. Answers `Cache-Control: private, no-store`."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: How many lessons at most.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 3
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningSuggested"
+              example:
+                level: 2
+                items:
+                  - test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0801
+                    section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301
+                    version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0802
+                    title: Booking a room
+                    source: ai_made
+                    level: 2
+                    topic: education
+                    accent: british
+                    audio: missing
+                    created_at: "2026-12-14T09:30:00Z"
+                composing: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: Content cannot answer now (code UNAVAILABLE); try again after `Retry-After` seconds.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
   /api/v1/listening/sections/{section_id}/transcript:
     get:
       operationId: getSectionTranscript
@@ -2085,6 +2224,135 @@ components:
       required:
         - next_level
         - change
+    ListeningLevel:
+      type: object
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        open_part:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: The highest part the learner may open. Always 1 in this version.
+        reason:
+          type: string
+          enum:
+            - DEFAULT_LEVEL
+            - PLACED
+            - SKIPPED
+        placed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+      required:
+        - level
+        - open_part
+        - reason
+        - placed_at
+    PlaceListeningLevelRequest:
+      type: object
+      additionalProperties: false
+      description: Exactly one of `skip` or `answers`.
+      properties:
+        skip:
+          type: boolean
+          enum:
+            - true
+        answers:
+          type: array
+          minItems: 3
+          maxItems: 3
+          description: The three steps, each once.
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              step:
+                type: integer
+                enum:
+                  - 1
+                  - 2
+                  - 3
+              result:
+                type: string
+                enum:
+                  - "yes"
+                  - partly
+                  - "no"
+            required:
+              - step
+              - result
+    SuggestedLesson:
+      type: object
+      properties:
+        test_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        source:
+          type: string
+          enum:
+            - ai_made
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        topic:
+          type:
+            - string
+            - "null"
+        accent:
+          type:
+            - string
+            - "null"
+        audio:
+          type: string
+          enum:
+            - ready
+            - missing
+          description: "`missing` means the audio is being prepared."
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - test_id
+        - section_id
+        - version_id
+        - title
+        - source
+        - level
+        - topic
+        - accent
+        - audio
+        - created_at
+    ListeningSuggested:
+      type: object
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestedLesson"
+        composing:
+          type: boolean
+          description: True while a lesson is being written for this learner.
+      required:
+        - level
+        - items
+        - composing
     TranscriptWord:
       type: object
       properties:
@@ -2460,6 +2728,7 @@ components:
                 - POOR_AUDIO
                 - REPORTED_WRONG
                 - INTERRUPTED_BLANK
+                - GUESSED
             - type: "null"
         disputed:
           type: boolean

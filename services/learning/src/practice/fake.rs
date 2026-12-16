@@ -1,16 +1,19 @@
 //! A scripted `practice` for tests: it answers the way the test says and counts the calls.
 
+use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
 use futures_util::future::BoxFuture;
 use uuid::Uuid;
 
-use super::{ActiveExam, Practice, PracticeError};
+use super::{ActiveExam, AttemptDetail, DetailError, Practice, PracticeError};
 
 #[derive(Default)]
 pub struct FakePractice {
     reply: Mutex<Option<Result<ActiveExam, PracticeError>>>,
     asked: Mutex<Vec<Uuid>>,
+    details: Mutex<HashMap<(Uuid, i32), Result<AttemptDetail, DetailError>>>,
+    detail_calls: Mutex<Vec<(Uuid, Uuid, Option<i32>)>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -37,6 +40,21 @@ impl FakePractice {
         }));
     }
 
+    /// The grade `grade_version` of the attempt in `detail` is served as scripted.
+    pub fn serve_detail(&self, detail: AttemptDetail) {
+        lock(&self.details).insert((detail.attempt_id, detail.grade_version), Ok(detail));
+    }
+
+    /// The next and every following call for this grade answers `error`.
+    pub fn fail_detail(&self, attempt_id: Uuid, grade_version: i32, error: DetailError) {
+        lock(&self.details).insert((attempt_id, grade_version), Err(error));
+    }
+
+    /// `(user_id, attempt_id, grade_version)` of every `attempt_detail` call so far.
+    pub fn detail_calls(&self) -> Vec<(Uuid, Uuid, Option<i32>)> {
+        lock(&self.detail_calls).clone()
+    }
+
     /// The user id of every call so far.
     pub fn asked(&self) -> Vec<Uuid> {
         lock(&self.asked).clone()
@@ -56,6 +74,32 @@ impl Practice for FakePractice {
         let reply = lock(&self.reply)
             .clone()
             .unwrap_or(Err(PracticeError::Unavailable));
+        Box::pin(async move { reply })
+    }
+
+    fn attempt_detail<'a>(
+        &'a self,
+        user_id: Uuid,
+        attempt_id: Uuid,
+        grade_version: Option<i32>,
+    ) -> BoxFuture<'a, Result<AttemptDetail, DetailError>> {
+        lock(&self.detail_calls).push((user_id, attempt_id, grade_version));
+        let reply = {
+            let details = lock(&self.details);
+            let found = match grade_version {
+                Some(version) => details.get(&(attempt_id, version)).cloned(),
+                None => details
+                    .iter()
+                    .filter(|((attempt, _), _)| *attempt == attempt_id)
+                    .max_by_key(|((_, version), _)| *version)
+                    .map(|(_, reply)| reply.clone()),
+            };
+            match found {
+                Some(Ok(detail)) if detail.user_id != user_id => Err(DetailError::NotFound),
+                Some(other) => other,
+                None => Err(DetailError::Unavailable),
+            }
+        };
         Box::pin(async move { reply })
     }
 }

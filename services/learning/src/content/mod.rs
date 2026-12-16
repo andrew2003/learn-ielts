@@ -3,6 +3,8 @@
 
 use futures_util::future::BoxFuture;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub mod fake;
@@ -46,6 +48,39 @@ pub struct SectionTranscript {
     pub sentences: Vec<TranscriptSentence>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AudioState {
+    Ready,
+    Missing,
+}
+
+impl AudioState {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Ready => "ready",
+            Self::Missing => "missing",
+        }
+    }
+}
+
+/// An AI lesson of the learner that they have not done.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Candidate {
+    pub test_id: Uuid,
+    pub section_id: Uuid,
+    pub version_id: Uuid,
+    pub title: String,
+    pub level: i32,
+    #[serde(default)]
+    pub topic: Option<String>,
+    #[serde(default)]
+    pub accent: Option<String>,
+    pub audio: AudioState,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+}
+
 /// Why `content` gave no transcript. The text holds no body and no address.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ContentError {
@@ -66,6 +101,24 @@ pub trait Content: Send + Sync {
         section_id: Uuid,
         with_audio: bool,
     ) -> BoxFuture<'a, Result<SectionTranscript, ContentError>>;
+
+    /// The AI lessons of `level` the user has not done, any audio state, oldest first.
+    fn candidates<'a>(
+        &'a self,
+        user_id: Uuid,
+        level: u8,
+        limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Candidate>, ContentError>>;
+
+    /// Stores a lesson written by AI. `lesson` is the `output` of the compose job, forwarded as
+    /// received: it holds the answers, so it is never parsed, logged or kept here. A repeat with
+    /// the same `job_id` is safe.
+    fn create_ai_section<'a>(
+        &'a self,
+        user_id: Uuid,
+        job_id: Uuid,
+        lesson: Value,
+    ) -> BoxFuture<'a, Result<(), ContentError>>;
 }
 
 /// Used when `CONTENT_URL` is not set: every call says content is unavailable.
@@ -78,6 +131,24 @@ impl Content for Unconfigured {
         _section_id: Uuid,
         _with_audio: bool,
     ) -> BoxFuture<'a, Result<SectionTranscript, ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn candidates<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _level: u8,
+        _limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Candidate>, ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn create_ai_section<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _job_id: Uuid,
+        _lesson: Value,
+    ) -> BoxFuture<'a, Result<(), ContentError>> {
         Box::pin(async { Err(ContentError::Unavailable) })
     }
 }

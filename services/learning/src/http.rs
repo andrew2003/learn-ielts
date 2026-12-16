@@ -64,4 +64,34 @@ impl ServiceClient {
         }
         Ok((status, bytes))
     }
+
+    /// `POST <base><path>` with a JSON body and an `Idempotency-Key`, signed as a service.
+    pub async fn post_json(
+        &self,
+        path: &str,
+        body: &serde_json::Value,
+        key: Uuid,
+    ) -> Result<(StatusCode, Vec<u8>), CallFailed> {
+        let trace = Uuid::now_v7().to_string();
+        let claims = InternalClaims::for_service(SERVICE_NAME, &trace, self.clock.now());
+        let token = self.key.sign(&claims).map_err(|_| CallFailed)?;
+        let mut response = self
+            .http
+            .post(format!("{}{path}", self.base))
+            .header(INTERNAL_AUTH_HEADER, token)
+            .header("Idempotency-Key", key.to_string())
+            .json(body)
+            .send()
+            .await
+            .map_err(|_| CallFailed)?;
+        let status = response.status();
+        let mut bytes: Vec<u8> = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|_| CallFailed)? {
+            if bytes.len() + chunk.len() > MAX_RESPONSE_BYTES {
+                return Err(CallFailed);
+            }
+            bytes.extend_from_slice(&chunk);
+        }
+        Ok((status, bytes))
+    }
 }

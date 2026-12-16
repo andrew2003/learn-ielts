@@ -100,6 +100,11 @@ pub mod problems {
             .with_detail("This section has no transcript.")
     }
 
+    pub fn not_graded() -> ApiError {
+        ApiError::new(StatusCode::CONFLICT, "NOT_GRADED", "Not graded yet")
+            .with_detail("The attempt has no result yet.")
+    }
+
     /// A service this one depends on does not answer: try again soon.
     pub fn try_again(seconds: u64) -> ApiError {
         ApiError::from(Problem::unavailable().with_retry_after(seconds))

@@ -1849,6 +1849,7 @@ version = "0.1.0"
 dependencies = [
  "async-nats",
  "axum",
+ "base64 0.22.1",
  "common",
  "futures-util",
  "http-body-util",

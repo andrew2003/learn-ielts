@@ -5,6 +5,7 @@
 use std::time::Duration;
 
 use futures_util::future::BoxFuture;
+use serde_json::Value;
 use uuid::Uuid;
 
 pub mod fake;
@@ -91,6 +92,27 @@ pub enum JobState {
     Done(Vec<Translated>),
 }
 
+/// A `listening.compose` job to make: one AI lesson of a level for one learner. It carries no
+/// text of the learner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComposeJob {
+    pub user_id: Uuid,
+    /// The id of the request row: the resource of the job, its dedupe key and its idempotency key.
+    pub request_id: Uuid,
+    pub level: u8,
+    pub accent: &'static str,
+}
+
+/// Where a compose job is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LessonState {
+    Pending,
+    Failed,
+    /// Succeeded. `None`: the model gave no usable lesson. The lesson holds the answers: it is
+    /// forwarded to `content` and never parsed, logged or kept.
+    Done(Option<Value>),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum AiMediaError {
     #[error("ai-media cannot answer now")]
@@ -104,6 +126,13 @@ pub trait AiMedia: Send + Sync {
     -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
 
     fn job_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<JobState, AiMediaError>>;
+
+    fn compose<'a>(&'a self, job: &'a ComposeJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn lesson_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<LessonState, AiMediaError>>;
 }
 
 /// Used when `AI_MEDIA_URL` is not set: every call says ai-media is unavailable.
@@ -118,6 +147,17 @@ impl AiMedia for Unconfigured {
     }
 
     fn job_result<'a>(&'a self, _job_id: Uuid) -> BoxFuture<'a, Result<JobState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn compose<'a>(&'a self, _job: &'a ComposeJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn lesson_result<'a>(
+        &'a self,
+        _job_id: Uuid,
+    ) -> BoxFuture<'a, Result<LessonState, AiMediaError>> {
         Box::pin(async { Err(AiMediaError::Unavailable) })
     }
 }
