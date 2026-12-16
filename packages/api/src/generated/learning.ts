@@ -349,6 +349,390 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dictionary/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look a word up.
+         * @description F07-R02, F02-R08. Also suggests spellings, and English words for a Vietnamese query. No match answers 200 with empty `entries`. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        get: operations["lookupWord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the learner's cards, newest first.
+         * @description F07-R01, F07-R14. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        get: operations["listCards"];
+        put?: never;
+        /**
+         * Make a card.
+         * @description F07-R01. One card per meaning: when the card of that meaning exists, the context is added to it and the answer is 200. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["createCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one card.
+         * @description F07-R01, F07-R06. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getCard"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a card (it can be restored).
+         * @description F13-R01. A card changed after `revision` is not deleted. A record that is not the caller's answers 404, never 403.
+         */
+        delete: operations["deleteCard"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit fields of a card.
+         * @description F07-R07, F13-R01. Each edit carries the revision of its field: a stale one is listed in `conflicts` and the others are applied. The learner's edit is never overwritten by original or AI data. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        patch: operations["updateCard"];
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring a deleted card back.
+         * @description F13-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["restoreCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/contexts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a sentence on a card.
+         * @description F07-R15. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["addCardContext"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set the state of a card or its `use` memory.
+         * @description F07-R03, F07-R12. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["setCardState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/verify-cambridge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a card as checked against Cambridge.
+         * @description F07-R02. The learner checks on the Cambridge site; nothing is read from it. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["verifyCardWithCambridge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/autofill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask AI to fill the empty fields.
+         * @description F07-R01, F07-R07. Fields the learner wrote are not touched. Read the card to see the result. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["autofillCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{card_id}/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get real audio pieces that say the word.
+         * @description F07-R05, F07-R15, F02-R18. Sections under an open exam are left out. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getCardClips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a list of words before saving it.
+         * @description F07-R01. Nothing becomes a card until the preview is committed. A list has at most 1000 rows.
+         */
+        post: operations["previewCardImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/imports/{import_id}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a previewed list.
+         * @description F07-R01. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["commitCardImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get today's reviews.
+         * @description F07-R03, F07-R09, F07-R10. With `games` absent or false, `game` is always `flashcard`. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        get: operations["getReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a batch of reviews, also ones made offline.
+         * @description F07-R03, F07-R10, F07-R19, F13-R01. Reviews are only added, never changed; an undo adds a row. The schedule is recomputed from the log in `reviewed_at` order. A repeated `op_id` goes to `duplicates`. Rejected codes: FUTURE_TIME, UNKNOWN_CARD, UNKNOWN_OP. Never locked by an exam: offline reviews are not lost and only dates come back.
+         */
+        post: operations["syncReviews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the system decks and the learner's own.
+         * @description F07-R01, F07-R14.
+         */
+        get: operations["listDecks"];
+        put?: never;
+        /**
+         * Make a deck.
+         * @description F07-R14.
+         */
+        post: operations["createDeck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deck_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a deck and its words.
+         * @description F07-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getDeck"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a deck of the learner.
+         * @description F07-R14. A record that is not the caller's answers 404, never 403.
+         */
+        delete: operations["deleteDeck"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a deck of the learner.
+         * @description F07-R14. A record that is not the caller's answers 404, never 403.
+         */
+        patch: operations["updateDeck"];
+        trace?: never;
+    };
+    "/api/v1/decks/{deck_id}/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add words of a deck to the learner's cards.
+         * @description F07-R01. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["addDeckCards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/{kind}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get one round of a game.
+         * @description F07-R04, F07-R10. The client rates the answer itself and sends it with `syncReviews`; a round does not change any schedule. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        post: operations["startGameRound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/vocab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get vocabulary statistics.
+         * @description F07-R13. Counts and rates only; no word meaning.
+         */
+        get: operations["getVocabProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -803,6 +1187,473 @@ export interface components {
                 wrong: number;
             }[];
         };
+        /** @enum {string} */
+        MemoryKind: "read" | "listen" | "use";
+        /** @enum {string} */
+        ReviewRating: "again" | "hard" | "good" | "easy";
+        /** @enum {string} */
+        CardState: "active" | "known" | "suspended";
+        /** @enum {string} */
+        CardStage: "new" | "learning" | "review";
+        /** @enum {string} */
+        GameKind: "catch_sound" | "type_by_ear" | "synonym_pairs" | "patch_sentence" | "collocation_match";
+        /** @enum {string} */
+        ReviewGame: "flashcard" | "catch_sound" | "type_by_ear" | "synonym_pairs" | "patch_sentence" | "collocation_match";
+        /** @enum {string} */
+        FieldSource: "user" | "original" | "ai";
+        /** @enum {string} */
+        ContextSourceKind: "manual" | "listening" | "reading" | "error" | "deck" | "import";
+        /** @enum {string} */
+        CefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        /** @enum {string} */
+        AutofillState: "idle" | "pending" | "failed";
+        /** @enum {string} */
+        CardField: "pos" | "ipa_uk" | "ipa_us" | "meaning_vi" | "meaning_en" | "word_family" | "paraphrases" | "collocations" | "topic" | "cefr" | "note";
+        /** @enum {string} */
+        DeckVisibility: "private" | "contribute";
+        LocalizedText: {
+            vi: string | null;
+            en: string | null;
+        };
+        DictionaryLookup: {
+            query: string;
+            entries: components["schemas"]["DictionaryEntry"][];
+            /** @description Spelling suggestions, or English words for a Vietnamese query. */
+            suggestions: string[];
+            /** @description Credit for the open dictionaries, as their licences ask (F07-R17). */
+            attribution: components["schemas"]["Attribution"][];
+        };
+        Attribution: {
+            source: string;
+            licence: string;
+            /** Format: uri */
+            url: string;
+        };
+        DictionaryEntry: {
+            headword: string;
+            /** @description Open string; the client shows `Other` for an unknown value. */
+            pos: string;
+            ipa_uk: string | null;
+            ipa_us: string | null;
+            senses: components["schemas"]["DictionarySense"][];
+            word_family: string[];
+            /** Format: uri */
+            cambridge_url: string;
+        };
+        DictionarySense: {
+            /** Format: uuid */
+            sense_id: string;
+            meaning: components["schemas"]["LocalizedText"];
+            examples: string[];
+            cefr: components["schemas"]["CefrLevel"] | null;
+        };
+        CardMemory: {
+            memory: components["schemas"]["MemoryKind"];
+            enabled: boolean;
+            /** Format: date-time */
+            due_at: string | null;
+            reps: number;
+            lapses: number;
+        };
+        CardSummary: {
+            /** Format: uuid */
+            id: string;
+            headword: string;
+            pos: string | null;
+            meaning: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["CardState"];
+            stage: components["schemas"]["CardStage"];
+            /** @description The word was not found in the dictionary. */
+            needs_check: boolean;
+            memories: components["schemas"]["CardMemory"][];
+        };
+        CardFieldInfo: {
+            field: components["schemas"]["CardField"];
+            source: components["schemas"]["FieldSource"];
+            /** @description Send it back as `base_revision` when editing this field. */
+            revision: number;
+            /** @description There is a previous version to restore. */
+            can_restore: boolean;
+        };
+        /** @description `start_ms` and `end_ms` are absent when the sentence has no audio. */
+        CardContext: {
+            /** Format: uuid */
+            id: string;
+            sentence: string;
+            source_kind: components["schemas"]["ContextSourceKind"];
+            /** Format: uuid */
+            section_id: string | null;
+            /** Format: uuid */
+            attempt_id: string | null;
+            start_ms?: number;
+            end_ms?: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CardContextInput: {
+            sentence: string;
+            source_kind: components["schemas"]["ContextSourceKind"];
+            /** Format: uuid */
+            section_id?: string;
+            /** Format: uuid */
+            attempt_id?: string;
+            start_ms?: number;
+            end_ms?: number;
+        };
+        CardPage: {
+            items: components["schemas"]["CardSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        CreateCardRequest: {
+            headword: string;
+            /**
+             * Format: uuid
+             * @description A sense of `lookupWord`. Absent means the most common meaning.
+             */
+            sense_id?: string;
+            pos?: string;
+            meaning_vi?: string;
+            meaning_en?: string;
+            context?: components["schemas"]["CardContextInput"];
+            /** Format: uuid */
+            deck_id?: string;
+            /** @description Also train the `use` memory. */
+            use_memory?: boolean;
+        };
+        CardMerged: {
+            card: components["schemas"]["Card"];
+            /**
+             * Format: uuid
+             * @description The existing card that got the context.
+             */
+            merged_into: string;
+        };
+        /** @description Exactly one of `value` or `restore_previous`. */
+        CardEditOp: {
+            field: components["schemas"]["CardField"];
+            /** @description The field revision the edit was made from. */
+            base_revision: number;
+            value?: string | string[] | null;
+            restore_previous?: boolean;
+        };
+        UpdateCardRequest: {
+            ops: components["schemas"]["CardEditOp"][];
+        };
+        CardConflict: {
+            field: components["schemas"]["CardField"];
+            current_revision: number;
+        };
+        CardUpdateResult: {
+            card: components["schemas"]["Card"];
+            conflicts: components["schemas"]["CardConflict"][];
+        };
+        SetCardStateRequest: {
+            state?: components["schemas"]["CardState"];
+            use_memory?: boolean;
+        };
+        VerifyCardRequest: {
+            verified: boolean;
+        };
+        AutofillAccepted: {
+            /** @enum {string} */
+            state: "pending";
+        };
+        /** @description `start_ms` and `end_ms` are positions inside the audio file of `audio_url`. */
+        WordClip: {
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            /** Format: uuid */
+            sentence_id: string;
+            test_title: string;
+            text: string;
+            accent: string | null;
+            /** Format: uri */
+            audio_url: string;
+            /** Format: date-time */
+            expires_at: string;
+            start_ms: number;
+            end_ms: number;
+        };
+        CardClips: {
+            items: components["schemas"]["WordClip"][];
+            youglish_allowed: boolean;
+        };
+        CardImportRequest: {
+            /** @enum {string} */
+            kind: "paste" | "csv";
+            text: string;
+        } | {
+            /** @enum {string} */
+            kind: "xlsx";
+            data_base64: string;
+        };
+        CardImportRow: {
+            n: number;
+            headword: string | null;
+            /** @description Only the text the learner put in the list, never looked up or generated; null when the line has none. */
+            meaning_vi: string | null;
+            /** @enum {string} */
+            status: "new" | "dup" | "error";
+            code: string | null;
+        };
+        CardImportPreview: {
+            /** Format: uuid */
+            import_id: string;
+            /** Format: date-time */
+            expires_at: string;
+            new_count: number;
+            dup_count: number;
+            error_count: number;
+            rows: components["schemas"]["CardImportRow"][];
+        };
+        CommitCardImportRequest: {
+            /** Format: uuid */
+            deck_id?: string;
+            skip_rows?: number[];
+        };
+        CardImportResult: {
+            created: number;
+            merged: number;
+            skipped: number;
+        };
+        CardFace: {
+            headword: string;
+            pos: string | null;
+            ipa_uk: string | null;
+            ipa_us: string | null;
+            meaning: components["schemas"]["LocalizedText"];
+            sentence: string | null;
+            /** Format: uri */
+            audio_uk_url: string | null;
+            /** Format: uri */
+            audio_us_url: string | null;
+            /** Format: uri */
+            image_url: string | null;
+            /** @description Fields the web labels `AI` (F07-R07). */
+            ai_fields: components["schemas"]["CardField"][];
+        };
+        NextDue: {
+            /** Format: date-time */
+            again: string;
+            /** Format: date-time */
+            hard: string;
+            /** Format: date-time */
+            good: string;
+            /** Format: date-time */
+            easy: string;
+        };
+        ReviewItem: {
+            /** Format: uuid */
+            card_id: string;
+            memory: components["schemas"]["MemoryKind"];
+            is_new: boolean;
+            game: components["schemas"]["ReviewGame"];
+            face: components["schemas"]["CardFace"];
+            next_due: components["schemas"]["NextDue"];
+            /** @description Options of the game named in `game`; empty for `flashcard` and for games without choices. */
+            choices: components["schemas"]["GameChoice"][];
+            /** @description Synonyms used by the game named in `game`; empty for `flashcard` and for games without synonyms. */
+            synonyms: string[];
+        };
+        ReviewQueue: {
+            items: components["schemas"]["ReviewItem"][];
+            new_count: number;
+            due_count: number;
+            spread_days: number;
+            estimated_minutes: number;
+        };
+        ReviewInput: {
+            /** Format: uuid */
+            op_id: string;
+            /** Format: uuid */
+            card_id: string;
+            memory: components["schemas"]["MemoryKind"];
+            game: components["schemas"]["ReviewGame"];
+            rating: components["schemas"]["ReviewRating"];
+            elapsed_ms: number;
+            /** Format: date-time */
+            reviewed_at: string;
+        };
+        ReviewUndoInput: {
+            /** Format: uuid */
+            op_id: string;
+            /** Format: uuid */
+            undo_op_id: string;
+            /** Format: date-time */
+            reviewed_at: string;
+        };
+        SyncReviewsRequest: {
+            items: (components["schemas"]["ReviewInput"] | components["schemas"]["ReviewUndoInput"])[];
+        };
+        /** @description One answer per item: a wrong item never makes the others fail. */
+        SyncReviewsResult: {
+            applied: string[];
+            duplicates: string[];
+            rejected: {
+                /** Format: uuid */
+                op_id: string;
+                /** @description `FUTURE_TIME`, `UNKNOWN_CARD` or `UNKNOWN_OP`. */
+                code: string;
+            }[];
+            states: {
+                /** Format: uuid */
+                card_id: string;
+                memory: components["schemas"]["MemoryKind"];
+                /** Format: date-time */
+                due_at: string;
+            }[];
+        };
+        DeckSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            kind: "system" | "user";
+            visibility: components["schemas"]["DeckVisibility"];
+            word_count: number;
+            in_my_cards_count: number;
+        };
+        DeckPage: {
+            items: components["schemas"]["DeckSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        DeckItem: {
+            /** Format: uuid */
+            item_id: string;
+            headword: string;
+            pos: string | null;
+            meaning: components["schemas"]["LocalizedText"];
+            /**
+             * Format: uuid
+             * @description The caller's card for this word, if there is one.
+             */
+            card_id: string | null;
+        };
+        DeckDetail: {
+            deck: components["schemas"]["DeckSummary"];
+            items: components["schemas"]["DeckItem"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        /** @description A deck without `visibility` is private. */
+        CreateDeckRequest: {
+            title: string;
+            visibility?: components["schemas"]["DeckVisibility"];
+        };
+        UpdateDeckRequest: {
+            title?: string;
+            visibility?: components["schemas"]["DeckVisibility"];
+            add_card_ids?: string[];
+            remove_item_ids?: string[];
+        };
+        /** @description Without `item_ids` the whole deck is added. */
+        AddDeckCardsRequest: {
+            item_ids?: string[];
+        };
+        AddDeckCardsResult: {
+            added: number;
+            already_had: number;
+        };
+        StartGameRoundRequest: {
+            size?: number;
+        };
+        GameChoice: {
+            text: string;
+            correct: boolean;
+        };
+        GameItem: {
+            /** Format: uuid */
+            card_id: string;
+            memory: components["schemas"]["MemoryKind"];
+            headword: string;
+            pos: string | null;
+            meaning: components["schemas"]["LocalizedText"];
+            ipa_uk: string | null;
+            ipa_us: string | null;
+            sentence: string | null;
+            /** Format: uri */
+            audio_uk_url: string | null;
+            /** Format: uri */
+            audio_us_url: string | null;
+            /** @description Empty for games without choices. */
+            choices: components["schemas"]["GameChoice"][];
+            synonyms: string[];
+        };
+        GameRound: {
+            items: components["schemas"]["GameItem"][];
+        };
+        /** @description A `rate` is from 0 to 1 and null under 30 reviews. */
+        VocabProgress: {
+            states: {
+                new: number;
+                learning: number;
+                review: number;
+                known: number;
+                suspended: number;
+            };
+            retention_30d: {
+                reviews: number;
+                rate: number | null;
+            };
+            by_memory: {
+                memory: components["schemas"]["MemoryKind"];
+                due_count: number;
+                reviews_30d: number;
+                rate: number | null;
+            }[];
+            read_not_heard_count: number;
+            weak_topics: {
+                topic: string;
+                reviews: number;
+                rate: number | null;
+            }[];
+            forecast: {
+                /** Format: date */
+                date: string;
+                due_count: number;
+            }[];
+        };
+        Card: {
+            /** Format: uuid */
+            id: string;
+            headword: string;
+            pos: string | null;
+            meaning: components["schemas"]["LocalizedText"];
+            state: components["schemas"]["CardState"];
+            stage: components["schemas"]["CardStage"];
+            /** @description The word was not found in the dictionary. */
+            needs_check: boolean;
+            memories: components["schemas"]["CardMemory"][];
+            ipa_uk: string | null;
+            ipa_us: string | null;
+            word_family: string[];
+            paraphrases: string[];
+            collocations: string[];
+            topic: string | null;
+            cefr: components["schemas"]["CefrLevel"] | null;
+            note: string | null;
+            /** Format: uri */
+            image_url: string | null;
+            /** Format: uri */
+            audio_uk_url: string | null;
+            /** Format: uri */
+            audio_us_url: string | null;
+            contexts: components["schemas"]["CardContext"][];
+            fields: components["schemas"]["CardFieldInfo"][];
+            /** Format: date-time */
+            cambridge_checked_at: string | null;
+            autofill: components["schemas"]["AutofillState"];
+            /** @description Revision of the whole card; `deleteCard` takes it. */
+            revision: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
     };
     responses: {
         /** @description The request is malformed (code BAD_REQUEST). */
@@ -898,6 +1749,14 @@ export interface components {
         StatsRange: "7d" | "30d" | "90d";
         /** @description Which attempts to count. */
         StatsMode: "exam" | "practice" | "all";
+        /** @description The card. */
+        CardId: string;
+        /** @description The import preview. */
+        ImportId: string;
+        /** @description The deck. */
+        DeckId: string;
+        /** @description The game. */
+        GameKindPath: components["schemas"]["GameKind"];
     };
     requestBodies: never;
     headers: never;
@@ -2315,6 +3174,2157 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    lookupWord: {
+        parameters: {
+            query: {
+                /** @description The word, or a Vietnamese word. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "query": "curator",
+                     *       "entries": [
+                     *         {
+                     *           "headword": "curator",
+                     *           "pos": "noun",
+                     *           "ipa_uk": "kjʊəˈreɪtə",
+                     *           "ipa_us": "ˈkjʊreɪtər",
+                     *           "senses": [
+                     *             {
+                     *               "sense_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0a01",
+                     *               "meaning": {
+                     *                 "vi": null,
+                     *                 "en": "a person who looks after a museum collection"
+                     *               },
+                     *               "examples": [
+                     *                 "The curator opened the new gallery."
+                     *               ],
+                     *               "cefr": "C1"
+                     *             }
+                     *           ],
+                     *           "word_family": [
+                     *             "curate",
+                     *             "curation"
+                     *           ],
+                     *           "cambridge_url": "https://dictionary.cambridge.org/dictionary/english/curator"
+                     *         }
+                     *       ],
+                     *       "suggestions": [],
+                     *       "attribution": [
+                     *         {
+                     *           "source": "Example Open Dictionary",
+                     *           "licence": "CC BY-SA 4.0",
+                     *           "url": "https://dictionary.example.test/licence"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DictionaryLookup"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listCards: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Only cards whose headword matches. */
+                q?: string;
+                /** @description Only this state. */
+                state?: components["schemas"]["CardState"];
+                /** @description Only cards of this deck. */
+                deck_id?: string;
+                /** @description Only cards whose word was not found, or only the others. */
+                needs_check?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *           "headword": "curator",
+                     *           "pos": "noun",
+                     *           "meaning": {
+                     *             "vi": null,
+                     *             "en": "a person who looks after a museum collection"
+                     *           },
+                     *           "state": "active",
+                     *           "stage": "learning",
+                     *           "needs_check": false,
+                     *           "memories": [
+                     *             {
+                     *               "memory": "read",
+                     *               "enabled": true,
+                     *               "due_at": "2026-12-19T01:10:00Z",
+                     *               "reps": 2,
+                     *               "lapses": 0
+                     *             },
+                     *             {
+                     *               "memory": "listen",
+                     *               "enabled": true,
+                     *               "due_at": "2026-12-17T01:10:00Z",
+                     *               "reps": 1,
+                     *               "lapses": 1
+                     *             },
+                     *             {
+                     *               "memory": "use",
+                     *               "enabled": false,
+                     *               "due_at": null,
+                     *               "reps": 0,
+                     *               "lapses": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createCard: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "headword": "curator",
+                 *       "context": {
+                 *         "sentence": "The curator opened the new gallery.",
+                 *         "source_kind": "manual"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateCardRequest"];
+            };
+        };
+        responses: {
+            /** @description The same meaning already had a card; the context was added to it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "card": {
+                     *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *         "headword": "curator",
+                     *         "pos": "noun",
+                     *         "meaning": {
+                     *           "vi": null,
+                     *           "en": "a person who looks after a museum collection"
+                     *         },
+                     *         "state": "active",
+                     *         "stage": "learning",
+                     *         "needs_check": false,
+                     *         "memories": [
+                     *           {
+                     *             "memory": "read",
+                     *             "enabled": true,
+                     *             "due_at": "2026-12-19T01:10:00Z",
+                     *             "reps": 2,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "listen",
+                     *             "enabled": true,
+                     *             "due_at": "2026-12-17T01:10:00Z",
+                     *             "reps": 1,
+                     *             "lapses": 1
+                     *           },
+                     *           {
+                     *             "memory": "use",
+                     *             "enabled": false,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           }
+                     *         ],
+                     *         "ipa_uk": "kjʊəˈreɪtə",
+                     *         "ipa_us": "ˈkjʊreɪtər",
+                     *         "word_family": [
+                     *           "curate"
+                     *         ],
+                     *         "paraphrases": [
+                     *           "keeper"
+                     *         ],
+                     *         "collocations": [
+                     *           "museum curator"
+                     *         ],
+                     *         "topic": "culture",
+                     *         "cefr": "C1",
+                     *         "note": null,
+                     *         "image_url": null,
+                     *         "audio_uk_url": null,
+                     *         "audio_us_url": null,
+                     *         "contexts": [
+                     *           {
+                     *             "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *             "sentence": "The curator opened the new gallery.",
+                     *             "source_kind": "manual",
+                     *             "section_id": null,
+                     *             "attempt_id": null,
+                     *             "created_at": "2026-12-16T01:10:00Z"
+                     *           }
+                     *         ],
+                     *         "fields": [
+                     *           {
+                     *             "field": "meaning_vi",
+                     *             "source": "ai",
+                     *             "revision": 1,
+                     *             "can_restore": false
+                     *           }
+                     *         ],
+                     *         "cambridge_checked_at": null,
+                     *         "autofill": "idle",
+                     *         "revision": 3,
+                     *         "created_at": "2026-12-16T01:10:00Z",
+                     *         "updated_at": "2026-12-16T01:10:00Z"
+                     *       },
+                     *       "merged_into": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardMerged"];
+                };
+            };
+            /** @description The card was made. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteCard: {
+        parameters: {
+            query: {
+                /** @description The card revision the learner saw. */
+                revision: number;
+            };
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes DELETED_BUT_EDITED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateCard: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "field": "note",
+                 *           "base_revision": 0,
+                 *           "value": "Heard in a museum talk."
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateCardRequest"];
+            };
+        };
+        responses: {
+            /** @description The edits that are not in `conflicts` were applied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "card": {
+                     *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *         "headword": "curator",
+                     *         "pos": "noun",
+                     *         "meaning": {
+                     *           "vi": null,
+                     *           "en": "a person who looks after a museum collection"
+                     *         },
+                     *         "state": "active",
+                     *         "stage": "learning",
+                     *         "needs_check": false,
+                     *         "memories": [
+                     *           {
+                     *             "memory": "read",
+                     *             "enabled": true,
+                     *             "due_at": "2026-12-19T01:10:00Z",
+                     *             "reps": 2,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "listen",
+                     *             "enabled": true,
+                     *             "due_at": "2026-12-17T01:10:00Z",
+                     *             "reps": 1,
+                     *             "lapses": 1
+                     *           },
+                     *           {
+                     *             "memory": "use",
+                     *             "enabled": false,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           }
+                     *         ],
+                     *         "ipa_uk": "kjʊəˈreɪtə",
+                     *         "ipa_us": "ˈkjʊreɪtər",
+                     *         "word_family": [
+                     *           "curate"
+                     *         ],
+                     *         "paraphrases": [
+                     *           "keeper"
+                     *         ],
+                     *         "collocations": [
+                     *           "museum curator"
+                     *         ],
+                     *         "topic": "culture",
+                     *         "cefr": "C1",
+                     *         "note": null,
+                     *         "image_url": null,
+                     *         "audio_uk_url": null,
+                     *         "audio_us_url": null,
+                     *         "contexts": [
+                     *           {
+                     *             "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *             "sentence": "The curator opened the new gallery.",
+                     *             "source_kind": "manual",
+                     *             "section_id": null,
+                     *             "attempt_id": null,
+                     *             "created_at": "2026-12-16T01:10:00Z"
+                     *           }
+                     *         ],
+                     *         "fields": [
+                     *           {
+                     *             "field": "meaning_vi",
+                     *             "source": "ai",
+                     *             "revision": 1,
+                     *             "can_restore": false
+                     *           }
+                     *         ],
+                     *         "cambridge_checked_at": null,
+                     *         "autofill": "idle",
+                     *         "revision": 3,
+                     *         "created_at": "2026-12-16T01:10:00Z",
+                     *         "updated_at": "2026-12-16T01:10:00Z"
+                     *       },
+                     *       "conflicts": [
+                     *         {
+                     *           "field": "note",
+                     *           "current_revision": 4
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardUpdateResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS, DELETED_BUT_EDITED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    restoreCard: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    addCardContext: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "sentence": "The curator opened the new gallery.",
+                 *       "source_kind": "listening",
+                 *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                 *       "start_ms": 12400,
+                 *       "end_ms": 15100
+                 *     }
+                 */
+                "application/json": components["schemas"]["CardContextInput"];
+            };
+        };
+        responses: {
+            /** @description The sentence was saved. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    setCardState: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "state": "suspended"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetCardStateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    verifyCardWithCambridge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "verified": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["VerifyCardRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *       "headword": "curator",
+                     *       "pos": "noun",
+                     *       "meaning": {
+                     *         "vi": null,
+                     *         "en": "a person who looks after a museum collection"
+                     *       },
+                     *       "state": "active",
+                     *       "stage": "learning",
+                     *       "needs_check": false,
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-19T01:10:00Z",
+                     *           "reps": 2,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": true,
+                     *           "due_at": "2026-12-17T01:10:00Z",
+                     *           "reps": 1,
+                     *           "lapses": 1
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "ipa_uk": "kjʊəˈreɪtə",
+                     *       "ipa_us": "ˈkjʊreɪtər",
+                     *       "word_family": [
+                     *         "curate"
+                     *       ],
+                     *       "paraphrases": [
+                     *         "keeper"
+                     *       ],
+                     *       "collocations": [
+                     *         "museum curator"
+                     *       ],
+                     *       "topic": "culture",
+                     *       "cefr": "C1",
+                     *       "note": null,
+                     *       "image_url": null,
+                     *       "audio_uk_url": null,
+                     *       "audio_us_url": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02",
+                     *           "sentence": "The curator opened the new gallery.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-16T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "source": "ai",
+                     *           "revision": 1,
+                     *           "can_restore": false
+                     *         }
+                     *       ],
+                     *       "cambridge_checked_at": null,
+                     *       "autofill": "idle",
+                     *       "revision": 3,
+                     *       "created_at": "2026-12-16T01:10:00Z",
+                     *       "updated_at": "2026-12-16T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Card"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    autofillCard: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request was accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "state": "pending"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AutofillAccepted"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getCardClips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The card. */
+                card_id: components["parameters"]["CardId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *           "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e02",
+                     *           "sentence_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *           "test_title": "Museum visit",
+                     *           "text": "The curator opened the new gallery.",
+                     *           "accent": "british",
+                     *           "audio_url": "https://media.example.test/audio/part1.mp3?sig=abc",
+                     *           "expires_at": "2026-12-16T01:10:00Z",
+                     *           "start_ms": 12400,
+                     *           "end_ms": 15100
+                     *         }
+                     *       ],
+                     *       "youglish_allowed": true
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardClips"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    previewCardImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "paste",
+                 *       "text": "curator"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CardImportRequest"];
+            };
+        };
+        responses: {
+            /** @description The preview. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "import_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0f01",
+                     *       "expires_at": "2026-12-17T01:10:00Z",
+                     *       "new_count": 1,
+                     *       "dup_count": 0,
+                     *       "error_count": 0,
+                     *       "rows": [
+                     *         {
+                     *           "n": 1,
+                     *           "headword": "curator",
+                     *           "meaning_vi": null,
+                     *           "status": "new",
+                     *           "code": null
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardImportPreview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The list is too large (code TOO_LARGE). */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The list cannot be used (codes TOO_MANY_ROWS, BAD_FILE, or VALIDATION_FAILED). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    commitCardImport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The import preview. */
+                import_id: components["parameters"]["ImportId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "skip_rows": [
+                 *         2
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["CommitCardImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "created": 1,
+                     *       "merged": 0,
+                     *       "skipped": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CardImportResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes ALREADY_COMMITTED, IMPORT_EXPIRED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getReviewQueue: {
+        parameters: {
+            query?: {
+                /** @description Time the learner has. */
+                minutes?: number;
+                /** @description Offer games, not only flashcards. */
+                games?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *           "memory": "listen",
+                     *           "is_new": false,
+                     *           "game": "catch_sound",
+                     *           "face": {
+                     *             "headword": "curator",
+                     *             "pos": "noun",
+                     *             "ipa_uk": "kjʊəˈreɪtə",
+                     *             "ipa_us": "ˈkjʊreɪtər",
+                     *             "meaning": {
+                     *               "vi": null,
+                     *               "en": "a person who looks after a museum collection"
+                     *             },
+                     *             "sentence": "The curator opened the new gallery.",
+                     *             "audio_uk_url": "https://media.example.test/words/curator-uk.mp3?sig=abc",
+                     *             "audio_us_url": null,
+                     *             "image_url": null,
+                     *             "ai_fields": [
+                     *               "meaning_vi"
+                     *             ]
+                     *           },
+                     *           "next_due": {
+                     *             "again": "2026-12-16T01:20:00Z",
+                     *             "hard": "2026-12-17T01:10:00Z",
+                     *             "good": "2026-12-20T01:10:00Z",
+                     *             "easy": "2026-12-26T01:10:00Z"
+                     *           },
+                     *           "choices": [
+                     *             {
+                     *               "text": "curator",
+                     *               "correct": true
+                     *             },
+                     *             {
+                     *               "text": "creator",
+                     *               "correct": false
+                     *             },
+                     *             {
+                     *               "text": "crater",
+                     *               "correct": false
+                     *             },
+                     *             {
+                     *               "text": "carrier",
+                     *               "correct": false
+                     *             }
+                     *           ],
+                     *           "synonyms": []
+                     *         }
+                     *       ],
+                     *       "new_count": 3,
+                     *       "due_count": 18,
+                     *       "spread_days": 0,
+                     *       "estimated_minutes": 9
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReviewQueue"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    syncReviews: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "items": [
+                 *         {
+                 *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01",
+                 *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                 *           "memory": "listen",
+                 *           "game": "catch_sound",
+                 *           "rating": "good",
+                 *           "elapsed_ms": 3100,
+                 *           "reviewed_at": "2026-12-16T01:10:00Z"
+                 *         },
+                 *         {
+                 *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c02",
+                 *           "undo_op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01",
+                 *           "reviewed_at": "2026-12-16T01:10:05Z"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SyncReviewsRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "applied": [
+                     *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01",
+                     *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c02"
+                     *       ],
+                     *       "duplicates": [],
+                     *       "rejected": [],
+                     *       "states": [
+                     *         {
+                     *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *           "memory": "listen",
+                     *           "due_at": "2026-12-17T01:10:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SyncReviewsResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listDecks: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01",
+                     *           "title": "Museum words",
+                     *           "kind": "user",
+                     *           "visibility": "private",
+                     *           "word_count": 12,
+                     *           "in_my_cards_count": 3
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeckPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createDeck: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Museum words"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description The deck was made. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01",
+                     *       "title": "Museum words",
+                     *       "kind": "user",
+                     *       "visibility": "private",
+                     *       "word_count": 12,
+                     *       "in_my_cards_count": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeckSummary"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getDeck: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path: {
+                /** @description The deck. */
+                deck_id: components["parameters"]["DeckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "deck": {
+                     *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01",
+                     *         "title": "Museum words",
+                     *         "kind": "user",
+                     *         "visibility": "private",
+                     *         "word_count": 12,
+                     *         "in_my_cards_count": 3
+                     *       },
+                     *       "items": [
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d02",
+                     *           "headword": "curator",
+                     *           "pos": "noun",
+                     *           "meaning": {
+                     *             "vi": null,
+                     *             "en": "a person who looks after a museum collection"
+                     *           },
+                     *           "card_id": null
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeckDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteDeck: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The deck. */
+                deck_id: components["parameters"]["DeckId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes SYSTEM_DECK). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateDeck: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The deck. */
+                deck_id: components["parameters"]["DeckId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Museum and gallery words"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01",
+                     *       "title": "Museum words",
+                     *       "kind": "user",
+                     *       "visibility": "private",
+                     *       "word_count": 12,
+                     *       "in_my_cards_count": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeckSummary"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes SYSTEM_DECK). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    addDeckCards: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The deck. */
+                deck_id: components["parameters"]["DeckId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "item_ids": [
+                 *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d02"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["AddDeckCardsRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "added": 9,
+                     *       "already_had": 3
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AddDeckCardsResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    startGameRound: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The game. */
+                kind: components["parameters"]["GameKindPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "size": 8
+                 *     }
+                 */
+                "application/json": components["schemas"]["StartGameRoundRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01",
+                     *           "memory": "listen",
+                     *           "headword": "curator",
+                     *           "pos": "noun",
+                     *           "meaning": {
+                     *             "vi": null,
+                     *             "en": "a person who looks after a museum collection"
+                     *           },
+                     *           "ipa_uk": "kjʊəˈreɪtə",
+                     *           "ipa_us": null,
+                     *           "sentence": null,
+                     *           "audio_uk_url": "https://media.example.test/words/curator-uk.mp3?sig=abc",
+                     *           "audio_us_url": null,
+                     *           "choices": [
+                     *             {
+                     *               "text": "curator",
+                     *               "correct": true
+                     *             },
+                     *             {
+                     *               "text": "creator",
+                     *               "correct": false
+                     *             },
+                     *             {
+                     *               "text": "curtain",
+                     *               "correct": false
+                     *             },
+                     *             {
+                     *               "text": "cursor",
+                     *               "correct": false
+                     *             }
+                     *           ],
+                     *           "synonyms": []
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GameRound"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description Too few cards for this game (code NOT_ENOUGH_CARDS). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getVocabProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "states": {
+                     *         "new": 10,
+                     *         "learning": 8,
+                     *         "review": 40,
+                     *         "known": 5,
+                     *         "suspended": 1
+                     *       },
+                     *       "retention_30d": {
+                     *         "reviews": 120,
+                     *         "rate": 0.86
+                     *       },
+                     *       "by_memory": [
+                     *         {
+                     *           "memory": "listen",
+                     *           "due_count": 6,
+                     *           "reviews_30d": 12,
+                     *           "rate": null
+                     *         }
+                     *       ],
+                     *       "read_not_heard_count": 4,
+                     *       "weak_topics": [
+                     *         {
+                     *           "topic": "culture",
+                     *           "reviews": 34,
+                     *           "rate": 0.7
+                     *         }
+                     *       ],
+                     *       "forecast": [
+                     *         {
+                     *           "date": "2026-12-16",
+                     *           "due_count": 18
+                     *         },
+                     *         {
+                     *           "date": "2026-12-17",
+                     *           "due_count": 17
+                     *         },
+                     *         {
+                     *           "date": "2026-12-18",
+                     *           "due_count": 16
+                     *         },
+                     *         {
+                     *           "date": "2026-12-19",
+                     *           "due_count": 15
+                     *         },
+                     *         {
+                     *           "date": "2026-12-20",
+                     *           "due_count": 14
+                     *         },
+                     *         {
+                     *           "date": "2026-12-21",
+                     *           "due_count": 13
+                     *         },
+                     *         {
+                     *           "date": "2026-12-22",
+                     *           "due_count": 12
+                     *         },
+                     *         {
+                     *           "date": "2026-12-23",
+                     *           "due_count": 11
+                     *         },
+                     *         {
+                     *           "date": "2026-12-24",
+                     *           "due_count": 10
+                     *         },
+                     *         {
+                     *           "date": "2026-12-25",
+                     *           "due_count": 9
+                     *         },
+                     *         {
+                     *           "date": "2026-12-26",
+                     *           "due_count": 8
+                     *         },
+                     *         {
+                     *           "date": "2026-12-27",
+                     *           "due_count": 7
+                     *         },
+                     *         {
+                     *           "date": "2026-12-28",
+                     *           "due_count": 6
+                     *         },
+                     *         {
+                     *           "date": "2026-12-29",
+                     *           "due_count": 5
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["VocabProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];

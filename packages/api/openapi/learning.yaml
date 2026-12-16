@@ -1439,6 +1439,1990 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/dictionary/lookup:
+    get:
+      operationId: lookupWord
+      summary: Look a word up.
+      description:
+        "F07-R02, F02-R08. Also suggests spellings, and English words for a Vietnamese query. No match
+        answers 200 with empty `entries`. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: The word, or a Vietnamese word.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DictionaryLookup"
+              example:
+                query: curator
+                entries:
+                  - headword: curator
+                    pos: noun
+                    ipa_uk: kjʊəˈreɪtə
+                    ipa_us: ˈkjʊreɪtər
+                    senses:
+                      - sense_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0a01
+                        meaning:
+                          vi: null
+                          en: a person who looks after a museum collection
+                        examples:
+                          - The curator opened the new gallery.
+                        cefr: C1
+                    word_family:
+                      - curate
+                      - curation
+                    cambridge_url: https://dictionary.cambridge.org/dictionary/english/curator
+                suggestions: []
+                attribution:
+                  - source: Example Open Dictionary
+                    licence: CC BY-SA 4.0
+                    url: https://dictionary.example.test/licence
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards:
+    get:
+      operationId: listCards
+      summary: List the learner's cards, newest first.
+      description: "F07-R01, F07-R14. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+        - name: q
+          in: query
+          required: false
+          description: Only cards whose headword matches.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: state
+          in: query
+          required: false
+          description: Only this state.
+          schema:
+            $ref: "#/components/schemas/CardState"
+        - name: deck_id
+          in: query
+          required: false
+          description: Only cards of this deck.
+          schema:
+            type: string
+            format: uuid
+        - name: needs_check
+          in: query
+          required: false
+          description: Only cards whose word was not found, or only the others.
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardPage"
+              example:
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                    headword: curator
+                    pos: noun
+                    meaning:
+                      vi: null
+                      en: a person who looks after a museum collection
+                    state: active
+                    stage: learning
+                    needs_check: false
+                    memories:
+                      - memory: read
+                        enabled: true
+                        due_at: "2026-12-19T01:10:00Z"
+                        reps: 2
+                        lapses: 0
+                      - memory: listen
+                        enabled: true
+                        due_at: "2026-12-17T01:10:00Z"
+                        reps: 1
+                        lapses: 1
+                      - memory: use
+                        enabled: false
+                        due_at: null
+                        reps: 0
+                        lapses: 0
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createCard
+      summary: Make a card.
+      description:
+        "F07-R01. One card per meaning: when the card of that meaning exists, the context is added to
+        it and the answer is 200. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not
+        the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCardRequest"
+            example:
+              headword: curator
+              context:
+                sentence: The curator opened the new gallery.
+                source_kind: manual
+      responses:
+        "200":
+          description: The same meaning already had a card; the context was added to it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardMerged"
+              example:
+                card:
+                  id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                  headword: curator
+                  pos: noun
+                  meaning:
+                    vi: null
+                    en: a person who looks after a museum collection
+                  state: active
+                  stage: learning
+                  needs_check: false
+                  memories:
+                    - memory: read
+                      enabled: true
+                      due_at: "2026-12-19T01:10:00Z"
+                      reps: 2
+                      lapses: 0
+                    - memory: listen
+                      enabled: true
+                      due_at: "2026-12-17T01:10:00Z"
+                      reps: 1
+                      lapses: 1
+                    - memory: use
+                      enabled: false
+                      due_at: null
+                      reps: 0
+                      lapses: 0
+                  ipa_uk: kjʊəˈreɪtə
+                  ipa_us: ˈkjʊreɪtər
+                  word_family:
+                    - curate
+                  paraphrases:
+                    - keeper
+                  collocations:
+                    - museum curator
+                  topic: culture
+                  cefr: C1
+                  note: null
+                  image_url: null
+                  audio_uk_url: null
+                  audio_us_url: null
+                  contexts:
+                    - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                      sentence: The curator opened the new gallery.
+                      source_kind: manual
+                      section_id: null
+                      attempt_id: null
+                      created_at: "2026-12-16T01:10:00Z"
+                  fields:
+                    - field: meaning_vi
+                      source: ai
+                      revision: 1
+                      can_restore: false
+                  cambridge_checked_at: null
+                  autofill: idle
+                  revision: 3
+                  created_at: "2026-12-16T01:10:00Z"
+                  updated_at: "2026-12-16T01:10:00Z"
+                merged_into: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+        "201":
+          description: The card was made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}:
+    get:
+      operationId: getCard
+      summary: Get one card.
+      description:
+        "F07-R01, F07-R06. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is
+        not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateCard
+      summary: Edit fields of a card.
+      description:
+        "F07-R07, F13-R01. Each edit carries the revision of its field: a stale one is listed in `conflicts`
+        and the others are applied. The learner's edit is never overwritten by original or AI data. While the learner
+        has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCardRequest"
+            example:
+              ops:
+                - field: note
+                  base_revision: 0
+                  value: Heard in a museum talk.
+      responses:
+        "200":
+          description: The edits that are not in `conflicts` were applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardUpdateResult"
+              example:
+                card:
+                  id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                  headword: curator
+                  pos: noun
+                  meaning:
+                    vi: null
+                    en: a person who looks after a museum collection
+                  state: active
+                  stage: learning
+                  needs_check: false
+                  memories:
+                    - memory: read
+                      enabled: true
+                      due_at: "2026-12-19T01:10:00Z"
+                      reps: 2
+                      lapses: 0
+                    - memory: listen
+                      enabled: true
+                      due_at: "2026-12-17T01:10:00Z"
+                      reps: 1
+                      lapses: 1
+                    - memory: use
+                      enabled: false
+                      due_at: null
+                      reps: 0
+                      lapses: 0
+                  ipa_uk: kjʊəˈreɪtə
+                  ipa_us: ˈkjʊreɪtər
+                  word_family:
+                    - curate
+                  paraphrases:
+                    - keeper
+                  collocations:
+                    - museum curator
+                  topic: culture
+                  cefr: C1
+                  note: null
+                  image_url: null
+                  audio_uk_url: null
+                  audio_us_url: null
+                  contexts:
+                    - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                      sentence: The curator opened the new gallery.
+                      source_kind: manual
+                      section_id: null
+                      attempt_id: null
+                      created_at: "2026-12-16T01:10:00Z"
+                  fields:
+                    - field: meaning_vi
+                      source: ai
+                      revision: 1
+                      can_restore: false
+                  cambridge_checked_at: null
+                  autofill: idle
+                  revision: 3
+                  created_at: "2026-12-16T01:10:00Z"
+                  updated_at: "2026-12-16T01:10:00Z"
+                conflicts:
+                  - field: note
+                    current_revision: 4
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS, DELETED_BUT_EDITED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+                DELETED_BUT_EDITED:
+                  value:
+                    type: about:blank
+                    title: Changed or deleted elsewhere
+                    status: 409
+                    code: DELETED_BUT_EDITED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The card was deleted or changed after this revision.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteCard
+      summary: Delete a card (it can be restored).
+      description:
+        F13-R01. A card changed after `revision` is not deleted. A record that is not the caller's answers
+        404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - name: revision
+          in: query
+          required: true
+          description: The card revision the learner saw.
+          schema:
+            type: integer
+            minimum: 0
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Deleted.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes DELETED_BUT_EDITED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                DELETED_BUT_EDITED:
+                  value:
+                    type: about:blank
+                    title: Changed or deleted elsewhere
+                    status: 409
+                    code: DELETED_BUT_EDITED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The card was deleted or changed after this revision.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/restore:
+    post:
+      operationId: restoreCard
+      summary: Bring a deleted card back.
+      description:
+        "F13-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the
+        caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/contexts:
+    post:
+      operationId: addCardContext
+      summary: Save a sentence on a card.
+      description:
+        "F07-R15. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the
+        caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardContextInput"
+            example:
+              sentence: The curator opened the new gallery.
+              source_kind: listening
+              section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01
+              start_ms: 12400
+              end_ms: 15100
+      responses:
+        "201":
+          description: The sentence was saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/state:
+    post:
+      operationId: setCardState
+      summary: Set the state of a card or its `use` memory.
+      description:
+        "F07-R03, F07-R12. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is
+        not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetCardStateRequest"
+            example:
+              state: suspended
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/verify-cambridge:
+    post:
+      operationId: verifyCardWithCambridge
+      summary: Mark a card as checked against Cambridge.
+      description:
+        "F07-R02. The learner checks on the Cambridge site; nothing is read from it. While the learner
+        has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyCardRequest"
+            example:
+              verified: true
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Card"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                headword: curator
+                pos: noun
+                meaning:
+                  vi: null
+                  en: a person who looks after a museum collection
+                state: active
+                stage: learning
+                needs_check: false
+                memories:
+                  - memory: read
+                    enabled: true
+                    due_at: "2026-12-19T01:10:00Z"
+                    reps: 2
+                    lapses: 0
+                  - memory: listen
+                    enabled: true
+                    due_at: "2026-12-17T01:10:00Z"
+                    reps: 1
+                    lapses: 1
+                  - memory: use
+                    enabled: false
+                    due_at: null
+                    reps: 0
+                    lapses: 0
+                ipa_uk: kjʊəˈreɪtə
+                ipa_us: ˈkjʊreɪtər
+                word_family:
+                  - curate
+                paraphrases:
+                  - keeper
+                collocations:
+                  - museum curator
+                topic: culture
+                cefr: C1
+                note: null
+                image_url: null
+                audio_uk_url: null
+                audio_us_url: null
+                contexts:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b02
+                    sentence: The curator opened the new gallery.
+                    source_kind: manual
+                    section_id: null
+                    attempt_id: null
+                    created_at: "2026-12-16T01:10:00Z"
+                fields:
+                  - field: meaning_vi
+                    source: ai
+                    revision: 1
+                    can_restore: false
+                cambridge_checked_at: null
+                autofill: idle
+                revision: 3
+                created_at: "2026-12-16T01:10:00Z"
+                updated_at: "2026-12-16T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/autofill:
+    post:
+      operationId: autofillCard
+      summary: Ask AI to fill the empty fields.
+      description:
+        F07-R01, F07-R07. Fields the learner wrote are not touched. Read the card to see the result.
+        A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          description: The request was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutofillAccepted"
+              example:
+                state: pending
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/{card_id}/clips:
+    get:
+      operationId: getCardClips
+      summary: Get real audio pieces that say the word.
+      description:
+        "F07-R05, F07-R15, F02-R18. Sections under an open exam are left out. While the learner has an
+        exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CardId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardClips"
+              example:
+                items:
+                  - section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01
+                    version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e02
+                    sentence_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03
+                    test_title: Museum visit
+                    text: The curator opened the new gallery.
+                    accent: british
+                    audio_url: https://media.example.test/audio/part1.mp3?sig=abc
+                    expires_at: "2026-12-16T01:10:00Z"
+                    start_ms: 12400
+                    end_ms: 15100
+                youglish_allowed: true
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/imports:
+    post:
+      operationId: previewCardImport
+      summary: Preview a list of words before saving it.
+      description: F07-R01. Nothing becomes a card until the preview is committed. A list has at most 1000 rows.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardImportRequest"
+            example:
+              kind: paste
+              text: curator
+      responses:
+        "201":
+          description: The preview.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardImportPreview"
+              example:
+                import_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0f01
+                expires_at: "2026-12-17T01:10:00Z"
+                new_count: 1
+                dup_count: 0
+                error_count: 0
+                rows:
+                  - n: 1
+                    headword: curator
+                    meaning_vi: null
+                    status: new
+                    code: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          description: The list is too large (code TOO_LARGE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TOO_LARGE:
+                  value:
+                    type: about:blank
+                    title: Too large
+                    status: 413
+                    code: TOO_LARGE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The list is too large.
+        "422":
+          description: The list cannot be used (codes TOO_MANY_ROWS, BAD_FILE, or VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TOO_MANY_ROWS:
+                  value:
+                    type: about:blank
+                    title: Too many rows
+                    status: 422
+                    code: TOO_MANY_ROWS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: A list has at most 1000 rows.
+                BAD_FILE:
+                  value:
+                    type: about:blank
+                    title: Unreadable file
+                    status: 422
+                    code: BAD_FILE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The file cannot be read.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/cards/imports/{import_id}/commit:
+    post:
+      operationId: commitCardImport
+      summary: Save a previewed list.
+      description: F07-R01. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ImportId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommitCardImportRequest"
+            example:
+              skip_rows:
+                - 2
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardImportResult"
+              example:
+                created: 1
+                merged: 0
+                skipped: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes ALREADY_COMMITTED, IMPORT_EXPIRED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ALREADY_COMMITTED:
+                  value:
+                    type: about:blank
+                    title: Already imported
+                    status: 409
+                    code: ALREADY_COMMITTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: This preview was already saved.
+                IMPORT_EXPIRED:
+                  value:
+                    type: about:blank
+                    title: Preview expired
+                    status: 409
+                    code: IMPORT_EXPIRED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: Make a new preview.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/reviews/queue:
+    get:
+      operationId: getReviewQueue
+      summary: Get today's reviews.
+      description:
+        "F07-R03, F07-R09, F07-R10. With `games` absent or false, `game` is always `flashcard`. While
+        the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: minutes
+          in: query
+          required: false
+          description: Time the learner has.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 180
+        - name: games
+          in: query
+          required: false
+          description: Offer games, not only flashcards.
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewQueue"
+              example:
+                items:
+                  - card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                    memory: listen
+                    is_new: false
+                    game: catch_sound
+                    face:
+                      headword: curator
+                      pos: noun
+                      ipa_uk: kjʊəˈreɪtə
+                      ipa_us: ˈkjʊreɪtər
+                      meaning:
+                        vi: null
+                        en: a person who looks after a museum collection
+                      sentence: The curator opened the new gallery.
+                      audio_uk_url: https://media.example.test/words/curator-uk.mp3?sig=abc
+                      audio_us_url: null
+                      image_url: null
+                      ai_fields:
+                        - meaning_vi
+                    next_due:
+                      again: "2026-12-16T01:20:00Z"
+                      hard: "2026-12-17T01:10:00Z"
+                      good: "2026-12-20T01:10:00Z"
+                      easy: "2026-12-26T01:10:00Z"
+                    choices:
+                      - text: curator
+                        correct: true
+                      - text: creator
+                        correct: false
+                      - text: crater
+                        correct: false
+                      - text: carrier
+                        correct: false
+                    synonyms: []
+                new_count: 3
+                due_count: 18
+                spread_days: 0
+                estimated_minutes: 9
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/sync/reviews:
+    post:
+      operationId: syncReviews
+      summary: Send a batch of reviews, also ones made offline.
+      description:
+        "F07-R03, F07-R10, F07-R19, F13-R01. Reviews are only added, never changed; an undo adds a row.
+        The schedule is recomputed from the log in `reviewed_at` order. A repeated `op_id` goes to `duplicates`.
+        Rejected codes: FUTURE_TIME, UNKNOWN_CARD, UNKNOWN_OP. Never locked by an exam: offline reviews are not
+        lost and only dates come back."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncReviewsRequest"
+            example:
+              items:
+                - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01
+                  card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                  memory: listen
+                  game: catch_sound
+                  rating: good
+                  elapsed_ms: 3100
+                  reviewed_at: "2026-12-16T01:10:00Z"
+                - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c02
+                  undo_op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01
+                  reviewed_at: "2026-12-16T01:10:05Z"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncReviewsResult"
+              example:
+                applied:
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c01
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0c02
+                duplicates: []
+                rejected: []
+                states:
+                  - card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                    memory: listen
+                    due_at: "2026-12-17T01:10:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/decks:
+    get:
+      operationId: listDecks
+      summary: List the system decks and the learner's own.
+      description: F07-R01, F07-R14.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeckPage"
+              example:
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01
+                    title: Museum words
+                    kind: user
+                    visibility: private
+                    word_count: 12
+                    in_my_cards_count: 3
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createDeck
+      summary: Make a deck.
+      description: F07-R14.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDeckRequest"
+            example:
+              title: Museum words
+      responses:
+        "201":
+          description: The deck was made.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeckSummary"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01
+                title: Museum words
+                kind: user
+                visibility: private
+                word_count: 12
+                in_my_cards_count: 3
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/decks/{deck_id}:
+    get:
+      operationId: getDeck
+      summary: Get a deck and its words.
+      description:
+        "F07-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the
+        caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeckDetail"
+              example:
+                deck:
+                  id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01
+                  title: Museum words
+                  kind: user
+                  visibility: private
+                  word_count: 12
+                  in_my_cards_count: 3
+                items:
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d02
+                    headword: curator
+                    pos: noun
+                    meaning:
+                      vi: null
+                      en: a person who looks after a museum collection
+                    card_id: null
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateDeck
+      summary: Change a deck of the learner.
+      description: F07-R14. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDeckRequest"
+            example:
+              title: Museum and gallery words
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeckSummary"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d01
+                title: Museum words
+                kind: user
+                visibility: private
+                word_count: 12
+                in_my_cards_count: 3
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes SYSTEM_DECK).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                SYSTEM_DECK:
+                  value:
+                    type: about:blank
+                    title: System deck
+                    status: 409
+                    code: SYSTEM_DECK
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: A system deck cannot be changed or deleted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteDeck
+      summary: Delete a deck of the learner.
+      description: F07-R14. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Deleted.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes SYSTEM_DECK).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                SYSTEM_DECK:
+                  value:
+                    type: about:blank
+                    title: System deck
+                    status: 409
+                    code: SYSTEM_DECK
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: A system deck cannot be changed or deleted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/decks/{deck_id}/add:
+    post:
+      operationId: addDeckCards
+      summary: Add words of a deck to the learner's cards.
+      description: F07-R01. A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DeckId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddDeckCardsRequest"
+            example:
+              item_ids:
+                - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0d02
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddDeckCardsResult"
+              example:
+                added: 9
+                already_had: 3
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/games/{kind}/rounds:
+    post:
+      operationId: startGameRound
+      summary: Get one round of a game.
+      description:
+        "F07-R04, F07-R10. The client rates the answer itself and sends it with `syncReviews`; a round
+        does not change any schedule. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GameKindPath"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGameRoundRequest"
+            example:
+              size: 8
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameRound"
+              example:
+                items:
+                  - card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0b01
+                    memory: listen
+                    headword: curator
+                    pos: noun
+                    meaning:
+                      vi: null
+                      en: a person who looks after a museum collection
+                    ipa_uk: kjʊəˈreɪtə
+                    ipa_us: null
+                    sentence: null
+                    audio_uk_url: https://media.example.test/words/curator-uk.mp3?sig=abc
+                    audio_us_url: null
+                    choices:
+                      - text: curator
+                        correct: true
+                      - text: creator
+                        correct: false
+                      - text: curtain
+                        correct: false
+                      - text: cursor
+                        correct: false
+                    synonyms: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Too few cards for this game (code NOT_ENOUGH_CARDS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_ENOUGH_CARDS:
+                  value:
+                    type: about:blank
+                    title: Not enough cards
+                    status: 404
+                    code: NOT_ENOUGH_CARDS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The game needs at least 8 cards.
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/vocab:
+    get:
+      operationId: getVocabProgress
+      summary: Get vocabulary statistics.
+      description: F07-R13. Counts and rates only; no word meaning.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VocabProgress"
+              example:
+                states:
+                  new: 10
+                  learning: 8
+                  review: 40
+                  known: 5
+                  suspended: 1
+                retention_30d:
+                  reviews: 120
+                  rate: 0.86
+                by_memory:
+                  - memory: listen
+                    due_count: 6
+                    reviews_30d: 12
+                    rate: null
+                read_not_heard_count: 4
+                weak_topics:
+                  - topic: culture
+                    reviews: 34
+                    rate: 0.7
+                forecast:
+                  - date: "2026-12-16"
+                    due_count: 18
+                  - date: "2026-12-17"
+                    due_count: 17
+                  - date: "2026-12-18"
+                    due_count: 16
+                  - date: "2026-12-19"
+                    due_count: 15
+                  - date: "2026-12-20"
+                    due_count: 14
+                  - date: "2026-12-21"
+                    due_count: 13
+                  - date: "2026-12-22"
+                    due_count: 12
+                  - date: "2026-12-23"
+                    due_count: 11
+                  - date: "2026-12-24"
+                    due_count: 10
+                  - date: "2026-12-25"
+                    due_count: 9
+                  - date: "2026-12-26"
+                    due_count: 8
+                  - date: "2026-12-27"
+                    due_count: 7
+                  - date: "2026-12-28"
+                    due_count: 6
+                  - date: "2026-12-29"
+                    due_count: 5
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -1576,6 +3560,37 @@ components:
           - practice
           - all
         default: all
+    CardId:
+      name: card_id
+      in: path
+      required: true
+      description: The card.
+      schema:
+        type: string
+        format: uuid
+    ImportId:
+      name: import_id
+      in: path
+      required: true
+      description: The import preview.
+      schema:
+        type: string
+        format: uuid
+    DeckId:
+      name: deck_id
+      in: path
+      required: true
+      description: The deck.
+      schema:
+        type: string
+        format: uuid
+    GameKindPath:
+      name: kind
+      in: path
+      required: true
+      description: The game.
+      schema:
+        $ref: "#/components/schemas/GameKind"
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST).
@@ -3008,3 +5023,1380 @@ components:
         - by_question_type
         - timeline
       description: Disputed and the other excluded errors (F09-R05) are not counted.
+    MemoryKind:
+      type: string
+      enum:
+        - read
+        - listen
+        - use
+    ReviewRating:
+      type: string
+      enum:
+        - again
+        - hard
+        - good
+        - easy
+    CardState:
+      type: string
+      enum:
+        - active
+        - known
+        - suspended
+    CardStage:
+      type: string
+      enum:
+        - new
+        - learning
+        - review
+    GameKind:
+      type: string
+      enum:
+        - catch_sound
+        - type_by_ear
+        - synonym_pairs
+        - patch_sentence
+        - collocation_match
+    ReviewGame:
+      type: string
+      enum:
+        - flashcard
+        - catch_sound
+        - type_by_ear
+        - synonym_pairs
+        - patch_sentence
+        - collocation_match
+    FieldSource:
+      type: string
+      enum:
+        - user
+        - original
+        - ai
+    ContextSourceKind:
+      type: string
+      enum:
+        - manual
+        - listening
+        - reading
+        - error
+        - deck
+        - import
+    CefrLevel:
+      type: string
+      enum:
+        - A1
+        - A2
+        - B1
+        - B2
+        - C1
+        - C2
+    AutofillState:
+      type: string
+      enum:
+        - idle
+        - pending
+        - failed
+    CardField:
+      type: string
+      enum:
+        - pos
+        - ipa_uk
+        - ipa_us
+        - meaning_vi
+        - meaning_en
+        - word_family
+        - paraphrases
+        - collocations
+        - topic
+        - cefr
+        - note
+    DeckVisibility:
+      type: string
+      enum:
+        - private
+        - contribute
+    LocalizedText:
+      type: object
+      required:
+        - vi
+        - en
+      properties:
+        vi:
+          type:
+            - string
+            - "null"
+        en:
+          type:
+            - string
+            - "null"
+    DictionaryLookup:
+      type: object
+      required:
+        - query
+        - entries
+        - suggestions
+        - attribution
+      properties:
+        query:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/DictionaryEntry"
+          maxItems: 20
+        suggestions:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+          description: Spelling suggestions, or English words for a Vietnamese query.
+        attribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/Attribution"
+          description: Credit for the open dictionaries, as their licences ask (F07-R17).
+    Attribution:
+      type: object
+      required:
+        - source
+        - licence
+        - url
+      properties:
+        source:
+          type: string
+        licence:
+          type: string
+        url:
+          type: string
+          format: uri
+    DictionaryEntry:
+      type: object
+      required:
+        - headword
+        - pos
+        - ipa_uk
+        - ipa_us
+        - senses
+        - word_family
+        - cambridge_url
+      properties:
+        headword:
+          type: string
+        pos:
+          type: string
+          description: Open string; the client shows `Other` for an unknown value.
+        ipa_uk:
+          type:
+            - string
+            - "null"
+        ipa_us:
+          type:
+            - string
+            - "null"
+        senses:
+          type: array
+          items:
+            $ref: "#/components/schemas/DictionarySense"
+        word_family:
+          type: array
+          items:
+            type: string
+        cambridge_url:
+          type: string
+          format: uri
+    DictionarySense:
+      type: object
+      required:
+        - sense_id
+        - meaning
+        - examples
+        - cefr
+      properties:
+        sense_id:
+          type: string
+          format: uuid
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        examples:
+          type: array
+          items:
+            type: string
+        cefr:
+          oneOf:
+            - $ref: "#/components/schemas/CefrLevel"
+            - type: "null"
+    CardMemory:
+      type: object
+      required:
+        - memory
+        - enabled
+        - due_at
+        - reps
+        - lapses
+      properties:
+        memory:
+          $ref: "#/components/schemas/MemoryKind"
+        enabled:
+          type: boolean
+        due_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        reps:
+          type: integer
+          minimum: 0
+        lapses:
+          type: integer
+          minimum: 0
+    CardSummary:
+      type: object
+      required:
+        - id
+        - headword
+        - pos
+        - meaning
+        - state
+        - stage
+        - needs_check
+        - memories
+      properties:
+        id:
+          type: string
+          format: uuid
+        headword:
+          type: string
+        pos:
+          type:
+            - string
+            - "null"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        state:
+          $ref: "#/components/schemas/CardState"
+        stage:
+          $ref: "#/components/schemas/CardStage"
+        needs_check:
+          type: boolean
+          description: The word was not found in the dictionary.
+        memories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardMemory"
+    CardFieldInfo:
+      type: object
+      required:
+        - field
+        - source
+        - revision
+        - can_restore
+      properties:
+        field:
+          $ref: "#/components/schemas/CardField"
+        source:
+          $ref: "#/components/schemas/FieldSource"
+        revision:
+          type: integer
+          minimum: 0
+          description: Send it back as `base_revision` when editing this field.
+        can_restore:
+          type: boolean
+          description: There is a previous version to restore.
+    CardContext:
+      type: object
+      required:
+        - id
+        - sentence
+        - source_kind
+        - section_id
+        - attempt_id
+        - created_at
+      description: "`start_ms` and `end_ms` are absent when the sentence has no audio."
+      properties:
+        id:
+          type: string
+          format: uuid
+        sentence:
+          type: string
+        source_kind:
+          $ref: "#/components/schemas/ContextSourceKind"
+        section_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        attempt_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+    CardContextInput:
+      type: object
+      required:
+        - sentence
+        - source_kind
+      properties:
+        sentence:
+          type: string
+          minLength: 1
+          maxLength: 500
+        source_kind:
+          $ref: "#/components/schemas/ContextSourceKind"
+        section_id:
+          type: string
+          format: uuid
+        attempt_id:
+          type: string
+          format: uuid
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+    CardPage:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardSummary"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    CreateCardRequest:
+      type: object
+      required:
+        - headword
+      properties:
+        headword:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sense_id:
+          type: string
+          format: uuid
+          description: A sense of `lookupWord`. Absent means the most common meaning.
+        pos:
+          type: string
+        meaning_vi:
+          type: string
+          maxLength: 500
+        meaning_en:
+          type: string
+          maxLength: 500
+        context:
+          $ref: "#/components/schemas/CardContextInput"
+        deck_id:
+          type: string
+          format: uuid
+        use_memory:
+          type: boolean
+          description: Also train the `use` memory.
+    CardMerged:
+      type: object
+      required:
+        - card
+        - merged_into
+      properties:
+        card:
+          $ref: "#/components/schemas/Card"
+        merged_into:
+          type: string
+          format: uuid
+          description: The existing card that got the context.
+    CardEditOp:
+      type: object
+      required:
+        - field
+        - base_revision
+      description: Exactly one of `value` or `restore_previous`.
+      properties:
+        field:
+          $ref: "#/components/schemas/CardField"
+        base_revision:
+          type: integer
+          minimum: 0
+          description: The field revision the edit was made from.
+        value:
+          oneOf:
+            - type: string
+              maxLength: 2000
+            - type: array
+              items:
+                type: string
+                maxLength: 200
+              maxItems: 30
+            - type: "null"
+        restore_previous:
+          type: boolean
+    UpdateCardRequest:
+      type: object
+      required:
+        - ops
+      properties:
+        ops:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardEditOp"
+          minItems: 1
+          maxItems: 20
+    CardConflict:
+      type: object
+      required:
+        - field
+        - current_revision
+      properties:
+        field:
+          $ref: "#/components/schemas/CardField"
+        current_revision:
+          type: integer
+          minimum: 0
+    CardUpdateResult:
+      type: object
+      required:
+        - card
+        - conflicts
+      properties:
+        card:
+          $ref: "#/components/schemas/Card"
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardConflict"
+    SetCardStateRequest:
+      type: object
+      minProperties: 1
+      properties:
+        state:
+          $ref: "#/components/schemas/CardState"
+        use_memory:
+          type: boolean
+    VerifyCardRequest:
+      type: object
+      required:
+        - verified
+      properties:
+        verified:
+          type: boolean
+    AutofillAccepted:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum:
+            - pending
+    WordClip:
+      type: object
+      required:
+        - section_id
+        - version_id
+        - sentence_id
+        - test_title
+        - text
+        - accent
+        - audio_url
+        - expires_at
+        - start_ms
+        - end_ms
+      description: "`start_ms` and `end_ms` are positions inside the audio file of `audio_url`."
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        sentence_id:
+          type: string
+          format: uuid
+        test_title:
+          type: string
+        text:
+          type: string
+        accent:
+          type:
+            - string
+            - "null"
+        audio_url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+        start_ms:
+          type: integer
+          minimum: 0
+        end_ms:
+          type: integer
+          minimum: 0
+    CardClips:
+      type: object
+      required:
+        - items
+        - youglish_allowed
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WordClip"
+          maxItems: 50
+        youglish_allowed:
+          type: boolean
+    CardImportRequest:
+      oneOf:
+        - type: object
+          required:
+            - kind
+            - text
+          additionalProperties: false
+          properties:
+            kind:
+              type: string
+              enum:
+                - paste
+                - csv
+            text:
+              type: string
+              minLength: 1
+              maxLength: 300000
+        - type: object
+          required:
+            - kind
+            - data_base64
+          additionalProperties: false
+          properties:
+            kind:
+              type: string
+              enum:
+                - xlsx
+            data_base64:
+              type: string
+              minLength: 1
+              maxLength: 900000
+    CardImportRow:
+      type: object
+      required:
+        - n
+        - headword
+        - meaning_vi
+        - status
+        - code
+      properties:
+        n:
+          type: integer
+          minimum: 1
+        headword:
+          type:
+            - string
+            - "null"
+        meaning_vi:
+          type:
+            - string
+            - "null"
+          description:
+            Only the text the learner put in the list, never looked up or generated; null when the line
+            has none.
+        status:
+          type: string
+          enum:
+            - new
+            - dup
+            - error
+        code:
+          type:
+            - string
+            - "null"
+    CardImportPreview:
+      type: object
+      required:
+        - import_id
+        - expires_at
+        - new_count
+        - dup_count
+        - error_count
+        - rows
+      properties:
+        import_id:
+          type: string
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+        new_count:
+          type: integer
+          minimum: 0
+        dup_count:
+          type: integer
+          minimum: 0
+        error_count:
+          type: integer
+          minimum: 0
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardImportRow"
+          maxItems: 1000
+    CommitCardImportRequest:
+      type: object
+      properties:
+        deck_id:
+          type: string
+          format: uuid
+        skip_rows:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 1000
+    CardImportResult:
+      type: object
+      required:
+        - created
+        - merged
+        - skipped
+      properties:
+        created:
+          type: integer
+          minimum: 0
+        merged:
+          type: integer
+          minimum: 0
+        skipped:
+          type: integer
+          minimum: 0
+    CardFace:
+      type: object
+      required:
+        - headword
+        - pos
+        - ipa_uk
+        - ipa_us
+        - meaning
+        - sentence
+        - audio_uk_url
+        - audio_us_url
+        - image_url
+        - ai_fields
+      properties:
+        headword:
+          type: string
+        pos:
+          type:
+            - string
+            - "null"
+        ipa_uk:
+          type:
+            - string
+            - "null"
+        ipa_us:
+          type:
+            - string
+            - "null"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        sentence:
+          type:
+            - string
+            - "null"
+        audio_uk_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        audio_us_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        image_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        ai_fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardField"
+          description: Fields the web labels `AI` (F07-R07).
+    NextDue:
+      type: object
+      required:
+        - again
+        - hard
+        - good
+        - easy
+      properties:
+        again:
+          type: string
+          format: date-time
+        hard:
+          type: string
+          format: date-time
+        good:
+          type: string
+          format: date-time
+        easy:
+          type: string
+          format: date-time
+    ReviewItem:
+      type: object
+      required:
+        - card_id
+        - memory
+        - is_new
+        - game
+        - face
+        - next_due
+        - choices
+        - synonyms
+      properties:
+        card_id:
+          type: string
+          format: uuid
+        memory:
+          $ref: "#/components/schemas/MemoryKind"
+        is_new:
+          type: boolean
+        game:
+          $ref: "#/components/schemas/ReviewGame"
+        face:
+          $ref: "#/components/schemas/CardFace"
+        next_due:
+          $ref: "#/components/schemas/NextDue"
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/GameChoice"
+          description: Options of the game named in `game`; empty for `flashcard` and for games without choices.
+        synonyms:
+          type: array
+          items:
+            type: string
+          description:
+            Synonyms used by the game named in `game`; empty for `flashcard` and for games without
+            synonyms.
+    ReviewQueue:
+      type: object
+      required:
+        - items
+        - new_count
+        - due_count
+        - spread_days
+        - estimated_minutes
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewItem"
+          maxItems: 20
+        new_count:
+          type: integer
+          minimum: 0
+        due_count:
+          type: integer
+          minimum: 0
+        spread_days:
+          type: integer
+          minimum: 0
+        estimated_minutes:
+          type: integer
+          minimum: 0
+    ReviewInput:
+      type: object
+      required:
+        - op_id
+        - card_id
+        - memory
+        - game
+        - rating
+        - elapsed_ms
+        - reviewed_at
+      additionalProperties: false
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        card_id:
+          type: string
+          format: uuid
+        memory:
+          $ref: "#/components/schemas/MemoryKind"
+        game:
+          $ref: "#/components/schemas/ReviewGame"
+        rating:
+          $ref: "#/components/schemas/ReviewRating"
+        elapsed_ms:
+          type: integer
+          minimum: 0
+        reviewed_at:
+          type: string
+          format: date-time
+    ReviewUndoInput:
+      type: object
+      required:
+        - op_id
+        - undo_op_id
+        - reviewed_at
+      additionalProperties: false
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        undo_op_id:
+          type: string
+          format: uuid
+        reviewed_at:
+          type: string
+          format: date-time
+    SyncReviewsRequest:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/ReviewInput"
+              - $ref: "#/components/schemas/ReviewUndoInput"
+          minItems: 1
+          maxItems: 500
+    SyncReviewsResult:
+      type: object
+      required:
+        - applied
+        - duplicates
+        - rejected
+        - states
+      description: "One answer per item: a wrong item never makes the others fail."
+      properties:
+        applied:
+          type: array
+          items:
+            type: string
+            format: uuid
+        duplicates:
+          type: array
+          items:
+            type: string
+            format: uuid
+        rejected:
+          type: array
+          items:
+            type: object
+            required:
+              - op_id
+              - code
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              code:
+                type: string
+                description: "`FUTURE_TIME`, `UNKNOWN_CARD` or `UNKNOWN_OP`."
+        states:
+          type: array
+          items:
+            type: object
+            required:
+              - card_id
+              - memory
+              - due_at
+            properties:
+              card_id:
+                type: string
+                format: uuid
+              memory:
+                $ref: "#/components/schemas/MemoryKind"
+              due_at:
+                type: string
+                format: date-time
+    DeckSummary:
+      type: object
+      required:
+        - id
+        - title
+        - kind
+        - visibility
+        - word_count
+        - in_my_cards_count
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        kind:
+          type: string
+          enum:
+            - system
+            - user
+        visibility:
+          $ref: "#/components/schemas/DeckVisibility"
+        word_count:
+          type: integer
+          minimum: 0
+        in_my_cards_count:
+          type: integer
+          minimum: 0
+    DeckPage:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeckSummary"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    DeckItem:
+      type: object
+      required:
+        - item_id
+        - headword
+        - pos
+        - meaning
+        - card_id
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        headword:
+          type: string
+        pos:
+          type:
+            - string
+            - "null"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        card_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: The caller's card for this word, if there is one.
+    DeckDetail:
+      type: object
+      required:
+        - deck
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        deck:
+          $ref: "#/components/schemas/DeckSummary"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeckItem"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    CreateDeckRequest:
+      type: object
+      required:
+        - title
+      description: A deck without `visibility` is private.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        visibility:
+          $ref: "#/components/schemas/DeckVisibility"
+    UpdateDeckRequest:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        visibility:
+          $ref: "#/components/schemas/DeckVisibility"
+        add_card_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+        remove_item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+    AddDeckCardsRequest:
+      type: object
+      description: Without `item_ids` the whole deck is added.
+      properties:
+        item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          maxItems: 1000
+    AddDeckCardsResult:
+      type: object
+      required:
+        - added
+        - already_had
+      properties:
+        added:
+          type: integer
+          minimum: 0
+        already_had:
+          type: integer
+          minimum: 0
+    StartGameRoundRequest:
+      type: object
+      properties:
+        size:
+          type: integer
+          minimum: 4
+          maximum: 20
+    GameChoice:
+      type: object
+      required:
+        - text
+        - correct
+      properties:
+        text:
+          type: string
+        correct:
+          type: boolean
+    GameItem:
+      type: object
+      required:
+        - card_id
+        - memory
+        - headword
+        - pos
+        - meaning
+        - ipa_uk
+        - ipa_us
+        - sentence
+        - audio_uk_url
+        - audio_us_url
+        - choices
+        - synonyms
+      properties:
+        card_id:
+          type: string
+          format: uuid
+        memory:
+          $ref: "#/components/schemas/MemoryKind"
+        headword:
+          type: string
+        pos:
+          type:
+            - string
+            - "null"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        ipa_uk:
+          type:
+            - string
+            - "null"
+        ipa_us:
+          type:
+            - string
+            - "null"
+        sentence:
+          type:
+            - string
+            - "null"
+        audio_uk_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        audio_us_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/GameChoice"
+          description: Empty for games without choices.
+        synonyms:
+          type: array
+          items:
+            type: string
+    GameRound:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GameItem"
+    VocabProgress:
+      type: object
+      required:
+        - states
+        - retention_30d
+        - by_memory
+        - read_not_heard_count
+        - weak_topics
+        - forecast
+      description: A `rate` is from 0 to 1 and null under 30 reviews.
+      properties:
+        states:
+          type: object
+          required:
+            - new
+            - learning
+            - review
+            - known
+            - suspended
+          properties:
+            new:
+              type: integer
+              minimum: 0
+            learning:
+              type: integer
+              minimum: 0
+            review:
+              type: integer
+              minimum: 0
+            known:
+              type: integer
+              minimum: 0
+            suspended:
+              type: integer
+              minimum: 0
+        retention_30d:
+          type: object
+          required:
+            - reviews
+            - rate
+          properties:
+            reviews:
+              type: integer
+              minimum: 0
+            rate:
+              type:
+                - number
+                - "null"
+              minimum: 0
+              maximum: 1
+        by_memory:
+          type: array
+          items:
+            type: object
+            required:
+              - memory
+              - due_count
+              - reviews_30d
+              - rate
+            properties:
+              memory:
+                $ref: "#/components/schemas/MemoryKind"
+              due_count:
+                type: integer
+                minimum: 0
+              reviews_30d:
+                type: integer
+                minimum: 0
+              rate:
+                type:
+                  - number
+                  - "null"
+                minimum: 0
+                maximum: 1
+        read_not_heard_count:
+          type: integer
+          minimum: 0
+        weak_topics:
+          type: array
+          items:
+            type: object
+            required:
+              - topic
+              - reviews
+              - rate
+            properties:
+              topic:
+                type: string
+              reviews:
+                type: integer
+                minimum: 0
+              rate:
+                type:
+                  - number
+                  - "null"
+                minimum: 0
+                maximum: 1
+        forecast:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - due_count
+            properties:
+              date:
+                type: string
+                format: date
+              due_count:
+                type: integer
+                minimum: 0
+          minItems: 14
+          maxItems: 14
+    Card:
+      type: object
+      required:
+        - id
+        - headword
+        - pos
+        - meaning
+        - state
+        - stage
+        - needs_check
+        - memories
+        - ipa_uk
+        - ipa_us
+        - word_family
+        - paraphrases
+        - collocations
+        - topic
+        - cefr
+        - note
+        - image_url
+        - audio_uk_url
+        - audio_us_url
+        - contexts
+        - fields
+        - cambridge_checked_at
+        - autofill
+        - revision
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        headword:
+          type: string
+        pos:
+          type:
+            - string
+            - "null"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        state:
+          $ref: "#/components/schemas/CardState"
+        stage:
+          $ref: "#/components/schemas/CardStage"
+        needs_check:
+          type: boolean
+          description: The word was not found in the dictionary.
+        memories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardMemory"
+        ipa_uk:
+          type:
+            - string
+            - "null"
+        ipa_us:
+          type:
+            - string
+            - "null"
+        word_family:
+          type: array
+          items:
+            type: string
+        paraphrases:
+          type: array
+          items:
+            type: string
+        collocations:
+          type: array
+          items:
+            type: string
+        topic:
+          type:
+            - string
+            - "null"
+        cefr:
+          oneOf:
+            - $ref: "#/components/schemas/CefrLevel"
+            - type: "null"
+        note:
+          type:
+            - string
+            - "null"
+        image_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        audio_uk_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        audio_us_url:
+          type:
+            - string
+            - "null"
+          format: uri
+        contexts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardContext"
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardFieldInfo"
+        cambridge_checked_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        autofill:
+          $ref: "#/components/schemas/AutofillState"
+        revision:
+          type: integer
+          minimum: 0
+          description: Revision of the whole card; `deleteCard` takes it.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time

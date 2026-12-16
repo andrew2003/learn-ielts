@@ -156,4 +156,21 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   // The 404 for another person's import is proved in services/content/tests/t2_31_whole_exam.rs
   // (f01_r22_a_wrong_page_can_be_moved_back).
   { operation: "PATCH /api/v1/imports/{import_id}/originals", deferred: "T-2-31" },
+  // Vocabulary: in the contract before the service serves it.
+  { operation: "GET /api/v1/cards/{card_id}", deferred: "T-3-05" },
+  { operation: "PATCH /api/v1/cards/{card_id}", deferred: "T-3-05" },
+  { operation: "DELETE /api/v1/cards/{card_id}", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/{card_id}/restore", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/{card_id}/contexts", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/{card_id}/state", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/{card_id}/verify-cambridge", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/{card_id}/autofill", deferred: "T-3-05" },
+  { operation: "GET /api/v1/cards/{card_id}/clips", deferred: "T-3-05" },
+  { operation: "POST /api/v1/cards/imports/{import_id}/commit", deferred: "T-3-06" },
+  // `kind` is not a record id, but the guard counts every path parameter.
+  { operation: "POST /api/v1/games/{kind}/rounds", deferred: "T-3-08" },
+  { operation: "GET /api/v1/decks/{deck_id}", deferred: "T-3-11" },
+  { operation: "PATCH /api/v1/decks/{deck_id}", deferred: "T-3-11" },
+  { operation: "DELETE /api/v1/decks/{deck_id}", deferred: "T-3-11" },
+  { operation: "POST /api/v1/decks/{deck_id}/add", deferred: "T-3-11" },
 ];
