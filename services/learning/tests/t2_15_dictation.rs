@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use learning::content::{ContentError, SectionTranscript, TranscriptSentence};
 use serde_json::{Value, json};

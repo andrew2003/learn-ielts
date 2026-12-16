@@ -12,6 +12,10 @@ pub const PRACTICE_URL_VAR: &str = "PRACTICE_URL";
 pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
 pub const AI_MEDIA_URL_VAR: &str = "AI_MEDIA_URL";
 pub const TRANSLATE_WAIT_VAR: &str = "TRANSLATE_WAIT_SECONDS";
+pub const APPLY_SWEEP_VAR: &str = "APPLY_SWEEP_MS";
+/// How often the grading events are turned into error rows, when `APPLY_SWEEP_MS` is not set.
+pub const DEFAULT_APPLY_SWEEP_MS: u64 = 2_000;
+const APPLY_SWEEP_RANGE: std::ops::RangeInclusive<u64> = 50..=60_000;
 /// How long a translation call waits for its job, when `TRANSLATE_WAIT_SECONDS` is not set.
 pub const DEFAULT_TRANSLATE_WAIT_SECONDS: u64 = 15;
 const TRANSLATE_WAIT_RANGE: std::ops::RangeInclusive<u64> = 1..=60;
@@ -40,6 +44,8 @@ pub struct Config {
     pub ai_media_url: Option<String>,
     /// Seconds a translation call waits for its job before it answers `202`.
     pub translate_wait_seconds: u64,
+    /// Milliseconds between two sweeps that turn grading events into error rows.
+    pub apply_sweep_ms: u64,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -69,6 +75,15 @@ impl Config {
             practice_url: service_url(get, PRACTICE_URL_VAR)?,
             content_url: service_url(get, CONTENT_URL_VAR)?,
             ai_media_url: service_url(get, AI_MEDIA_URL_VAR)?,
+            apply_sweep_ms: match present(get(APPLY_SWEEP_VAR)) {
+                None => DEFAULT_APPLY_SWEEP_MS,
+                Some(text) => text
+                    .trim()
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|millis| APPLY_SWEEP_RANGE.contains(millis))
+                    .ok_or(ConfigError::Invalid(APPLY_SWEEP_VAR))?,
+            },
             translate_wait_seconds: match present(get(TRANSLATE_WAIT_VAR)) {
                 None => DEFAULT_TRANSLATE_WAIT_SECONDS,
                 Some(text) => text
@@ -224,6 +239,27 @@ mod tests {
         }
         let error = config(&[URL, (AI_MEDIA_URL_VAR, "http://u:p@host")]).err();
         assert_eq!(error, Some(ConfigError::Invalid(AI_MEDIA_URL_VAR)));
+    }
+
+    #[test]
+    fn f09_r01_apply_sweep_is_optional_and_checked() {
+        assert_eq!(
+            config(&[URL]).unwrap().apply_sweep_ms,
+            DEFAULT_APPLY_SWEEP_MS
+        );
+        assert_eq!(
+            config(&[URL, (APPLY_SWEEP_VAR, "50")])
+                .unwrap()
+                .apply_sweep_ms,
+            50
+        );
+        for bad in ["49", "60001", "-1", "fast", "1.5"] {
+            assert_eq!(
+                config(&[URL, (APPLY_SWEEP_VAR, bad)]).err(),
+                Some(ConfigError::Invalid(APPLY_SWEEP_VAR)),
+                "{bad}"
+            );
+        }
     }
 
     #[test]

@@ -466,6 +466,8 @@ const CONTENT_L1 = [
   "POST /api/v1/imports/{import_id}/select-tests",
   "GET /api/v1/imports/{import_id}/audio-map",
   "PUT /api/v1/imports/{import_id}/audio-map",
+  "PUT /api/v1/imports/{import_id}/files/{slot}",
+  "PATCH /api/v1/imports/{import_id}/originals",
   "GET /api/v1/imports/{import_id}/pages/{n}",
   "GET /api/v1/imports/{import_id}/sections/{skill}",
   "PATCH /api/v1/imports/{import_id}/sections/{skill}",
@@ -487,6 +489,13 @@ const CONTENT_L1 = [
   "GET /api/v1/questions/{question_id}/answer-history",
   "GET /api/v1/sections/{section_id}/transcript",
   "PATCH /api/v1/sections/{section_id}/transcript",
+  "PATCH /api/v1/tests/{test_id}",
+  "DELETE /api/v1/tests/{test_id}",
+  "GET /api/v1/trash/tests",
+  "POST /api/v1/trash/tests/{test_id}/restore",
+  "GET /internal/v1/versions/{version_id}/material",
+  "POST /internal/v1/ai-sections",
+  "GET /internal/v1/sections/candidates",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -617,13 +626,7 @@ describe("t1_23 content contract", () => {
 
     expect(found).toEqual([...CONTENT_L1].sort());
     const text = readSpec("content");
-    for (const left of [
-      "/taxonomy",
-      "/composites",
-      "/content-reports",
-      "/admin/",
-      "/files/{slot}",
-    ]) {
+    for (const left of ["/taxonomy", "/composites", "/content-reports", "/admin/"]) {
       expect(text, left).not.toContain(left);
     }
   });
@@ -1588,6 +1591,9 @@ const LEARNING_OPERATION_IDS = [
   "suggestDiagnosisCause",
   "saveDiagnosis",
   "saveDictation",
+  "getListeningLevel",
+  "placeListeningLevel",
+  "getListeningSuggested",
   "getSectionTranscript",
   "translateSectionSentences",
   "recordActivity",
@@ -1794,11 +1800,70 @@ function exampleCases(doc: Json, op: LearningOperation) {
   return cases;
 }
 
+describe("t2_26 content labels, trash and AI lessons", () => {
+  const parameterNames = (op: Json): string[] =>
+    ((op["parameters"] ?? []) as Json[]).map((p) => String(p["name"] ?? p["$ref"]));
+
+  it("t2_26_list_tests_takes_done_and_the_items_carry_the_labels", () => {
+    expect(parameterNames(contentOp("listTests"))).toContain("done");
+    const schemas = contentDoc().components["schemas"] as Json;
+    for (const name of ["TestSummary", "TestDetail"]) {
+      const properties = asJson(asJson(schemas[name])["properties"]);
+      expect(Object.keys(properties), name).toEqual(
+        expect.arrayContaining(["topic", "classification"]),
+      );
+    }
+    expect(Object.keys(asJson(asJson(schemas["ImportSummary"])["properties"]))).toContain("stale");
+    const classification = asJson(schemas["Classification"]);
+    expect(classification["enum"]).toEqual(["none", "pending", "done", "needs_check"]);
+  });
+
+  it("t2_26_update_test_is_closed_and_needs_the_key", () => {
+    const op = contentOp("updateTest");
+    expect(JSON.stringify(op["parameters"])).toContain("#/components/parameters/IdempotencyKey");
+    const schemas = contentDoc().components["schemas"] as Json;
+    const request = asJson(schemas["UpdateTestRequest"]);
+    expect(request["additionalProperties"]).toBe(false);
+    const labels = asJson(asJson(request["properties"])["labels"]);
+    expect(labels["additionalProperties"]).toBe(false);
+    expect(Object.keys(asJson(labels["properties"])).sort()).toEqual(["groups", "parts", "topic"]);
+    expect(Object.keys(asJson(op["responses"]))).toEqual(
+      expect.arrayContaining(["200", "404", "410", "422"]),
+    );
+  });
+
+  it("t2_26_trash_calls_and_the_restore_conflict_are_in_the_contract", () => {
+    expect(Object.keys(asJson(contentOp("deleteTest")["responses"]))).toContain("204");
+    const restore = asJson(contentOp("restoreTest")["responses"]);
+    expect(Object.keys(restore)).toEqual(expect.arrayContaining(["200", "404", "409"]));
+    const trashed = asJson((contentDoc().components["schemas"] as Json)["TrashedTest"]);
+    expect(trashed["required"]).toEqual(
+      expect.arrayContaining(["id", "title", "source", "skills", "deleted_at", "purge_at"]),
+    );
+  });
+
+  it("t2_26_internal_lesson_and_material_calls_are_service_only", () => {
+    for (const id of ["getVersionMaterial", "createAiSection", "getSectionCandidates"]) {
+      expect(contentOp(id)["security"], id).toEqual([{ serviceToken: [] }]);
+    }
+    const material = asJson((contentDoc().components["schemas"] as Json)["VersionMaterial"]);
+    const text = JSON.stringify(material);
+    for (const hidden of ["answer", "accepted", "evidence", "options"]) {
+      expect(text, hidden).not.toContain(`"${hidden}"`);
+    }
+    const lesson = asJson((contentDoc().components["schemas"] as Json)["ListeningLesson"]);
+    expect(lesson["additionalProperties"]).toBe(false);
+    expect(parameterNames(contentOp("getSectionCandidates"))).toEqual(
+      expect.arrayContaining(["user_id", "skill", "level", "limit", "audio"]),
+    );
+  });
+});
+
 describe("t2_02 learning contract", () => {
   const doc = learningDoc();
   const ops = learningOperations(doc);
 
-  it("t2_02_learning_contract_has_the_13_operations", () => {
+  it("t2_02_learning_contract_has_the_operations", () => {
     expect(ops.map((o) => o.operationId).sort()).toEqual([...LEARNING_OPERATION_IDS].sort());
     for (const { label } of ops) {
       expect(label.split(" ")[1] ?? "").toMatch(/^\/(api\/v1\/|health$)/);
@@ -2093,5 +2158,108 @@ describe("t2_25 contract: classify, translate and compose", () => {
     expectTypeOf<LearningComponents["schemas"]["TranslateSentencesRequest"]>().toHaveProperty(
       "sentence_ids",
     );
+  });
+});
+
+describe("t2_31 contract: YouTube embed, bad files and whole-exam originals", () => {
+  const schema = (name: string): Json => asJson(asJson(contentDoc().components["schemas"])[name]);
+  const props = (name: string): Json => asJson(schema(name)["properties"]);
+
+  it("t2_31_contract_create_import_takes_a_youtube_part", () => {
+    const part = asJson(props("CreateImportRequest")["youtube_part"]);
+    expect(part["minimum"]).toBe(1);
+    expect(part["maximum"]).toBe(4);
+    expect(part["default"]).toBeUndefined();
+    expect(String(part["description"])).toContain("Absent means part 1");
+    expect(asJson(props("CreateImportRequest")["file_ids"])["minItems"]).toBe(1);
+  });
+
+  it("t2_31_contract_youtube_part_stays_optional_in_the_client", () => {
+    const body: ContentComponents["schemas"]["CreateImportRequest"] = {
+      kind: "test",
+      file_ids: ["018f2c1e-7b3a-7cde-8f00-000000000001"],
+    };
+    expect(body.youtube_part).toBeUndefined();
+    expectTypeOf<
+      ContentComponents["schemas"]["CreateImportRequest"]["youtube_part"]
+    >().toEqualTypeOf<number | undefined>();
+  });
+
+  it("t2_31_contract_transcript_ops_for_an_embedded_part", () => {
+    const ops = asJson(asJson(props("EditTranscriptRequest")["ops"])["items"]);
+    const mapping = asJson(asJson(ops["discriminator"])["mapping"]);
+    expect(Object.keys(mapping)).toEqual([
+      "edit_sentence",
+      "confirm_sentence",
+      "paste_transcript",
+      "set_sentence_time",
+      "clear_sentence_time",
+    ]);
+    expect(asJson(props("OpPasteTranscript")["text"])["maxLength"]).toBe(200000);
+    expect(asJson(props("OpSetSentenceTime")["end_ms"])["maximum"]).toBe(21600000);
+    const patch = JSON.stringify(contentOp("editSectionTranscript"));
+    expect(patch).toContain("NOT_EMBEDDED");
+    expect(patch).toContain("TOO_LARGE");
+    expectTypeOf<
+      ContentComponents["schemas"]["OpPasteTranscript"]["op"]
+    >().toEqualTypeOf<"paste_transcript">();
+  });
+
+  it("t2_31_contract_embed_is_served_instead_of_an_audio_link", () => {
+    expect(schema("Embed")["required"]).toEqual(["provider", "video_id"]);
+    expect(Object.keys(props("SectionTranscript"))).toContain("embeds");
+    expect(schema("SectionTranscript")["required"]).not.toContain("embeds");
+    expect(JSON.stringify(schema("SectionPreview"))).toContain("#/components/schemas/Embed");
+    expect(JSON.stringify(contentOp("createSnapshot"))).toContain("EMBEDDED_AUDIO");
+    expect(JSON.stringify(schema("TestDetail"))).toContain("EMBEDDED_AUDIO");
+  });
+
+  it("t2_31_contract_a_bad_file_is_named_and_replaced_by_slot", () => {
+    const problem = schema("ImportProblem");
+    expect(problem["required"]).toEqual([
+      "slot",
+      "file_id",
+      "step",
+      "code",
+      "fix",
+      "status",
+      "attempts",
+    ]);
+    expect(asJson(asJson(problem["properties"])["fix"])["enum"]).toEqual([
+      "UPLOAD_AGAIN",
+      "SCAN_CLEAN_COPY",
+      "RETAKE_PHOTO",
+      "UPLOAD_AUDIO_AGAIN",
+      "TRY_LATER",
+    ]);
+    expect(Object.keys(asJson(problem["properties"]))).not.toContain("filename");
+    expect(Object.keys(props("ImportState"))).toContain("problems");
+
+    const put = contentOp("putImportFile");
+    const names = ((put["parameters"] ?? []) as Json[]).map((p) => p["name"] ?? p["$ref"]);
+    expect(names).toContain("slot");
+    expect(names).toContain("#/components/parameters/IdempotencyKey");
+    const text = JSON.stringify(put);
+    for (const code of ["NO_PROBLEM", "DUPLICATE_IMPORT", "REJECTED_AGAIN", "WRONG_KIND"]) {
+      expect(text).toContain(code);
+    }
+    expect(asJson(contentDoc().paths)["/api/v1/imports/{import_id}/files/{slot}"]).toBeDefined();
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports/{import_id}/files/{slot}");
+  });
+
+  it("t2_31_contract_whole_exam_originals_can_be_moved_and_are_counted", () => {
+    const move = contentOp("moveImportOriginals");
+    const text = JSON.stringify(move);
+    for (const word of ["PAGE_IS_LISTENING", "NOT_A_DRAFT", "Idempotency-Key"]) {
+      expect(text.toLowerCase()).toContain(word.toLowerCase());
+    }
+    const state = asJson(
+      asJson(asJson(props("ImportState")["sections"])["additionalProperties"])["properties"],
+    );
+    expect(Object.keys(state)).toContain("pages");
+    const stored = asJson(asJson(props("TestDetail")["stored_originals"])["items"]);
+    expect(Object.keys(asJson(stored["properties"]))).toEqual(["skill", "pages"]);
+    expect(schema("TestDetail")["required"]).not.toContain("stored_originals");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports/{import_id}/originals");
   });
 });

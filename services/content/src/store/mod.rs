@@ -4,11 +4,14 @@
 use common::events::IdGenerator;
 use time::OffsetDateTime;
 
+pub mod ai_lessons;
 pub mod answers;
+pub mod classify;
 pub mod complete;
 pub mod files;
 pub mod idempotency;
 pub mod imports;
+pub mod labels;
 pub mod library;
 pub mod objects;
 pub mod overrides;
@@ -17,6 +20,7 @@ pub mod sections;
 pub mod snapshots;
 pub mod suggest;
 pub mod transcripts;
+pub mod trash;
 pub mod tree;
 pub mod uploads;
 

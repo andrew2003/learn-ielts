@@ -51,8 +51,10 @@ pub enum LibraryError {
 #[derive(Debug, Clone, Default)]
 pub struct TestFilter {
     pub skill: Option<Skill>,
+    /// The type of a question group, as shown: the person's label, else the AI's, else the type
+    /// the import recognised.
     pub question_type: Option<String>,
-    /// No topic labels are stored yet, so any topic matches nothing.
+    /// The topic as shown: the person's label, else the AI's.
     pub topic: Option<String>,
     pub source: Option<String>,
     pub trust: Option<String>,
@@ -95,9 +97,6 @@ pub async fn list_tests(
     limit: i64,
     after: Cursor,
 ) -> Result<Vec<TestRow>, sqlx::Error> {
-    if filter.topic.is_some() {
-        return Ok(Vec::new());
-    }
     let rows: Vec<RawTest> = sqlx::query_as(concat!(
         "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at FROM tests t \
          WHERE ",
@@ -111,8 +110,27 @@ pub async fn list_tests(
                 JOIN LATERAL (SELECT v.id FROM section_versions v \
                               WHERE v.section_id = s.id AND v.state = 'complete' \
                               ORDER BY v.number DESC LIMIT 1) newest ON true \
-                JOIN questions q ON q.section_version_id = newest.id \
-                WHERE s.test_id = t.id AND q.question_type = $3)) \
+                JOIN question_groups g ON g.section_version_id = newest.id \
+                WHERE s.test_id = t.id AND ($2::text IS NULL OR s.skill = $2) \
+                  AND (EXISTS (SELECT 1 FROM test_labels l \
+                               WHERE l.test_id = t.id AND l.field = 'question_type' \
+                                 AND l.skill = s.skill AND l.first_question = g.first_question \
+                                 AND l.value = $3 \
+                                 AND (l.source = 'user' OR NOT EXISTS ( \
+                                      SELECT 1 FROM test_labels u \
+                                      WHERE u.test_id = l.test_id AND u.field = l.field \
+                                        AND u.skill = l.skill AND u.first_question = l.first_question \
+                                        AND u.source = 'user'))) \
+                       OR (NOT EXISTS (SELECT 1 FROM test_labels l \
+                                       WHERE l.test_id = t.id AND l.field = 'question_type' \
+                                         AND l.skill = s.skill AND l.first_question = g.first_question) \
+                           AND EXISTS (SELECT 1 FROM questions q \
+                                       WHERE q.group_id = g.id AND q.question_type = $3))))) \
+           AND ($11::text IS NULL OR EXISTS (SELECT 1 FROM test_labels l \
+                WHERE l.test_id = t.id AND l.field = 'topic' AND l.value = $11 \
+                  AND (l.source = 'user' OR NOT EXISTS ( \
+                       SELECT 1 FROM test_labels u \
+                       WHERE u.test_id = l.test_id AND u.field = 'topic' AND u.source = 'user')))) \
            AND ($4::text IS NULL OR t.source_kind = $4) \
            AND ($5::text IS NULL OR t.trust = $5) \
            AND ($6::text IS NULL OR t.title ILIKE '%' || $6 || '%' ESCAPE '\\') \
@@ -133,6 +151,7 @@ pub async fn list_tests(
     .bind(after.map(|(_, id)| id))
     .bind(limit + 1)
     .bind(filter.done)
+    .bind(&filter.topic)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(TestRow::from).collect())
@@ -307,6 +326,7 @@ struct RawFacts {
     ai_only: i32,
     flagged: i32,
     parts_without_audio: i32,
+    embedded_parts: i32,
 }
 
 /// The facts of the newest complete version of every section of the given tests, in one
@@ -336,7 +356,9 @@ pub async fn section_facts(
                     EXISTS (SELECT 1 FROM answers a WHERE a.question_id = q.id \
                             AND a.superseded_at IS NULL AND a.source IN ('user', 'original')) AS has_key, \
                     EXISTS (SELECT 1 FROM section_audio sa WHERE sa.section_version_id = n.version_id \
-                            AND sa.part = q.part) AS has_audio \
+                            AND sa.part = q.part) AS has_audio, \
+                    EXISTS (SELECT 1 FROM section_embeds se WHERE se.section_version_id = n.version_id \
+                            AND se.part = q.part) AS has_embed \
              FROM newest n LEFT JOIN questions q ON q.section_version_id = n.version_id) \
          SELECT test_id, section_id, skill, \
                 count(question_id)::int4 AS total_questions, \
@@ -344,7 +366,8 @@ pub async fn section_facts(
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND NOT answered))::int4 AS unanswered, \
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND answered AND NOT has_key))::int4 AS ai_only, \
                 (count(*) FILTER (WHERE flagged))::int4 AS flagged, \
-                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio))::int4 AS parts_without_audio \
+                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio AND NOT has_embed))::int4 AS parts_without_audio, \
+                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio AND has_embed))::int4 AS embedded_parts \
          FROM per_question GROUP BY test_id, section_id, skill",
     )
     .bind(caller)
@@ -365,10 +388,30 @@ pub async fn section_facts(
             ai_only: row.ai_only,
             flagged: row.flagged,
             parts_without_audio: row.parts_without_audio,
+            embedded_parts: row.embedded_parts,
         });
     }
     for list in by_test.values_mut() {
         list.sort_by_key(|facts| facts.skill);
     }
     Ok(by_test)
+}
+
+/// The pages kept as originals with a test, by skill: `(skill, pages)`, reading first. Only the
+/// owner's test gives anything.
+pub async fn stored_originals(
+    pool: &PgPool,
+    owner: Uuid,
+    test_id: Uuid,
+) -> Result<Vec<(String, i64)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT o.skill, count(*) FROM test_originals o JOIN tests t ON t.id = o.test_id \
+         WHERE o.test_id = $1 AND t.owner_id = $2 \
+         GROUP BY o.skill \
+         ORDER BY CASE o.skill WHEN 'reading' THEN 1 WHEN 'writing' THEN 2 ELSE 3 END",
+    )
+    .bind(test_id)
+    .bind(owner)
+    .fetch_all(pool)
+    .await
 }

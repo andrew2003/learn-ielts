@@ -30,12 +30,7 @@ export function useSegmentPlayer({ links, refetchLinks, env }: UseSegmentPlayerO
       }),
   );
   useEffect(() => {
-    if (links !== undefined) {
-      player.load(links);
-      retried.current = false;
-    }
-  }, [player, links]);
-  useEffect(() => {
+    player.activate();
     const onHide = () => {
       if (document.visibilityState === "hidden") {
         player.pause();
@@ -47,6 +42,12 @@ export function useSegmentPlayer({ links, refetchLinks, env }: UseSegmentPlayerO
       player.dispose();
     };
   }, [player]);
+  useEffect(() => {
+    if (links !== undefined) {
+      player.load(links);
+      retried.current = false;
+    }
+  }, [player, links]);
   const state = useSyncExternalStore(
     (listener) => player.onChange(listener),
     () => player.state,

@@ -3,7 +3,13 @@
 
 use uuid::Uuid;
 
+use super::labels::Classification;
 use super::tree::{QUESTIONS_PER_EXAM_SECTION, Skill};
+
+/// Days a deleted test stays in the trash and can be restored (F01-R31).
+pub const TRASH_DAYS: i64 = 30;
+/// Days after which a draft that nobody touched is asked about, never deleted (F01-R31).
+pub const STALE_DRAFT_DAYS: i64 = 90;
 
 /// Counts that describe the newest complete version of one section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,8 +24,11 @@ pub struct SectionFacts {
     /// Questions whose only answer is the AI's.
     pub ai_only: i32,
     pub flagged: i32,
-    /// Parts that have questions and no audio file.
+    /// Parts that have questions and neither an audio file nor an embedded video.
     pub parts_without_audio: i32,
+    /// Parts that have questions, no audio file and an embedded video: they can be practised
+    /// and are never an exam.
+    pub embedded_parts: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +36,7 @@ pub enum Reason {
     MissingQuestions,
     MissingAnswers,
     MissingAudio,
+    EmbeddedAudio,
 }
 
 impl Reason {
@@ -35,6 +45,7 @@ impl Reason {
             Self::MissingQuestions => "MISSING_QUESTIONS",
             Self::MissingAnswers => "MISSING_ANSWERS",
             Self::MissingAudio => "MISSING_AUDIO",
+            Self::EmbeddedAudio => "EMBEDDED_AUDIO",
         }
     }
 }
@@ -55,6 +66,9 @@ pub fn reasons(facts: &SectionFacts) -> Vec<Reason> {
     }
     if facts.skill == Skill::Listening && facts.parts_without_audio > 0 {
         reasons.push(Reason::MissingAudio);
+    }
+    if facts.skill == Skill::Listening && facts.embedded_parts > 0 {
+        reasons.push(Reason::EmbeddedAudio);
     }
     reasons
 }
@@ -94,6 +108,26 @@ pub fn labels(visibility: &str, sections: &[SectionFacts]) -> Vec<&'static str> 
     labels
 }
 
+/// [`labels`] plus what the test is and whether the AI is still reading it: `ai_made` comes right
+/// after the visibility, `classifying` at the end.
+pub fn labels_with(
+    visibility: &str,
+    sections: &[SectionFacts],
+    source_kind: &str,
+    classification: Classification,
+) -> Vec<&'static str> {
+    let mut all = labels(visibility, sections);
+    if source_kind == "ai_made" {
+        // A lesson is short on purpose: it is never an exam, so "incomplete" says nothing.
+        all.retain(|label| *label != "incomplete");
+        all.insert(1, "ai_made");
+    }
+    if classification == Classification::Pending {
+        all.push("classifying");
+    }
+    all
+}
+
 /// `%`, `_` and `\` are plain characters in a title search.
 pub fn escape_like(text: &str) -> String {
     let mut escaped = String::with_capacity(text.len());
@@ -120,6 +154,7 @@ mod tests {
             ai_only: 0,
             flagged: 0,
             parts_without_audio: 0,
+            embedded_parts: 0,
         }
     }
 
@@ -160,6 +195,12 @@ mod tests {
                 name: "a part has no audio",
                 change: |f| f.parts_without_audio = 1,
                 reasons: &["MISSING_AUDIO"],
+                complete: true,
+            },
+            Case {
+                name: "a part is only a video",
+                change: |f| f.embedded_parts = 1,
+                reasons: &["EMBEDDED_AUDIO"],
                 complete: true,
             },
             Case {
@@ -228,6 +269,19 @@ mod tests {
             ["contribute", "needs_check"]
         );
         assert_eq!(labels("private", &[]), ["private"]);
+    }
+
+    #[test]
+    fn f01_r20_an_ai_test_and_a_waiting_classification_show_in_the_labels() {
+        let listening = full(Skill::Listening);
+        assert_eq!(
+            labels_with("private", &[listening], "ai_made", Classification::Pending),
+            ["private", "ai_made", "classifying"]
+        );
+        assert_eq!(
+            labels_with("private", &[listening], "official", Classification::Done),
+            ["private"]
+        );
     }
 
     #[test]

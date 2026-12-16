@@ -11,9 +11,9 @@ use uuid::Uuid;
 use super::Ctx;
 use crate::domain::answers::Source;
 use crate::domain::tree::{
-    Answer, AnswerGroup, AnswerOrder, AudioEdit, AudioFile, EditKind, Evidence, Group, Question,
-    SectionContent, Sentence, Skill, Transcript, TranscriptSource, Word, WordLimit, question_hash,
-    validate, variants_error,
+    Answer, AnswerGroup, AnswerOrder, AudioEdit, AudioFile, EditKind, Embed, Evidence, Group,
+    Question, SectionContent, Sentence, Skill, Transcript, TranscriptSource, Word, WordLimit,
+    question_hash, validate, variants_error,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -478,6 +478,7 @@ async fn clear_content(
 ) -> Result<(), sqlx::Error> {
     for sql in [
         "DELETE FROM section_audio WHERE section_version_id = $1",
+        "DELETE FROM section_embeds WHERE section_version_id = $1",
         "DELETE FROM audio_edits WHERE section_version_id = $1",
         "DELETE FROM transcripts WHERE section_version_id = $1",
         "DELETE FROM question_groups WHERE section_version_id = $1",
@@ -536,6 +537,18 @@ async fn write_content(
         .bind(file.position)
         .bind(file.file_id)
         .bind(file.duration_ms)
+        .execute(&mut **tx)
+        .await?;
+    }
+    for embed in &content.embeds {
+        sqlx::query(
+            "INSERT INTO section_embeds (section_version_id, part, provider, video_id) \
+             VALUES ($1, $2, $3, $4)",
+        )
+        .bind(version_id)
+        .bind(embed.part)
+        .bind(&embed.provider)
+        .bind(&embed.video_id)
         .execute(&mut **tx)
         .await?;
     }
@@ -686,25 +699,25 @@ pub(crate) async fn write_transcript(
     .bind(ctx.now)
     .execute(&mut **tx)
     .await?;
-    if transcript.sentences.is_empty() {
+    insert_sentences(tx, transcript_id, &transcript.sentences).await
+}
+
+/// Writes `sentences` as the sentences of the transcript, numbered from 1.
+pub(crate) async fn insert_sentences(
+    tx: &mut Transaction<'_, Postgres>,
+    transcript_id: Uuid,
+    sentences: &[Sentence],
+) -> Result<(), sqlx::Error> {
+    if sentences.is_empty() {
         return Ok(());
     }
-    let seqs: Vec<i32> = (1..).take(transcript.sentences.len()).collect();
-    let texts: Vec<&str> = transcript
-        .sentences
-        .iter()
-        .map(|s| s.text.as_str())
-        .collect();
-    let speakers: Vec<Option<&str>> = transcript
-        .sentences
-        .iter()
-        .map(|s| s.speaker.as_deref())
-        .collect();
-    let starts: Vec<Option<i32>> = transcript.sentences.iter().map(|s| s.start_ms).collect();
-    let ends: Vec<Option<i32>> = transcript.sentences.iter().map(|s| s.end_ms).collect();
-    let underlined: Vec<bool> = transcript.sentences.iter().map(|s| s.underlined).collect();
-    let words: Vec<Value> = transcript
-        .sentences
+    let seqs: Vec<i32> = (1..).take(sentences.len()).collect();
+    let texts: Vec<&str> = sentences.iter().map(|s| s.text.as_str()).collect();
+    let speakers: Vec<Option<&str>> = sentences.iter().map(|s| s.speaker.as_deref()).collect();
+    let starts: Vec<Option<i32>> = sentences.iter().map(|s| s.start_ms).collect();
+    let ends: Vec<Option<i32>> = sentences.iter().map(|s| s.end_ms).collect();
+    let underlined: Vec<bool> = sentences.iter().map(|s| s.underlined).collect();
+    let words: Vec<Value> = sentences
         .iter()
         .map(|s| serde_json::to_value(&s.words).unwrap_or_else(|_| Value::Array(Vec::new())))
         .collect();
@@ -787,6 +800,7 @@ fn corrupt(what: &str) -> sqlx::Error {
 async fn load_tree(pool: &PgPool, head: VersionHead) -> Result<SectionTree, sqlx::Error> {
     let version_id = head.version_id;
     let audio = load_audio(pool, version_id).await?;
+    let embeds = load_embeds(pool, version_id).await?;
     let audio_edits = load_edits(pool, version_id).await?;
     let transcripts = load_transcripts(pool, version_id).await?;
     let answer_group_rows = load_answer_groups(pool, version_id).await?;
@@ -800,6 +814,7 @@ async fn load_tree(pool: &PgPool, head: VersionHead) -> Result<SectionTree, sqlx
         answer_groups,
         transcripts,
         audio_edits,
+        embeds,
     };
     Ok(SectionTree {
         question_count: content.question_count(),
@@ -830,6 +845,27 @@ pub(crate) async fn load_audio(
             position,
             file_id,
             duration_ms,
+        })
+        .collect())
+}
+
+pub(crate) async fn load_embeds(
+    pool: &PgPool,
+    version_id: Uuid,
+) -> Result<Vec<Embed>, sqlx::Error> {
+    let rows: Vec<(i32, String, String)> = sqlx::query_as(
+        "SELECT part, provider, video_id FROM section_embeds \
+         WHERE section_version_id = $1 ORDER BY part",
+    )
+    .bind(version_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(part, provider, video_id)| Embed {
+            part,
+            provider,
+            video_id,
         })
         .collect())
 }

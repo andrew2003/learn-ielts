@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use common::problem::FieldError;
 use content::domain::answers::Source;
 use content::domain::tree::{
-    Answer, AnswerGroup, AnswerOrder, AudioEdit, AudioFile, EditKind, Evidence, Group, Question,
-    SectionContent, Sentence, Skill, Transcript, TranscriptSource, Word, WordLimit,
+    Answer, AnswerGroup, AnswerOrder, AudioEdit, AudioFile, EditKind, Embed, Evidence, Group,
+    Question, SectionContent, Sentence, Skill, Transcript, TranscriptSource, Word, WordLimit,
 };
 use content::store::tree::{
     AnswerEdit, NewTest, SaveError, StateFilter, answer_history, create_test, create_test_set,
@@ -246,6 +246,11 @@ fn listening_tree(audio_files: &[Uuid; 4]) -> SectionContent {
                 undone: true,
             },
         ],
+        embeds: vec![Embed {
+            part: 3,
+            provider: "youtube".to_owned(),
+            video_id: "dQw4w9WgXcQ".to_owned(),
+        }],
     }
     .normalized()
 }

@@ -9,7 +9,7 @@ use reqwest::StatusCode;
 use serde::Deserialize;
 use uuid::Uuid;
 
-use super::{ActiveExam, Practice, PracticeError};
+use super::{ActiveExam, AttemptDetail, DetailError, Practice, PracticeError};
 use crate::http::ServiceClient;
 
 pub struct HttpPractice {
@@ -50,6 +50,32 @@ impl Practice for HttpPractice {
                 attempt_id: reply.attempt_id,
                 section_ids: reply.section_ids,
             })
+        })
+    }
+
+    fn attempt_detail<'a>(
+        &'a self,
+        user_id: Uuid,
+        attempt_id: Uuid,
+        grade_version: Option<i32>,
+    ) -> BoxFuture<'a, Result<AttemptDetail, DetailError>> {
+        Box::pin(async move {
+            let version = grade_version.map_or_else(String::new, |v| format!("&grade_version={v}"));
+            let (status, bytes) = self
+                .client
+                .get(&format!(
+                    "/internal/v1/attempts/{attempt_id}/detail?user_id={user_id}{version}"
+                ))
+                .await
+                .map_err(|_| DetailError::Unavailable)?;
+            match status {
+                StatusCode::OK => {
+                    serde_json::from_slice(&bytes).map_err(|_| DetailError::Unavailable)
+                }
+                StatusCode::NOT_FOUND => Err(DetailError::NotFound),
+                StatusCode::CONFLICT => Err(DetailError::NotGraded),
+                _ => Err(DetailError::Unavailable),
+            }
         })
     }
 }

@@ -81,6 +81,9 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "GET /api/v1/tests/{test_id}",
     test: "f01_r19_matrix_rows_for_content_have_tests",
   },
+  { operation: "PATCH /api/v1/tests/{test_id}", deferred: "T-2-26" },
+  { operation: "DELETE /api/v1/tests/{test_id}", deferred: "T-2-26" },
+  { operation: "POST /api/v1/trash/tests/{test_id}/restore", deferred: "T-2-26" },
   { operation: "GET /api/v1/jobs/{job_id}", deferred: "T-1-42" },
   { operation: "POST /api/v1/jobs/{job_id}/cancel", deferred: "T-1-42" },
   { operation: "GET /api/v1/attempts/{attempt_id}", deferred: "T-1-52" },
@@ -96,6 +99,9 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "GET /api/v1/attempts/{attempt_id}/result", deferred: "T-1-57" },
   { operation: "POST /api/v1/attempts/{attempt_id}/reveal", deferred: "T-2-20" },
   { operation: "POST /api/v1/attempts/{attempt_id}/retake", deferred: "T-2-22" },
+  // The learning service serves the diagnosis calls; the Rust tests in
+  // services/learning/tests/t2_05_diagnosis.rs (f03_r06_not_graded_and_other_users_attempt) show
+  // the 404 for another learner's attempt, until the e2e stack runs the service.
   { operation: "GET /api/v1/attempts/{attempt_id}/diagnoses", deferred: "T-2-05" },
   { operation: "GET /api/v1/attempts/{attempt_id}/diagnoses/{question_id}", deferred: "T-2-05" },
   { operation: "POST /api/v1/attempts/{attempt_id}/diagnoses/{question_id}", deferred: "T-2-05" },
@@ -108,6 +114,10 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "POST /api/v1/listening/sections/{section_id}/translations",
     deferred: "T-2-36",
   },
+  // Served by the learning service. The 404 for another learner's id is shown by the Rust tests
+  // f09_r01_user_a_cannot_reach_user_b_patterns, f09_r01_patch_error_changes_cause_and_moves_the_pattern
+  // (services/learning/tests/t2_07_patterns.rs) and f09_r05_dispute_is_for_the_owner_only
+  // (services/learning/tests/t2_08_disputes.rs).
   { operation: "GET /api/v1/error-patterns/{pattern_id}", deferred: "T-2-07" },
   { operation: "POST /api/v1/error-patterns/{pattern_id}/status", deferred: "T-2-07" },
   { operation: "PATCH /api/v1/errors/{error_id}", deferred: "T-2-07" },
@@ -118,4 +128,11 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "GET /api/v1/questions/{question_id}/answer-history", deferred: "T-2-23" },
   { operation: "GET /api/v1/sections/{section_id}/transcript", deferred: "T-2-28" },
   { operation: "PATCH /api/v1/sections/{section_id}/transcript", deferred: "T-2-28" },
+  // The 404 for another person's import or slot is proved in services/content/tests/t2_31_bad_files.rs
+  // (f01_r09_same_bytes_or_wrong_kind_is_refused). The web unit that adds the "replace file" button
+  // replaces this row with a real A/B test.
+  { operation: "PUT /api/v1/imports/{import_id}/files/{slot}", deferred: "T-2-31" },
+  // The 404 for another person's import is proved in services/content/tests/t2_31_whole_exam.rs
+  // (f01_r22_a_wrong_page_can_be_moved_back).
+  { operation: "PATCH /api/v1/imports/{import_id}/originals", deferred: "T-2-31" },
 ];

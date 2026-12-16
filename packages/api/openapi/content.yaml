@@ -306,7 +306,7 @@ paths:
       operationId: createImport
       summary: Start an import from uploaded files.
       description: |
-        The import runs in the background; read progress with `getImport`. The duplicate check only looks inside the caller's own files: a duplicate answers 409 DUPLICATE_IMPORT with `existing_import_id`, the older draft to open. Kind `speaking_set` is built in slice 10 and answers 422 with `errors[]` `{field: kind, code: NOT_AVAILABLE}` until then. A `file_id` that is not the caller's answers 404, never 403; the whole call fails and nothing is created.
+        The import runs in the background; read progress with `getImport`. The duplicate check only looks inside the caller's own files: a duplicate answers 409 DUPLICATE_IMPORT with `existing_import_id`, the older draft to open. Kind `speaking_set` is built in slice 10 and answers 422 with `errors[]` `{field: kind, code: NOT_AVAILABLE}` until then. A `file_id` that is not the caller's answers 404, never 403; the whole call fails and nothing is created. `youtube_url` and `youtube_part` embed a video as the audio of one Listening part; `file_ids` still needs at least one file because the question pages come from files.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -1587,6 +1587,234 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/imports/{import_id}/files/{slot}:
+    put:
+      operationId: putImportFile
+      summary: Replace one bad file of an import.
+      description: |
+        For a slot that has an `open` entry in `problems`. The new file must be the caller's, clean, and of the same
+        family as the old one (PDF, photo or Word versus audio). Only the steps that read this file run again: a new
+        audio file does not run page splitting or reading of pages again, and a new PDF does not run speech-to-text
+        again. A slot whose second file is bad again is rejected: the file is left out, the good parts stay in the draft
+        and the import can still be completed after the person confirms the warning. Needs `Idempotency-Key`. A record
+        that is not the caller's, an unknown slot or an unknown file answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: import_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: slot
+          in: path
+          required: true
+          description: The `slot` of an entry of `problems`.
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - file_id
+              properties:
+                file_id:
+                  type: string
+                  format: uuid
+            example:
+              file_id: 0192f2a0-0000-7000-8000-0000000000f3
+      responses:
+        "200":
+          description: The file was replaced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportState"
+              example:
+                id: 0192f2a0-0000-7000-8000-000000000001
+                kind: test
+                state: paged
+                selected_tests: []
+                steps:
+                  - name: checked
+                    status: done
+                  - name: paged
+                    status: pending
+                sections: {}
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The slot has no open problem (`NO_PROBLEM`), or the new files are the same as another import's (`DUPLICATE_IMPORT`, with `existing_import_id`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: This file has no problem to fix.
+                status: 409
+                code: NO_PROBLEM
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "422":
+          description: >-
+            `REJECTED_AGAIN`: the slot is already rejected, the new file has the same SHA-256 as the old one, or it is
+            infected. `WRONG_KIND` (field `file_id`): the new file is not of the same family as the old one.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: This file was already tried.
+                status: 422
+                code: REJECTED_AGAIN
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/imports/{import_id}/originals:
+    patch:
+      operationId: moveImportOriginals
+      summary: Move a page kept as an original to another skill.
+      description: |
+        Whole-exam files keep the pages of Reading, Writing and Speaking as originals. When the AI put a page under the
+        wrong skill, move it here before Complete. `page` is the page number of `GET /api/v1/imports/{import_id}/pages/{n}`;
+        `none` leaves the page out. Only while the import is a draft (else 409 `NOT_A_DRAFT`) and only for pages that are
+        not Listening pages (422 `PAGE_IS_LISTENING`, field `moves[i].page`). Nothing runs again. Needs `Idempotency-Key`.
+        A record that is not the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: import_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - moves
+              properties:
+                moves:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - page
+                      - skill
+                    properties:
+                      page:
+                        type: integer
+                        minimum: 1
+                      skill:
+                        type: string
+                        enum:
+                          - reading
+                          - writing
+                          - speaking
+                          - none
+            example:
+              moves:
+                - page: 12
+                  skill: writing
+                - page: 30
+                  skill: none
+      responses:
+        "200":
+          description: The pages were moved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportState"
+              example:
+                id: 0192f2a0-0000-7000-8000-000000000001
+                kind: test
+                state: recognized
+                selected_tests: []
+                steps:
+                  - name: recognized
+                    status: done
+                sections:
+                  listening:
+                    questions: 40
+                    needs_check: 3
+                  reading:
+                    state: stored_original
+                    pages: 17
+                  writing:
+                    state: stored_original
+                    pages: 3
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The import is not a draft any more.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: This import is already completed.
+                status: 409
+                code: NOT_A_DRAFT
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+        "422":
+          description: A move is not valid (field `moves[i].page` code `OUT_OF_RANGE` or `PAGE_IS_LISTENING`, `moves[i].skill` code `INVALID`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: A page is a Listening page.
+                status: 422
+                code: VALIDATION_FAILED
+                trace_id: 0192f3c0-0000-7000-8000-000000000000
+                errors:
+                  - field: moves[0].page
+                    code: PAGE_IS_LISTENING
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/imports/{import_id}/complete:
     post:
       operationId: completeImport
@@ -1795,7 +2023,10 @@ paths:
       operationId: listTests
       summary: Search and filter the library.
       description: |
-        `question_type` and `topic` are plain strings until the fixed lists are published.
+        Every filter works alone and combined. `topic` and `question_type` are codes of the fixed lists of the product (topics, question types); a code
+        that is not on the list answers 422 `INVALID`. They match the label that is shown: the person's own label, else
+        the AI's. `source=official` never returns a test written by AI (`ai_made`). `done=true` keeps tests of which
+        the caller finished a section (of `skill` when it is given), `done=false` the others.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -1817,6 +2048,10 @@ paths:
           in: query
           schema:
             type: string
+        - name: done
+          in: query
+          schema:
+            type: boolean
         - name: source
           in: query
           schema:
@@ -1940,6 +2175,500 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateTest
+      summary: Rename a test and set its labels by hand.
+      description: |
+        F01-R23. Every member is optional; an unknown member answers 422 `UNKNOWN_FIELD`. A label set here is the
+        person's own and no AI ever overwrites it: `null` clears it and the AI's label (if any) shows again. A code
+        that is not on the list answers 422 `INVALID` with the field path; a part or group the test does not have
+        answers 422 `UNKNOWN_TARGET`. Question types are accepted for the groups of a Listening section only for now.
+        Visibility cannot be changed here. A test that is not the caller's, a trashed one or a draft answers 404; a
+        withdrawn one 410.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: test_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTestRequest"
+            example:
+              title: Cambridge 17, Test 1
+              labels:
+                topic: education
+                parts:
+                  - part: 1
+                    accent: british
+                groups:
+                  - first_question: 1
+                    question_type: form_completion
+      responses:
+        "200":
+          description: The test after the change.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestDetail"
+              example:
+                id: 0192f2a0-0000-7000-8000-000000000002
+                title: Cambridge 17, Test 1
+                source: user_upload
+                trust: unverified
+                labels:
+                  - private
+                visibility: private
+                topic:
+                  value: education
+                  source: user
+                classification: done
+                sections:
+                  - id: 0192f2a0-0000-7000-8000-000000000003
+                    skill: listening
+                    complete: true
+                    exam_allowed: true
+                    reasons: []
+                    parts:
+                      - part: 1
+                        context:
+                          value: social_dialogue
+                          source: ai
+                        accent:
+                          value: british
+                          source: user
+                    groups:
+                      - position: 1
+                        part: 1
+                        first_question: 1
+                        last_question: 10
+                        question_type:
+                          value: form_completion
+                          source: user
+        "410":
+          description: The test was withdrawn.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteTest
+      summary: Put a test in the trash.
+      description: |
+        The test leaves every list and keeps its labels and sections. It can be restored for 30 days
+        (`restoreTest`), then it is deleted for good. Practice scores are kept. A second call, a test that is not the
+        caller's and an unknown id answer 404.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: test_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: The test is in the trash.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/trash/tests:
+    get:
+      operationId: listTrashedTests
+      summary: My tests in the trash.
+      description: Newest deleted first. A test stays here for 30 days.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of trashed tests.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrashedTestPage"
+              example:
+                items:
+                  - id: 0192f2a0-0000-7000-8000-000000000002
+                    title: Test 1
+                    source: user_upload
+                    skills:
+                      - listening
+                    deleted_at: "2026-12-16T08:00:00Z"
+                    purge_at: "2027-01-15T08:00:00Z"
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/trash/tests/{test_id}/restore:
+    post:
+      operationId: restoreTest
+      summary: Take a test out of the trash.
+      description: |
+        Within 30 days of the deletion. The test comes back with its labels and sections unchanged. A test that is
+        unknown, not the caller's, not in the trash or older than 30 days answers 404. When the number of the test in
+        its book was taken meanwhile it answers 409 `NUMBER_TAKEN` and stays in the trash.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: test_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: The restored test.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSummary"
+              example:
+                id: 0192f2a0-0000-7000-8000-000000000002
+                title: Test 1
+                source: user_upload
+                trust: unverified
+                skills:
+                  - listening
+                labels:
+                  - private
+                topic: null
+                classification: none
+        "409":
+          description: The number of the test in its book was taken (code NUMBER_TAKEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/versions/{version_id}/material:
+    get:
+      operationId: getVersionMaterial
+      summary: What the classifier of ai-media reads about a finished Listening test.
+      description: |
+        For ai-media, while an `import.classify` job runs. Service token issued by `ai-media` only; any other service
+        answers 403. `purpose` must be `classify` and `skill` `listening` (422 with the field otherwise). `job_id` must
+        be the job asked for this version and still waiting, else 404 without a hint; so does a version of a test that
+        is trashed, withdrawn or not complete. `title` is always null. `user_labels` and `user_label` hold only labels
+        a person set, so the AI skips them; an AI label is never sent back. `groups[].group` is the group `position`.
+        No answer, key, option, accepted form or evidence is ever in it. At most 4 parts and 40 groups, under 1 MiB.
+        The body holds transcript text: never cached, never logged.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: version_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: purpose
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - classify
+        - name: skill
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - listening
+        - name: job_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The material.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionMaterial"
+              example:
+                version_id: 0192f2a0-0000-7000-8000-000000000005
+                skill: listening
+                title: null
+                user_labels:
+                  topic: null
+                parts:
+                  - part: 1
+                    user_labels:
+                      context: null
+                      accent: null
+                    sentences:
+                      - index: 0
+                        text: Good morning, Lakeside Library.
+                groups:
+                  - group: 1
+                    part: 1
+                    first_number: 1
+                    last_number: 5
+                    instruction: Complete the form below.
+                    user_label: null
+                    samples:
+                      - "Surname: ____"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/ai-sections:
+    post:
+      operationId: createAiSection
+      summary: Store a Listening lesson written by AI as a test of the person.
+      description: |
+        For `ai-media` or `learning` (service token; any other service answers 403). `lesson` is the `output` of a
+        `listening.compose` job. The test is `ai_made`, `unverified` and private, never among "official". It has one
+        Listening section with no audio, so it can never be an exam (`MISSING_AUDIO`). The `job_id` is the key of
+        idempotency: the first call answers 201, a repeat 200 with the same ids and nothing is written twice. The
+        `Idempotency-Key` header is sent by convention (the house rule for every write); the server never reads it and
+        keeps `job_id` instead. No event and no log of any text.
+      security:
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAiSectionRequest"
+            example:
+              user_id: 0192f2a0-0000-7000-8000-000000000001
+              job_id: 0192f2a0-0000-7000-8000-0000000000a1
+              lesson:
+                origin: ai_composed
+                level: 1
+                part: 1
+                context: social_dialogue
+                accent: british
+                topic: education
+                title: Library card
+                speakers:
+                  - id: A
+                    role: librarian
+                  - id: B
+                    role: new resident
+                sentences:
+                  - index: 0
+                    speaker: A
+                    text: What is your surname?
+                  - index: 1
+                    speaker: B
+                    text: It is Brown.
+                groups:
+                  - type: form_completion
+                    instruction: Complete the form. Write ONE WORD for each answer.
+                    word_limit: 1
+                    questions:
+                      - number: 1
+                        prompt: "Surname: ____"
+                        answer: Brown
+                        accepted: []
+                        evidence:
+                          - 1
+      responses:
+        "200":
+          description: The lesson was stored before.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSectionCreated"
+              example:
+                test_id: 0192f2a0-0000-7000-8000-000000000002
+                section_id: 0192f2a0-0000-7000-8000-000000000003
+                version_id: 0192f2a0-0000-7000-8000-000000000005
+        "201":
+          description: The lesson is stored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSectionCreated"
+              example:
+                test_id: 0192f2a0-0000-7000-8000-000000000002
+                section_id: 0192f2a0-0000-7000-8000-000000000003
+                version_id: 0192f2a0-0000-7000-8000-000000000005
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/sections/candidates:
+    get:
+      operationId: getSectionCandidates
+      summary: AI lessons of a level that a learner has not done.
+      description: |
+        For `learning` only (service token). The AI lessons of `user_id` of exactly `level`, not trashed or withdrawn,
+        with no finished attempt of the learner, oldest first. Never another person's lesson. With `audio=ready` only
+        lessons whose every part with questions has audio.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: skill
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - listening
+        - name: level
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 5
+        - name: audio
+          in: query
+          schema:
+            type: string
+            enum:
+              - ready
+      responses:
+        "200":
+          description: The candidates.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SectionCandidates"
+              example:
+                items:
+                  - test_id: 0192f2a0-0000-7000-8000-000000000002
+                    section_id: 0192f2a0-0000-7000-8000-000000000003
+                    version_id: 0192f2a0-0000-7000-8000-000000000005
+                    title: Getting a library card
+                    source: ai_made
+                    level: 1
+                    topic: society_community
+                    context: social_dialogue
+                    accent: american
+                    audio: missing
+                    created_at: "2026-12-16T08:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/media/links:
     post:
       operationId: createMediaLinks
@@ -2037,7 +2766,7 @@ paths:
       summary: Snapshot of a section by version, with no answers.
       description: |
         For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears); `segments` says how the part is played when it was cut or got a silence.
-        The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
+        The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO, EMBEDDED_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
       security:
         - serviceToken: []
       parameters:
@@ -2479,6 +3208,16 @@ paths:
         `confirm_sentence` give all words of the sentence the confidence 1.0 (the owner read it). 1 to 50 ops, applied in
         order in one transaction; `revision` goes up. A `seq` that is not a sentence of the part, or an empty text,
         answers 422 with `errors[]`. The text of a correction is never logged. Allowed also on a completed test.
+
+        Three ops are only for a part that has an embedded video (a YouTube link) and no audio file; on any other part
+        they answer 422 `ops[i].part` `NOT_EMBEDDED`. `paste_transcript` replaces the whole `user` transcript of the part
+        with the pasted text (1 to 200 000 characters after trimming, at most 2 000 sentences; else `TOO_LARGE` or
+        `INVALID` at `ops[i].text`). A line that is only a time (`m:ss`, `mm:ss`, `h:mm:ss`, also in square brackets) is
+        the start of the text that follows it, as in the transcript panel of YouTube; the end of a sentence is the start
+        of the next one and the last sentence has no marks. Text without times is cut at the end of each sentence and at
+        40 words, and has no marks. `set_sentence_time` gives a sentence of the `user` transcript a start and an end in
+        milliseconds (0 <= start < end <= 21 600 000); `clear_sentence_time` removes them (a sentence without marks is
+        not served to the learner).
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -2560,7 +3299,10 @@ paths:
                 code: PRECONDITION_FAILED
                 trace_id: 0192f3c0-0000-7000-8000-000000000000
         "422":
-          description: An op is not valid (field `ops[i].seq` code OUT_OF_RANGE, `ops[i].text` code EMPTY or TOO_LONG, `ops` code TOO_MANY).
+          description: >-
+            An op is not valid (field `ops[i].seq` code OUT_OF_RANGE, `ops[i].text` code EMPTY, TOO_LONG, TOO_LARGE or
+            INVALID, `ops[i].start_ms` and `ops[i].end_ms` code OUT_OF_RANGE, `ops[i].part` code NOT_EMBEDDED, `ops` code
+            TOO_MANY).
           content:
             application/problem+json:
               schema:
@@ -2902,6 +3644,24 @@ components:
         version_id:
           type: string
           format: uuid
+        embeds:
+          type: array
+          description: >-
+            One entry per part that has an embedded video and no audio file. The video time is the play time of its
+            sentences (no cut, no silence). Always present; optional in the schema so older clients still compile.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - part
+              - embed
+            properties:
+              part:
+                type: integer
+                minimum: 1
+                maximum: 4
+              embed:
+                $ref: "#/components/schemas/Embed"
         audio:
           type: array
           items:
@@ -3033,6 +3793,8 @@ components:
                   - book
                   - stt
                 description: The source of the transcript served for the part. The client shows "Other" for an unknown value.
+              embed:
+                $ref: "#/components/schemas/Embed"
               sentences:
                 type: array
                 items:
@@ -3042,8 +3804,6 @@ components:
                     - seq
                     - text
                     - source
-                    - start_ms
-                    - end_ms
                     - words
                   properties:
                     seq:
@@ -3063,6 +3823,7 @@ components:
                       type: integer
                       format: int32
                       minimum: 0
+                      description: Absent only on a part with an embedded video, for a sentence that has no marks yet.
                     end_ms:
                       type: integer
                       format: int32
@@ -3104,11 +3865,105 @@ components:
             oneOf:
               - $ref: "#/components/schemas/OpEditSentence"
               - $ref: "#/components/schemas/OpConfirmSentence"
+              - $ref: "#/components/schemas/OpPasteTranscript"
+              - $ref: "#/components/schemas/OpSetSentenceTime"
+              - $ref: "#/components/schemas/OpClearSentenceTime"
             discriminator:
               propertyName: op
               mapping:
                 edit_sentence: "#/components/schemas/OpEditSentence"
                 confirm_sentence: "#/components/schemas/OpConfirmSentence"
+                paste_transcript: "#/components/schemas/OpPasteTranscript"
+                set_sentence_time: "#/components/schemas/OpSetSentenceTime"
+                clear_sentence_time: "#/components/schemas/OpClearSentenceTime"
+    Embed:
+      type: object
+      additionalProperties: false
+      required:
+        - provider
+        - video_id
+      properties:
+        provider:
+          type: string
+          enum:
+            - youtube
+          description: The client shows "Other" for an unknown value.
+        video_id:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{11}$"
+          description: >-
+            The video is only embedded. When the embed is blocked the client shows the link
+            `https://www.youtube.com/watch?v=<video_id>` itself.
+    OpPasteTranscript:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - part
+        - text
+      properties:
+        op:
+          type: string
+          enum:
+            - paste_transcript
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        text:
+          type: string
+          minLength: 1
+          maxLength: 200000
+    OpSetSentenceTime:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - part
+        - seq
+        - start_ms
+        - end_ms
+      properties:
+        op:
+          type: string
+          enum:
+            - set_sentence_time
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        seq:
+          type: integer
+          minimum: 0
+        start_ms:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 21599999
+        end_ms:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 21600000
+    OpClearSentenceTime:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - part
+        - seq
+      properties:
+        op:
+          type: string
+          enum:
+            - clear_sentence_time
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        seq:
+          type: integer
+          minimum: 0
     OpEditSentence:
       type: object
       additionalProperties: false
@@ -3387,6 +4242,16 @@ components:
             - string
             - "null"
           format: uri
+          description: >-
+            A YouTube link. Only the video id is kept and the video is only embedded: nothing is downloaded or fetched.
+            A part with an embed and no audio file is never taken as an exam (`EMBEDDED_AUDIO`).
+        youtube_part:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: >-
+            The Listening part the video belongs to. Absent means part 1. Only with `youtube_url` (else 422
+            `youtube_part` INVALID). The same files with another part is another import.
     ImportState:
       type: object
       required:
@@ -3455,7 +4320,7 @@ components:
                 description: >-
                   Why the step failed or was skipped. Includes `WORD_NOT_SUPPORTED_YET` (every uploaded file is a Word
                   file; the import ends, retryable false) and `IMAGE_UNREADABLE` (a photo is under 600 pixels on a side
-                  or cannot be decoded; retryable false). The client shows a generic text for an unknown value.
+                  or cannot be decoded; retryable false), `FILE_CORRUPT` and `FILE_INFECTED` (a file cannot be read or failed the virus scan; retryable false, the file is named in `problems`) and `NO_USABLE_FILE` (every PDF or photo was rejected; the import `state` is `rejected`). The client shows a generic text for an unknown value.
               skipped:
                 type: array
                 description: >-
@@ -3497,9 +4362,18 @@ components:
                     code:
                       type: string
                       description: Why the part failed (a code of the job list). Present only when `status` is `failed`.
+        problems:
+          type: array
+          description: >-
+            The files that went wrong, one entry per slot, so the person can replace just that file with `putImportFile`.
+            Never holds a file name: the client knows the slot and the `file_id`. Absent or empty when no file is bad.
+          items:
+            $ref: "#/components/schemas/ImportProblem"
         sections:
           type: object
-          description: Keyed by skill.
+          description: >-
+            Keyed by skill. A skill that is only kept (Reading, Writing, Speaking pages of a whole-exam file) has
+            `state: stored_original` and the number of `pages`; the pages can be moved with `moveImportOriginals`.
           additionalProperties:
             type: object
             required: []
@@ -3510,6 +4384,10 @@ components:
                 type: integer
               needs_check:
                 type: integer
+              pages:
+                type: integer
+                minimum: 1
+                description: Pages kept as the original, set together with the state `stored_original`.
       example:
         id: 0192f2a0-0000-7000-8000-000000000001
         kind: book
@@ -3529,12 +4407,85 @@ components:
             skipped:
               - file_id: 0192f2a0-0000-7000-8000-0000000000f1
                 code: WORD_NOT_SUPPORTED_YET
+        problems:
+          - slot: 2
+            file_id: 0192f2a0-0000-7000-8000-0000000000f2
+            step: paged
+            code: FILE_CORRUPT
+            page: 3
+            fix: UPLOAD_AGAIN
+            status: open
+            attempts: 1
         sections:
           listening:
             questions: 40
             needs_check: 3
           reading:
             state: stored_original
+            pages: 38
+    ImportProblem:
+      type: object
+      additionalProperties: false
+      required:
+        - slot
+        - file_id
+        - step
+        - code
+        - fix
+        - status
+        - attempts
+      properties:
+        slot:
+          type: integer
+          minimum: 1
+          description: The place of the file in the import (the order of `file_ids`). Use it in `putImportFile`.
+        file_id:
+          type: string
+          format: uuid
+        step:
+          type: string
+          enum:
+            - checked
+            - paged
+            - transcribed
+          description: The step that could not read the file. The client shows "Other" for an unknown value.
+        code:
+          type: string
+          description: >-
+            Why the file is bad, for example `FILE_CORRUPT`, `FILE_INFECTED`, `IMAGE_UNREADABLE`, `STT_FAILED`. The client
+            shows a generic text for an unknown value.
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: The audio part, when the file is an audio file.
+        page:
+          type: integer
+          minimum: 1
+          description: The page of the file where reading stopped, when the job says which one.
+        fix:
+          type: string
+          enum:
+            - UPLOAD_AGAIN
+            - SCAN_CLEAN_COPY
+            - RETAKE_PHOTO
+            - UPLOAD_AUDIO_AGAIN
+            - TRY_LATER
+          description: >-
+            How to fix it, as a code the client translates. `TRY_LATER` is a temporary fault of a provider: use
+            `retryImport`, not `putImportFile`. The client shows a generic text for an unknown value.
+        status:
+          type: string
+          enum:
+            - open
+            - rejected
+          description: >-
+            `open`: the file can be replaced. `rejected`: the file was bad twice and is left out; the good parts stay in
+            the draft and the import can still be completed after the person confirms the warning.
+        attempts:
+          type: integer
+          minimum: 1
+          description: How many files this slot has had (1 for the first one).
     ImportSummary:
       type: object
       required:
@@ -3557,6 +4508,11 @@ components:
         updated_at:
           type: string
           format: date-time
+        stale:
+          type: boolean
+          description: |
+            True when the draft is not completed and nobody touched it for 90 days. Only a hint to ask the person;
+            nothing is deleted or sent.
     ImportPage:
       type: object
       description: A page of drafts.
@@ -3909,6 +4865,8 @@ components:
                 maximum: 4
               playback:
                 $ref: "#/components/schemas/PlaybackPlan"
+              embed:
+                $ref: "#/components/schemas/Embed"
               groups:
                 type: array
                 items:
@@ -3947,7 +4905,10 @@ components:
                 description: >-
                   Includes the hints `PAGE_ROTATION_UNSURE` (a photographed page was kept as it is because its
                   orientation could not be told; `page` says which one, the hint is not blocking) and
-                  `AI_ANSWERS_UNAVAILABLE` (the background job that proposes answers failed; not blocking).
+                  `AI_ANSWERS_UNAVAILABLE` (the background job that proposes answers failed; not blocking),
+                  `TRANSCRIPT_NEEDED` (a part has questions and a video but no transcript yet; `part` says which one; not
+                  blocking) and `FILE_REJECTED` (a file was bad twice and was left out; `complete` needs
+                  `confirm_warnings`).
               question:
                 type: integer
               page:
@@ -4141,6 +5102,72 @@ components:
           minimum: 1
         flag:
           type: string
+    LabelValue:
+      type: object
+      description: A label of a test and who set it. A person's own label wins over the AI's.
+      required:
+        - value
+        - source
+      properties:
+        value:
+          type: string
+          description: A code of the fixed lists of the product.
+        source:
+          type: string
+          enum:
+            - user
+            - ai
+            - import
+    Classification:
+      type: string
+      description: |
+        `none` nothing was asked, `pending` the AI has not answered yet, `done`, or `needs_check` some labels are not
+        sure or the job failed (no label is invented).
+      enum:
+        - none
+        - pending
+        - done
+        - needs_check
+    SectionPartLabels:
+      type: object
+      required:
+        - part
+        - context
+        - accent
+      properties:
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        context:
+          oneOf:
+            - $ref: "#/components/schemas/LabelValue"
+            - type: "null"
+        accent:
+          oneOf:
+            - $ref: "#/components/schemas/LabelValue"
+            - type: "null"
+    SectionGroupLabels:
+      type: object
+      required:
+        - position
+        - part
+        - first_question
+        - last_question
+        - question_type
+      properties:
+        position:
+          type: integer
+        part:
+          type: integer
+        first_question:
+          type: integer
+        last_question:
+          type: integer
+        question_type:
+          oneOf:
+            - $ref: "#/components/schemas/LabelValue"
+            - type: "null"
     TestSummary:
       type: object
       required:
@@ -4168,9 +5195,18 @@ components:
             type: string
         labels:
           type: array
+          description: Includes `ai_made` for a lesson written by AI and `classifying` while the AI has not answered.
           items:
             type: string
             description: The client shows "Other" for an unknown value.
+        topic:
+          description: Always present (null when there is no topic); optional in the schema so older clients still compile.
+          oneOf:
+            - $ref: "#/components/schemas/LabelValue"
+            - type: "null"
+        classification:
+          description: Always present; optional in the schema so older clients still compile.
+          $ref: "#/components/schemas/Classification"
     TestSetSummary:
       type: object
       required:
@@ -4251,6 +5287,14 @@ components:
         - visibility
         - sections
       properties:
+        topic:
+          description: Always present (null when there is no topic); optional in the schema so older clients still compile.
+          oneOf:
+            - $ref: "#/components/schemas/LabelValue"
+            - type: "null"
+        classification:
+          description: Always present; optional in the schema so older clients still compile.
+          $ref: "#/components/schemas/Classification"
         id:
           type: string
           format: uuid
@@ -4271,6 +5315,28 @@ components:
           enum:
             - private
             - contribute
+        stored_originals:
+          type: array
+          description: >-
+            Reading, Writing and Speaking pages kept as originals from a whole-exam file. Counts only: never a file id or
+            a name. No section exists for them until their slices ship. Always present; optional in the schema so older
+            clients still compile.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - skill
+              - pages
+            properties:
+              skill:
+                type: string
+                enum:
+                  - reading
+                  - writing
+                  - speaking
+              pages:
+                type: integer
+                minimum: 1
         sections:
           type: array
           items:
@@ -4282,6 +5348,18 @@ components:
               - exam_allowed
               - reasons
             properties:
+              parts:
+                type: array
+                description: One entry per part that has questions (Listening only for now).
+                items:
+                  $ref: "#/components/schemas/SectionPartLabels"
+              groups:
+                type: array
+                description: |
+                  The question groups of the newest complete version. A group is named by `first_question`, which
+                  stays the same when a new version of the section is made.
+                items:
+                  $ref: "#/components/schemas/SectionGroupLabels"
               id:
                 type: string
                 format: uuid
@@ -4301,7 +5379,405 @@ components:
                 type: array
                 items:
                   type: string
-                  description: The client shows "Other" for an unknown value.
+                  description: >-
+                    Why the section is not an exam: `MISSING_QUESTIONS`, `MISSING_ANSWERS`, `MISSING_AUDIO`, or
+                    `EMBEDDED_AUDIO` (a part has only an embedded video: it can be practised but never taken as an
+                    exam). The client shows "Other" for an unknown value.
+    UpdateTestRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        labels:
+          type: object
+          additionalProperties: false
+          properties:
+            topic:
+              type:
+                - string
+                - "null"
+              description: A topic code; `null` clears the person's label.
+            parts:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - part
+                properties:
+                  part:
+                    type: integer
+                    minimum: 1
+                    maximum: 4
+                  context:
+                    type:
+                      - string
+                      - "null"
+                  accent:
+                    type:
+                      - string
+                      - "null"
+            groups:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - first_question
+                properties:
+                  first_question:
+                    type: integer
+                    minimum: 1
+                    maximum: 40
+                  question_type:
+                    type:
+                      - string
+                      - "null"
+    TrashedTest:
+      type: object
+      required:
+        - id
+        - title
+        - source
+        - skills
+        - deleted_at
+        - purge_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        source:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        deleted_at:
+          type: string
+          format: date-time
+        purge_at:
+          type: string
+          format: date-time
+          description: When the test is deleted for good (30 days after `deleted_at`).
+    TrashedTestPage:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrashedTest"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    VersionMaterial:
+      type: object
+      required:
+        - version_id
+        - skill
+        - title
+        - user_labels
+        - parts
+        - groups
+      properties:
+        version_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+          enum:
+            - listening
+        title:
+          type: "null"
+        user_labels:
+          type: object
+          required:
+            - topic
+          properties:
+            topic:
+              type:
+                - string
+                - "null"
+        parts:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            required:
+              - part
+              - user_labels
+              - sentences
+            properties:
+              part:
+                type: integer
+              user_labels:
+                type: object
+                required:
+                  - context
+                  - accent
+                properties:
+                  context:
+                    type:
+                      - string
+                      - "null"
+                  accent:
+                    type:
+                      - string
+                      - "null"
+              sentences:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - index
+                    - text
+                  properties:
+                    index:
+                      type: integer
+                    text:
+                      type: string
+        groups:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required:
+              - group
+              - part
+              - first_number
+              - last_number
+              - instruction
+              - user_label
+              - samples
+            properties:
+              group:
+                type: integer
+                description: The `position` of the group in the version.
+              part:
+                type: integer
+              first_number:
+                type: integer
+              last_number:
+                type: integer
+              instruction:
+                type: string
+              user_label:
+                type:
+                  - string
+                  - "null"
+              samples:
+                type: array
+                maxItems: 3
+                items:
+                  type: string
+    CreateAiSectionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - user_id
+        - job_id
+        - lesson
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        job_id:
+          type: string
+          format: uuid
+          description: The id of the `listening.compose` job; the key of idempotency.
+        lesson:
+          $ref: "#/components/schemas/ListeningLesson"
+    ListeningLesson:
+      type: object
+      description: The output `listening_lesson@1` of a `listening.compose` job.
+      additionalProperties: false
+      required:
+        - origin
+        - level
+        - part
+        - context
+        - accent
+        - speakers
+        - sentences
+        - groups
+      properties:
+        origin:
+          type: string
+          enum:
+            - ai_composed
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        part:
+          type: integer
+          enum:
+            - 1
+        context:
+          type: string
+        accent:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+        speakers:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+              role:
+                type: string
+        sentences:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - index
+              - speaker
+              - text
+            properties:
+              index:
+                type: integer
+              speaker:
+                type: string
+              text:
+                type: string
+        groups:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required:
+              - type
+              - instruction
+              - questions
+            properties:
+              type:
+                type: string
+                enum:
+                  - form_completion
+                  - note_completion
+                  - sentence_completion
+                  - table_completion
+              instruction:
+                type: string
+              word_limit:
+                type: integer
+              questions:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - number
+                    - prompt
+                    - answer
+                    - evidence
+                  properties:
+                    number:
+                      type: integer
+                    prompt:
+                      type: string
+                    answer:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    accepted:
+                      type: array
+                      items:
+                        type: string
+                    evidence:
+                      type: array
+                      minItems: 1
+                      items:
+                        type: integer
+        checks:
+          type: object
+          description: Kept for the record; not stored.
+    AiSectionCreated:
+      type: object
+      required:
+        - test_id
+        - section_id
+        - version_id
+      properties:
+        test_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+    SectionCandidates:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - test_id
+              - section_id
+              - version_id
+              - title
+              - source
+              - level
+              - audio
+              - created_at
+            properties:
+              test_id:
+                type: string
+                format: uuid
+              section_id:
+                type: string
+                format: uuid
+              version_id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              source:
+                type: string
+                enum:
+                  - ai_made
+              level:
+                type: integer
+              topic:
+                type: string
+              context:
+                type: string
+              accent:
+                type: string
+              audio:
+                type: string
+                enum:
+                  - ready
+                  - missing
+              created_at:
+                type: string
+                format: date-time
     ChoiceOption:
       type: object
       additionalProperties: false

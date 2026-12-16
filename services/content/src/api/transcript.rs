@@ -21,7 +21,7 @@ use super::views::rfc3339;
 use crate::app::AppState;
 use crate::domain::limits::AUDIO_LINK_TTL;
 use crate::domain::playback::plan;
-use crate::domain::transcript::{SentenceOut, build};
+use crate::domain::transcript::{SentenceOut, build, is_embedded};
 use crate::store::library::{self, LibraryError};
 use crate::store::tree::{StateFilter, load_latest_section};
 use crate::store::{files, transcripts};
@@ -141,9 +141,22 @@ pub async fn get_section_transcript(
             }));
         }
     }
+    let embeds: Vec<Value> = tree
+        .content
+        .embeds
+        .iter()
+        .filter(|embed| is_embedded(&tree.content, embed.part))
+        .map(|embed| {
+            json!({
+                "part": embed.part,
+                "embed": {"provider": embed.provider, "video_id": embed.video_id},
+            })
+        })
+        .collect();
     let body = json!({
         "section_id": section_id,
         "version_id": version_id,
+        "embeds": embeds,
         "audio": audio,
         "sentences": sentences.iter().map(sentence_json).collect::<Vec<_>>(),
     });

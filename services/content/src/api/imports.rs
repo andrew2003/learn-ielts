@@ -20,7 +20,9 @@ use super::views::rfc3339;
 use crate::app::AppState;
 use crate::domain::flow::ImportKind;
 use crate::store::Ctx;
-use crate::store::imports::{self, ImportEnv, ImportError, ImportView, MapEntry, NewImport};
+use crate::store::imports::{
+    self, ImportEnv, ImportError, ImportView, MapEntry, NewImport, PageMove, ProblemView,
+};
 
 impl From<ImportError> for ApiError {
     fn from(error: ImportError) -> Self {
@@ -59,6 +61,21 @@ impl From<ImportError> for ApiError {
                 StatusCode::CONFLICT,
                 "STEP_NOT_FAILED",
                 "This step did not fail.",
+            ),
+            ImportError::NoProblem => Self::new(
+                StatusCode::CONFLICT,
+                "NO_PROBLEM",
+                "This file has no problem to fix.",
+            ),
+            ImportError::RejectedAgain => Self::new(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "REJECTED_AGAIN",
+                "This file was already tried.",
+            ),
+            ImportError::NotADraft => Self::new(
+                StatusCode::CONFLICT,
+                "NOT_A_DRAFT",
+                "This import is already completed.",
             ),
             ImportError::Database(error) => Self::from(error),
             ImportError::Event(error) => Self::from(error),
@@ -119,20 +136,59 @@ fn state_json(view: &ImportView) -> Value {
             item
         })
         .collect();
-    let sections = match view.listening {
+    let mut sections = match view.listening {
         Some((questions, needs_check)) => {
             json!({"listening": {"questions": questions, "needs_check": needs_check}})
         }
         None => json!({}),
     };
-    json!({
+    if let Some(map) = sections.as_object_mut() {
+        for (skill, pages) in &view.originals {
+            map.insert(
+                skill.clone(),
+                json!({"state": "stored_original", "pages": pages}),
+            );
+        }
+    }
+    let mut state = json!({
         "id": view.id,
         "kind": view.kind.as_str(),
         "state": view.state,
         "selected_tests": view.selected_tests,
         "steps": steps,
         "sections": sections,
-    })
+    });
+    if let (false, Some(map)) = (view.problems.is_empty(), state.as_object_mut()) {
+        map.insert("problems".to_owned(), problems_json(&view.problems));
+    }
+    state
+}
+
+fn problems_json(problems: &[ProblemView]) -> Value {
+    let list: Vec<Value> = problems
+        .iter()
+        .map(|problem| {
+            let mut item = json!({
+                "slot": problem.slot,
+                "file_id": problem.file_id,
+                "step": problem.step,
+                "code": problem.code,
+                "fix": problem.fix.as_str(),
+                "status": if problem.rejected { "rejected" } else { "open" },
+                "attempts": problem.attempts,
+            });
+            if let Some(map) = item.as_object_mut() {
+                if let Some(part) = problem.part {
+                    map.insert("part".to_owned(), json!(part));
+                }
+                if let Some(page) = problem.page {
+                    map.insert("page".to_owned(), json!(page));
+                }
+            }
+            item
+        })
+        .collect();
+    Value::Array(list)
 }
 
 fn etag(view: &ImportView) -> String {
@@ -140,7 +196,7 @@ fn etag(view: &ImportView) -> String {
 }
 
 fn parse_create(bytes: &[u8]) -> ApiResult<NewImport> {
-    let map = parse_object(bytes, &["kind", "file_ids", "youtube_url"])?;
+    let map = parse_object(bytes, &["kind", "file_ids", "youtube_url", "youtube_part"])?;
     let mut reader = FieldReader::new();
     let kind = reader.string(&map, "kind");
     let list = reader.array(&map, "file_ids");
@@ -162,6 +218,19 @@ fn parse_create(bytes: &[u8]) -> ApiResult<NewImport> {
             None
         }
     };
+    let youtube_part = match map.get("youtube_part") {
+        None | Some(Value::Null) => None,
+        Some(value) => match value.as_i64().and_then(|n| i32::try_from(n).ok()) {
+            Some(n) if (1..=4).contains(&n) => Some(n),
+            _ => {
+                reader.invalid("youtube_part");
+                None
+            }
+        },
+    };
+    if youtube_part.is_some() && youtube_url.as_deref().is_none_or(|u| u.trim().is_empty()) {
+        reader.invalid("youtube_part");
+    }
     let kind = kind.and_then(ImportKind::parse);
     if kind.is_none() && map.get("kind").is_some_and(Value::is_string) {
         reader.invalid("kind");
@@ -171,6 +240,7 @@ fn parse_create(bytes: &[u8]) -> ApiResult<NewImport> {
         kind,
         file_ids,
         youtube_url,
+        youtube_part,
     })
     .ok_or_else(|| ApiError::from(Problem::bad_request("The body is not valid.")))
 }
@@ -449,6 +519,129 @@ pub async fn retry_import(
     .await
 }
 
+fn parse_replace(bytes: &[u8]) -> ApiResult<Uuid> {
+    let map = parse_object(bytes, &["file_id"])?;
+    let mut reader = FieldReader::new();
+    let file_id = reader
+        .string(&map, "file_id")
+        .and_then(|text| Uuid::parse_str(text).ok());
+    if file_id.is_none() && map.get("file_id").is_some_and(Value::is_string) {
+        reader.invalid("file_id");
+    }
+    reader.finish()?;
+    file_id.ok_or_else(|| ApiError::from(Problem::bad_request("The body is not valid.")))
+}
+
+/// `putImportFile`: another file in the slot of a bad one.
+pub async fn put_import_file(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path((import_id, slot)): Path<(String, String)>,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let slot: i32 = slot
+        .parse()
+        .ok()
+        .filter(|slot| *slot >= 1)
+        .ok_or_else(ApiError::not_found)?;
+    let bytes = read_body(body).await?;
+    let owner = caller.user_id;
+    let call = Call {
+        scope: owner,
+        method: "PUT",
+        path: uri.path(),
+        headers: &headers,
+        body: &bytes,
+    };
+    run(&state, call, || async {
+        let file_id = parse_replace(&bytes)?;
+        let mut tx = state.pool.begin().await?;
+        imports::replace_file(&mut tx, env(&state), owner, id, slot, file_id).await?;
+        let view = imports::get_import(&mut tx, owner, id).await?;
+        let reply = Reply::json(StatusCode::OK, state_json(&view));
+        tx.commit().await?;
+        Ok(reply)
+    })
+    .await
+}
+
+fn parse_moves(bytes: &[u8]) -> ApiResult<Vec<PageMove>> {
+    let map = parse_object(bytes, &["moves"])?;
+    let mut reader = FieldReader::new();
+    let list = reader.array(&map, "moves");
+    let mut moves = Vec::new();
+    for (index, item) in list.into_iter().flatten().enumerate() {
+        let Some(object) = item.as_object() else {
+            reader.invalid(&format!("moves[{index}]"));
+            continue;
+        };
+        if object.keys().any(|key| key != "page" && key != "skill") {
+            reader.invalid(&format!("moves[{index}]"));
+            continue;
+        }
+        let page = object
+            .get("page")
+            .and_then(Value::as_i64)
+            .and_then(|n| i32::try_from(n).ok())
+            .filter(|n| *n >= 1);
+        let skill = match object.get("skill").and_then(Value::as_str) {
+            Some("reading") => Some(Some("reading")),
+            Some("writing") => Some(Some("writing")),
+            Some("speaking") => Some(Some("speaking")),
+            Some("none") => Some(None),
+            _ => None,
+        };
+        if page.is_none() {
+            reader.invalid(&format!("moves[{index}].page"));
+        }
+        if skill.is_none() {
+            reader.invalid(&format!("moves[{index}].skill"));
+        }
+        if let (Some(page), Some(skill)) = (page, skill) {
+            moves.push(PageMove { page, skill });
+        }
+    }
+    if list.is_some_and(|items| items.is_empty() || items.len() > 100) {
+        reader.invalid("moves");
+    }
+    reader.finish()?;
+    Ok(moves)
+}
+
+/// `moveImportOriginals`: a page kept as an original goes to another skill, or out.
+pub async fn move_originals(
+    State(state): State<Arc<AppState>>,
+    caller: UserCaller,
+    Path(import_id): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    let id = parse_id(&import_id)?;
+    let bytes = read_body(body).await?;
+    let owner = caller.user_id;
+    let call = Call {
+        scope: owner,
+        method: "PATCH",
+        path: uri.path(),
+        headers: &headers,
+        body: &bytes,
+    };
+    run(&state, call, || async {
+        let moves = parse_moves(&bytes)?;
+        let mut tx = state.pool.begin().await?;
+        imports::move_originals(&mut tx, env(&state), owner, id, &moves).await?;
+        let view = imports::get_import(&mut tx, owner, id).await?;
+        let reply = Reply::json(StatusCode::OK, state_json(&view));
+        tx.commit().await?;
+        Ok(reply)
+    })
+    .await
+}
+
 pub async fn list_imports(
     State(state): State<Arc<AppState>>,
     caller: UserCaller,
@@ -463,7 +656,8 @@ pub async fn list_imports(
             _ => {}
         }
     }
-    let rows = imports::list_imports(&state.pool, caller.user_id, limit, after).await?;
+    let rows =
+        imports::list_imports(&state.pool, caller.user_id, state.clock.now(), limit, after).await?;
     let (rows, next_cursor, has_more) = cut_page(rows, limit, |row| (row.created_at, row.id));
     let items: Vec<Value> = rows
         .iter()
@@ -474,6 +668,7 @@ pub async fn list_imports(
                 "state": row.state,
                 "created_at": rfc3339(row.created_at),
                 "updated_at": rfc3339(row.updated_at),
+                "stale": row.stale,
             })
         })
         .collect();

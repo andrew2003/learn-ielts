@@ -82,6 +82,7 @@ export interface AttemptRecord {
     reveal: Schemas["RevealPolicy"];
     timerMs: number | undefined;
     revealed: Schemas["RevealedQuestion"][];
+    selection?: number[] | undefined;
   } | null;
   /** Every body `POST reveal` received, in order. */
   revealCalls: unknown[];
@@ -99,7 +100,7 @@ export interface SeedOptions {
   audioPosMs?: number;
   reviewMs?: number;
   token?: string;
-  practice?: { reveal?: Schemas["RevealPolicy"]; timerMs?: number };
+  practice?: { reveal?: Schemas["RevealPolicy"]; timerMs?: number; selection?: number[] };
   revealed?: Schemas["RevealedQuestion"][];
 }
 
@@ -256,6 +257,8 @@ export class FakePractice {
   private attemptCounter = 0;
   /** Sections the server refuses to start: the codes it answers with. */
   readonly refused = new Map<string, string[]>();
+  /** Every body `POST /attempts` received, in order. */
+  readonly createBodies: unknown[] = [];
 
   seed(options: SeedOptions): AttemptRecord {
     const questions = options.questions ?? fillQuestions();
@@ -298,6 +301,7 @@ export class FakePractice {
               reveal: options.practice.reveal ?? "after_group",
               timerMs: options.practice.timerMs,
               revealed: options.revealed ?? [],
+              selection: options.practice.selection,
             },
       revealCalls: [],
     };
@@ -395,6 +399,9 @@ export class FakePractice {
       reveal: practice?.reveal ?? "after_group",
       ...(practice?.timerMs === undefined ? {} : { timer_ms: practice.timerMs }),
       revealed: practice?.revealed ?? [],
+      ...(practice?.selection === undefined
+        ? {}
+        : { selection: { type: "question_groups", positions: practice.selection } }),
     };
   }
 
@@ -650,9 +657,10 @@ export class FakePractice {
   private create(body: unknown, userId: string): Response {
     const input = (body ?? {}) as {
       mode?: unknown;
-      target?: { id?: unknown };
+      target?: { id?: unknown; positions?: number[] };
       options?: { device_name?: unknown; timer_ms?: number; reveal?: Schemas["RevealPolicy"] };
     };
+    this.createBodies.push(body);
     const practice = input.mode === "practice";
     const section = input.target?.id;
     if (typeof section !== "string" || typeof input.options?.device_name !== "string") {
@@ -684,6 +692,9 @@ export class FakePractice {
         ? {
             practice: {
               reveal: input.options.reveal ?? "after_group",
+              ...(input.target?.positions === undefined
+                ? {}
+                : { selection: input.target.positions }),
               ...(input.options.timer_ms === undefined ? {} : { timerMs: input.options.timer_ms }),
             },
             ...(input.options.timer_ms === undefined

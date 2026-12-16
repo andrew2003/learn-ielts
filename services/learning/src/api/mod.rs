@@ -7,7 +7,7 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get, post};
+use axum::routing::{MethodRouter, get, patch, post};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
@@ -17,8 +17,13 @@ use crate::app::AppState;
 pub mod activity;
 pub mod body;
 pub mod caller;
+pub mod diagnoses;
 pub mod dictation;
 pub mod error;
+pub mod errors;
+pub mod idempotent;
+pub mod listening;
+pub mod patterns;
 pub mod reply;
 pub mod transcript;
 pub mod translations;
@@ -28,24 +33,7 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 10] = [
-    ("/api/v1/attempts/{attempt_id}/diagnoses", "T-2-05"),
-    (
-        "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}",
-        "T-2-05",
-    ),
-    (
-        "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}/suggestion",
-        "T-2-05",
-    ),
-    ("/api/v1/error-patterns", "T-2-07"),
-    ("/api/v1/error-patterns/{pattern_id}", "T-2-07"),
-    ("/api/v1/error-patterns/{pattern_id}/status", "T-2-07"),
-    ("/api/v1/errors/{error_id}", "T-2-07"),
-    ("/api/v1/errors/{error_id}/dispute", "T-2-08"),
-    ("/api/v1/errors/stats", "T-2-09"),
-    ("/health", "common"),
-];
+pub const NOT_YET_SERVED: [(&str, &str); 1] = [("/health", "common")];
 
 /// The one list of routes.
 fn routes() -> Routes {
@@ -63,6 +51,33 @@ fn routes() -> Routes {
             post(dictation::save_dictation),
         ),
         ("/api/v1/activity", post(activity::record_activity)),
+        (
+            "/api/v1/errors/{error_id}/dispute",
+            post(errors::dispute).delete(errors::withdraw_dispute),
+        ),
+        ("/api/v1/errors/stats", get(errors::stats)),
+        ("/api/v1/listening/level", get(listening::get_level)),
+        ("/api/v1/listening/placement", post(listening::place_level)),
+        ("/api/v1/listening/suggested", get(listening::get_suggested)),
+        (
+            "/api/v1/attempts/{attempt_id}/diagnoses",
+            get(diagnoses::list_queue),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}",
+            get(diagnoses::get_prompt).post(diagnoses::save_diagnosis),
+        ),
+        (
+            "/api/v1/attempts/{attempt_id}/diagnoses/{question_id}/suggestion",
+            post(diagnoses::suggest_cause),
+        ),
+        ("/api/v1/error-patterns", get(patterns::list)),
+        ("/api/v1/error-patterns/{pattern_id}", get(patterns::detail)),
+        (
+            "/api/v1/error-patterns/{pattern_id}/status",
+            post(patterns::set_status),
+        ),
+        ("/api/v1/errors/{error_id}", patch(patterns::update_error)),
         ("/ready", get(ready)),
     ]
 }

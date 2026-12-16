@@ -1,0 +1,112 @@
+.error-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.error-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border, currentcolor);
+  border-radius: var(--radius);
+}
+.error-card__title,
+.error-heading {
+  margin: 0;
+}
+.error-card p,
+.error-reasons {
+  margin: 0;
+}
+.error-actions,
+.error-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.error-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.error-trends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.error-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border, currentcolor);
+  border-radius: var(--radius);
+}
+.error-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.error-bar {
+  display: grid;
+  grid-template-columns: minmax(6rem, 12rem) 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.error-bar__track {
+  display: block;
+  height: 0.75rem;
+  background: var(--color-surface, transparent);
+  border: 1px solid var(--color-border, currentcolor);
+  border-radius: var(--radius);
+}
+.error-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary, currentcolor);
+}
+.error-bar__inner {
+  display: block;
+  height: 100%;
+  background: var(--color-danger, currentcolor);
+  opacity: 0.8;
+}
+.error-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.error-table th,
+.error-table td {
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border, currentcolor);
+}
+@media (width <= 480px) {
+  .error-bar {
+    grid-template-columns: 1fr auto;
+  }
+  .error-bar__track {
+    grid-column: 1 / -1;
+  }
+}
+@media print {
+  .error-no-print,
+  .ui-tabs__list,
+  nav,
+  header {
+    display: none !important;
+  }
+}

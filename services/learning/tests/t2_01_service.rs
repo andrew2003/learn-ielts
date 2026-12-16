@@ -16,7 +16,7 @@ use serde_json::Value;
 use test_support::{Bind, Process, json_field, request, start_on_default_port};
 use tower::ServiceExt;
 
-mod support;
+use crate::support;
 
 const EXE: &str = env!("CARGO_BIN_EXE_learning");
 

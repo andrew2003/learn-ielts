@@ -57,15 +57,17 @@ impl Step {
         ORDER.into_iter().find(|step| step.as_str() == text)
     }
 
-    /// Steps whose result this one reads or whose change makes this one stale.
+    /// Steps whose result this one reads or whose change makes this one stale. `checked` is a
+    /// gate that only runs first: a new file changes what `paged` or `transcribed` read through
+    /// their own hashes, so a new audio file never makes the pages run again, and the other
+    /// way round.
     fn depends_on(self) -> &'static [Step] {
         match self {
             Self::Checked => &[],
-            Self::Paged => &[Step::Checked],
+            Self::Paged | Self::Transcribed => &[],
             Self::TestsDetected => &[Step::Paged],
             Self::TestsSelected => &[Step::TestsDetected],
             Self::Recognized => &[Step::Paged, Step::TestsSelected],
-            Self::Transcribed => &[Step::Checked],
             Self::Aligned => &[Step::Recognized, Step::Transcribed],
             Self::Preview => &[Step::Aligned],
         }
@@ -155,12 +157,51 @@ pub struct AudioMapItem {
     pub part: i32,
 }
 
+/// What a file is, as far as the steps care: which steps read it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileKind {
+    Pdf,
+    Image,
+    Word,
+    Audio,
+}
+
+impl FileKind {
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "pdf" => Some(Self::Pdf),
+            "image" => Some(Self::Image),
+            "word" => Some(Self::Word),
+            "audio" => Some(Self::Audio),
+            _ => None,
+        }
+    }
+
+    /// Read by `paged`: a PDF or a photo of pages.
+    pub fn is_pages(self) -> bool {
+        matches!(self, Self::Pdf | Self::Image)
+    }
+
+    /// The family a replacement file must belong to: pages and documents, or audio.
+    pub fn is_audio(self) -> bool {
+        self == Self::Audio
+    }
+}
+
+/// One file of an import that is still in it: a rejected file is not a fact.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileFact {
+    pub kind: FileKind,
+    /// The declared SHA-256.
+    pub sha256: String,
+}
+
 /// Everything `plan` needs to know about one import.
 #[derive(Debug, Clone)]
 pub struct Facts {
     pub kind: ImportKind,
-    /// The declared SHA-256 of every file, sorted.
-    pub file_hashes: Vec<String>,
+    /// The files that are not rejected.
+    pub files: Vec<FileFact>,
     pub selected_tests: Vec<i32>,
     pub audio_map: Vec<AudioMapItem>,
     pub steps: BTreeMap<Step, StepState>,
@@ -182,12 +223,25 @@ fn sorted_map(map: &[AudioMapItem]) -> Vec<Value> {
         .collect()
 }
 
+/// The sorted hashes of the files `keep` accepts.
+fn hashes_of(facts: &Facts, keep: impl Fn(FileKind) -> bool) -> Vec<&str> {
+    let mut hashes: Vec<&str> = facts
+        .files
+        .iter()
+        .filter(|file| keep(file.kind))
+        .map(|file| file.sha256.as_str())
+        .collect();
+    hashes.sort_unstable();
+    hashes
+}
+
 /// What `step` reads, as one hash. `None` for a step the user does (`tests_selected`) and for a
 /// step whose inputs are not there yet.
 pub fn input_hash(facts: &Facts, step: Step) -> Option<Vec<u8>> {
     let steps = &facts.steps;
     let deps = match step {
-        Step::Checked | Step::Paged => json!({"files": facts.file_hashes}),
+        Step::Checked => json!({"files": hashes_of(facts, |_| true)}),
+        Step::Paged => json!({"files": hashes_of(facts, FileKind::is_pages)}),
         Step::TestsDetected => json!({"paged": output_hex(steps, Step::Paged)?}),
         Step::TestsSelected => return None,
         Step::Recognized => {
@@ -196,7 +250,10 @@ pub fn input_hash(facts: &Facts, step: Step) -> Option<Vec<u8>> {
             json!({"paged": output_hex(steps, Step::Paged)?, "tests": tests})
         }
         Step::Transcribed => {
-            json!({"files": facts.file_hashes, "audio_map": sorted_map(&facts.audio_map)})
+            json!({
+                "files": hashes_of(facts, FileKind::is_audio),
+                "audio_map": sorted_map(&facts.audio_map),
+            })
         }
         Step::Aligned => json!({
             "recognized": output_hex(steps, Step::Recognized)?,
@@ -332,7 +389,16 @@ mod tests {
     fn facts(kind: ImportKind, statuses: &[(Step, Status)]) -> Facts {
         let mut facts = Facts {
             kind,
-            file_hashes: vec!["aa".repeat(32), "bb".repeat(32)],
+            files: vec![
+                FileFact {
+                    kind: FileKind::Pdf,
+                    sha256: "aa".repeat(32),
+                },
+                FileFact {
+                    kind: FileKind::Audio,
+                    sha256: "bb".repeat(32),
+                },
+            ],
             selected_tests: vec![1],
             audio_map: vec![AudioMapItem {
                 file_id: Uuid::from_u128(7),
@@ -557,13 +623,31 @@ mod tests {
         ));
     }
 
+    fn file(kind: FileKind, seed: &str) -> FileFact {
+        FileFact {
+            kind,
+            sha256: seed.repeat(32),
+        }
+    }
+
     #[test]
-    fn a_changed_file_list_makes_everything_run_again() {
+    fn f01_r09_a_new_pdf_runs_the_pages_again_and_never_the_speech_to_text() {
         let mut changed = all_done(ImportKind::Book);
-        changed.file_hashes.push("cc".repeat(32));
+        changed.files.push(file(FileKind::Pdf, "cc"));
         let got = plan(&changed);
-        assert!(got.resets.contains(&Step::Checked));
-        assert!(got.resets.contains(&Step::Transcribed));
+        assert_eq!(
+            got.resets,
+            [
+                Step::Checked,
+                Step::Paged,
+                Step::TestsDetected,
+                Step::TestsSelected,
+                Step::Recognized,
+                Step::Aligned,
+                Step::Preview
+            ]
+        );
+        assert!(!got.resets.contains(&Step::Transcribed));
         assert!(matches!(
             got.action,
             Some(Action::Run {
@@ -571,6 +655,54 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    #[test]
+    fn f01_r09_a_new_audio_file_runs_the_speech_to_text_again_and_never_the_pages() {
+        let mut changed = all_done(ImportKind::Test);
+        changed.files[1] = file(FileKind::Audio, "dd");
+        let got = plan(&changed);
+        assert_eq!(
+            got.resets,
+            [
+                Step::Checked,
+                Step::Transcribed,
+                Step::Aligned,
+                Step::Preview
+            ]
+        );
+        for kept in [Step::Paged, Step::Recognized] {
+            assert!(!got.resets.contains(&kept), "{kept:?}");
+        }
+    }
+
+    #[test]
+    fn f01_r09_a_rejected_file_is_left_out_of_every_hash() {
+        let base = all_done(ImportKind::Test);
+        let mut with_extra = base.clone();
+        with_extra.files.push(file(FileKind::Word, "ee"));
+        let mut without = base.clone();
+        without.files.pop();
+        for step in [Step::Paged, Step::Transcribed] {
+            assert_eq!(
+                input_hash(&base, step),
+                input_hash(&with_extra, step),
+                "a Word file is read by no job: {step:?}"
+            );
+        }
+        assert_ne!(
+            input_hash(&base, Step::Checked),
+            input_hash(&with_extra, Step::Checked)
+        );
+        assert_ne!(
+            input_hash(&base, Step::Transcribed),
+            input_hash(&without, Step::Transcribed),
+            "the audio file left, the hash changes"
+        );
+        assert_eq!(
+            input_hash(&base, Step::Paged),
+            input_hash(&without, Step::Paged)
+        );
     }
 
     #[test]
@@ -789,7 +921,7 @@ mod tests {
             (0u32..8).map(move |mask| {
                 let mut facts = base.clone();
                 if mask & 1 != 0 {
-                    facts.file_hashes.push("cc".repeat(32));
+                    facts.files.push(file(FileKind::Pdf, "cc"));
                 }
                 if mask & 2 != 0 {
                     facts.selected_tests = vec![1, 2];
@@ -858,7 +990,7 @@ mod tests {
         for mask in 0u32..16 {
             let mut base = all_done(ImportKind::Book);
             if mask & 1 != 0 {
-                base.file_hashes.push("cc".repeat(32));
+                base.files.push(file(FileKind::Pdf, "cc"));
             }
             if mask & 2 != 0 {
                 base.selected_tests = vec![1, 2];
@@ -869,8 +1001,9 @@ mod tests {
             let got = plan(&base);
             let reset = |step| got.resets.contains(&step);
             assert_eq!(reset(Step::Checked), mask & 1 != 0, "{mask}");
+            assert_eq!(reset(Step::Paged), mask & 1 != 0, "{mask}");
             assert_eq!(reset(Step::Recognized), mask & 3 != 0, "{mask}");
-            assert_eq!(reset(Step::Transcribed), mask & 5 != 0, "{mask}");
+            assert_eq!(reset(Step::Transcribed), mask & 4 != 0, "{mask}");
             assert_eq!(reset(Step::Aligned), mask & 7 != 0, "{mask}");
             assert_eq!(reset(Step::Preview), mask & 7 != 0, "{mask}");
         }

@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use learning::ai_media::AiMediaError;
 use learning::ai_media::fake::Behaviour;

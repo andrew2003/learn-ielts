@@ -9,7 +9,10 @@ import { MorePage, PracticePage } from "../features/coming-soon/ListPages";
 import { NotFoundPage } from "../features/coming-soon/NotFoundPage";
 import { SoonPage } from "../features/coming-soon/SoonPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
+import { ErrorBookRedirect, ErrorBookRoute } from "../features/errors/ErrorBookPage";
+import { PatternDetailPage } from "../features/errors/PatternDetailPage";
 import { HomePage } from "../features/home/HomePage";
+import { DrillRoute } from "../features/listening/drills/DrillPage";
 import { DictationPage } from "../features/listening/dictation/DictationPage";
 import { ListeningRoute } from "../features/listening/page/ListeningPage";
 import { SentenceToolPage } from "../features/listening/sentence-tool/SentenceToolPage";
@@ -76,6 +79,7 @@ export const routes: RouteObject[] = [
           },
           { path: "/listening", element: <Navigate to="/listening/learn" replace /> },
           { path: "/listening/:tab", element: <ListeningRoute /> },
+          { path: "/listening/drills/:kind", element: <DrillRoute /> },
           { path: "/listening/sections/:sectionId", element: <SentenceToolPage /> },
           { path: "/listening/sections/:sectionId/shadowing", element: <ShadowingPage /> },
           { path: "/attempts/:attemptId/diagnosis", element: <DiagnosisQueuePage /> },
@@ -84,6 +88,9 @@ export const routes: RouteObject[] = [
             element: <DiagnosisQuestionPage />,
           },
           { path: "/listening/sections/:sectionId/dictation", element: <DictationPage /> },
+          { path: "/error-book", element: <ErrorBookRedirect /> },
+          { path: "/error-book/patterns/:patternId", element: <PatternDetailPage /> },
+          { path: "/error-book/:tab", element: <ErrorBookRoute /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

@@ -172,7 +172,7 @@ impl AiMedia for Bridge {
         Box::pin(async move {
             let body = json!({
                 "kind": job.kind, "priority": "now", "dedupe_key": job.dedupe_key,
-                "resource": {"type": "import", "id": job.import_id},
+                "resource": {"type": job.resource_type, "id": job.resource_id},
                 "user_id": job.user_id, "input": job.input,
             });
             let claims = InternalClaims::for_service("content", "trace", self.api.now());
@@ -375,6 +375,7 @@ impl Both {
                 kind: ImportKind::Test,
                 file_ids: file_ids.clone(),
                 youtube_url: None,
+                youtube_part: None,
             },
         )
         .await

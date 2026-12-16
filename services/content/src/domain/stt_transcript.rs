@@ -24,7 +24,7 @@ fn to_i32(value: i64) -> i32 {
     i32::try_from(value.max(0)).unwrap_or(i32::MAX)
 }
 
-fn ends_sentence(text: &str) -> bool {
+pub(crate) fn ends_sentence(text: &str) -> bool {
     let trimmed = text.trim_end_matches(['"', '\'', ')', ']', '”', '’']);
     if trimmed.ends_with(['?', '!']) {
         return true;

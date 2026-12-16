@@ -15,16 +15,21 @@ use super::Ctx;
 use crate::domain::audio_names;
 use crate::domain::canon::{hash_json, hex};
 use crate::domain::flow::{
-    Action, AudioMapItem, Facts, ImportKind, ORDER, Plan, Status, Step, StepState, WHOLE_IMPORT,
-    initial_status, input_hash, plan, progress_percent, state_name,
+    Action, AudioMapItem, Facts, FileFact, FileKind, ImportKind, ORDER, Plan, Status, Step,
+    StepState, WHOLE_IMPORT, initial_status, input_hash, plan, progress_percent, state_name,
 };
 use crate::domain::limits::MAX_FILES_PER_IMPORT;
+use crate::domain::problems::{Fix, fix_of};
 use crate::domain::youtube::video_id;
 
 pub const REQUESTED_EVENT: &str = "content.import.requested.v1";
 pub const PROGRESSED_EVENT: &str = "content.import.progressed.v1";
 const MAX_RESULT_BYTES: usize = 16 * 1024;
 const MAX_TESTS_IN_BOOK: usize = 4;
+/// `paged` ends with this when every PDF and photo was rejected: the import is `rejected`.
+pub const CODE_NO_USABLE_FILE: &str = "NO_USABLE_FILE";
+/// A slot whose file is bad again after this many files is rejected.
+const REJECT_AT_ATTEMPTS: i32 = 2;
 
 #[derive(Debug, thiserror::Error)]
 pub enum ImportError {
@@ -44,6 +49,12 @@ pub enum ImportError {
     NotReady,
     #[error("the step did not fail")]
     StepNotFailed,
+    #[error("the slot has no open problem")]
+    NoProblem,
+    #[error("the slot was already tried twice, or the file is the same")]
+    RejectedAgain,
+    #[error("the import is not a draft any more")]
+    NotADraft,
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),
     #[error("cannot write the event: {0}")]
@@ -62,6 +73,8 @@ pub struct NewImport {
     pub kind: ImportKind,
     pub file_ids: Vec<Uuid>,
     pub youtube_url: Option<String>,
+    /// The Listening part the video belongs to (1 to 4); `None` is part 1.
+    pub youtube_part: Option<i32>,
 }
 
 /// How one audio part went in `transcribed` or `aligned`.
@@ -135,7 +148,34 @@ pub struct ImportView {
     pub steps: Vec<StepView>,
     /// Questions and questions that need a check, when a draft Listening section exists.
     pub listening: Option<(i64, i64)>,
+    /// The files that went wrong, by slot.
+    pub problems: Vec<ProblemView>,
+    /// Pages kept as originals: `(skill, pages)`, in the order reading, writing, speaking.
+    pub originals: Vec<(String, i64)>,
     pub revision: i32,
+}
+
+/// One bad file of an import, never with its name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProblemView {
+    pub slot: i32,
+    pub file_id: Uuid,
+    pub step: String,
+    pub code: String,
+    pub part: Option<i32>,
+    pub page: Option<i32>,
+    pub fix: Fix,
+    pub rejected: bool,
+    pub attempts: i32,
+}
+
+/// A file a step could not read, as the driver tells it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileProblem {
+    pub file_id: Uuid,
+    pub code: String,
+    pub part: Option<i32>,
+    pub page: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -145,6 +185,9 @@ pub struct ImportSummary {
     pub state: String,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
+    /// Not completed and nobody touched it for `STALE_DRAFT_DAYS`: the person is asked, nothing
+    /// is deleted.
+    pub stale: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -187,6 +230,8 @@ pub struct StepReport<'a> {
     pub attempt: i32,
     pub input_hash: &'a [u8],
     pub outcome: Outcome,
+    /// The files the step could not read: written on their slots with the result.
+    pub problems: &'a [FileProblem],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -220,6 +265,7 @@ struct FileRow {
     kind: String,
     audio_test: Option<i32>,
     audio_part: Option<i32>,
+    rejected_at: Option<OffsetDateTime>,
 }
 
 /// What changed in one call: the steps whose status moved, for the progress events.
@@ -288,7 +334,7 @@ async fn load_file_rows(
     import_id: Uuid,
 ) -> Result<Vec<FileRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT f.id AS file_id, f.sha256, f.kind, i.audio_test, i.audio_part \
+        "SELECT f.id AS file_id, f.sha256, f.kind, i.audio_test, i.audio_part, i.rejected_at \
          FROM import_files i JOIN files f ON f.id = i.file_id \
          WHERE i.import_id = $1 ORDER BY i.slot",
     )
@@ -319,10 +365,17 @@ async fn load_facts(
     let kind = kind_of(import)?;
     let files = load_file_rows(tx, import.id).await?;
     let steps = step_states(&load_step_rows(tx, import.id).await?);
-    let mut file_hashes: Vec<String> = files.iter().map(|file| file.sha256.clone()).collect();
-    file_hashes.sort();
-    let audio_map = files
-        .iter()
+    let kept = files.iter().filter(|file| file.rejected_at.is_none());
+    let file_facts = kept
+        .clone()
+        .filter_map(|file| {
+            Some(FileFact {
+                kind: FileKind::parse(&file.kind)?,
+                sha256: file.sha256.clone(),
+            })
+        })
+        .collect();
+    let audio_map = kept
         .filter_map(|file| {
             Some(AudioMapItem {
                 file_id: file.file_id,
@@ -333,7 +386,7 @@ async fn load_facts(
         .collect();
     Ok(Facts {
         kind,
-        file_hashes,
+        files: file_facts,
         selected_tests: import.selected_tests.clone(),
         audio_map,
         steps,
@@ -407,7 +460,10 @@ async fn advance(
                 let tests = &import.selected_tests;
                 let file_ids: Vec<Uuid> = {
                     let rows = load_file_rows(tx, import.id).await?;
-                    rows.iter().map(|row| row.file_id).collect()
+                    rows.iter()
+                        .filter(|row| row.rejected_at.is_none())
+                        .map(|row| row.file_id)
+                        .collect()
                 };
                 emit(
                     tx,
@@ -463,7 +519,19 @@ async fn settle(
         return Ok(());
     }
     let steps = step_states(&load_step_rows(tx, import.id).await?);
-    let state = state_name(&steps);
+    let nothing_usable: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM import_steps WHERE import_id = $1 AND status = 'failed' \
+         AND code = $2)",
+    )
+    .bind(import.id)
+    .bind(CODE_NO_USABLE_FILE)
+    .fetch_one(&mut **tx)
+    .await?;
+    let state = if nothing_usable {
+        "rejected"
+    } else {
+        state_name(&steps)
+    };
     sqlx::query(
         "UPDATE imports SET state = $2, revision = revision + 1, updated_at = $3 WHERE id = $1",
     )
@@ -491,10 +559,19 @@ async fn settle(
     Ok(())
 }
 
-fn files_digest(kind: ImportKind, hashes: &[String], video: Option<&str>) -> Vec<u8> {
+fn files_digest(
+    kind: ImportKind,
+    hashes: &[String],
+    video: Option<&str>,
+    video_part: i32,
+) -> Vec<u8> {
     let mut sorted = hashes.to_vec();
     sorted.sort();
-    hash_json(&json!({"kind": kind.as_str(), "files": sorted, "video": video}))
+    let mut parts = json!({"kind": kind.as_str(), "files": sorted, "video": video});
+    if let (Some(_), Some(map)) = (video, parts.as_object_mut()) {
+        map.insert("video_part".to_owned(), json!(video_part));
+    }
+    hash_json(&parts)
 }
 
 pub async fn create_import(
@@ -517,6 +594,13 @@ pub async fn create_import(
         })?),
         None => None,
     };
+    let video_part = new.youtube_part.unwrap_or(1);
+    if new.youtube_part.is_some() && (video.is_none() || !(1..=4).contains(&video_part)) {
+        return Err(ImportError::Validation(vec![FieldError::new(
+            "youtube_part",
+            "INVALID",
+        )]));
+    }
     let unique: BTreeSet<Uuid> = new.file_ids.iter().copied().collect();
     if new.file_ids.is_empty()
         || new.file_ids.len() > MAX_FILES_PER_IMPORT
@@ -541,11 +625,11 @@ pub async fn create_import(
         return Err(ImportError::NoUsableFile);
     }
     let hashes: Vec<String> = rows.iter().map(|(_, sha, _)| sha.clone()).collect();
-    let digest = files_digest(new.kind, &hashes, video.as_deref());
+    let digest = files_digest(new.kind, &hashes, video.as_deref(), video_part);
     let import_id = env.ctx.ids.next_id();
     let inserted = sqlx::query(
-        "INSERT INTO imports (id, owner_id, kind, youtube_video_id, files_digest, created_at, updated_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, $6) \
+        "INSERT INTO imports (id, owner_id, kind, youtube_video_id, youtube_part, files_digest, \
+         created_at, updated_at) VALUES ($1, $2, $3, $4, $7, $5, $6, $6) \
          ON CONFLICT (owner_id, files_digest) WHERE deleted_at IS NULL DO NOTHING",
     )
     .bind(import_id)
@@ -554,6 +638,7 @@ pub async fn create_import(
     .bind(video.as_deref())
     .bind(&digest)
     .bind(env.ctx.now)
+    .bind(video_part)
     .execute(&mut **tx)
     .await?;
     if inserted.rows_affected() == 0 {
@@ -852,7 +937,7 @@ pub async fn set_audio_map(
     let files = load_file_rows(tx, import.id).await?;
     let audio: BTreeSet<Uuid> = files
         .iter()
-        .filter(|file| file.kind == "audio")
+        .filter(|file| file.kind == "audio" && file.rejected_at.is_none())
         .map(|file| file.file_id)
         .collect();
     let mut errors = Vec::new();
@@ -890,6 +975,7 @@ pub async fn set_audio_map(
     wanted.sort_by_key(|item| (item.test, item.part));
     let mut current: Vec<MapEntry> = files
         .iter()
+        .filter(|file| file.rejected_at.is_none())
         .filter_map(|file| {
             Some(MapEntry {
                 file_id: file.file_id,
@@ -999,6 +1085,68 @@ fn check_result(step: Step, result: &Value) -> Result<(), ImportError> {
     }
 }
 
+const RESET_STEP: &str = "UPDATE import_steps SET status = 'pending', input_hash = NULL, \
+     output_hash = NULL, result = NULL, code = NULL, retryable = NULL, warnings = 0, \
+     started_at = NULL, finished_at = NULL WHERE import_id = $1 AND name = $2 AND scope = ''";
+
+async fn reset_step(
+    tx: &mut Transaction<'_, Postgres>,
+    import_id: Uuid,
+    step: Step,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(RESET_STEP)
+        .bind(import_id)
+        .bind(step.as_str())
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+/// Writes what the step could not read on the slot of each file. A slot whose file is bad again
+/// after [`REJECT_AT_ATTEMPTS`] files is rejected: it leaves the facts of the import. Returns
+/// whether a slot was rejected now.
+async fn record_problems(
+    tx: &mut Transaction<'_, Postgres>,
+    now: OffsetDateTime,
+    import_id: Uuid,
+    step: Step,
+    problems: &[FileProblem],
+) -> Result<bool, sqlx::Error> {
+    let mut rejected_now = false;
+    for problem in problems {
+        let row: Option<(i32, Option<OffsetDateTime>)> = sqlx::query_as(
+            "SELECT attempts, rejected_at FROM import_files \
+             WHERE import_id = $1 AND file_id = $2 FOR UPDATE",
+        )
+        .bind(import_id)
+        .bind(problem.file_id)
+        .fetch_optional(&mut **tx)
+        .await?;
+        let Some((attempts, None)) = row else {
+            continue;
+        };
+        let reject = attempts >= REJECT_AT_ATTEMPTS;
+        let code: String = problem.code.chars().take(60).collect();
+        sqlx::query(
+            "UPDATE import_files SET problem_code = $3, problem_step = $4, problem_part = $5, \
+             problem_page = $6, rejected_at = CASE WHEN $7 THEN $8 ELSE NULL END \
+             WHERE import_id = $1 AND file_id = $2",
+        )
+        .bind(import_id)
+        .bind(problem.file_id)
+        .bind(&code)
+        .bind(step.as_str())
+        .bind(problem.part)
+        .bind(problem.page.filter(|page| *page >= 1))
+        .bind(reject)
+        .bind(now)
+        .execute(&mut **tx)
+        .await?;
+        rejected_now |= reject;
+    }
+    Ok(rejected_now)
+}
+
 /// What a worker reports about a step. Ignored (and nothing is written) when the import is gone,
 /// the attempt is not the current one, the input hash is not the one the step runs with, or the
 /// step is not waiting for a result: a late answer of an old run, or the same answer twice.
@@ -1014,6 +1162,7 @@ pub async fn record_step_result_by_worker(
         attempt,
         input_hash: reported_hash,
         outcome,
+        problems,
     } = report;
     let Some(import) = lock_by_worker(tx, import_id).await? else {
         return Ok(Recorded::Ignored);
@@ -1037,6 +1186,11 @@ pub async fn record_step_result_by_worker(
     }
     let mut changes = Changes::default();
     let mut worker_percent = None;
+    let rejected = if matches!(outcome, Outcome::Progress { .. }) {
+        false
+    } else {
+        record_problems(tx, env.ctx.now, import.id, step, problems).await?
+    };
     match outcome {
         Outcome::Done {
             result,
@@ -1058,6 +1212,10 @@ pub async fn record_step_result_by_worker(
             .execute(&mut **tx)
             .await?;
             changes.moved.push((step, Status::Done));
+        }
+        Outcome::Failed { .. } if rejected => {
+            reset_step(tx, import.id, step).await?;
+            changes.moved.push((step, Status::Pending));
         }
         Outcome::Failed { code, retryable } => {
             if code.is_empty() || code.len() > 60 {
@@ -1209,6 +1367,8 @@ pub async fn get_import(
     .bind(owner_id)
     .fetch_one(&mut *conn)
     .await?;
+    let problems = load_problems(&mut *conn, import.id).await?;
+    let originals = load_originals(&mut *conn, import.id).await?;
     Ok(ImportView {
         id: import.id,
         kind: ImportKind::parse(&import.kind).ok_or(ImportError::NotFound)?,
@@ -1216,8 +1376,326 @@ pub async fn get_import(
         selected_tests: import.selected_tests,
         steps,
         listening: listening.filter(|_| has_draft),
+        problems,
+        originals,
         revision: import.revision,
     })
+}
+
+#[derive(sqlx::FromRow)]
+struct ProblemRow {
+    slot: i32,
+    file_id: Uuid,
+    problem_step: Option<String>,
+    problem_code: Option<String>,
+    problem_part: Option<i32>,
+    problem_page: Option<i32>,
+    attempts: i32,
+    rejected_at: Option<OffsetDateTime>,
+}
+
+/// The bad files of an import, by slot. The import is already known to be the caller's.
+async fn load_problems(
+    conn: &mut PgConnection,
+    import_id: Uuid,
+) -> Result<Vec<ProblemView>, sqlx::Error> {
+    let rows: Vec<ProblemRow> = sqlx::query_as(
+        "SELECT slot, file_id, problem_step, problem_code, problem_part, problem_page, attempts, \
+                rejected_at \
+         FROM import_files WHERE import_id = $1 AND problem_code IS NOT NULL ORDER BY slot",
+    )
+    .bind(import_id)
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| {
+            let (step, code) = (row.problem_step?, row.problem_code?);
+            Some(ProblemView {
+                slot: row.slot,
+                file_id: row.file_id,
+                fix: fix_of(&code, &step),
+                step,
+                code,
+                part: row.problem_part,
+                page: row.problem_page,
+                rejected: row.rejected_at.is_some(),
+                attempts: row.attempts,
+            })
+        })
+        .collect())
+}
+
+/// The skills whose pages are only kept, in the order the contract lists them.
+pub const ORIGINAL_SKILLS: [&str; 3] = ["reading", "writing", "speaking"];
+
+/// How many pages of each kept skill the import holds now.
+async fn load_originals(
+    conn: &mut PgConnection,
+    import_id: Uuid,
+) -> Result<Vec<(String, i64)>, sqlx::Error> {
+    let rows: Vec<(String, i64)> = sqlx::query_as(
+        "SELECT p.role, count(*) FROM import_pages p \
+         JOIN import_files f ON f.import_id = p.import_id AND f.file_id = p.file_id \
+         WHERE p.import_id = $1 AND f.rejected_at IS NULL AND p.role = ANY($2) GROUP BY p.role",
+    )
+    .bind(import_id)
+    .bind(&ORIGINAL_SKILLS[..])
+    .fetch_all(conn)
+    .await?;
+    Ok(ORIGINAL_SKILLS
+        .iter()
+        .filter_map(|skill| {
+            rows.iter()
+                .find(|(role, _)| role == skill)
+                .map(|(role, count)| (role.clone(), *count))
+        })
+        .collect())
+}
+
+/// Whether the import of the owner is still a draft. An import that is not the owner's is `NotFound`.
+async fn ensure_draft(
+    tx: &mut Transaction<'_, Postgres>,
+    import_id: Uuid,
+) -> Result<(), ImportError> {
+    let completed: bool =
+        sqlx::query_scalar("SELECT state = 'completed' FROM imports WHERE id = $1")
+            .bind(import_id)
+            .fetch_one(&mut **tx)
+            .await?;
+    if completed {
+        Err(ImportError::NotADraft)
+    } else {
+        Ok(())
+    }
+}
+
+#[derive(sqlx::FromRow)]
+struct SlotRow {
+    file_id: Uuid,
+    sha256: String,
+    kind: String,
+    problem_code: Option<String>,
+    problem_step: Option<String>,
+    rejected_at: Option<OffsetDateTime>,
+}
+
+fn field_error(field: &str, code: &str) -> ImportError {
+    ImportError::Validation(vec![FieldError::new(field, code)])
+}
+
+/// Puts another file in the slot of a bad one (F01-R09) and runs again only the steps that read
+/// it. The slot needs an open problem; the new file must be the owner's, clean, different
+/// bytes and of the same family. Everything is checked and written under the lock of the import.
+pub async fn replace_file(
+    tx: &mut Transaction<'_, Postgres>,
+    env: ImportEnv<'_>,
+    owner_id: Uuid,
+    import_id: Uuid,
+    slot: i32,
+    new_file_id: Uuid,
+) -> Result<(), ImportError> {
+    let import = lock_owned(tx, owner_id, import_id).await?;
+    let old: SlotRow = sqlx::query_as(
+        "SELECT i.file_id, f.sha256, f.kind, i.problem_code, i.problem_step, i.rejected_at \
+         FROM import_files i JOIN files f ON f.id = i.file_id \
+         WHERE i.import_id = $1 AND i.slot = $2 FOR UPDATE OF i",
+    )
+    .bind(import.id)
+    .bind(slot)
+    .fetch_optional(&mut **tx)
+    .await?
+    .ok_or(ImportError::NotFound)?;
+    ensure_draft(tx, import.id).await?;
+    if old.rejected_at.is_some() {
+        return Err(ImportError::RejectedAgain);
+    }
+    let (Some(problem_step), Some(_)) = (old.problem_step.as_deref(), old.problem_code.as_deref())
+    else {
+        return Err(ImportError::NoProblem);
+    };
+    let new: Option<(String, String, String)> = sqlx::query_as(
+        "SELECT sha256, kind, scan_state FROM files \
+         WHERE id = $1 AND owner_id = $2 AND deleted_at IS NULL FOR SHARE",
+    )
+    .bind(new_file_id)
+    .bind(owner_id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    let (new_sha, new_kind, scan_state) = new.ok_or(ImportError::NotFound)?;
+    let same_family = match (FileKind::parse(&old.kind), FileKind::parse(&new_kind)) {
+        (Some(old_kind), Some(new_kind)) => old_kind.is_audio() == new_kind.is_audio(),
+        _ => false,
+    };
+    if !same_family {
+        return Err(field_error("file_id", "WRONG_KIND"));
+    }
+    if new_sha == old.sha256 || scan_state == "infected" {
+        return Err(ImportError::RejectedAgain);
+    }
+    let used: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM import_files WHERE import_id = $1 AND file_id = $2)",
+    )
+    .bind(import.id)
+    .bind(new_file_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    if used {
+        return Err(field_error("file_id", "DUPLICATE"));
+    }
+    let (kind, youtube_video_id, youtube_part): (String, Option<String>, i32) =
+        sqlx::query_as("SELECT kind, youtube_video_id, youtube_part FROM imports WHERE id = $1")
+            .bind(import.id)
+            .fetch_one(&mut **tx)
+            .await?;
+    let mut hashes: Vec<String> = sqlx::query_scalar(
+        "SELECT f.sha256 FROM import_files i JOIN files f ON f.id = i.file_id \
+         WHERE i.import_id = $1 AND i.slot <> $2",
+    )
+    .bind(import.id)
+    .bind(slot)
+    .fetch_all(&mut **tx)
+    .await?;
+    hashes.push(new_sha);
+    let digest = files_digest(
+        ImportKind::parse(&kind).ok_or(ImportError::NotFound)?,
+        &hashes,
+        youtube_video_id.as_deref(),
+        youtube_part,
+    );
+    let clash: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM imports WHERE owner_id = $1 AND files_digest = $2 AND id <> $3 \
+         AND deleted_at IS NULL",
+    )
+    .bind(owner_id)
+    .bind(&digest)
+    .bind(import.id)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if let Some(existing) = clash {
+        return Err(ImportError::Duplicate { existing });
+    }
+    sqlx::query(
+        "UPDATE import_files SET file_id = $3, attempts = attempts + 1, problem_code = NULL, \
+         problem_step = NULL, problem_part = NULL, problem_page = NULL \
+         WHERE import_id = $1 AND slot = $2",
+    )
+    .bind(import.id)
+    .bind(slot)
+    .bind(new_file_id)
+    .execute(&mut **tx)
+    .await?;
+    sqlx::query("DELETE FROM import_pages WHERE import_id = $1 AND file_id = $2")
+        .bind(import.id)
+        .bind(old.file_id)
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query("UPDATE imports SET files_digest = $2 WHERE id = $1")
+        .bind(import.id)
+        .bind(&digest)
+        .execute(&mut **tx)
+        .await?;
+    let mut changes = Changes::default();
+    let reset = sqlx::query(
+        "UPDATE import_steps SET status = 'pending', input_hash = NULL, output_hash = NULL, \
+         result = NULL, code = NULL, retryable = NULL, warnings = 0, started_at = NULL, \
+         finished_at = NULL WHERE import_id = $1 AND name = $2 AND scope = '' AND status = 'failed'",
+    )
+    .bind(import.id)
+    .bind(problem_step)
+    .execute(&mut **tx)
+    .await?;
+    if reset.rows_affected() > 0
+        && let Some(step) = Step::parse(problem_step)
+    {
+        changes.moved.push((step, Status::Pending));
+    }
+    let later = advance(tx, env, &import).await?;
+    changes.moved.extend(later.moved);
+    settle(tx, env, &import, &changes, true, None).await?;
+    Ok(())
+}
+
+/// The roles that belong to Listening: their pages are read by `import.ocr`, so no page is moved
+/// into or out of them here.
+const LISTENING_ROLES: [&str; 3] = [
+    "listening_questions",
+    "listening_answers",
+    "listening_transcript",
+];
+
+/// Where a page of the import goes: one of the kept skills, or `None` to leave it out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PageMove {
+    pub page: i32,
+    pub skill: Option<&'static str>,
+}
+
+/// Moves pages kept as originals to another skill, or out. Only while the import is a draft and
+/// only for pages that are not Listening pages. No step runs again.
+pub async fn move_originals(
+    tx: &mut Transaction<'_, Postgres>,
+    env: ImportEnv<'_>,
+    owner_id: Uuid,
+    import_id: Uuid,
+    moves: &[PageMove],
+) -> Result<(), ImportError> {
+    let import = lock_owned(tx, owner_id, import_id).await?;
+    ensure_draft(tx, import.id).await?;
+    let pages: Vec<(Uuid, i32, Option<String>)> = sqlx::query_as(
+        "SELECT p.file_id, p.pdf_page, p.role FROM import_pages p \
+         JOIN import_files f ON f.import_id = p.import_id AND f.file_id = p.file_id \
+         WHERE p.import_id = $1 AND f.rejected_at IS NULL ORDER BY f.slot, p.pdf_page FOR UPDATE OF p",
+    )
+    .bind(import.id)
+    .fetch_all(&mut **tx)
+    .await?;
+    let mut roles: Vec<Option<String>> = pages.iter().map(|(_, _, role)| role.clone()).collect();
+    let mut errors = Vec::new();
+    let mut targets: Vec<(usize, &'static str)> = Vec::new();
+    for (index, item) in moves.iter().enumerate() {
+        let field = format!("moves[{index}].page");
+        let position = usize::try_from(item.page)
+            .ok()
+            .and_then(|page| page.checked_sub(1))
+            .filter(|position| *position < pages.len());
+        let Some(position) = position else {
+            errors.push(FieldError::new(&field, "OUT_OF_RANGE"));
+            continue;
+        };
+        match roles[position].as_deref() {
+            None => return Err(ImportError::NotReady),
+            Some(role) if LISTENING_ROLES.contains(&role) => {
+                errors.push(FieldError::new(&field, "PAGE_IS_LISTENING"));
+                continue;
+            }
+            Some(_) => {}
+        }
+        let role = item.skill.unwrap_or("other");
+        roles[position] = Some(role.to_owned());
+        targets.push((position, role));
+    }
+    if !errors.is_empty() {
+        return Err(ImportError::Validation(errors));
+    }
+    for (position, role) in targets {
+        let (file_id, pdf_page, _) = &pages[position];
+        sqlx::query(
+            "UPDATE import_pages SET role = $4 WHERE import_id = $1 AND file_id = $2 AND pdf_page = $3",
+        )
+        .bind(import.id)
+        .bind(file_id)
+        .bind(pdf_page)
+        .bind(role)
+        .execute(&mut **tx)
+        .await?;
+    }
+    sqlx::query("UPDATE imports SET revision = revision + 1, updated_at = $2 WHERE id = $1")
+        .bind(import.id)
+        .bind(env.ctx.now)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
 }
 
 /// A page of the owner's imports, newest first. `after` is the `(created_at, id)` of the last
@@ -1226,30 +1704,37 @@ pub async fn get_import(
 pub async fn list_imports(
     pool: &PgPool,
     owner_id: Uuid,
+    now: OffsetDateTime,
     limit: i64,
     after: Option<(OffsetDateTime, Uuid)>,
 ) -> Result<Vec<ImportSummary>, sqlx::Error> {
-    let rows: Vec<(Uuid, String, String, OffsetDateTime, OffsetDateTime)> = sqlx::query_as(
-        "SELECT id, kind, state, created_at, updated_at FROM imports \
-         WHERE owner_id = $1 AND deleted_at IS NULL \
-           AND ($2::timestamptz IS NULL OR (created_at, id) < ($2, $3)) \
-         ORDER BY created_at DESC, id DESC LIMIT $4",
+    let rows: Vec<(Uuid, String, String, OffsetDateTime, OffsetDateTime, bool)> = sqlx::query_as(
+        "SELECT id, kind, state, created_at, updated_at, \
+                    (state <> 'completed' AND updated_at < $5) AS stale \
+             FROM imports \
+             WHERE owner_id = $1 AND deleted_at IS NULL \
+               AND ($2::timestamptz IS NULL OR (created_at, id) < ($2, $3)) \
+             ORDER BY created_at DESC, id DESC LIMIT $4",
     )
     .bind(owner_id)
     .bind(after.map(|(at, _)| at))
     .bind(after.map(|(_, id)| id))
     .bind(limit + 1)
+    .bind(now - time::Duration::days(crate::domain::library::STALE_DRAFT_DAYS))
     .fetch_all(pool)
     .await?;
     Ok(rows
         .into_iter()
-        .map(|(id, kind, state, created_at, updated_at)| ImportSummary {
-            id,
-            kind,
-            state,
-            created_at,
-            updated_at,
-        })
+        .map(
+            |(id, kind, state, created_at, updated_at, stale)| ImportSummary {
+                id,
+                kind,
+                state,
+                created_at,
+                updated_at,
+                stale,
+            },
+        )
         .collect())
 }
 

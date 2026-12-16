@@ -13,6 +13,7 @@ use serde_json::json;
 
 use crate::app::AppState;
 
+pub mod ai_sections;
 pub mod answers;
 pub mod body;
 pub mod caller;
@@ -30,6 +31,7 @@ pub mod snapshots;
 pub mod transcript;
 pub mod transcript_edit;
 pub mod uploads;
+pub mod version_material;
 pub mod views;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
@@ -72,6 +74,14 @@ fn routes() -> Routes {
             post(imports::retry_import),
         ),
         (
+            "/api/v1/imports/{import_id}/files/{slot}",
+            axum::routing::put(imports::put_import_file),
+        ),
+        (
+            "/api/v1/imports/{import_id}/originals",
+            axum::routing::patch(imports::move_originals),
+        ),
+        (
             "/api/v1/imports/{import_id}/sections/{skill}",
             get(sections::get_section).patch(sections::edit_section),
         ),
@@ -89,7 +99,17 @@ fn routes() -> Routes {
             get(library::get_test_set),
         ),
         ("/api/v1/tests", get(library::list_tests)),
-        ("/api/v1/tests/{test_id}", get(library::get_test)),
+        (
+            "/api/v1/tests/{test_id}",
+            get(library::get_test)
+                .patch(library::update_test)
+                .delete(library::delete_test),
+        ),
+        ("/api/v1/trash/tests", get(library::list_trashed_tests)),
+        (
+            "/api/v1/trash/tests/{test_id}/restore",
+            post(library::restore_test),
+        ),
         ("/api/v1/media/links", post(media::create_media_links)),
         (
             "/api/v1/questions/{question_id}/answer-override",
@@ -110,6 +130,18 @@ fn routes() -> Routes {
             get(material::get_material),
         ),
         ("/internal/v1/snapshots", post(snapshots::create_snapshot)),
+        (
+            "/internal/v1/versions/{version_id}/material",
+            get(version_material::get_version_material),
+        ),
+        (
+            "/internal/v1/ai-sections",
+            post(ai_sections::create_ai_section),
+        ),
+        (
+            "/internal/v1/sections/candidates",
+            get(ai_sections::get_section_candidates),
+        ),
         (
             "/internal/v1/versions/{version_id}/answers",
             get(answers::get_version_answers),

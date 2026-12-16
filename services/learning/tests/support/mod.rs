@@ -172,6 +172,7 @@ pub struct Api {
     pub ai_media: Arc<FakeAiMedia>,
     pub lock: Arc<ExamLock>,
     pub internal_key: InternalKey,
+    pub state: Arc<AppState>,
     router: Router,
 }
 
@@ -218,7 +219,8 @@ impl Api {
             ai_media,
             lock,
             internal_key,
-            router: router(state),
+            router: router(state.clone()),
+            state,
         }
     }
 
@@ -287,5 +289,247 @@ impl Api {
     /// The time of the manual clock.
     pub fn now(&self) -> OffsetDateTime {
         self.clock.now()
+    }
+}
+
+/// A question of a scripted attempt detail: Listening, `form_completion`.
+pub fn detail_question(
+    number: i32,
+    correct: bool,
+    given: Value,
+    accepted: &[&str],
+) -> learning::practice::DetailQuestion {
+    learning::practice::DetailQuestion {
+        question_id: Uuid::now_v7(),
+        number,
+        part: (number - 1) / 10 + 1,
+        kind: Some("form_completion".to_owned()),
+        correct,
+        given,
+        accepted: accepted.iter().map(|text| (*text).to_owned()).collect(),
+        evidence: None,
+        group: None,
+    }
+}
+
+/// `count` questions, the first `wrong` of them wrong (answer `x`, key `key`).
+pub fn questions(count: i32, wrong: i32) -> Vec<learning::practice::DetailQuestion> {
+    (1..=count)
+        .map(|number| {
+            if number <= wrong {
+                detail_question(number, false, json!("x"), &["key"])
+            } else {
+                detail_question(number, true, json!("key"), &["key"])
+            }
+        })
+        .collect()
+}
+
+pub fn attempt_detail(
+    user_id: Uuid,
+    attempt_id: Uuid,
+    grade_version: i32,
+    flags: &[&str],
+    questions: Vec<learning::practice::DetailQuestion>,
+    graded_at: OffsetDateTime,
+) -> learning::practice::AttemptDetail {
+    learning::practice::AttemptDetail {
+        attempt_id,
+        user_id,
+        skill: "listening".to_owned(),
+        mode: "exam".to_owned(),
+        section_id: Uuid::from_u128(0x5ec7),
+        test_id: Uuid::from_u128(0x7e57),
+        version_id: Uuid::from_u128(0x7e58),
+        grade_version,
+        graded_at,
+        flags: flags.iter().map(|flag| (*flag).to_owned()).collect(),
+        questions,
+    }
+}
+
+/// The ids of the wrong questions of a detail, as the grading event lists them.
+pub fn wrong_ids(detail: &learning::practice::AttemptDetail) -> Vec<Uuid> {
+    detail
+        .questions
+        .iter()
+        .filter(|question| !question.correct)
+        .map(|question| question.question_id)
+        .collect()
+}
+
+impl Api {
+    /// Keeps the grading event of a scripted detail in the inbox, as the consumer would.
+    pub async fn receive(&self, detail: &learning::practice::AttemptDetail, regraded: bool) {
+        self.receive_with(detail, regraded, &detail.flags, &wrong_ids(detail))
+            .await;
+    }
+
+    pub async fn receive_with(
+        &self,
+        detail: &learning::practice::AttemptDetail,
+        regraded: bool,
+        flags: &[String],
+        wrong: &[Uuid],
+    ) {
+        use learning::store::graded_events::{self, GradedEvent, Kind, Mode};
+        let event = GradedEvent {
+            event_id: Uuid::now_v7(),
+            kind: if regraded {
+                Kind::Regraded
+            } else {
+                Kind::Graded
+            },
+            attempt_id: detail.attempt_id,
+            user_id: detail.user_id,
+            grade_version: detail.grade_version,
+            correction_id: regraded.then(Uuid::now_v7),
+            skill: common::taxonomy::Skill::Listening,
+            mode: Mode::Exam,
+            section_ids: vec![detail.section_id],
+            raw: 0,
+            band: None,
+            flags: flags.to_vec(),
+            wrong_question_ids: wrong.to_vec(),
+            occurred_at: self.now(),
+            received_at: self.now(),
+        };
+        let mut conn = self.db.pool.acquire().await.unwrap();
+        graded_events::insert(&mut conn, &event).await.unwrap();
+        self.practice.serve_detail(detail.clone());
+    }
+
+    /// One sweep of the code that turns grading events into error rows.
+    pub async fn sweep(&self) -> learning::apply::Report {
+        learning::apply::run_once(&self.state).await
+    }
+}
+
+/// An error row written straight into the table.
+pub struct Seed {
+    pub user_id: Uuid,
+    pub skill: &'static str,
+    pub mode: &'static str,
+    pub question_type: Option<&'static str>,
+    pub cause: Option<&'static str>,
+    pub occurred_at: OffsetDateTime,
+    pub excluded_reason: Option<&'static str>,
+    pub section_id: Uuid,
+}
+
+impl Seed {
+    pub fn listening(user_id: Uuid, occurred_at: OffsetDateTime) -> Self {
+        Self {
+            user_id,
+            skill: "listening",
+            mode: "practice",
+            question_type: Some("form_completion"),
+            cause: None,
+            occurred_at,
+            excluded_reason: None,
+            section_id: Uuid::from_u128(0x5ec7),
+        }
+    }
+
+    pub async fn insert(&self, db: &Db) -> Uuid {
+        let id = Uuid::now_v7();
+        sqlx::query(
+            "INSERT INTO error_instances (id, user_id, skill, attempt_id, question_id, \
+             question_number, part, test_id, section_id, question_type, mode, given, correct, \
+             cause, excluded_reason, occurred_at, created_at, updated_at) \
+             VALUES ($1, $2, $3, $4, $5, 3, 1, $6, $7, $8, $9, '\"ten\"', '[\"nine\"]', $10, $11, \
+             $12, $12, $12)",
+        )
+        .bind(id)
+        .bind(self.user_id)
+        .bind(self.skill)
+        .bind(Uuid::now_v7())
+        .bind(Uuid::now_v7())
+        .bind(Uuid::now_v7())
+        .bind(self.section_id)
+        .bind(self.question_type)
+        .bind(self.mode)
+        .bind(self.cause)
+        .bind(self.excluded_reason)
+        .bind(self.occurred_at)
+        .execute(&db.pool)
+        .await
+        .unwrap();
+        id
+    }
+}
+
+/// A right answer written straight into the table.
+pub async fn seed_right(
+    db: &Db,
+    user_id: Uuid,
+    mode: &str,
+    question_type: &str,
+    occurred_at: OffsetDateTime,
+) {
+    sqlx::query(
+        "INSERT INTO correct_answers (attempt_id, question_id, user_id, skill, mode, code, \
+         question_type, occurred_at) VALUES ($1, $2, $3, 'listening', $4, $5, $6, $7)",
+    )
+    .bind(Uuid::now_v7())
+    .bind(Uuid::now_v7())
+    .bind(user_id)
+    .bind(mode)
+    .bind(question_type.to_ascii_uppercase())
+    .bind(question_type)
+    .bind(occurred_at)
+    .execute(&db.pool)
+    .await
+    .unwrap();
+}
+
+impl Api {
+    /// `DELETE path` as the signed-in `user_id`; `key` is the `Idempotency-Key`.
+    pub async fn delete_as(&self, user_id: Uuid, path: &str, key: Option<&str>) -> Reply {
+        let claims =
+            InternalClaims::for_service("gateway", &Uuid::now_v7().to_string(), self.clock.now())
+                .with_user(
+                    user_id,
+                    Uuid::now_v7(),
+                    Uuid::now_v7(),
+                    vec![Role::Learner],
+                    vec![],
+                );
+        let token = self.internal_key.sign(&claims).unwrap();
+        let mut request = Request::delete(path).header("X-Internal-Auth", token);
+        if let Some(key) = key {
+            request = request.header("Idempotency-Key", key);
+        }
+        self.send(request.body(Body::empty()).unwrap()).await
+    }
+}
+
+impl Api {
+    /// `PATCH path` with a JSON body as the signed-in `user_id`; `key` is the `Idempotency-Key`.
+    pub async fn patch_as(
+        &self,
+        user_id: Uuid,
+        path: &str,
+        body: &Value,
+        key: Option<&str>,
+    ) -> Reply {
+        let claims =
+            InternalClaims::for_service("gateway", &Uuid::now_v7().to_string(), self.clock.now())
+                .with_user(
+                    user_id,
+                    Uuid::now_v7(),
+                    Uuid::now_v7(),
+                    vec![Role::Learner],
+                    vec![],
+                );
+        let token = self.internal_key.sign(&claims).unwrap();
+        let mut request = Request::patch(path)
+            .header("X-Internal-Auth", token)
+            .header("Content-Type", "application/json");
+        if let Some(key) = key {
+            request = request.header("Idempotency-Key", key);
+        }
+        self.send(request.body(Body::from(body.to_string())).unwrap())
+            .await
     }
 }

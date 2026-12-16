@@ -187,6 +187,7 @@ pub fn listening_content(
         answer_groups,
         transcripts: Vec::new(),
         audio_edits: Vec::new(),
+        embeds: Vec::new(),
     }
 }
 

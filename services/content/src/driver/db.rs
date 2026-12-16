@@ -71,18 +71,37 @@ pub struct FileInfo {
     pub scan_state: String,
     pub audio_test: Option<i32>,
     pub audio_part: Option<i32>,
+    /// Set for a file that was bad twice: it is left out of every step.
+    pub rejected: bool,
+    pub problem_code: Option<String>,
 }
 
-pub async fn files(pool: &PgPool, import_id: Uuid) -> Result<Vec<FileInfo>, sqlx::Error> {
+async fn files_where(
+    pool: &PgPool,
+    import_id: Uuid,
+    rejected: bool,
+) -> Result<Vec<FileInfo>, sqlx::Error> {
     sqlx::query_as(
         "SELECT f.id, f.kind, f.storage_key, f.original_name, f.scan_state, \
-                i.audio_test, i.audio_part \
+                i.audio_test, i.audio_part, (i.rejected_at IS NOT NULL) AS rejected, i.problem_code \
          FROM import_files i JOIN files f ON f.id = i.file_id \
-         WHERE i.import_id = $1 AND f.deleted_at IS NULL ORDER BY i.slot",
+         WHERE i.import_id = $1 AND f.deleted_at IS NULL AND (i.rejected_at IS NOT NULL) = $2 \
+         ORDER BY i.slot",
     )
     .bind(import_id)
+    .bind(rejected)
     .fetch_all(pool)
     .await
+}
+
+/// The files the steps work on: a rejected file is left out.
+pub async fn files(pool: &PgPool, import_id: Uuid) -> Result<Vec<FileInfo>, sqlx::Error> {
+    files_where(pool, import_id, false).await
+}
+
+/// The files that were left out after two bad tries.
+pub async fn rejected_files(pool: &PgPool, import_id: Uuid) -> Result<Vec<FileInfo>, sqlx::Error> {
+    files_where(pool, import_id, true).await
 }
 
 /// One page of the import, numbered in reading order across all its PDF files.
@@ -107,7 +126,7 @@ pub async fn pages(pool: &PgPool, import_id: Uuid) -> Result<Vec<PageInfo>, sqlx
     sqlx::query_as(
         "SELECT p.file_id, p.pdf_page, p.printed_number, p.storage_key, p.clean_key, p.role \
          FROM import_pages p JOIN import_files f ON f.import_id = p.import_id AND f.file_id = p.file_id \
-         WHERE p.import_id = $1 ORDER BY f.slot, p.pdf_page",
+         WHERE p.import_id = $1 AND f.rejected_at IS NULL ORDER BY f.slot, p.pdf_page",
     )
     .bind(import_id)
     .fetch_all(pool)
@@ -123,6 +142,7 @@ pub struct JobRow {
     pub state: String,
     pub code: Option<String>,
     pub retryable: Option<bool>,
+    pub page: Option<i32>,
 }
 
 pub async fn job_rows(
@@ -133,7 +153,7 @@ pub async fn job_rows(
     phase: &str,
 ) -> Result<Vec<JobRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT id, scope, kind, job_id, state, code, retryable FROM import_jobs \
+        "SELECT id, scope, kind, job_id, state, code, retryable, page FROM import_jobs \
          WHERE import_id = $1 AND step = $2 AND attempt = $3 AND phase = $4 ORDER BY scope",
     )
     .bind(import_id)
@@ -176,6 +196,10 @@ pub async fn insert_job_row(pool: &PgPool, row: &NewJobRow<'_>) -> Result<(), sq
     Ok(())
 }
 
+/// What an end-of-job event that came before the job id was written holds: outcome, code,
+/// retryable and page.
+type EarlyEvent = (String, Option<String>, Option<bool>, Option<i32>);
+
 /// Remembers the job id and, when its end-of-job event came first, applies that event.
 pub async fn mark_waiting(
     pool: &PgPool,
@@ -192,22 +216,24 @@ pub async fn mark_waiting(
     .execute(&mut *tx)
     .await?;
     if updated.rows_affected() == 1 {
-        let early: Option<(String, Option<String>, Option<bool>)> = sqlx::query_as(
-            "DELETE FROM import_job_events WHERE job_id = $1 RETURNING outcome, code, retryable",
+        let early: Option<EarlyEvent> = sqlx::query_as(
+            "DELETE FROM import_job_events WHERE job_id = $1 \
+             RETURNING outcome, code, retryable, page",
         )
         .bind(job_id)
         .fetch_optional(&mut *tx)
         .await?;
-        if let Some((outcome, code, retryable)) = early {
+        if let Some((outcome, code, retryable, page)) = early {
             sqlx::query(
-                "UPDATE import_jobs SET state = $2, code = $3, retryable = $4, finished_at = $5 \
-                 WHERE id = $1",
+                "UPDATE import_jobs SET state = $2, code = $3, retryable = $4, finished_at = $5, \
+                 page = $6 WHERE id = $1",
             )
             .bind(row_id)
             .bind(outcome)
             .bind(code)
             .bind(retryable)
             .bind(now)
+            .bind(page)
             .execute(&mut *tx)
             .await?;
         }
@@ -413,4 +439,17 @@ pub async fn listening_draft(
     .bind(owner_id)
     .fetch_optional(pool)
     .await
+}
+
+/// The video the import was made with: its part and id.
+pub async fn embed_of_import(
+    pool: &PgPool,
+    import_id: Uuid,
+) -> Result<Option<(i32, String)>, sqlx::Error> {
+    let row: Option<(i32, Option<String>)> =
+        sqlx::query_as("SELECT youtube_part, youtube_video_id FROM imports WHERE id = $1")
+            .bind(import_id)
+            .fetch_optional(pool)
+            .await?;
+    Ok(row.and_then(|(part, id)| Some((part, id?))))
 }

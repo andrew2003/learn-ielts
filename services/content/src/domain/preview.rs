@@ -7,7 +7,9 @@ use super::answers::{Source, effective};
 use super::hints::{NO_READING_TIME, reading_time_hints};
 use super::library::bears_answers;
 use super::playback::{PlaybackPlan, plan};
-use super::tree::{Answer, AnswerGroup, AnswerOrder, Question, SectionContent, Skill, WordLimit};
+use super::tree::{
+    Answer, AnswerGroup, AnswerOrder, Embed, Question, SectionContent, Skill, WordLimit,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WarningKind {
@@ -16,6 +18,8 @@ pub enum WarningKind {
     NoAnswer,
     /// A suggestion that never stops the person from finishing.
     Hint,
+    /// A file that was bad twice and was left out of the import.
+    FileRejected,
 }
 
 /// Something the owner should look at before the draft is finished.
@@ -43,6 +47,11 @@ pub struct Suggestion {
     pub duration_ms: i32,
 }
 
+/// The code of the warning for a file that was left out.
+pub const FILE_REJECTED: &str = "FILE_REJECTED";
+/// A part has questions and a video but no transcript yet.
+pub const TRANSCRIPT_NEEDED: &str = "TRANSCRIPT_NEEDED";
+
 impl Warning {
     /// A hint that never stops the person from finishing.
     pub fn hint(code: &str, page: Option<i32>) -> Self {
@@ -52,6 +61,18 @@ impl Warning {
             question: None,
             page,
             part: None,
+            suggestion: None,
+        }
+    }
+
+    /// A file of the import that was left out after two bad tries.
+    pub fn rejected(part: Option<i32>, page: Option<i32>) -> Self {
+        Self {
+            kind: WarningKind::FileRejected,
+            code: FILE_REJECTED.to_owned(),
+            question: None,
+            page,
+            part,
             suggestion: None,
         }
     }
@@ -120,6 +141,8 @@ pub struct Preview {
 pub struct PartView {
     pub part: i32,
     pub playback: PlaybackPlan,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub embed: Option<Embed>,
     pub groups: Vec<GroupView>,
 }
 
@@ -224,10 +247,12 @@ pub fn build(
                 instruction: group.instruction.clone(),
             })
             .collect();
-        if has_audio || !groups.is_empty() {
+        let embed = content.embeds.iter().find(|embed| embed.part == part);
+        if has_audio || embed.is_some() || !groups.is_empty() {
             parts.push(PartView {
                 part,
                 playback: plan(&content.audio, &content.audio_edits, part),
+                embed: embed.cloned(),
                 groups,
             });
         }
@@ -248,9 +273,35 @@ pub fn build(
     }
 }
 
+/// Parts that have questions and a video but no audio file and no transcript text.
+fn transcript_hints(content: &SectionContent) -> Vec<Warning> {
+    content
+        .embeds
+        .iter()
+        .filter(|embed| !content.audio.iter().any(|file| file.part == embed.part))
+        .filter(|embed| {
+            content
+                .groups
+                .iter()
+                .any(|group| group.part == embed.part && !group.questions.is_empty())
+        })
+        .filter(|embed| {
+            !content
+                .transcripts
+                .iter()
+                .any(|t| t.part == embed.part && !t.sentences.is_empty())
+        })
+        .map(|embed| Warning {
+            part: Some(embed.part),
+            ..Warning::hint(TRANSCRIPT_NEEDED, None)
+        })
+        .collect()
+}
+
 /// The warnings that need a confirmation, then the suggestions.
 fn all_warnings(skill: Skill, content: &SectionContent, dismissed_hints: &[i32]) -> Vec<Warning> {
     let mut list = warnings(skill, content);
+    list.extend(transcript_hints(content));
     list.extend(
         reading_time_hints(skill, content, dismissed_hints)
             .into_iter()
@@ -492,6 +543,56 @@ mod tests {
         );
         assert_eq!(value["parts"][0]["groups"][0]["id"], json!(group_id));
         assert_eq!(value["parts"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn f01_r24_a_video_part_without_a_transcript_gets_a_hint_that_never_blocks() {
+        let mut video = content(vec![question(
+            1,
+            vec![answer(Source::Original, &["x"])],
+            &[],
+        )]);
+        video.audio.clear();
+        video.embeds = vec![crate::domain::tree::Embed {
+            part: 1,
+            provider: "youtube".to_owned(),
+            video_id: "dQw4w9WgXcQ".to_owned(),
+        }];
+        let ids = Ids {
+            groups: &[Uuid::nil()],
+            answer_groups: &[],
+        };
+        let shown = build(Skill::Listening, 1, &video, ids, &[]);
+        assert_eq!(shown.parts[0].embed.as_ref().map(|e| e.part), Some(1));
+        let hint = shown
+            .warnings
+            .iter()
+            .find(|warning| warning.code == TRANSCRIPT_NEEDED)
+            .expect("the hint");
+        assert_eq!(hint.part, Some(1));
+        assert!(!hint.blocks_completion());
+        video.transcripts = vec![crate::domain::tree::Transcript {
+            part: 1,
+            source: crate::domain::tree::TranscriptSource::User,
+            revision: 1,
+            sentences: vec![crate::domain::tree::Sentence {
+                text: "Hello.".to_owned(),
+                speaker: None,
+                start_ms: None,
+                end_ms: None,
+                underlined: false,
+                words: Vec::new(),
+            }],
+        }];
+        let shown = build(Skill::Listening, 1, &video, ids, &[]);
+        assert!(shown.warnings.iter().all(|w| w.code != TRANSCRIPT_NEEDED));
+    }
+
+    #[test]
+    fn f01_r09_a_rejected_file_blocks_completion_until_confirmed() {
+        assert!(Warning::rejected(Some(2), None).blocks_completion());
+        assert!(Warning::rejected(None, Some(3)).blocks_completion());
+        assert!(!Warning::hint("PAGE_ROTATION_UNSURE", Some(1)).blocks_completion());
     }
 
     #[test]

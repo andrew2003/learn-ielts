@@ -18,7 +18,7 @@ use time::format_description::well_known::Rfc3339;
 use tokio::sync::watch;
 use uuid::Uuid;
 
-mod support;
+use crate::support;
 
 const WAIT: Duration = Duration::from_secs(30);
 

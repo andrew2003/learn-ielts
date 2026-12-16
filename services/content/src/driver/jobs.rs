@@ -38,6 +38,8 @@ pub struct Ended {
 pub struct Failure {
     pub code: String,
     pub retryable: bool,
+    /// The page the job says it could not read.
+    pub page: Option<i32>,
 }
 
 /// The key of one ask: the same step run, phase and scope always give the same key.
@@ -68,6 +70,7 @@ fn ended(row: &JobRow) -> Option<Ended> {
         "failed" => Some(Failure {
             code: row.code.clone().unwrap_or_else(|| "INTERNAL".to_owned()),
             retryable: row.retryable.unwrap_or(false),
+            page: row.page,
         }),
         _ => return None,
     };
@@ -138,7 +141,8 @@ impl Driver {
         let job = NewJob {
             kind: spec.kind.to_owned(),
             user_id: step.owner_id,
-            import_id: step.import_id,
+            resource_type: "import".to_owned(),
+            resource_id: step.import_id,
             dedupe_key: format!(
                 "{}:{}:{phase}:{}",
                 step.import_id,

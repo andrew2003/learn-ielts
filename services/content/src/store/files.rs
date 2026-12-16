@@ -141,7 +141,7 @@ pub async fn mark_deleted(
     Ok(())
 }
 
-/// Whether an import that is not in the trash, or a section version, uses the file. Locks the
+/// Whether an import that is not in the trash, a section version or a kept original page uses the file. Locks the
 /// file row first, so an import that is being made with it is waited for and then seen.
 pub async fn is_in_use(
     tx: &mut Transaction<'_, Postgres>,
@@ -153,6 +153,7 @@ pub async fn is_in_use(
         .await?;
     sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM section_audio WHERE file_id = $1) \
+         OR EXISTS (SELECT 1 FROM test_originals WHERE file_id = $1) \
          OR EXISTS (SELECT 1 FROM import_files f JOIN imports i ON i.id = f.import_id \
                     WHERE f.file_id = $1 AND i.deleted_at IS NULL)",
     )

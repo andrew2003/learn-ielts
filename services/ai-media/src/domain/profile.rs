@@ -95,13 +95,19 @@ impl Profile {
             provider: provider.to_owned(),
             model: model.to_owned(),
             params,
-            prompt_version: 1,
+            prompt_version: latest_prompt_version(task),
             mode: Priority::Now.as_str().to_owned(),
             limits: Map::new(),
             fallback: None,
             state: STATE_ACTIVE.to_owned(),
         })
     }
+}
+
+/// The prompt version a built-in profile starts with: the newest one the code knows for tasks
+/// that have grown, so a fresh install reads Reading, Writing and Speaking pages too.
+fn latest_prompt_version(task: &str) -> u32 {
+    prompt_versions(task).iter().copied().max().unwrap_or(1)
 }
 
 /// The voices of the fake speech engine: names of the engine, not of a provider.
