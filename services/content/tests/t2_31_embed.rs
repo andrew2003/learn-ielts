@@ -3,7 +3,7 @@
 //! exam.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::{Embed, SectionContent};
 use serde_json::{Value, json};

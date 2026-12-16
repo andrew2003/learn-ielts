@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::answers::Source;
 use content::domain::tree::{AnswerGroup, AnswerOrder};

@@ -3,7 +3,7 @@
 //! second time is left out and the good parts stay in the draft.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::flow::Step;
 use content::store::imports::{FileProblem, Outcome, Recorded};

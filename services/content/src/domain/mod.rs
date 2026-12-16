@@ -25,4 +25,5 @@ pub mod text;
 pub mod transcript;
 pub mod transcript_edit;
 pub mod tree;
+pub mod word_search;
 pub mod youtube;

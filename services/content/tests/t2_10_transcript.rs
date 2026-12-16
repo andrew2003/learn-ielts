@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::{
     AudioEdit, AudioFile, EditKind, Evidence, SectionContent, Sentence, Transcript,

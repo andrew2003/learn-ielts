@@ -1,6 +1,6 @@
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::flow::{ImportKind, Step};
 use content::store::imports::{

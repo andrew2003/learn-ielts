@@ -496,6 +496,7 @@ const CONTENT_L1 = [
   "GET /internal/v1/versions/{version_id}/material",
   "POST /internal/v1/ai-sections",
   "GET /internal/v1/sections/candidates",
+  "GET /internal/v1/transcripts/search",
 ];
 
 const CONTENT_ERROR_CODES = [

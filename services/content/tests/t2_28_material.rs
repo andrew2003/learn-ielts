@@ -2,7 +2,7 @@
 //! questions that have no answer, never a key.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::{Sentence, Transcript, TranscriptSource};
 use serde_json::{Value, json};

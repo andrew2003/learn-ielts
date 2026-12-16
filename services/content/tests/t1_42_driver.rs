@@ -2,7 +2,7 @@
 //! and what it never touches.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 use std::sync::Arc;

@@ -2,7 +2,7 @@
 //! and Speaking are recognised and kept as originals with the completed test.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use serde_json::{Value, json};
 use support::Caller;

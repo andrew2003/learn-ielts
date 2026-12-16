@@ -32,6 +32,9 @@ pub struct SentenceOut {
     pub speaker: Option<String>,
     pub start_ms: i32,
     pub end_ms: i32,
+    /// The stored marks, on the source timeline: cuts and silences do not move them.
+    pub source_start_ms: i32,
+    pub source_end_ms: i32,
     pub question_numbers: Vec<i32>,
     pub words: Vec<WordOut>,
 }
@@ -121,6 +124,7 @@ fn sentences_of(
         let (Some(start), Some(end)) = (sentence.start_ms, sentence.end_ms) else {
             continue;
         };
+        let (source_start_ms, source_end_ms) = (start, end);
         let Some((start, end)) = timeline.map(i64::from(start), i64::from(end)) else {
             continue;
         };
@@ -135,6 +139,8 @@ fn sentences_of(
             speaker: sentence.speaker.clone(),
             start_ms,
             end_ms,
+            source_start_ms,
+            source_end_ms,
             question_numbers: numbers
                 .get(&(transcript.part, seq))
                 .map(|set| set.iter().copied().collect())
@@ -308,6 +314,10 @@ mod tests {
         assert_eq!(
             (out[0].text.as_str(), out[0].start_ms, out[0].end_ms),
             ("kept", 5_000, 9_000)
+        );
+        assert_eq!(
+            (out[0].source_start_ms, out[0].source_end_ms),
+            (10_000, 14_000)
         );
         assert_eq!(out[0].index, 0);
     }

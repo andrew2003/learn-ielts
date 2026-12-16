@@ -2,7 +2,7 @@
 //! (F03-R04, F01-R20).
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use std::collections::BTreeSet;
 use std::sync::Arc;

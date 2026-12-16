@@ -1,7 +1,7 @@
 //! The trash and the drafts nobody touched (F01-R31).
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::store::trash::purge_trashed;
 use serde_json::json;

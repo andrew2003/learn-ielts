@@ -1,6 +1,6 @@
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::{Evidence, Sentence, Transcript, TranscriptSource};
 use serde_json::{Value, json};
