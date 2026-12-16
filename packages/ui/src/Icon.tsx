@@ -20,6 +20,8 @@ import {
   Moon,
   NotebookPen,
   PenLine,
+  Play,
+  Plus,
   RefreshCw,
   SpellCheck,
   Sun,
@@ -59,6 +61,8 @@ const ICONS = {
   sun: Sun,
   moon: Moon,
   monitor: Monitor,
+  add: Plus,
+  play: Play,
 } as const satisfies Record<string, ComponentType<{ size?: number; strokeWidth?: number }>>;
 
 export type IconName = keyof typeof ICONS;

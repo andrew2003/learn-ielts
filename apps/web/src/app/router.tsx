@@ -25,6 +25,10 @@ import { TestSetPage } from "../features/library/TestSetPage";
 import { ImportDetailPage } from "../features/import/ImportDetailPage";
 import { ImportPage } from "../features/import/ImportPage";
 import { ReviewPage } from "../features/import/review/ReviewPage";
+import { RoundPage } from "../features/games/RoundPage";
+import { CardPage } from "../features/vocab/CardPage";
+import { SessionPage } from "../features/vocab/SessionPage";
+import { VocabularyRedirect, VocabularyRoute } from "../features/vocab/VocabularyPage";
 import { AppShell } from "./AppShell";
 import { AuthLayout } from "./AuthLayout";
 import { SOON_ROUTES } from "./nav-config";
@@ -91,6 +95,11 @@ export const routes: RouteObject[] = [
           { path: "/error-book", element: <ErrorBookRedirect /> },
           { path: "/error-book/patterns/:patternId", element: <PatternDetailPage /> },
           { path: "/error-book/:tab", element: <ErrorBookRoute /> },
+          { path: "/vocabulary", element: <VocabularyRedirect /> },
+          { path: "/vocabulary/:tab", element: <VocabularyRoute /> },
+          { path: "/vocabulary/review", element: <SessionPage /> },
+          { path: "/vocabulary/play/:kind", element: <RoundPage /> },
+          { path: "/vocabulary/words/:cardId", element: <CardPage /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({
