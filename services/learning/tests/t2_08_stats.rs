@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use learning::store::error_instances;
 use serde_json::{Value, json};

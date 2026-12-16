@@ -3,7 +3,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use serde_json::{Value, json};
 use support::{Api, attempt_detail, detail_question};

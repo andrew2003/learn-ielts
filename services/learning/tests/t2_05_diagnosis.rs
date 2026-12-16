@@ -3,7 +3,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use learning::practice::{AttemptDetail, DetailError, DetailGroup, DetailQuestion, Evidence};
 use serde_json::{Value, json};

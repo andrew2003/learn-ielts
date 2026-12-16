@@ -6,7 +6,7 @@ use learning::store::{error_instances, graded_events};
 use serde_json::json;
 use uuid::Uuid;
 
-mod support;
+use crate::support;
 
 use support::{Db, context, delivery, graded_payload, handler};
 
