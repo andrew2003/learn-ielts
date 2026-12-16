@@ -119,6 +119,23 @@ describe("result page", () => {
     expect(screen.queryByText("Estimate")).toBeNull();
   });
 
+  test("f02_r04_a_group_attempt_has_no_band", async () => {
+    const group = open({
+      shape: (base) => ({ ...base, band: 7, band_note: "BELOW_4", flags: ["GROUP_SELECTION"] }),
+    });
+    expect(
+      await screen.findByText("This was part of a section, so there is no band."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Estimated band/)).toBeNull();
+    expect(screen.queryByText(/Below 4/)).toBeNull();
+    expect(screen.queryByText("Estimate")).toBeNull();
+    group.unmount();
+
+    open({ shape: (base) => ({ ...base, band: 7, flags: [] }) });
+    expect(await screen.findByText(/Estimated band/)).toBeInTheDocument();
+    expect(screen.queryByText("This was part of a section, so there is no band.")).toBeNull();
+  });
+
   test("f02_r10_result_waits_while_grading_and_handles_not_submitted", async () => {
     const waiting = open({ unavailable: 2 });
     expect(await screen.findByText("Your answers are being checked")).toBeInTheDocument();

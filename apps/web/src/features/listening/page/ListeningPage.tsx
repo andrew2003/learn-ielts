@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { PageHeading, Tabs } from "@learn-ielts/ui";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 
 import { APP_NAME } from "../../../app/app-name";
 import { NotFoundPage } from "../../coming-soon/NotFoundPage";
+import { NO_FILTERS, readFilters } from "../practice/filters";
 import { ExamTab, HistoryTab, LearnTab, PracticeTab } from "./tabs";
 import { useListeningSections } from "./use-listening-sections";
 import "./listening-page.css";
@@ -43,7 +44,8 @@ export function ListeningPage({ tab }: { tab: ListeningTab }) {
       heading.current?.focus();
     }
   }, []);
-  const data = useListeningSections();
+  const [params] = useSearchParams();
+  const data = useListeningSections(tab === "practice" ? readFilters(params) : NO_FILTERS);
   const panels: Record<ListeningTab, ReactNode> = {
     learn: <LearnTab data={data} />,
     practice: <PracticeTab data={data} />,

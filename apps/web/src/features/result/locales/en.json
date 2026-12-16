@@ -39,5 +39,6 @@
   },
   "backToPractice": "Back to the practice",
   "diagnose": "Diagnose my mistakes ({{count}})",
-  "diagnoseRetry": "Could not load the mistakes to diagnose. Try again"
+  "diagnoseRetry": "Could not load the mistakes to diagnose. Try again",
+  "groupSelection": "This was part of a section, so there is no band."
 }

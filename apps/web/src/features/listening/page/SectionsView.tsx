@@ -9,11 +9,13 @@ import type { ListeningSection, ListeningSections } from "./use-listening-sectio
 export interface SectionsViewProps {
   data: ListeningSections;
   hint?: ReactNode;
+  /** Shown instead of the "no Listening test" state, for a filter that matches nothing. */
+  empty?: ReactNode;
   children: (section: ListeningSection) => ReactNode;
 }
 
 /** The states every tab that lists sections shares; the tab draws one card. */
-export function SectionsView({ data, hint, children }: SectionsViewProps) {
+export function SectionsView({ data, hint, empty, children }: SectionsViewProps) {
   const { t } = useTranslation("listening");
   if (data.isPending) {
     return (
@@ -24,7 +26,7 @@ export function SectionsView({ data, hint, children }: SectionsViewProps) {
     return <QueryError error={data.error} onRetry={data.refetch} />;
   }
   if (data.sections.length === 0) {
-    return <EmptyListening />;
+    return empty ?? <EmptyListening />;
   }
   return (
     <>

@@ -224,5 +224,68 @@
     "loading": "Đang tải",
     "retry": "Thử lại",
     "toLibrary": "Về thư viện"
+  },
+  "practice": {
+    "start": "Luyện {{count}} nhóm đã chọn",
+    "dialogMessage": "Chỉ luyện các nhóm bạn đã chọn, kèm âm thanh của chúng. Các nhóm này không quy ra band.",
+    "noType": "chưa có dạng",
+    "typeOther": "Dạng khác",
+    "filters": "Lọc câu hỏi",
+    "filterType": "Dạng câu hỏi",
+    "filterTopic": "Chủ đề",
+    "filterSource": "Nguồn",
+    "filterDone": "Đã làm",
+    "filterPart": "Part",
+    "partOption": "Part {{part}}",
+    "any": "Tất cả",
+    "clear": "Xóa bộ lọc",
+    "noMatch": "Không có câu hỏi nào khớp",
+    "groupsOf": "Các nhóm câu hỏi của {{title}}",
+    "group": "Câu {{first}}-{{last}}, {{type}}",
+    "aiLabelled": "AI gắn nhãn",
+    "type": {
+      "form_completion": "Điền biểu mẫu",
+      "note_completion": "Điền ghi chú",
+      "table_completion": "Điền bảng",
+      "sentence_completion": "Điền câu",
+      "multiple_choice": "Trắc nghiệm",
+      "multiple_choice_many": "Trắc nghiệm nhiều đáp án",
+      "matching": "Nối thông tin",
+      "map_labelling": "Ghi nhãn bản đồ",
+      "diagram_labelling": "Ghi nhãn sơ đồ",
+      "short_answer": "Trả lời ngắn"
+    },
+    "topic": {
+      "education": "Giáo dục",
+      "work_careers": "Công việc và nghề nghiệp",
+      "technology": "Công nghệ",
+      "environment": "Môi trường",
+      "health_fitness": "Sức khỏe và thể dục",
+      "travel_tourism": "Du lịch",
+      "housing_architecture": "Nhà ở và kiến trúc",
+      "food_diet": "Ăn uống",
+      "science_research": "Khoa học và nghiên cứu",
+      "history_culture": "Lịch sử và văn hóa",
+      "arts_media": "Nghệ thuật và truyền thông",
+      "transport": "Giao thông",
+      "sports_leisure": "Thể thao và giải trí",
+      "business_economy": "Kinh doanh và kinh tế",
+      "society_community": "Xã hội và cộng đồng",
+      "animals_nature": "Động vật và thiên nhiên",
+      "language_communication": "Ngôn ngữ và giao tiếp",
+      "shopping_money": "Mua sắm và tiền bạc",
+      "family_relationships": "Gia đình và các mối quan hệ",
+      "general": "Chung"
+    },
+    "source": {
+      "official": "Chính thức",
+      "user_upload": "Của bạn",
+      "ai_made": "AI viết"
+    },
+    "done": {
+      "all": "Tất cả",
+      "done": "Đã làm",
+      "todo": "Chưa làm"
+    }
   }
 }

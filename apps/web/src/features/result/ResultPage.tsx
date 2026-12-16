@@ -47,7 +47,8 @@ function NotSubmitted({ attemptId }: { attemptId: string }) {
 function Summary({ result }: { result: AttemptResult }) {
   const { t } = useTranslation("result");
   const incomplete = result.flags.includes("INCOMPLETE_TEST");
-  const showBand = result.band !== undefined && !incomplete;
+  const groupsOnly = result.flags.includes("GROUP_SELECTION");
+  const showBand = result.band !== undefined && !incomplete && !groupsOnly;
   return (
     <section className="result-summary" aria-label={t("summary")}>
       <p className="result-summary__score">{t("score", { raw: result.raw, max: result.max })}</p>
@@ -58,12 +59,13 @@ function Summary({ result }: { result: AttemptResult }) {
         </p>
       ) : null}
       {showBand ? <p>{t("bandNote")}</p> : null}
-      {!showBand && result.band_note === "BELOW_4" && !incomplete ? (
+      {!showBand && result.band_note === "BELOW_4" && !incomplete && !groupsOnly ? (
         <p className="result-summary__band">
           <span>{t("below4")}</span> <Badge tone="ai">{t("estimate")}</Badge>
         </p>
       ) : null}
       {incomplete ? <p>{t("incomplete")}</p> : null}
+      {groupsOnly ? <p>{t("groupSelection")}</p> : null}
       {result.flags.includes("INTERRUPTED") ? (
         <p>
           <Badge tone="warning">{t("interrupted")}</Badge>

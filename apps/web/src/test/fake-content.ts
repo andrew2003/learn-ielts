@@ -139,8 +139,14 @@ export class FakeContent {
   readonly imports = new Map<string, ImportRecord>();
   readonly detected = new Map<string, DetectedTests>();
   readonly audioMaps = new Map<string, AudioMap>();
-  readonly tests: { owner: string; summary: TestSummary; detail?: TestDetail; gone?: boolean }[] =
-    [];
+  readonly tests: {
+    owner: string;
+    summary: TestSummary;
+    detail?: TestDetail;
+    gone?: boolean;
+    /** The learner finished a section of this test. */
+    done?: boolean;
+  }[] = [];
   readonly testSets: { owner: string; summary: TestSetSummary; testIds: string[] }[] = [];
   readonly calls: string[] = [];
   readonly audioBodies: unknown[] = [];
@@ -556,8 +562,22 @@ export class FakeContent {
       this.listTestQueries.push(url.search);
       const skill = url.searchParams.get("skill");
       const q = (url.searchParams.get("q") ?? "").toLowerCase();
+      const type = url.searchParams.get("question_type");
+      const topic = url.searchParams.get("topic");
+      const source = url.searchParams.get("source");
+      const done = url.searchParams.get("done");
       const items = this.tests
         .filter((entry) => entry.owner === owner && entry.gone !== true)
+        .filter(
+          (entry) =>
+            type === null ||
+            (entry.detail?.sections ?? []).some((section) =>
+              (section.groups ?? []).some((group) => group.question_type?.value === type),
+            ),
+        )
+        .filter((entry) => topic === null || entry.summary.topic?.value === topic)
+        .filter((entry) => source === null || entry.summary.source === source)
+        .filter((entry) => done === null || (entry.done === true) === (done === "true"))
         .map((entry) => entry.summary)
         .filter((entry) => skill === null || entry.skills.includes(skill))
         .filter((entry) => q === "" || entry.title.toLowerCase().includes(q));

@@ -1,0 +1,206 @@
+{
+  "tabs": "Sổ lỗi",
+  "tab": {
+    "to-fix": "Cần chữa",
+    "all": "Tất cả",
+    "trends": "Xu hướng",
+    "fixed": "Đã khắc phục"
+  },
+  "offline": "Bạn đang ngoại tuyến. Bạn vẫn đọc được sổ lỗi; thay đổi cần có mạng.",
+  "loading": "Đang tải sổ lỗi",
+  "retry": "Thử lại",
+  "loadMore": "Tải thêm",
+  "loadingMore": "Đang tìm thêm mẫu lỗi",
+  "truncated": "Chỉ hiện 500 mẫu lỗi đầu tiên. Hãy thu hẹp bộ lọc để xem phần còn lại.",
+  "other": "Khác",
+  "reopen": "Mở lại",
+  "details": "Chi tiết",
+  "problem": {
+    "changed": "Trạng thái vừa thay đổi. Danh sách đã được tải lại.",
+    "retry": "Chưa được. Hãy thử lại."
+  },
+  "reasonsLabel": "Vì sao mẫu lỗi này ở đây",
+  "count7d": "{{count}} lần trong 7 ngày qua",
+  "pattern": {
+    "name": "{{type}}: {{cause}}",
+    "code": {
+      "FORM_COMPLETION": "Điền biểu mẫu",
+      "NOTE_COMPLETION": "Điền ghi chú",
+      "TABLE_COMPLETION": "Điền bảng",
+      "SENTENCE_COMPLETION": "Điền câu",
+      "MULTIPLE_CHOICE": "Trắc nghiệm",
+      "MULTIPLE_CHOICE_MANY": "Trắc nghiệm nhiều đáp án",
+      "MATCHING": "Nối thông tin",
+      "MAP_LABELLING": "Ghi nhãn bản đồ",
+      "DIAGRAM_LABELLING": "Ghi nhãn sơ đồ",
+      "SHORT_ANSWER": "Trả lời ngắn"
+    }
+  },
+  "cause": {
+    "CARELESS": "bất cẩn",
+    "OTHER": "lý do khác",
+    "NEEDS_CHECK": "cần kiểm tra",
+    "SPELLING": "chính tả",
+    "TRAP": "bẫy",
+    "UNKNOWN_WORD": "từ chưa biết",
+    "NOT_HEARD": "không nghe ra",
+    "TOO_FAST": "nói quá nhanh",
+    "NOT_IN_TIME": "không kịp giờ",
+    "TFNG_CONFUSION": "nhầm True/False/Not Given",
+    "WRONG_LOCATION": "tìm sai chỗ trong bài",
+    "SENTENCE_STRUCTURE": "cấu trúc câu",
+    "PARAPHRASE": "diễn đạt lại",
+    "OFF_TOPIC": "lạc đề",
+    "COHERENCE": "mạch lạc",
+    "PRONUNCIATION": "phát âm",
+    "HESITATION": "ngập ngừng"
+  },
+  "status": {
+    "new": "Mới",
+    "fixing": "Đang chữa",
+    "stable": "Đang ổn định",
+    "fixed": "Đã khắc phục",
+    "relapsed": "Quay lại"
+  },
+  "reason": {
+    "REPEATED": "Gần đây bạn sai lỗi này nhiều lần",
+    "RELAPSED": "Lỗi này quay lại sau khi bạn đã chữa",
+    "WEAKEST_SKILL": "Lỗi này thuộc kỹ năng yếu nhất của bạn",
+    "RECENT": "Lỗi này vừa xảy ra"
+  },
+  "skill": {
+    "listening": "Nghe",
+    "reading": "Đọc",
+    "writing": "Viết",
+    "speaking": "Nói"
+  },
+  "excluded": {
+    "DISPUTED": "bạn đã khiếu nại",
+    "AI_UNREVIEWED": "đáp án chưa được kiểm tra",
+    "POOR_AUDIO": "âm thanh kém",
+    "REPORTED_WRONG": "đáp án bị báo sai",
+    "INTERRUPTED_BLANK": "bài thi bị gián đoạn",
+    "GUESSED": "bạn đánh dấu là đoán",
+    "REGRADED_CORRECT": "đã đúng sau khi sửa đáp án"
+  },
+  "mode": {
+    "exam": "Thi",
+    "practice": "Luyện"
+  },
+  "careless": {
+    "message": "Bạn đã đánh dấu lỗi này là bất cẩn {{count}} lần. Có thể đây là lỗ hổng thật. Xem lại các lỗi nhé?",
+    "look": "Xem lại",
+    "keep": "Vẫn là bất cẩn"
+  },
+  "suggest": {
+    "message": "Bạn đã làm đúng 3 lần trong 3 ngày khác nhau. Đánh dấu là đã khắc phục?",
+    "mark": "Đánh dấu đã khắc phục",
+    "notYet": "Chưa"
+  },
+  "fix": {
+    "now": "Chữa ngay",
+    "later": "Để sau",
+    "soon": "Sắp có",
+    "note": "Chỉ ghi nhận. Hãy kiểm tra lại đáp án trước khi nộp bài."
+  },
+  "example": {
+    "loading": "Đang tải ví dụ",
+    "failed": "Không tải được ví dụ",
+    "question": "Câu {{number}}",
+    "questionPart": "Câu {{number}}, Part {{part}}"
+  },
+  "answersLocked": "Đáp án hiện sau khi bạn nộp bài",
+  "youWrote": "Bạn viết {{given}}, đáp án là {{correct}}",
+  "toFix": {
+    "heading": "Mẫu lỗi cần chữa trước",
+    "countLabel": "Số mẫu lỗi hiển thị",
+    "countOption": "Hiện {{count}}",
+    "list": "Mẫu lỗi cần chữa",
+    "empty": "Hiện chưa có gì cần chữa. Hãy luyện tập để sổ lỗi có dữ liệu.",
+    "toPractice": "Đến luyện Listening",
+    "snoozed": "{{count}} mẫu để sang ngày mai",
+    "showAgain": "Hiện lại"
+  },
+  "all": {
+    "empty": "Không có mẫu lỗi nào khớp. Hãy luyện tập để sổ lỗi có dữ liệu.",
+    "list": "Tất cả mẫu lỗi",
+    "heading": "Tất cả mẫu lỗi"
+  },
+  "fixed": {
+    "empty": "Bạn chưa đánh dấu mẫu lỗi nào là đã khắc phục.",
+    "list": "Mẫu lỗi đã khắc phục",
+    "heading": "Mẫu lỗi đã khắc phục"
+  },
+  "filter": {
+    "skill": "Kỹ năng",
+    "cause": "Nguyên nhân",
+    "code": "Dạng câu hỏi",
+    "any": "Tất cả"
+  },
+  "detail": {
+    "title": "Chi tiết mẫu lỗi",
+    "back": "Về tất cả mẫu lỗi",
+    "pattern": "Mẫu lỗi",
+    "timeline": "Các lỗi của mẫu này, mới nhất trước",
+    "empty": "Mẫu lỗi này không còn lỗi nào.",
+    "cause": "Nguyên nhân",
+    "change": "Đổi",
+    "saved": "Đã lưu",
+    "problem": {
+      "invalid": "Nguyên nhân này không hợp lệ với kỹ năng này",
+      "retry": "Chưa lưu được. Hãy thử lại."
+    },
+    "notCounted": "Không tính: {{reason}}",
+    "result": "Mở kết quả",
+    "tool": "Mở trong công cụ nghe từng câu"
+  },
+  "trends": {
+    "noData": "Chưa có dữ liệu",
+    "showTable": "Xem dạng bảng",
+    "notEnough": "Chưa đủ dữ liệu: {{answered}} trên {{min}} câu trả lời",
+    "answered": "Đã trả lời",
+    "wrong": "Sai",
+    "rate": "Sai {{rate}} trên 100 câu",
+    "noEarlier": "Chưa có dữ liệu kỳ trước để so sánh",
+    "versusPrevious": "So với kỳ trước",
+    "change": {
+      "down": "giảm {{amount}} trên 100",
+      "up": "tăng {{amount}} trên 100",
+      "same": "không đổi"
+    },
+    "period": "Kỳ",
+    "thisPeriod": "Kỳ này",
+    "previousPeriod": "Kỳ trước",
+    "ratePer100": "Sai trên 100",
+    "name": "Tên",
+    "counts": "{{answered}} câu đã trả lời, {{wrong}} sai",
+    "block": {
+      "overview": "Tổng quan",
+      "skill": "Theo kỹ năng",
+      "cause": "Theo nguyên nhân",
+      "type": "Theo dạng câu hỏi",
+      "timeline": "Theo từng ngày"
+    },
+    "causeCount": "{{count}} ({{percent}}%)",
+    "otherCauses": "Nguyên nhân khác",
+    "count": "Số lần",
+    "share": "Tỷ lệ",
+    "day": "Ngày",
+    "range": "Khoảng thời gian",
+    "mode": "Lượt làm",
+    "rangeOption": {
+      "7d": "7 ngày",
+      "30d": "30 ngày",
+      "90d": "90 ngày"
+    },
+    "modeOption": {
+      "all": "Tất cả",
+      "practice": "Luyện",
+      "exam": "Thi"
+    },
+    "csv": "Tải CSV",
+    "print": "In hoặc lưu PDF",
+    "empty": "Chưa có câu trả lời nào trong kỳ này. Hãy luyện tập để thấy xu hướng.",
+    "heading": "Xu hướng lỗi của bạn"
+  }
+}

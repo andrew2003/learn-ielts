@@ -13,6 +13,87 @@ const ID = "0192e1b4-2a6d-7c80-8f44-";
 export const diagQuestionId = (n: number) => `${ID}6b7a9c0d${String(n).padStart(4, "0")}`;
 export const sentenceId = (n: number) => `${ID}6b7a9c0e${String(n).padStart(4, "0")}`;
 export const SECTION_ID = `${ID}6b7a9c0f0001`;
+export const patternId = (n: number) => `${ID}6b7a9c1a${String(n).padStart(4, "0")}`;
+export const errorId = (n: number) => `${ID}6b7a9c1b${String(n).padStart(4, "0")}`;
+
+export type FakePattern = Schemas["ErrorPatternSummary"];
+export type FakeError = Schemas["ErrorInstance"];
+export type FakeStats = Schemas["ErrorStats"];
+
+export function makePattern(n: number, overrides: Partial<FakePattern> = {}): FakePattern {
+  return {
+    id: patternId(n),
+    skill: "listening",
+    code: "FORM_COMPLETION",
+    cause: "SPELLING",
+    count_7d: 4,
+    priority: 820,
+    reasons: ["REPEATED", "RECENT"],
+    status: "fixing",
+    suggest_fixed: false,
+    last_seen_at: "2026-12-14T09:30:00Z",
+    ...overrides,
+  };
+}
+
+export function makeError(
+  n: number,
+  pattern: string,
+  overrides: Partial<FakeError> = {},
+): FakeError {
+  return {
+    id: errorId(n),
+    pattern_id: pattern,
+    skill: "listening",
+    attempt_id: `${ID}6b7a9c0d0101`,
+    question_id: diagQuestionId(n),
+    question_number: n,
+    part: 1,
+    section_id: SECTION_ID,
+    question_type: "form_completion",
+    mode: "practice",
+    cause: "SPELLING",
+    suggested_cause: "SPELLING",
+    cause_by: "system",
+    code: null,
+    excluded_reason: null,
+    disputed: false,
+    removed_reason: null,
+    occurred_at: "2026-12-14T09:30:00Z",
+    answers_locked: false,
+    given: "ten",
+    correct: ["nine"],
+    ...overrides,
+  };
+}
+
+export const EXAMPLE_STATS: FakeStats = {
+  range: "30d",
+  mode: "all",
+  from: "2026-11-15T00:00:00Z",
+  to: "2026-12-14T09:30:00Z",
+  enough_data: true,
+  min_answers: 30,
+  totals: { answered: 120, wrong: 30, rate_per_100: 25.0 },
+  previous: { answered: 100, wrong: 35, rate_per_100: 35.0 },
+  by_skill: [
+    { skill: "listening", answered: 120, wrong: 30, rate_per_100: 25.0 },
+    { skill: "reading", answered: 0, wrong: 0, rate_per_100: null },
+  ],
+  by_cause: [{ cause: "SPELLING", count: 12, share: 0.4 }],
+  other_count: 3,
+  by_question_type: [
+    { question_type: "form_completion", answered: 40, wrong: 8, rate_per_100: 20.0 },
+  ],
+  timeline: [{ date: "2026-12-14", answered: 20, wrong: 4 }],
+};
+
+export type LearningCall =
+  | "listErrorPatterns"
+  | "getErrorPattern"
+  | "setErrorPatternStatus"
+  | "updateError"
+  | "getErrorStats";
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -52,6 +133,15 @@ export class FakeLearning {
   });
   /** Level the next `saveDictation` answers. */
   dictationAnswer: Schemas["DictationSaved"] = { next_level: "words", change: "keep" };
+  patterns: FakePattern[] = [];
+  readonly errorsOf = new Map<string, FakeError[]>();
+  stats: FakeStats = EXAMPLE_STATS;
+  /** Outcomes the next calls answer instead of the normal one, per call. */
+  readonly failures = new Map<LearningCall, { status: number; code: string }[]>();
+  readonly patternQueries: string[] = [];
+  readonly statsQueries: string[] = [];
+  readonly statusCalls: { id: string; body: Record<string, unknown> }[] = [];
+  readonly errorUpdates: { id: string; body: Record<string, unknown> }[] = [];
   readonly savedDiagnoses: { questionId: string; body: Record<string, unknown> }[] = [];
   readonly suggestions: { questionId: string; body: Record<string, unknown> }[] = [];
   readonly dictations: Record<string, unknown>[] = [];
@@ -59,12 +149,122 @@ export class FakeLearning {
   private readonly diagnosisByOp = new Map<string, Schemas["Diagnosis"]>();
   private readonly dictationByOp = new Set<string>();
 
+  fail(call: LearningCall, ...outcomes: { status: number; code: string }[]): void {
+    this.failures.set(call, [...(this.failures.get(call) ?? []), ...outcomes]);
+  }
+
+  private failed(call: LearningCall): Response | null {
+    const next = this.failures.get(call)?.shift();
+    return next === undefined ? null : problem(next.status, next.code);
+  }
+
+  private errorBook(method: string, url: URL, input: Record<string, unknown>): Response | null {
+    if (method === "GET" && url.pathname === "/api/v1/error-patterns") {
+      this.patternQueries.push(url.search);
+      const failure = this.failed("listErrorPatterns");
+      if (failure !== null) {
+        return failure;
+      }
+      const tab = url.searchParams.get("tab") ?? "to_fix";
+      const skill = url.searchParams.get("skill");
+      const limit = Number(url.searchParams.get("limit") ?? (tab === "to_fix" ? 3 : 20));
+      const start = Number(url.searchParams.get("cursor") ?? 0);
+      const all = this.patterns
+        .filter((item) => (tab === "fixed" ? item.status === "fixed" : item.status !== "fixed"))
+        .filter((item) => skill === null || item.skill === skill);
+      const items = all.slice(start, start + limit);
+      const more = tab !== "to_fix" && start + items.length < all.length;
+      return reply(200, {
+        items,
+        next_cursor: more ? String(start + items.length) : null,
+        has_more: more,
+      });
+    }
+    const one = /^\/api\/v1\/error-patterns\/([^/]+)(\/status)?$/.exec(url.pathname);
+    if (one !== null) {
+      const pattern = this.patterns.find((item) => item.id === one[1]);
+      if (method === "GET") {
+        const failure = this.failed("getErrorPattern");
+        if (failure !== null) {
+          return failure;
+        }
+        if (pattern === undefined) {
+          return problem(404, "NOT_FOUND");
+        }
+        const limit = Number(url.searchParams.get("limit") ?? 20);
+        const start = Number(url.searchParams.get("cursor") ?? 0);
+        const all = this.errorsOf.get(pattern.id) ?? [];
+        const items = all.slice(start, start + limit);
+        const more = start + items.length < all.length;
+        return reply(200, {
+          pattern,
+          items,
+          next_cursor: more ? String(start + items.length) : null,
+          has_more: more,
+        });
+      }
+      if (method === "POST" && one[2] !== undefined) {
+        this.statusCalls.push({ id: one[1] ?? "", body: input });
+        const failure = this.failed("setErrorPatternStatus");
+        if (failure !== null) {
+          return failure;
+        }
+        if (pattern === undefined) {
+          return problem(404, "NOT_FOUND");
+        }
+        const wantsFixed = input["status"] === "fixed";
+        if (wantsFixed === (pattern.status === "fixed")) {
+          return problem(409, "INVALID_STATUS_CHANGE");
+        }
+        pattern.status = wantsFixed ? "fixed" : "fixing";
+        pattern.suggest_fixed = false;
+        return reply(200, pattern);
+      }
+    }
+    const error = /^\/api\/v1\/errors\/([^/]+)$/.exec(url.pathname);
+    if (method === "PATCH" && error !== null) {
+      this.errorUpdates.push({ id: error[1] ?? "", body: input });
+      const failure = this.failed("updateError");
+      if (failure !== null) {
+        return failure;
+      }
+      const row = [...this.errorsOf.values()].flat().find((item) => item.id === error[1]);
+      if (row === undefined) {
+        return problem(404, "NOT_FOUND");
+      }
+      const cause = input["cause"];
+      if (typeof cause !== "string" || !/^[A-Z][A-Z0-9_]*$/.test(cause) || cause === "INVALID") {
+        return problem(422, "VALIDATION_FAILED", [{ field: "cause", code: "INVALID_CAUSE" }]);
+      }
+      row.cause = cause;
+      row.cause_by = "user";
+      return reply(200, row);
+    }
+    if (method === "GET" && url.pathname === "/api/v1/errors/stats") {
+      this.statsQueries.push(url.search);
+      const failure = this.failed("getErrorStats");
+      if (failure !== null) {
+        return failure;
+      }
+      return reply(200, {
+        ...this.stats,
+        range: url.searchParams.get("range") ?? this.stats.range,
+        mode: url.searchParams.get("mode") ?? this.stats.mode,
+      });
+    }
+    return null;
+  }
+
   seedQueue(items: Schemas["DiagnosisQueueItem"][], remaining = 0): void {
     this.queue = { limit: 5, queue: items, remaining };
   }
 
   handle(method: string, url: URL, body: unknown): Response | null {
     const input = (body ?? {}) as Record<string, unknown>;
+    const book = this.errorBook(method, url, input);
+    if (book !== null) {
+      return book;
+    }
     if (method === "POST" && url.pathname === "/api/v1/listening/dictations") {
       this.dictations.push(input);
       const op = String(input["op_id"]);
