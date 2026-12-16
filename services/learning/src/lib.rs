@@ -7,6 +7,8 @@ pub mod ai_media;
 pub mod api;
 pub mod app;
 pub mod apply;
+pub mod autofill;
+pub mod cards;
 pub mod config;
 pub mod content;
 pub mod diagnose_api;
@@ -27,6 +29,7 @@ pub mod stats;
 pub mod store;
 pub mod suggest;
 pub mod vocab;
+pub mod wordbook;
 
 pub const SERVICE: &str = "learning";
 pub const DEFAULT_PORT: u16 = 8084;

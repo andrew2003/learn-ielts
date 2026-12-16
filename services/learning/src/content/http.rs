@@ -11,7 +11,7 @@ use uuid::Uuid;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{Candidate, Content, ContentError, SectionTranscript};
+use super::{Candidate, Clip, Content, ContentError, SectionTranscript};
 use crate::http::ServiceClient;
 
 pub struct HttpContent {
@@ -23,6 +23,18 @@ impl HttpContent {
         let client = ServiceClient::new(base, key, clock).map_err(|_| ContentError::Unavailable)?;
         Ok(Self { client })
     }
+}
+
+/// `text` as the value of a query parameter.
+fn query_value(text: &str) -> String {
+    text.bytes()
+        .map(|byte| match byte {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                char::from(byte).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
 }
 
 /// The `code` member of a problem body.
@@ -104,6 +116,34 @@ impl Content for HttpContent {
                 StatusCode::OK | StatusCode::CREATED => Ok(()),
                 _ => Err(ContentError::Unavailable),
             }
+        })
+    }
+
+    fn word_clips<'a>(
+        &'a self,
+        user_id: Uuid,
+        word: &'a str,
+        limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>> {
+        #[derive(Deserialize)]
+        struct Reply {
+            items: Vec<Clip>,
+        }
+        Box::pin(async move {
+            let (status, bytes) = self
+                .client
+                .get(&format!(
+                    "/internal/v1/transcripts/search?user_id={user_id}&word={}&limit={limit}",
+                    query_value(word)
+                ))
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            if status != StatusCode::OK {
+                return Err(ContentError::Unavailable);
+            }
+            serde_json::from_slice::<Reply>(&bytes)
+                .map(|reply| reply.items)
+                .map_err(|_| ContentError::Unavailable)
         })
     }
 }

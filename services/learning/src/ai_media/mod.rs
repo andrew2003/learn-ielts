@@ -1,11 +1,12 @@
-//! The calls this service makes to `ai-media`: one job that translates sentences, and reading its
-//! result. The code talks to the [`AiMedia`] trait, so a test can script the answers. The
-//! sentences and their translations are text of the learner's own files: never logged.
+//! The calls this service makes to `ai-media`: translating sentences, composing a lesson and
+//! filling the empty fields of a card, each as a job whose result is read later. The code talks to
+//! the [`AiMedia`] trait, so a test can script the answers. Sentences, words and meanings are text
+//! of the learner: never logged.
 
 use std::time::Duration;
 
 use futures_util::future::BoxFuture;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use uuid::Uuid;
 
 pub mod fake;
@@ -113,6 +114,39 @@ pub enum LessonState {
     Done(Option<Value>),
 }
 
+/// A `vocab.autofill` job to make: the empty fields of one card.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FillJob {
+    pub user_id: Uuid,
+    pub card_id: Uuid,
+    pub dedupe_key: String,
+    /// New for every try: the input may have changed since the last one.
+    pub idempotency_key: Uuid,
+    pub word: String,
+    pub pos: Option<String>,
+    pub context: Option<String>,
+    pub meaning_en: Option<String>,
+    pub meaning_vi: Option<String>,
+    /// The names of the fields to fill.
+    pub want: Vec<&'static str>,
+}
+
+/// What the model knew about a word. The values are checked again before they are kept.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Filled {
+    pub known: bool,
+    pub fields: Map<String, Value>,
+}
+
+/// Where a fill job is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FillState {
+    Pending,
+    Failed,
+    /// Succeeded. `None`: the model gave no usable answer.
+    Done(Option<Filled>),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum AiMediaError {
     #[error("ai-media cannot answer now")]
@@ -133,6 +167,10 @@ pub trait AiMedia: Send + Sync {
         &'a self,
         job_id: Uuid,
     ) -> BoxFuture<'a, Result<LessonState, AiMediaError>>;
+
+    fn create_fill<'a>(&'a self, job: &'a FillJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn fill_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>>;
 }
 
 /// Used when `AI_MEDIA_URL` is not set: every call says ai-media is unavailable.
@@ -158,6 +196,14 @@ impl AiMedia for Unconfigured {
         &'a self,
         _job_id: Uuid,
     ) -> BoxFuture<'a, Result<LessonState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn create_fill<'a>(&'a self, _job: &'a FillJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn fill_result<'a>(&'a self, _job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>> {
         Box::pin(async { Err(AiMediaError::Unavailable) })
     }
 }

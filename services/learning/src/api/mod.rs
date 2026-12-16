@@ -17,6 +17,8 @@ use crate::app::AppState;
 pub mod activity;
 pub mod body;
 pub mod caller;
+pub mod card_imports;
+pub mod cards;
 pub mod diagnoses;
 pub mod dictation;
 pub mod dictionary;
@@ -26,6 +28,7 @@ pub mod idempotent;
 pub mod listening;
 pub mod patterns;
 pub mod reply;
+pub mod reviews;
 pub mod transcript;
 pub mod translations;
 
@@ -34,20 +37,8 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 18] = [
+pub const NOT_YET_SERVED: [(&str, &str); 6] = [
     ("/health", "common"),
-    ("/api/v1/cards", "T-3-05"),
-    ("/api/v1/cards/{card_id}", "T-3-05"),
-    ("/api/v1/cards/{card_id}/restore", "T-3-05"),
-    ("/api/v1/cards/{card_id}/contexts", "T-3-05"),
-    ("/api/v1/cards/{card_id}/state", "T-3-05"),
-    ("/api/v1/cards/{card_id}/verify-cambridge", "T-3-05"),
-    ("/api/v1/cards/{card_id}/autofill", "T-3-05"),
-    ("/api/v1/cards/{card_id}/clips", "T-3-05"),
-    ("/api/v1/cards/imports", "T-3-06"),
-    ("/api/v1/cards/imports/{import_id}/commit", "T-3-06"),
-    ("/api/v1/reviews/queue", "T-3-08"),
-    ("/api/v1/games/{kind}/rounds", "T-3-08"),
     ("/api/v1/sync/reviews", "T-3-09"),
     ("/api/v1/decks", "T-3-11"),
     ("/api/v1/decks/{deck_id}", "T-3-11"),
@@ -72,6 +63,27 @@ fn routes() -> Routes {
         ),
         ("/api/v1/activity", post(activity::record_activity)),
         ("/api/v1/dictionary/lookup", get(dictionary::lookup)),
+        ("/api/v1/cards", get(cards::list).post(cards::create)),
+        ("/api/v1/cards/imports", post(card_imports::preview)),
+        (
+            "/api/v1/cards/imports/{import_id}/commit",
+            post(card_imports::commit),
+        ),
+        (
+            "/api/v1/cards/{card_id}",
+            get(cards::get).patch(cards::update).delete(cards::delete),
+        ),
+        ("/api/v1/cards/{card_id}/restore", post(cards::restore)),
+        ("/api/v1/cards/{card_id}/contexts", post(cards::add_context)),
+        ("/api/v1/cards/{card_id}/state", post(cards::set_state)),
+        (
+            "/api/v1/cards/{card_id}/verify-cambridge",
+            post(cards::verify),
+        ),
+        ("/api/v1/cards/{card_id}/autofill", post(cards::autofill)),
+        ("/api/v1/cards/{card_id}/clips", get(cards::clips)),
+        ("/api/v1/reviews/queue", get(reviews::queue)),
+        ("/api/v1/games/{kind}/rounds", post(reviews::start_round)),
         (
             "/api/v1/errors/{error_id}/dispute",
             post(errors::dispute).delete(errors::withdraw_dispute),

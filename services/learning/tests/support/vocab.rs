@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 use learning::store::cards::{self, Inserted, NewCard};
+use learning::vocab::card::Origin;
 use sqlx::PgPool;
 use time::{OffsetDateTime, UtcOffset};
 use uuid::Uuid;
@@ -30,6 +31,7 @@ pub fn new_card(user_id: Uuid, headword: &str) -> NewCard {
         note: None,
         needs_check: false,
         use_memory: false,
+        origin: Origin::Manual,
     }
 }
 

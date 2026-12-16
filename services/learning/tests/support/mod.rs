@@ -2,8 +2,10 @@
 #![allow(dead_code)]
 #![cfg(test)]
 
+pub mod cards;
 pub mod dictionary;
 pub mod vocab;
+pub mod xlsx;
 
 use std::sync::{Arc, Mutex};
 
@@ -181,15 +183,20 @@ pub struct Api {
 
 impl Api {
     pub async fn new() -> Self {
-        Self::build(false).await
+        Self::build(false, true).await
     }
 
     /// The same, but `AI_MEDIA_URL` is not set: the port answers unavailable to every call.
     pub async fn without_ai_media() -> Self {
-        Self::build(true).await
+        Self::build(true, true).await
     }
 
-    async fn build(unconfigured: bool) -> Self {
+    /// The same, with `YOUGLISH_ALLOWED=false`.
+    pub async fn without_youglish() -> Self {
+        Self::build(false, false).await
+    }
+
+    async fn build(unconfigured: bool, youglish_allowed: bool) -> Self {
         let db = Db::new().await;
         let clock = Arc::new(ManualClock::new());
         let ids: Arc<dyn IdGenerator> = Arc::new(UuidV7Generator);
@@ -214,6 +221,7 @@ impl Api {
             },
             speller: Default::default(),
             translate_wait: std::time::Duration::from_secs(1),
+            youglish_allowed,
         });
         Self {
             db,

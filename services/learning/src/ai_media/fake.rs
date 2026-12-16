@@ -9,7 +9,10 @@ use uuid::Uuid;
 
 use serde_json::Value;
 
-use super::{AiMedia, AiMediaError, ComposeJob, JobState, LessonState, TranslateJob, Translated};
+use super::{
+    AiMedia, AiMediaError, ComposeJob, FillJob, FillState, Filled, JobState, LessonState,
+    TranslateJob, Translated,
+};
 
 /// What the next jobs do.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,7 +48,26 @@ pub enum ComposeBehaviour {
     Result(AiMediaError),
 }
 
+/// What the next fill jobs do.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FillBehaviour {
+    /// Never done.
+    Pending,
+    Failed,
+    /// Done with this answer.
+    Done(Filled),
+    /// Done, but the model gave no usable answer.
+    Empty,
+    /// The job cannot be made.
+    Create(AiMediaError),
+    /// The job is made but its result cannot be read.
+    Result(AiMediaError),
+}
+
 pub struct FakeAiMedia {
+    fill_behaviour: Mutex<FillBehaviour>,
+    fill_jobs: Mutex<Vec<FillJob>>,
+    fill_ids: Mutex<BTreeMap<Uuid, usize>>,
     compose_behaviour: Mutex<ComposeBehaviour>,
     compose_jobs: Mutex<Vec<ComposeJob>>,
     compose_ids: Mutex<BTreeMap<Uuid, usize>>,
@@ -70,6 +92,9 @@ impl Default for FakeAiMedia {
 impl FakeAiMedia {
     pub fn new() -> Self {
         Self {
+            fill_behaviour: Mutex::new(FillBehaviour::Pending),
+            fill_jobs: Mutex::new(Vec::new()),
+            fill_ids: Mutex::new(BTreeMap::new()),
             compose_behaviour: Mutex::new(ComposeBehaviour::Pending),
             compose_jobs: Mutex::new(Vec::new()),
             compose_ids: Mutex::new(BTreeMap::new()),
@@ -86,6 +111,15 @@ impl FakeAiMedia {
 
     pub fn behave_compose(&self, behaviour: ComposeBehaviour) {
         *lock(&self.compose_behaviour) = behaviour;
+    }
+
+    pub fn behave_fill(&self, behaviour: FillBehaviour) {
+        *lock(&self.fill_behaviour) = behaviour;
+    }
+
+    /// Every fill job made so far.
+    pub fn fill_jobs(&self) -> Vec<FillJob> {
+        lock(&self.fill_jobs).clone()
     }
 
     /// Every compose job made so far.
@@ -189,6 +223,38 @@ impl AiMedia for FakeAiMedia {
                 ComposeBehaviour::Empty => Ok(LessonState::Done(None)),
                 ComposeBehaviour::Lesson(lesson) => Ok(LessonState::Done(Some(lesson))),
                 ComposeBehaviour::Result(error) => Err(error),
+            }
+        })
+    }
+
+    fn create_fill<'a>(&'a self, job: &'a FillJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        let behaviour = lock(&self.fill_behaviour).clone();
+        Box::pin(async move {
+            if let FillBehaviour::Create(error) = behaviour {
+                return Err(error);
+            }
+            let mut jobs = lock(&self.fill_jobs);
+            jobs.push(job.clone());
+            let id = Uuid::now_v7();
+            lock(&self.fill_ids).insert(id, jobs.len() - 1);
+            Ok(id)
+        })
+    }
+
+    fn fill_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>> {
+        let behaviour = lock(&self.fill_behaviour).clone();
+        *lock(&self.polls) += 1;
+        let known = lock(&self.fill_ids).contains_key(&job_id);
+        Box::pin(async move {
+            if !known {
+                return Ok(FillState::Failed);
+            }
+            match behaviour {
+                FillBehaviour::Pending | FillBehaviour::Create(_) => Ok(FillState::Pending),
+                FillBehaviour::Failed => Ok(FillState::Failed),
+                FillBehaviour::Empty => Ok(FillState::Done(None)),
+                FillBehaviour::Done(filled) => Ok(FillState::Done(Some(filled))),
+                FillBehaviour::Result(error) => Err(error),
             }
         })
     }

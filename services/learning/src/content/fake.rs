@@ -9,10 +9,12 @@ use uuid::Uuid;
 use serde_json::Value;
 use time::OffsetDateTime;
 
-use super::{AudioState, Candidate, Content, ContentError, SectionTranscript};
+use super::{AudioState, Candidate, Clip, Content, ContentError, SectionTranscript};
 
 #[derive(Default)]
 pub struct FakeContent {
+    clips: Mutex<Option<Result<Vec<Clip>, ContentError>>>,
+    clip_asks: Mutex<Vec<(Uuid, String, u32)>>,
     reply: Mutex<Option<Result<SectionTranscript, ContentError>>>,
     asked: Mutex<Vec<(Uuid, Uuid, bool)>>,
     lessons: Mutex<Vec<(Uuid, Candidate)>>,
@@ -36,6 +38,16 @@ impl FakeContent {
     /// The next and every following call answers `reply`.
     pub fn answer(&self, reply: Result<SectionTranscript, ContentError>) {
         *lock(&self.reply) = Some(reply);
+    }
+
+    /// What every following clip search answers.
+    pub fn answer_clips(&self, reply: Result<Vec<Clip>, ContentError>) {
+        *lock(&self.clips) = Some(reply);
+    }
+
+    /// `(user_id, word, limit)` of every clip search.
+    pub fn clip_asks(&self) -> Vec<(Uuid, String, u32)> {
+        lock(&self.clip_asks).clone()
     }
 
     /// A lesson `user_id` can be offered.
@@ -143,6 +155,19 @@ impl Content for FakeContent {
             }
             Ok(())
         };
+        Box::pin(async move { reply })
+    }
+
+    fn word_clips<'a>(
+        &'a self,
+        user_id: Uuid,
+        word: &'a str,
+        limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>> {
+        lock(&self.clip_asks).push((user_id, word.to_owned(), limit));
+        let reply = lock(&self.clips)
+            .clone()
+            .unwrap_or(Err(ContentError::Unavailable));
         Box::pin(async move { reply })
     }
 }

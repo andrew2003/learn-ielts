@@ -44,6 +44,11 @@ pub async fn read_body(body: Body) -> ApiResult<Bytes> {
         })
 }
 
+/// The body when it is at most `max` bytes, for a route with its own limit.
+pub async fn read_body_up_to(body: Body, max: usize) -> Option<Bytes> {
+    axum::body::to_bytes(body, max).await.ok()
+}
+
 /// A path id. One that is not a UUID names nothing, so it is a plain 404.
 pub fn parse_id(text: &str) -> ApiResult<uuid::Uuid> {
     uuid::Uuid::parse_str(text).map_err(|_| ApiError::not_found())

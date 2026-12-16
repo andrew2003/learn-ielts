@@ -86,6 +86,12 @@ macro_rules! names {
     };
 }
 
+pub mod card;
+pub mod games;
+pub mod import;
+pub mod queue;
+pub mod xlsx;
+
 names!(Memory { Read => "read", Listen => "listen", Use => "use" });
 names!(Rating { Again => "again", Hard => "hard", Good => "good", Easy => "easy" });
 names!(Game {
