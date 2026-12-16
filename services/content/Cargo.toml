@@ -3,6 +3,7 @@ name = "content"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [[bin]]
 name = "content"
@@ -36,6 +37,52 @@ tower.workspace = true
 tracing-subscriber.workspace = true
 tokio = { workspace = true, features = ["io-util", "net"] }
 http-body-util.workspace = true
+
+# Every integration test binary links the whole service, so the tests share one binary.
+# A test that installs a log subscriber or counts statements needs a process of its own.
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+
+[[test]]
+name = "f10_logs"
+path = "tests/f10_logs.rs"
+
+[[test]]
+name = "t1_27_library"
+path = "tests/t1_27_library.rs"
+
+[[test]]
+name = "t1_57_evidence_queries"
+path = "tests/t1_57_evidence_queries.rs"
+
+[[test]]
+name = "t2_10_logs"
+path = "tests/t2_10_logs.rs"
+
+[[test]]
+name = "t2_26_labels"
+path = "tests/t2_26_labels.rs"
+
+[[test]]
+name = "t2_26_logs"
+path = "tests/t2_26_logs.rs"
+
+[[test]]
+name = "t2_28_logs"
+path = "tests/t2_28_logs.rs"
+
+[[test]]
+name = "t2_31_logs"
+path = "tests/t2_31_logs.rs"
+
+[[test]]
+name = "t3_14_logs"
+path = "tests/t3_14_logs.rs"
+
+[[test]]
+name = "t3_14_queries"
+path = "tests/t3_14_queries.rs"
 
 [lints]
 workspace = true

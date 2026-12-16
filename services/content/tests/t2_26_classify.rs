@@ -2,7 +2,7 @@
 //! "Hoàn thành", the material it reads, and what is applied to the test.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use std::sync::Arc;
 

@@ -2,7 +2,7 @@
 //! re-run of the import leaves alone.
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::{
     AudioFile, SectionContent, Sentence, Transcript, TranscriptSource, Word,

@@ -1,6 +1,6 @@
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use content::domain::tree::Skill;
 use content::store::tree::save_section_draft;
