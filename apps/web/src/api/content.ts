@@ -21,6 +21,7 @@ export type TestSet = Schemas["TestSet"];
 export type TestSetPage = Schemas["TestSetPage"];
 export type TestPage = Schemas["TestPage"];
 export type TestDetail = Schemas["TestDetail"];
+export type SectionGroup = Schemas["SectionGroupLabels"];
 export type SectionPreview = Schemas["SectionPreview"];
 export type PreviewQuestion = Schemas["PreviewQuestion"];
 export type SectionOp = Schemas["Op"];
@@ -67,6 +68,10 @@ export interface MediaLink {
 export interface TestQuery {
   skill?: Skill;
   q?: string;
+  question_type?: string;
+  topic?: string;
+  source?: string;
+  done?: boolean;
 }
 
 export interface ContentCalls {
@@ -225,6 +230,14 @@ export function contentCalls(raw: Raw, write: WriteHeaders): ContentCalls {
             query: {
               ...(query.skill === undefined ? {} : { skill: query.skill }),
               ...(query.q === undefined || query.q === "" ? {} : { q: query.q }),
+              ...(query.question_type === undefined || query.question_type === ""
+                ? {}
+                : { question_type: query.question_type }),
+              ...(query.topic === undefined || query.topic === "" ? {} : { topic: query.topic }),
+              ...(query.source === undefined || query.source === ""
+                ? {}
+                : { source: query.source }),
+              ...(query.done === undefined ? {} : { done: query.done }),
               ...paging(cursor),
             },
           },

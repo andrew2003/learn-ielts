@@ -9,6 +9,8 @@ import { MorePage, PracticePage } from "../features/coming-soon/ListPages";
 import { NotFoundPage } from "../features/coming-soon/NotFoundPage";
 import { SoonPage } from "../features/coming-soon/SoonPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
+import { ErrorBookRedirect, ErrorBookRoute } from "../features/errors/ErrorBookPage";
+import { PatternDetailPage } from "../features/errors/PatternDetailPage";
 import { HomePage } from "../features/home/HomePage";
 import { DictationPage } from "../features/listening/dictation/DictationPage";
 import { ListeningRoute } from "../features/listening/page/ListeningPage";
@@ -84,6 +86,9 @@ export const routes: RouteObject[] = [
             element: <DiagnosisQuestionPage />,
           },
           { path: "/listening/sections/:sectionId/dictation", element: <DictationPage /> },
+          { path: "/error-book", element: <ErrorBookRedirect /> },
+          { path: "/error-book/patterns/:patternId", element: <PatternDetailPage /> },
+          { path: "/error-book/:tab", element: <ErrorBookRoute /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

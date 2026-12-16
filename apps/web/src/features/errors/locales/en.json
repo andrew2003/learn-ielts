@@ -1,0 +1,206 @@
+{
+  "tabs": "Error book",
+  "tab": {
+    "to-fix": "To fix",
+    "all": "All",
+    "trends": "Trends",
+    "fixed": "Fixed"
+  },
+  "offline": "You are offline. You can read your error book; changes need a connection.",
+  "loading": "Loading your error book",
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "loadingMore": "Looking through more patterns",
+  "truncated": "Showing the first 500 patterns only. Narrow the filters to see the rest.",
+  "other": "Other",
+  "reopen": "Reopen",
+  "details": "Details",
+  "problem": {
+    "changed": "This changed in the meantime. The list was read again.",
+    "retry": "This did not work. Try again."
+  },
+  "reasonsLabel": "Why this pattern is here",
+  "count7d": "{{count}} times in the last 7 days",
+  "pattern": {
+    "name": "{{type}}: {{cause}}",
+    "code": {
+      "FORM_COMPLETION": "Form completion",
+      "NOTE_COMPLETION": "Note completion",
+      "TABLE_COMPLETION": "Table completion",
+      "SENTENCE_COMPLETION": "Sentence completion",
+      "MULTIPLE_CHOICE": "Multiple choice",
+      "MULTIPLE_CHOICE_MANY": "Multiple choice, several answers",
+      "MATCHING": "Matching",
+      "MAP_LABELLING": "Map labelling",
+      "DIAGRAM_LABELLING": "Diagram labelling",
+      "SHORT_ANSWER": "Short answer"
+    }
+  },
+  "cause": {
+    "CARELESS": "careless",
+    "OTHER": "other reason",
+    "NEEDS_CHECK": "needs a check",
+    "SPELLING": "spelling",
+    "TRAP": "trap",
+    "UNKNOWN_WORD": "unknown word",
+    "NOT_HEARD": "not heard",
+    "TOO_FAST": "too fast",
+    "NOT_IN_TIME": "not in time",
+    "TFNG_CONFUSION": "True/False/Not Given mix-up",
+    "WRONG_LOCATION": "wrong place in the text",
+    "SENTENCE_STRUCTURE": "sentence structure",
+    "PARAPHRASE": "paraphrase",
+    "OFF_TOPIC": "off topic",
+    "COHERENCE": "coherence",
+    "PRONUNCIATION": "pronunciation",
+    "HESITATION": "hesitation"
+  },
+  "status": {
+    "new": "New",
+    "fixing": "Fixing",
+    "stable": "Holding steady",
+    "fixed": "Fixed",
+    "relapsed": "Came back"
+  },
+  "reason": {
+    "REPEATED": "You got this wrong several times lately",
+    "RELAPSED": "It came back after you fixed it",
+    "WEAKEST_SKILL": "It is in your weakest skill",
+    "RECENT": "It happened recently"
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  },
+  "excluded": {
+    "DISPUTED": "you disputed it",
+    "AI_UNREVIEWED": "the answer key is not checked yet",
+    "POOR_AUDIO": "the audio was poor",
+    "REPORTED_WRONG": "the key was reported wrong",
+    "INTERRUPTED_BLANK": "the exam was interrupted",
+    "GUESSED": "you marked it as a guess",
+    "REGRADED_CORRECT": "it is right after a correction"
+  },
+  "mode": {
+    "exam": "Exam",
+    "practice": "Practice"
+  },
+  "careless": {
+    "message": "You marked this as careless {{count}} times. It may be a real gap. Look at the mistakes again?",
+    "look": "Look again",
+    "keep": "Keep careless"
+  },
+  "suggest": {
+    "message": "You got this right 3 times on 3 different days. Mark it fixed?",
+    "mark": "Mark fixed",
+    "notYet": "Not yet"
+  },
+  "fix": {
+    "now": "Fix now",
+    "later": "Later",
+    "soon": "Coming soon",
+    "note": "Noted only. Check your answer before you submit."
+  },
+  "example": {
+    "loading": "Loading the example",
+    "failed": "Could not load the example",
+    "question": "Question {{number}}",
+    "questionPart": "Question {{number}}, Part {{part}}"
+  },
+  "answersLocked": "Answers show after you submit",
+  "youWrote": "You wrote {{given}}, the answer is {{correct}}",
+  "toFix": {
+    "heading": "Patterns to fix first",
+    "countLabel": "Patterns to show",
+    "countOption": "Show {{count}}",
+    "list": "Patterns to fix",
+    "empty": "Nothing to fix now. Practise to fill your error book.",
+    "toPractice": "Go to Listening practice",
+    "snoozed": "{{count}} set aside until tomorrow",
+    "showAgain": "Show again"
+  },
+  "all": {
+    "empty": "No pattern matches. Practise to fill your error book.",
+    "list": "All patterns",
+    "heading": "All patterns"
+  },
+  "fixed": {
+    "empty": "You have not marked any pattern as fixed yet.",
+    "list": "Fixed patterns",
+    "heading": "Fixed patterns"
+  },
+  "filter": {
+    "skill": "Skill",
+    "cause": "Cause",
+    "code": "Question type",
+    "any": "Any"
+  },
+  "detail": {
+    "title": "Pattern details",
+    "back": "Back to all patterns",
+    "pattern": "Pattern",
+    "timeline": "Mistakes of this pattern, newest first",
+    "empty": "No mistake is left in this pattern.",
+    "cause": "Cause",
+    "change": "Change",
+    "saved": "Saved",
+    "problem": {
+      "invalid": "This cause is not valid for this skill",
+      "retry": "Could not save. Try again."
+    },
+    "notCounted": "Not counted: {{reason}}",
+    "result": "Open the result",
+    "tool": "Open in the sentence tool"
+  },
+  "trends": {
+    "noData": "No data yet",
+    "showTable": "Show as a table",
+    "notEnough": "Not enough data yet: {{answered}} of {{min}} answers",
+    "answered": "Answered",
+    "wrong": "Wrong",
+    "rate": "{{rate}} wrong per 100 answers",
+    "noEarlier": "No earlier data to compare",
+    "versusPrevious": "Against the last period",
+    "change": {
+      "down": "down {{amount}} per 100",
+      "up": "up {{amount}} per 100",
+      "same": "no change"
+    },
+    "period": "Period",
+    "thisPeriod": "This period",
+    "previousPeriod": "Last period",
+    "ratePer100": "Wrong per 100",
+    "name": "Name",
+    "counts": "{{answered}} answered, {{wrong}} wrong",
+    "block": {
+      "overview": "Overview",
+      "skill": "By skill",
+      "cause": "By cause",
+      "type": "By question type",
+      "timeline": "Day by day"
+    },
+    "causeCount": "{{count}} ({{percent}}%)",
+    "otherCauses": "Other causes",
+    "count": "Count",
+    "share": "Share",
+    "day": "Day",
+    "range": "Period",
+    "mode": "Attempts",
+    "rangeOption": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "modeOption": {
+      "all": "All",
+      "practice": "Practice",
+      "exam": "Exam"
+    },
+    "csv": "Download CSV",
+    "print": "Print or save as PDF",
+    "empty": "No answers in this period yet. Practise to see your trend.",
+    "heading": "Trends of your mistakes"
+  }
+}

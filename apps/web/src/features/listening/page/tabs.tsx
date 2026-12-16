@@ -1,9 +1,20 @@
 import { Badge, Button, EmptyState } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { ExamStart } from "../../library/ExamStart";
 import { PracticeStart } from "../../library/PracticeStart";
+import {
+  filterGroups,
+  hidesEmptySections,
+  isFiltering,
+  NO_FILTERS,
+  readFilters,
+  writeFilters,
+} from "../practice/filters";
+import type { PracticeFilters } from "../practice/filters";
+import { PracticeFilterBar } from "../practice/PracticeFilterBar";
+import { SectionGroups } from "../practice/SectionGroups";
 import { dictationPath, sentenceToolPath, shadowingPath } from "../routes";
 import { SectionsView } from "./SectionsView";
 import type { ListeningSections } from "./use-listening-sections";
@@ -25,22 +36,58 @@ export function LearnTab({ data }: { data: ListeningSections }) {
 
 export function PracticeTab({ data }: { data: ListeningSections }) {
   const { t } = useTranslation("listening");
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+  const visible = data.sections
+    .map((section) => ({ section, groups: filterGroups(section.groups, filters) }))
+    .filter((entry) => !hidesEmptySections(filters) || entry.groups.length > 0);
+  const shown: ListeningSections = { ...data, sections: visible.map((entry) => entry.section) };
+  const groupsOf = new Map(visible.map((entry) => [entry.section.sectionId, entry.groups]));
+  const change = (next: PracticeFilters) => {
+    setParams(writeFilters(next), { replace: true });
+  };
   return (
-    <SectionsView data={data}>
-      {(section) => (
-        <>
-          <p>
-            <Badge tone={section.complete ? "success" : "warning"}>
-              {section.complete ? t("page.complete") : t("page.incomplete")}
-            </Badge>
-          </p>
-          <PracticeStart
-            sectionId={section.sectionId}
-            lockReasons={section.examAllowed ? [] : reasonsOf(section.reasons)}
-          />
-        </>
-      )}
-    </SectionsView>
+    <>
+      <PracticeFilterBar filters={filters} onChange={change} />
+      <SectionsView
+        data={shown}
+        empty={
+          isFiltering(filters) ? (
+            <EmptyState
+              message={t("practice.noMatch")}
+              action={
+                <Button
+                  onClick={() => {
+                    change(NO_FILTERS);
+                  }}
+                >
+                  {t("practice.clear")}
+                </Button>
+              }
+            />
+          ) : undefined
+        }
+      >
+        {(section) => (
+          <>
+            <p>
+              <Badge tone={section.complete ? "success" : "warning"}>
+                {section.complete ? t("page.complete") : t("page.incomplete")}
+              </Badge>
+            </p>
+            <PracticeStart
+              sectionId={section.sectionId}
+              lockReasons={section.examAllowed ? [] : reasonsOf(section.reasons)}
+            />
+            <SectionGroups
+              sectionId={section.sectionId}
+              title={section.title}
+              groups={groupsOf.get(section.sectionId) ?? []}
+            />
+          </>
+        )}
+      </SectionsView>
+    </>
   );
 }
 

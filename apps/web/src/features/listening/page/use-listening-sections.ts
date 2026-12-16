@@ -1,6 +1,9 @@
 import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 
+import type { SectionGroup } from "../../../api/content";
 import { useApi } from "../../../api/context";
+import { NO_FILTERS, serverFilters } from "../practice/filters";
+import type { PracticeFilters } from "../practice/filters";
 
 export interface ListeningSection {
   sectionId: string;
@@ -9,15 +12,17 @@ export interface ListeningSection {
   complete: boolean;
   examAllowed: boolean;
   reasons: string[];
+  groups: SectionGroup[];
 }
 
 /** The learner's Listening sections: the Listening tests of the library, opened one by one. */
-export function useListeningSections() {
+export function useListeningSections(filters: PracticeFilters = NO_FILTERS) {
   const api = useApi();
+  const server = serverFilters(filters);
   const tests = useInfiniteQuery({
-    queryKey: ["tests", "listening", ""],
+    queryKey: ["tests", "listening", "", JSON.stringify(server)],
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => api.listTests({ skill: "listening", q: "" }, pageParam),
+    queryFn: ({ pageParam }) => api.listTests({ skill: "listening", q: "", ...server }, pageParam),
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });
   const items = tests.data?.pages.flatMap((page) => page.items) ?? [];
@@ -37,6 +42,7 @@ export function useListeningSections() {
         complete: section.complete,
         examAllowed: section.exam_allowed,
         reasons: section.reasons,
+        groups: section.groups ?? [],
       })),
   );
   const firstError = details.find((detail) => detail.isError)?.error;

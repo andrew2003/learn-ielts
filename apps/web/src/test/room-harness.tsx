@@ -79,7 +79,11 @@ export interface RoomOptions {
   gateway?: FakeGateway;
   fakeAudio?: boolean;
   /** Opens a practice attempt at `/practice/:id`. */
-  practice?: { reveal?: "after_group" | "after_question" | "at_end"; timerMs?: number };
+  practice?: {
+    reveal?: "after_group" | "after_question" | "at_end";
+    timerMs?: number;
+    selection?: number[];
+  };
 }
 
 export function openRoom(options: RoomOptions = {}) {

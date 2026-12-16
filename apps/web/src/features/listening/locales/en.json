@@ -224,5 +224,68 @@
     "loading": "Loading",
     "retry": "Try again",
     "toLibrary": "Go to the library"
+  },
+  "practice": {
+    "start": "Practise {{count}} chosen groups",
+    "dialogMessage": "Only the groups you ticked are practised, with their audio. There is no band for them.",
+    "noType": "no type",
+    "typeOther": "Other type",
+    "filters": "Filter the questions",
+    "filterType": "Question type",
+    "filterTopic": "Topic",
+    "filterSource": "Source",
+    "filterDone": "Done",
+    "filterPart": "Part",
+    "partOption": "Part {{part}}",
+    "any": "Any",
+    "clear": "Clear filters",
+    "noMatch": "No questions match",
+    "groupsOf": "Question groups of {{title}}",
+    "group": "Questions {{first}}-{{last}}, {{type}}",
+    "aiLabelled": "AI-labelled",
+    "type": {
+      "form_completion": "Form completion",
+      "note_completion": "Note completion",
+      "table_completion": "Table completion",
+      "sentence_completion": "Sentence completion",
+      "multiple_choice": "Multiple choice",
+      "multiple_choice_many": "Multiple choice, several answers",
+      "matching": "Matching",
+      "map_labelling": "Map labelling",
+      "diagram_labelling": "Diagram labelling",
+      "short_answer": "Short answer"
+    },
+    "topic": {
+      "education": "Education",
+      "work_careers": "Work and careers",
+      "technology": "Technology",
+      "environment": "Environment",
+      "health_fitness": "Health and fitness",
+      "travel_tourism": "Travel and tourism",
+      "housing_architecture": "Housing and architecture",
+      "food_diet": "Food and diet",
+      "science_research": "Science and research",
+      "history_culture": "History and culture",
+      "arts_media": "Arts and media",
+      "transport": "Transport",
+      "sports_leisure": "Sports and leisure",
+      "business_economy": "Business and economy",
+      "society_community": "Society and community",
+      "animals_nature": "Animals and nature",
+      "language_communication": "Language and communication",
+      "shopping_money": "Shopping and money",
+      "family_relationships": "Family and relationships",
+      "general": "General"
+    },
+    "source": {
+      "official": "Official",
+      "user_upload": "My own",
+      "ai_made": "AI-written"
+    },
+    "done": {
+      "all": "All",
+      "done": "Done",
+      "todo": "Not done yet"
+    }
   }
 }
