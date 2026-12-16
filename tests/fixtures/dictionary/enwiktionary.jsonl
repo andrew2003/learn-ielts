@@ -1,0 +1,15 @@
+{"word": "curator", "pos": "noun", "lang_code": "en", "senses": [{"glosses": ["A person who looks after a museum collection."], "examples": [{"text": "The curator opened the new gallery.", "type": "example"}], "translations": [{"code": "vi", "word": "quản lý bảo tàng"}]}], "sounds": [{"ipa": "/kjʊəˈreɪtə/", "tags": ["UK"]}, {"ipa": "/ˈkjʊreɪtər/", "tags": ["US"]}, {"audio": "curator.ogg"}], "related": [{"word": "curate"}], "derived": [{"word": "curation"}, {"word": "chief curator"}, {"word": "curator"}]}
+{"word": "analyze", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["To examine something in detail."], "examples": [{"text": "We analyze the results.", "type": "example"}], "translations": [{"code": "vi", "word": "phân tích"}, {"code": "fr", "word": "analyser"}]}], "sounds": [{"ipa": "/ˈæn.ə.laɪz/", "tags": ["Received-Pronunciation"]}, {"ipa": "[ˈæn.əˌlaɪz]", "tags": ["General-American"]}]}
+{"word": "analyse", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["British standard spelling of analyze."], "tags": ["alt-of", "alternative"], "alt_of": [{"word": "analyze"}]}]}
+{"word": "study", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["To give time to learning.", "To spend time learning a subject."], "translations": [{"code": "vi", "word": "học"}]}]}
+{"word": "study", "pos": "noun", "lang_code": "en", "senses": [{"glosses": ["The act of learning."]}], "translations": [{"code": "vi", "word": "sự nghiên cứu", "sense": "act of studying"}]}
+{"word": "studies", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["third-person singular of study"], "tags": ["form-of"], "form_of": [{"word": "study"}]}]}
+{"word": "record", "pos": "noun", "lang_code": "en", "senses": [{"glosses": ["Information stored about something."]}], "sounds": [{"ipa": "/ˈɹɛk.ɔːd/", "tags": ["UK"]}, {"ipa": "/ˈɹɛk.ɚd/", "tags": ["US"]}]}
+{"word": "record", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["To keep information about something."]}], "sounds": [{"ipa": "/ɹɪˈkɔːd/", "tags": ["UK"]}, {"ipa": "/ɹɪˈkɔɹd/", "tags": ["US"]}]}
+{"word": "receive", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["To get something that is given."], "translations": [{"code": "vi", "word": "nhận"}]}]}
+{"word": "recieve", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["Misspelling of receive."], "tags": ["alt-of", "misspelling"], "alt_of": [{"word": "receive"}]}]}
+{"word": "shew", "pos": "verb", "lang_code": "en", "senses": [{"glosses": ["Obsolete spelling of show."], "tags": ["alt-of", "obsolete"], "alt_of": [{"word": "show"}]}]}
+{"word": "car park", "pos": "noun", "lang_code": "en", "senses": [{"glosses": ["A place to leave cars."]}], "sounds": [{"ipa": "/ˈkɑː pɑːk/"}]}
+{"word": "London", "pos": "name", "lang_code": "en", "senses": [{"glosses": ["The capital of England."]}]}
+{"word": "chat", "pos": "noun", "lang_code": "fr", "senses": [{"glosses": ["cat"]}]}
+{"title": "colour", "redirect": "color"}

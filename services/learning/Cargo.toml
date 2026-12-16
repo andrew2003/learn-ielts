@@ -4,6 +4,8 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 autotests = false
+# `cargo run -p learning` starts the service; the dictionary import is `--bin learning-dictionary`.
+default-run = "learning"
 
 [dependencies]
 common.workspace = true
@@ -21,6 +23,8 @@ reqwest.workspace = true
 sha2.workspace = true
 base64.workspace = true
 async-nats.workspace = true
+fsrs.workspace = true
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 test-support = { workspace = true, features = ["postgres", "nats"] }
@@ -49,6 +53,10 @@ path = "tests/t2_15_logs.rs"
 [[test]]
 name = "t2_36_logs"
 path = "tests/t2_36_logs.rs"
+
+[[test]]
+name = "t3_03_logs"
+path = "tests/t3_03_logs.rs"
 
 [lints]
 workspace = true
