@@ -287,5 +287,104 @@
       "done": "Done",
       "todo": "Not done yet"
     }
+  },
+  "drills": {
+    "title": "Skill drills",
+    "kind": {
+      "numbers": "Numbers",
+      "names": "Names",
+      "spelling": "Spelling",
+      "traps": "Self-correction traps",
+      "accents": "Accents"
+    }
+  },
+  "drill": {
+    "import": "Import a test",
+    "loading": "Preparing the drill",
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay",
+    "speed": "Speed",
+    "answer": {
+      "numbers": "Type the first number you heard",
+      "names": "Type the name you heard",
+      "spelling": "Type the word that was spelled",
+      "traps": "Which is the final answer?",
+      "accents": "Which accent is this?"
+    },
+    "accent": {
+      "british": "British",
+      "american": "American",
+      "australian": "Australian"
+    },
+    "labelBy": {
+      "user": "Accent label set by you.",
+      "ai": "Accent label set by AI; it may be wrong.",
+      "import": "Accent label that came with the import."
+    },
+    "pattern": "Pattern drill: sentences where the speaker corrects themselves.",
+    "hint": "Hint",
+    "hintText": "It starts with {{first}} and has {{length}} letters.",
+    "check": "Check",
+    "result": "Result",
+    "right": "Right.",
+    "wrong": "Not quite. The answer is {{expected}}.",
+    "next": "Next",
+    "progress": "Sentence {{at}} of {{total}}",
+    "score": "Score: {{score}}/{{total}}",
+    "hintsUsed": "Hints used: {{count}}",
+    "again": "Practise again",
+    "back": "Back to Learn",
+    "keys": "Keys: Enter checks and goes on. R replays the sentence when you are not typing.",
+    "offline": "You are offline. A drill can start only when you are online; one already started may still play.",
+    "exam": "Drills wait until you have submitted your exam.",
+    "toLibrary": "Set accent labels in the library",
+    "empty": {
+      "numbers": "Not enough sentences with numbers. Import a Listening test that has a transcript.",
+      "names": "Not enough sentences with names. Import a Listening test that has a transcript.",
+      "spelling": "Not enough spelled words. Import a Listening test that has a transcript.",
+      "traps": "Not enough self-corrections. Import a Listening test that has a transcript.",
+      "accents": "This drill needs sections with at least two different accents. Set accent labels in the library, or import more tests."
+    }
+  },
+  "suggested": {
+    "meanwhile": "While you wait, practise with your own section: {{title}}",
+    "title": "Suggested for your level",
+    "level": "Level {{level}}",
+    "loading": "Looking for a lesson",
+    "noAudio": "Audio is being prepared.",
+    "composing": "Writing a lesson for you. You can do something else; this page will tell you when it is ready.",
+    "late": "Still being written. Try again later.",
+    "none": "No suggested lesson now.",
+    "retry": "Check again",
+    "unavailable": "Suggested lessons cannot be loaded right now.",
+    "arrived": "A new lesson is ready: {{title}}",
+    "offline": "You are offline. Suggested lessons update when you are online."
+  },
+  "level": {
+    "title": "Your listening level",
+    "loading": "Loading your level",
+    "prompt": "Find your level (30 seconds, optional)",
+    "find": "Find your level",
+    "yours": "Your level: {{level}}",
+    "redo": "Redo",
+    "check": "Level check",
+    "checkLead": "Answer three statements, or skip.",
+    "close": "Close",
+    "statement": {
+      "1": "I can follow a slow, clear conversation about everyday things, such as booking a room.",
+      "2": "I can follow a normal-speed conversation between two people, such as students planning a project.",
+      "3": "I can follow a short talk or a lecture and pick out the facts."
+    },
+    "result": {
+      "yes": "Yes",
+      "partly": "Partly",
+      "no": "No"
+    },
+    "skip": "Skip",
+    "save": "Save my level",
+    "needAll": "Answer all three statements to save, or skip.",
+    "saved": "Your level is now {{level}}.",
+    "offline": "You are offline. Your level can be saved when you are online."
   }
 }

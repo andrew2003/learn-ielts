@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import type { ApiClient } from "../../../api/client";
 import { useApi } from "../../../api/context";
 import { ApiError } from "../../../api/errors";
 import type { SectionTranscript } from "../../../api/learning";
@@ -31,16 +32,20 @@ export function nextRefreshDelay(transcript: SectionTranscript, now: number): nu
 }
 
 /** The transcript lives in memory only: the answer is private and never stored on the device. */
-export function useSectionTranscript(sectionId: string) {
-  const api = useApi();
-  const query = useQuery({
+export function transcriptQuery(api: ApiClient, sectionId: string) {
+  return {
     queryKey: ["section-transcript", sectionId],
     queryFn: () => api.getSectionTranscript(sectionId),
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
     refetchOnWindowFocus: false,
     retry: false,
-  });
+  } as const;
+}
+
+export function useSectionTranscript(sectionId: string) {
+  const api = useApi();
+  const query = useQuery(transcriptQuery(api, sectionId));
   const { data, refetch } = query;
   useEffect(() => {
     if (data === undefined) {

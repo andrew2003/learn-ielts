@@ -92,8 +92,11 @@ describe("tabs", () => {
     expect(screen.queryByRole("link", { name: en("page.import") })).toBeNull();
     await user.click(await tab(en("page.tab.learn")));
     await screen.findByText(en("page.empty"));
-    await user.tab();
-    expect(screen.getByRole("link", { name: en("page.import") })).toHaveFocus();
+    const importLink = screen.getByRole("link", { name: en("page.import") });
+    for (let at = 0; at < 10 && document.activeElement !== importLink; at += 1) {
+      await user.tab();
+    }
+    expect(importLink).toHaveFocus();
     await user.keyboard("{Enter}");
     await waitFor(() => {
       expect(view.router.state.location.pathname).toBe("/import");
@@ -169,6 +172,26 @@ describe("tabs", () => {
     renderApp({ gateway, path: "/listening/exam", language: "en" });
     expect(await screen.findByText(enLib("reason.MISSING_AUDIO"))).toBeInTheDocument();
     expect(screen.getByText(en("page.incomplete"))).toBeInTheDocument();
+  });
+
+  test("f03_r04_ai_lessons_carry_their_label_in_every_tab", async () => {
+    const user = userEvent.setup();
+    const gateway = new FakeGateway({ signedIn: true });
+    gateway.content.addTest(
+      gateway.me.id,
+      { title: "Booking a room", source: "ai_made" },
+      section(SECTION_A),
+    );
+    gateway.content.addTest(gateway.me.id, { title: "Cambridge 1" }, section(SECTION_B));
+    renderApp({ gateway, path: "/listening/learn", language: "en" });
+    for (const name of [en("page.tab.learn"), en("page.tab.practice"), en("page.tab.exam")]) {
+      await user.click(await tab(name));
+      const list = await screen.findByRole("list", { name: en("page.list") });
+      const card = (title: string) =>
+        within(list).getByRole("heading", { name: title }).closest("li") as HTMLElement;
+      expect(within(card("Booking a room")).getAllByText(enLib("source.ai_made"))).toHaveLength(1);
+      expect(within(card("Cambridge 1")).queryByText(enLib("source.ai_made"))).toBeNull();
+    }
   });
 
   test("f03_r02_page_states_error_loading_offline_and_axe", async () => {

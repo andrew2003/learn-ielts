@@ -93,7 +93,10 @@ export type LearningCall =
   | "getErrorPattern"
   | "setErrorPatternStatus"
   | "updateError"
-  | "getErrorStats";
+  | "getErrorStats"
+  | "getListeningLevel"
+  | "placeListeningLevel"
+  | "getListeningSuggested";
 
 function reply(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -136,6 +139,18 @@ export class FakeLearning {
   patterns: FakePattern[] = [];
   readonly errorsOf = new Map<string, FakeError[]>();
   stats: FakeStats = EXAMPLE_STATS;
+  /** Transcripts and refusals by section id; they win over `transcript`. */
+  readonly transcripts = new Map<string, FakeTranscript>();
+  readonly transcriptFailures = new Map<string, { status: number; code: string }>();
+  level: Schemas["ListeningLevel"] = {
+    level: 1,
+    open_part: 1,
+    reason: "DEFAULT_LEVEL",
+    placed_at: null,
+  };
+  readonly placements: Record<string, unknown>[] = [];
+  /** The answers of the next calls; the last one repeats. */
+  suggestedAnswers: Schemas["ListeningSuggested"][] = [{ level: 1, items: [], composing: false }];
   /** Outcomes the next calls answer instead of the normal one, per call. */
   readonly failures = new Map<LearningCall, { status: number; code: string }[]>();
   readonly patternQueries: string[] = [];
@@ -255,12 +270,48 @@ export class FakeLearning {
     return null;
   }
 
+  private listening(method: string, url: URL, input: Record<string, unknown>): Response | null {
+    if (method === "GET" && url.pathname === "/api/v1/listening/level") {
+      return this.failed("getListeningLevel") ?? reply(200, this.level);
+    }
+    if (method === "POST" && url.pathname === "/api/v1/listening/placement") {
+      this.placements.push(input);
+      const failure = this.failed("placeListeningLevel");
+      if (failure !== null) {
+        return failure;
+      }
+      const answers = (input["answers"] ?? []) as { step: number; result: string }[];
+      const firstNo = answers.findIndex((answer) => answer.result !== "yes");
+      this.level = {
+        level: input["skip"] === true ? 1 : 1 + (firstNo < 0 ? answers.length : firstNo),
+        open_part: 1,
+        reason: input["skip"] === true ? "SKIPPED" : "PLACED",
+        placed_at: "2026-12-14T09:30:00Z",
+      };
+      return reply(200, this.level);
+    }
+    if (method === "GET" && url.pathname === "/api/v1/listening/suggested") {
+      const failure = this.failed("getListeningSuggested");
+      if (failure !== null) {
+        return failure;
+      }
+      const next =
+        this.suggestedAnswers.length > 1 ? this.suggestedAnswers.shift() : this.suggestedAnswers[0];
+      return reply(200, next);
+    }
+    return null;
+  }
+
   seedQueue(items: Schemas["DiagnosisQueueItem"][], remaining = 0): void {
     this.queue = { limit: 5, queue: items, remaining };
   }
 
   handle(method: string, url: URL, body: unknown): Response | null {
     const input = (body ?? {}) as Record<string, unknown>;
+    const own = this.listening(method, url, input);
+    if (own !== null) {
+      return own;
+    }
     const book = this.errorBook(method, url, input);
     if (book !== null) {
       return book;
@@ -280,8 +331,13 @@ export class FakeLearning {
     }
     const transcript = /^\/api\/v1\/listening\/sections\/([^/]+)\/transcript$/.exec(url.pathname);
     if (method === "GET" && transcript !== null) {
-      if (this.transcriptFailure !== null) {
-        return problem(this.transcriptFailure.status, this.transcriptFailure.code);
+      const refused = this.transcriptFailures.get(transcript[1] ?? "") ?? this.transcriptFailure;
+      if (refused !== null) {
+        return problem(refused.status, refused.code);
+      }
+      const own = this.transcripts.get(transcript[1] ?? "");
+      if (own !== undefined) {
+        return reply(200, own, { "Cache-Control": "private, no-store" });
       }
       if (this.transcript === null || this.transcript.section_id !== transcript[1]) {
         return problem(404, "NOT_FOUND");
