@@ -554,8 +554,7 @@ paths:
     post:
       operationId: placeListeningLevel
       summary: Place the learner's Listening level, or skip placing.
-      description:
-        "F10-R01. Send `{skip: true}` for level 1 (reason SKIPPED), or the three self-check answers (step 1 slow everyday talk, step 2 normal-speed talk of two people, step 3 a short talk or lecture; each yes, partly or no). The level is 1 plus the number of `yes` answers counted from step 1 until the first answer that is not `yes`. A new call replaces the old one. The answers themselves are not stored."
+      description: "F10-R01. Send `{skip: true}` for level 1 (reason SKIPPED), or the three self-check answers (step 1 slow everyday talk, step 2 normal-speed talk of two people, step 3 a short talk or lecture; each yes, partly or no). The level is 1 plus the number of `yes` answers counted from step 1 until the first answer that is not `yes`. A new call replaces the old one. The answers themselves are not stored."
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -604,8 +603,7 @@ paths:
     get:
       operationId: getListeningSuggested
       summary: Get suggested AI lessons of the learner's level.
-      description:
-        "F03-R04. Only AI lessons of the learner's level; the learner's own tests are not in this list (the web shows them from the library first). A lesson with `audio` missing has no audio yet. When there are too few lessons of the level the service asks for one to be written and answers `composing` true; that request is limited per learner and per day, and a failed one waits an hour. Answers `Cache-Control: private, no-store`."
+      description: "F03-R04. Only AI lessons of the learner's level; the learner's own tests are not in this list (the web shows them from the library first). A lesson with `audio` missing has no audio yet. When there are too few lessons of the level the service asks for one to be written and answers `composing` true; that request is limited per learner and per day, and a failed one waits an hour. Answers `Cache-Control: private, no-store`."
       security:
         - cookieAuth: []
         - bearerAuth: []

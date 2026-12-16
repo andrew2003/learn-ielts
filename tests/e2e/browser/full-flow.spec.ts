@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { askForCode, expect, finishSignIn, test } from "../src/browser";
-import { AFTER_OWN_SUBMIT } from "../src/failures";
+import { AFTER_OWN_SUBMIT, DIAGNOSIS_QUEUE_PENDING } from "../src/failures";
 import { fixtureAnswers } from "../src/fixture";
 import { asRecord, textField } from "../src/json";
 import {
@@ -41,7 +41,7 @@ test("f01_r03_f02_r03_signed_in_learner_takes_the_seeded_test_and_sees_the_resul
   page,
   watcher,
 }) => {
-  watcher.watch(page, [401, 404, AFTER_OWN_SUBMIT]);
+  watcher.watch(page, [401, 404, AFTER_OWN_SUBMIT, ...DIAGNOSIS_QUEUE_PENDING]);
   const traffic = new TrafficLog();
   traffic.attach(page);
   const answers = fixtureAnswers();
