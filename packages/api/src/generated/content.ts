@@ -1045,11 +1045,8 @@ export interface components {
              * @description A YouTube link. Only the video id is kept and the video is only embedded: nothing is downloaded or fetched. A part with an embed and no audio file is never taken as an exam (`EMBEDDED_AUDIO`).
              */
             youtube_url?: string | null;
-            /**
-             * @description The Listening part the video belongs to. Only with `youtube_url` (else 422 `youtube_part` INVALID). The same files with another part is another import.
-             * @default 1
-             */
-            youtube_part: number;
+            /** @description The Listening part the video belongs to. Absent means part 1. Only with `youtube_url` (else 422 `youtube_part` INVALID). The same files with another part is another import. */
+            youtube_part?: number;
         };
         /**
          * @example {

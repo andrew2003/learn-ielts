@@ -4249,10 +4249,9 @@ components:
           type: integer
           minimum: 1
           maximum: 4
-          default: 1
           description: >-
-            The Listening part the video belongs to. Only with `youtube_url` (else 422 `youtube_part` INVALID). The same
-            files with another part is another import.
+            The Listening part the video belongs to. Absent means part 1. Only with `youtube_url` (else 422
+            `youtube_part` INVALID). The same files with another part is another import.
     ImportState:
       type: object
       required:

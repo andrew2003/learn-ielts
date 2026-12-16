@@ -2169,8 +2169,20 @@ describe("t2_31 contract: YouTube embed, bad files and whole-exam originals", ()
     const part = asJson(props("CreateImportRequest")["youtube_part"]);
     expect(part["minimum"]).toBe(1);
     expect(part["maximum"]).toBe(4);
-    expect(part["default"]).toBe(1);
+    expect(part["default"]).toBeUndefined();
+    expect(String(part["description"])).toContain("Absent means part 1");
     expect(asJson(props("CreateImportRequest")["file_ids"])["minItems"]).toBe(1);
+  });
+
+  it("t2_31_contract_youtube_part_stays_optional_in_the_client", () => {
+    const body: ContentComponents["schemas"]["CreateImportRequest"] = {
+      kind: "test",
+      file_ids: ["018f2c1e-7b3a-7cde-8f00-000000000001"],
+    };
+    expect(body.youtube_part).toBeUndefined();
+    expectTypeOf<
+      ContentComponents["schemas"]["CreateImportRequest"]["youtube_part"]
+    >().toEqualTypeOf<number | undefined>();
   });
 
   it("t2_31_contract_transcript_ops_for_an_embedded_part", () => {
