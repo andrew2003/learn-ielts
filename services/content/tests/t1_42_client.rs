@@ -77,7 +77,8 @@ fn job(status: Option<u64>) -> NewJob {
     NewJob {
         kind: "import.ocr".to_owned(),
         user_id: Uuid::now_v7(),
-        import_id: Uuid::now_v7(),
+        resource_type: "import".to_owned(),
+        resource_id: Uuid::now_v7(),
         dedupe_key: "a:b:c:d".to_owned(),
         idempotency_key: Uuid::now_v7(),
         input: json!({"status": status}),
@@ -106,7 +107,7 @@ async fn f01_r26_the_client_signs_a_service_token_and_sends_the_key() {
     assert_eq!(body["user_id"], json!(new.user_id));
     assert_eq!(
         body["resource"],
-        json!({"type": "import", "id": new.import_id})
+        json!({"type": "import", "id": new.resource_id})
     );
     assert_eq!(body["priority"], "now");
 }

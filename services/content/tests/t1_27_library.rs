@@ -476,7 +476,10 @@ async fn f01_r01_list_tests_filters_and_pages_without_a_query_per_test() {
         count("/api/v1/tests?limit=100&question_type=map_labelling").await,
         0
     );
-    assert_eq!(count("/api/v1/tests?limit=100&topic=travel").await, 0);
+    assert_eq!(
+        count("/api/v1/tests?limit=100&topic=travel_tourism").await,
+        0
+    );
     assert_eq!(count("/api/v1/tests?limit=100&q=cambridge").await, 23);
     assert_eq!(
         count("/api/v1/tests?limit=100&q=%25").await,
@@ -641,8 +644,14 @@ async fn f01_r05_labels_and_exam_rule_follow_the_section() {
             .fetch_one(&api.db.pool)
             .await
             .unwrap();
+        let mut sections = body["sections"].clone();
+        for section in sections.as_array_mut().unwrap() {
+            let map = section.as_object_mut().unwrap();
+            assert_eq!(map.remove("parts").unwrap().as_array().unwrap().len(), 4);
+            assert_eq!(map.remove("groups").unwrap().as_array().unwrap().len(), 4);
+        }
         assert_eq!(
-            body["sections"],
+            sections,
             json!([{
                 "id": section_id,
                 "skill": "listening",

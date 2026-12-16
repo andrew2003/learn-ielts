@@ -285,6 +285,7 @@ fn respond(script: &Script, job: &NewJob) -> Scripted {
                 json!({"part": part, "duration_ms": 600_000, "sentences": sentences}),
             )
         }
+        "import.classify" => Scripted::Hang,
         other => panic!("unexpected kind {other}"),
     }
 }
@@ -410,7 +411,7 @@ impl Flow {
             if !self.delivered.lock().unwrap().insert(id) {
                 continue;
             }
-            let resource = json!({"type": "import", "id": job.import_id});
+            let resource = json!({"type": "import", "id": job.resource_id});
             match self.ai.outcome_of(id).unwrap() {
                 Scripted::Done(_) => {
                     let payload = json!({"job_id": id, "kind": job.kind, "requested_by": "content",
@@ -598,7 +599,7 @@ async fn f01_r26_duplicate_completed_event_changes_nothing() {
     flow.driver.drive_once().await.unwrap();
     let (id, job) = flow.ai.created().remove(0);
     let payload = json!({"job_id": id, "kind": job.kind, "requested_by": "content",
-        "resource": {"type": "import", "id": job.import_id}, "result_version": 1});
+        "resource": {"type": "import", "id": job.resource_id}, "result_version": 1});
     let delivery = Delivery {
         subject: COMPLETED.to_owned(),
         headers: vec![
@@ -636,7 +637,7 @@ async fn f01_r26_event_of_an_unknown_or_foreign_job_is_ignored() {
     .await;
     flow.driver.drive_once().await.unwrap();
     let (id, job) = flow.ai.created().remove(0);
-    let resource = json!({"type": "import", "id": job.import_id});
+    let resource = json!({"type": "import", "id": job.resource_id});
     let states = || async {
         sqlx::query_scalar::<_, String>("SELECT state FROM import_jobs")
             .fetch_all(&flow.api.db.pool)
@@ -680,7 +681,7 @@ async fn f01_r26_an_event_that_arrives_before_the_job_id_is_kept() {
         .await
         .unwrap();
     let payload = json!({"job_id": id, "kind": job.kind, "code": "FILE_CORRUPT", "retryable": false,
-        "resource": {"type": "import", "id": job.import_id}});
+        "resource": {"type": "import", "id": job.resource_id}});
     flow.deliver(FAILED, payload).await;
     flow.driver.drive_once().await.unwrap();
     let (state, code): (String, Option<String>) =
@@ -1170,7 +1171,7 @@ async fn f01_r03_user_b_cannot_see_or_drive_user_a_import() {
     flow.driver.drive_once().await.unwrap();
     let (id, job) = flow.ai.created().remove(0);
     let payload = json!({"job_id": id, "kind": job.kind, "requested_by": "content",
-        "resource": {"type": "import", "id": job.import_id}, "result_version": 1});
+        "resource": {"type": "import", "id": job.resource_id}, "result_version": 1});
     flow.deliver(COMPLETED, payload).await;
     let other_id = Uuid::parse_str(other["id"].as_str().unwrap()).unwrap();
     let states: Vec<String> =
@@ -1273,7 +1274,7 @@ async fn f01_r26_an_infected_pdf_fails_the_step_and_marks_the_file() {
     flow.driver.drive_once().await.unwrap();
     let (id, job) = flow.ai.created().remove(0);
     let payload = json!({"job_id": id, "kind": job.kind, "code": "FILE_INFECTED", "retryable": false,
-        "resource": {"type": "import", "id": job.import_id}});
+        "resource": {"type": "import", "id": job.resource_id}});
     flow.deliver(FAILED, payload).await;
     flow.driver.drive_once().await.unwrap();
     let step = flow.step("paged").await;

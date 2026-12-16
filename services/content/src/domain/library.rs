@@ -3,7 +3,13 @@
 
 use uuid::Uuid;
 
+use super::labels::Classification;
 use super::tree::{QUESTIONS_PER_EXAM_SECTION, Skill};
+
+/// Days a deleted test stays in the trash and can be restored (F01-R31).
+pub const TRASH_DAYS: i64 = 30;
+/// Days after which a draft that nobody touched is asked about, never deleted (F01-R31).
+pub const STALE_DRAFT_DAYS: i64 = 90;
 
 /// Counts that describe the newest complete version of one section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,6 +98,26 @@ pub fn labels(visibility: &str, sections: &[SectionFacts]) -> Vec<&'static str> 
         labels.push("needs_check");
     }
     labels
+}
+
+/// [`labels`] plus what the test is and whether the AI is still reading it: `ai_made` comes right
+/// after the visibility, `classifying` at the end.
+pub fn labels_with(
+    visibility: &str,
+    sections: &[SectionFacts],
+    source_kind: &str,
+    classification: Classification,
+) -> Vec<&'static str> {
+    let mut all = labels(visibility, sections);
+    if source_kind == "ai_made" {
+        // A lesson is short on purpose: it is never an exam, so "incomplete" says nothing.
+        all.retain(|label| *label != "incomplete");
+        all.insert(1, "ai_made");
+    }
+    if classification == Classification::Pending {
+        all.push("classifying");
+    }
+    all
 }
 
 /// `%`, `_` and `\` are plain characters in a title search.
@@ -228,6 +254,19 @@ mod tests {
             ["contribute", "needs_check"]
         );
         assert_eq!(labels("private", &[]), ["private"]);
+    }
+
+    #[test]
+    fn f01_r20_an_ai_test_and_a_waiting_classification_show_in_the_labels() {
+        let listening = full(Skill::Listening);
+        assert_eq!(
+            labels_with("private", &[listening], "ai_made", Classification::Pending),
+            ["private", "ai_made", "classifying"]
+        );
+        assert_eq!(
+            labels_with("private", &[listening], "official", Classification::Done),
+            ["private"]
+        );
     }
 
     #[test]

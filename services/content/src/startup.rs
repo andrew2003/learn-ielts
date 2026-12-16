@@ -121,6 +121,23 @@ pub fn spawn_event_relay(
     })
 }
 
+const TRASH_SWEEP_EVERY: Duration = Duration::from_secs(3600);
+
+/// Once an hour deletes for good the tests that have been in the trash for 30 days. Logs only how
+/// many went.
+pub fn spawn_trash_sweeper(pool: PgPool, clock: Arc<dyn Clock>) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        loop {
+            match crate::store::trash::purge_trashed(&pool, clock.now()).await {
+                Ok(0) => {}
+                Ok(count) => tracing::info!(tests = count, "tests were purged from the trash"),
+                Err(error) => tracing::warn!(error = %error, "the trash could not be swept"),
+            }
+            tokio::time::sleep(TRASH_SWEEP_EVERY).await;
+        }
+    })
+}
+
 /// Listens for the end of the jobs this service asked ai-media for. One durable consumer per
 /// event name, so the many progress events are never read.
 pub fn spawn_job_event_consumers(

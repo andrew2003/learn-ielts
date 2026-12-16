@@ -76,7 +76,7 @@ impl AiMedia for HttpAiMedia {
                 "kind": job.kind,
                 "priority": job.priority(),
                 "dedupe_key": job.dedupe_key,
-                "resource": {"type": "import", "id": job.import_id},
+                "resource": {"type": job.resource_type, "id": job.resource_id},
                 "user_id": job.user_id,
                 "input": job.input,
             });

@@ -51,8 +51,10 @@ pub enum LibraryError {
 #[derive(Debug, Clone, Default)]
 pub struct TestFilter {
     pub skill: Option<Skill>,
+    /// The type of a question group, as shown: the person's label, else the AI's, else the type
+    /// the import recognised.
     pub question_type: Option<String>,
-    /// No topic labels are stored yet, so any topic matches nothing.
+    /// The topic as shown: the person's label, else the AI's.
     pub topic: Option<String>,
     pub source: Option<String>,
     pub trust: Option<String>,
@@ -95,9 +97,6 @@ pub async fn list_tests(
     limit: i64,
     after: Cursor,
 ) -> Result<Vec<TestRow>, sqlx::Error> {
-    if filter.topic.is_some() {
-        return Ok(Vec::new());
-    }
     let rows: Vec<RawTest> = sqlx::query_as(concat!(
         "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at FROM tests t \
          WHERE ",
@@ -111,8 +110,27 @@ pub async fn list_tests(
                 JOIN LATERAL (SELECT v.id FROM section_versions v \
                               WHERE v.section_id = s.id AND v.state = 'complete' \
                               ORDER BY v.number DESC LIMIT 1) newest ON true \
-                JOIN questions q ON q.section_version_id = newest.id \
-                WHERE s.test_id = t.id AND q.question_type = $3)) \
+                JOIN question_groups g ON g.section_version_id = newest.id \
+                WHERE s.test_id = t.id AND ($2::text IS NULL OR s.skill = $2) \
+                  AND (EXISTS (SELECT 1 FROM test_labels l \
+                               WHERE l.test_id = t.id AND l.field = 'question_type' \
+                                 AND l.skill = s.skill AND l.first_question = g.first_question \
+                                 AND l.value = $3 \
+                                 AND (l.source = 'user' OR NOT EXISTS ( \
+                                      SELECT 1 FROM test_labels u \
+                                      WHERE u.test_id = l.test_id AND u.field = l.field \
+                                        AND u.skill = l.skill AND u.first_question = l.first_question \
+                                        AND u.source = 'user'))) \
+                       OR (NOT EXISTS (SELECT 1 FROM test_labels l \
+                                       WHERE l.test_id = t.id AND l.field = 'question_type' \
+                                         AND l.skill = s.skill AND l.first_question = g.first_question) \
+                           AND EXISTS (SELECT 1 FROM questions q \
+                                       WHERE q.group_id = g.id AND q.question_type = $3))))) \
+           AND ($11::text IS NULL OR EXISTS (SELECT 1 FROM test_labels l \
+                WHERE l.test_id = t.id AND l.field = 'topic' AND l.value = $11 \
+                  AND (l.source = 'user' OR NOT EXISTS ( \
+                       SELECT 1 FROM test_labels u \
+                       WHERE u.test_id = l.test_id AND u.field = 'topic' AND u.source = 'user')))) \
            AND ($4::text IS NULL OR t.source_kind = $4) \
            AND ($5::text IS NULL OR t.trust = $5) \
            AND ($6::text IS NULL OR t.title ILIKE '%' || $6 || '%' ESCAPE '\\') \
@@ -133,6 +151,7 @@ pub async fn list_tests(
     .bind(after.map(|(_, id)| id))
     .bind(limit + 1)
     .bind(filter.done)
+    .bind(&filter.topic)
     .fetch_all(pool)
     .await?;
     Ok(rows.into_iter().map(TestRow::from).collect())
