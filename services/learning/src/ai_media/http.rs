@@ -10,10 +10,13 @@ use futures_util::future::BoxFuture;
 use reqwest::StatusCode;
 use reqwest::header::RETRY_AFTER;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
-use super::{AiMedia, AiMediaError, ComposeJob, JobState, LessonState, TranslateJob, Translated};
+use super::{
+    AiMedia, AiMediaError, ComposeJob, FillJob, FillState, Filled, JobState, LessonState,
+    TranslateJob, Translated,
+};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -108,8 +111,51 @@ struct LessonBody {
 }
 
 #[derive(Deserialize)]
+struct FillBody {
+    #[serde(default)]
+    output: Option<FillOutput>,
+}
+
+#[derive(Deserialize)]
+struct FillOutput {
+    known: bool,
+    #[serde(default)]
+    fields: Map<String, Value>,
+}
+
+#[derive(Deserialize)]
 struct NotReady {
     state: Option<String>,
+}
+
+impl HttpAiMedia {
+    /// `POST /internal/v1/jobs`; the id of the job made or found.
+    async fn submit(&self, body: &Value, idempotency_key: Uuid) -> Result<Uuid, AiMediaError> {
+        let response = self
+            .http
+            .post(format!("{}/internal/v1/jobs", self.base))
+            .header(INTERNAL_AUTH_HEADER, self.token()?)
+            .header("Idempotency-Key", idempotency_key.to_string())
+            .json(body)
+            .send()
+            .await
+            .map_err(|_| AiMediaError::Unavailable)?;
+        let (status, retry_after, bytes) = Self::finish(response).await?;
+        match status {
+            StatusCode::ACCEPTED | StatusCode::OK | StatusCode::CREATED => {
+                serde_json::from_slice::<Created>(&bytes)
+                    .map(|created| created.job_id)
+                    .map_err(|_| AiMediaError::Unavailable)
+            }
+            StatusCode::TOO_MANY_REQUESTS => Err(AiMediaError::QuotaExceeded {
+                retry_after: retry_after.unwrap_or(DEFAULT_RETRY_AFTER),
+            }),
+            other => {
+                tracing::warn!(status = other.as_u16(), "ai-media did not accept the job");
+                Err(AiMediaError::Unavailable)
+            }
+        }
+    }
 }
 
 impl AiMedia for HttpAiMedia {
@@ -131,28 +177,7 @@ impl AiMedia for HttpAiMedia {
                         .collect::<Vec<Value>>(),
                 },
             });
-            let response = self
-                .http
-                .post(format!("{}/internal/v1/jobs", self.base))
-                .header(INTERNAL_AUTH_HEADER, self.token()?)
-                .header("Idempotency-Key", job.idempotency_key.to_string())
-                .json(&body)
-                .send()
-                .await
-                .map_err(|_| AiMediaError::Unavailable)?;
-            let (status, retry_after, bytes) = Self::finish(response).await?;
-            match status {
-                StatusCode::ACCEPTED | StatusCode::OK => serde_json::from_slice::<Created>(&bytes)
-                    .map(|created| created.job_id)
-                    .map_err(|_| AiMediaError::Unavailable),
-                StatusCode::TOO_MANY_REQUESTS => Err(AiMediaError::QuotaExceeded {
-                    retry_after: retry_after.unwrap_or(DEFAULT_RETRY_AFTER),
-                }),
-                other => {
-                    tracing::warn!(status = other.as_u16(), "ai-media did not accept the job");
-                    Err(AiMediaError::Unavailable)
-                }
-            }
+            self.submit(&body, job.idempotency_key).await
         })
     }
 
@@ -213,30 +238,7 @@ impl AiMedia for HttpAiMedia {
                     "accent": job.accent,
                 },
             });
-            let response = self
-                .http
-                .post(format!("{}/internal/v1/jobs", self.base))
-                .header(INTERNAL_AUTH_HEADER, self.token()?)
-                .header("Idempotency-Key", job.request_id.to_string())
-                .json(&body)
-                .send()
-                .await
-                .map_err(|_| AiMediaError::Unavailable)?;
-            let (status, retry_after, bytes) = Self::finish(response).await?;
-            match status {
-                StatusCode::ACCEPTED | StatusCode::OK | StatusCode::CREATED => {
-                    serde_json::from_slice::<Created>(&bytes)
-                        .map(|created| created.job_id)
-                        .map_err(|_| AiMediaError::Unavailable)
-                }
-                StatusCode::TOO_MANY_REQUESTS => Err(AiMediaError::QuotaExceeded {
-                    retry_after: retry_after.unwrap_or(DEFAULT_RETRY_AFTER),
-                }),
-                other => {
-                    tracing::warn!(status = other.as_u16(), "ai-media did not accept the job");
-                    Err(AiMediaError::Unavailable)
-                }
-            }
+            self.submit(&body, job.request_id).await
         })
     }
 
@@ -272,6 +274,68 @@ impl AiMedia for HttpAiMedia {
                     }
                 }
                 StatusCode::NOT_FOUND => Ok(LessonState::Failed),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn create_fill<'a>(&'a self, job: &'a FillJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            let mut input = Map::new();
+            input.insert("word".to_owned(), json!(job.word));
+            input.insert("want".to_owned(), json!(job.want));
+            for (name, value) in [
+                ("pos", &job.pos),
+                ("context", &job.context),
+                ("meaning_en", &job.meaning_en),
+                ("meaning_vi", &job.meaning_vi),
+            ] {
+                if let Some(value) = value {
+                    input.insert(name.to_owned(), json!(value));
+                }
+            }
+            let body = json!({
+                "kind": "vocab.autofill",
+                "priority": "minutes",
+                "dedupe_key": job.dedupe_key,
+                "resource": {"type": "card", "id": job.card_id},
+                "user_id": job.user_id,
+                "input": input,
+            });
+            self.submit(&body, job.idempotency_key).await
+        })
+    }
+
+    fn fill_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{}/internal/v1/jobs/{job_id}/result", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, _, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::OK => {
+                    let body: FillBody =
+                        serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+                    Ok(FillState::Done(body.output.map(|output| Filled {
+                        known: output.known,
+                        fields: output.fields,
+                    })))
+                }
+                StatusCode::CONFLICT => {
+                    let state = serde_json::from_slice::<NotReady>(&bytes)
+                        .ok()
+                        .and_then(|body| body.state);
+                    match state.as_deref() {
+                        Some("queued" | "running") => Ok(FillState::Pending),
+                        Some("failed" | "cancelled") => Ok(FillState::Failed),
+                        _ => Err(AiMediaError::Unavailable),
+                    }
+                }
+                StatusCode::NOT_FOUND => Ok(FillState::Failed),
                 _ => Err(AiMediaError::Unavailable),
             }
         })

@@ -13,6 +13,7 @@ pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
 pub const AI_MEDIA_URL_VAR: &str = "AI_MEDIA_URL";
 pub const TRANSLATE_WAIT_VAR: &str = "TRANSLATE_WAIT_SECONDS";
 pub const APPLY_SWEEP_VAR: &str = "APPLY_SWEEP_MS";
+pub const YOUGLISH_VAR: &str = "YOUGLISH_ALLOWED";
 /// How often the grading events are turned into error rows, when `APPLY_SWEEP_MS` is not set.
 pub const DEFAULT_APPLY_SWEEP_MS: u64 = 2_000;
 const APPLY_SWEEP_RANGE: std::ops::RangeInclusive<u64> = 50..=60_000;
@@ -46,6 +47,8 @@ pub struct Config {
     pub translate_wait_seconds: u64,
     /// Milliseconds between two sweeps that turn grading events into error rows.
     pub apply_sweep_ms: u64,
+    /// Whether the app may show the YouGlish player next to a word.
+    pub youglish_allowed: bool,
 }
 
 fn present(value: Option<String>) -> Option<String> {
@@ -75,6 +78,11 @@ impl Config {
             practice_url: service_url(get, PRACTICE_URL_VAR)?,
             content_url: service_url(get, CONTENT_URL_VAR)?,
             ai_media_url: service_url(get, AI_MEDIA_URL_VAR)?,
+            youglish_allowed: match present(get(YOUGLISH_VAR)).as_deref().map(str::trim) {
+                None | Some("true") => true,
+                Some("false") => false,
+                Some(_) => return Err(ConfigError::Invalid(YOUGLISH_VAR)),
+            },
             apply_sweep_ms: match present(get(APPLY_SWEEP_VAR)) {
                 None => DEFAULT_APPLY_SWEEP_MS,
                 Some(text) => text
@@ -257,6 +265,28 @@ mod tests {
             assert_eq!(
                 config(&[URL, (APPLY_SWEEP_VAR, bad)]).err(),
                 Some(ConfigError::Invalid(APPLY_SWEEP_VAR)),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn f07_r05_youglish_is_allowed_unless_switched_off() {
+        assert!(config(&[URL]).unwrap().youglish_allowed);
+        assert!(
+            config(&[URL, (YOUGLISH_VAR, "true")])
+                .unwrap()
+                .youglish_allowed
+        );
+        assert!(
+            !config(&[URL, (YOUGLISH_VAR, "false")])
+                .unwrap()
+                .youglish_allowed
+        );
+        for bad in ["0", "no", "False"] {
+            assert_eq!(
+                config(&[URL, (YOUGLISH_VAR, bad)]).err(),
+                Some(ConfigError::Invalid(YOUGLISH_VAR)),
                 "{bad}"
             );
         }

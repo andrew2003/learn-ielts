@@ -91,7 +91,10 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         ai_media,
         speller: Speller::default(),
         translate_wait,
+        youglish_allowed: config.youglish_allowed,
     });
-    learning::apply::spawn(state.clone(), Duration::from_millis(config.apply_sweep_ms));
+    let sweep = Duration::from_millis(config.apply_sweep_ms);
+    learning::apply::spawn(state.clone(), sweep);
+    learning::autofill::spawn(state.clone(), sweep);
     Ok(router(state))
 }

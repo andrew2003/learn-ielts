@@ -17,12 +17,11 @@ use super::error::{ApiError, ApiResult, problems};
 use super::errors::store_error;
 use super::reply::Reply;
 use crate::app::AppState;
-use crate::dictionary::lookup::{
-    Candidate, Lookup, MAX_ENTRIES, MAX_SUGGESTIONS, StoredEntry, credit, merge, nearest,
-};
-use crate::dictionary::{LinkKind, vietnamese};
+use crate::dictionary::lookup::{Candidate, Lookup, MAX_SUGGESTIONS, credit, nearest};
+use crate::dictionary::vietnamese;
 use crate::store::dictionary;
 use crate::vocab::headword_key;
+use crate::wordbook;
 
 const MAX_QUERY_CHARS: usize = 60;
 
@@ -58,38 +57,13 @@ fn query_of(uri: &Uri) -> ApiResult<String> {
 
 async fn answer(state: &AppState, query: String) -> ApiResult<Lookup> {
     let key = headword_key(&query);
-    // One hop: another spelling of the word, or the lemma of an inflected form.
-    let links = dictionary::links_from(&state.pool, &key)
+    let mut conn = state.pool.acquire().await?;
+    let merged = wordbook::find(&mut conn, std::slice::from_ref(&key))
         .await
-        .map_err(store_error)?;
-    let mut spellings = Vec::new();
-    let mut lemmas = Vec::new();
-    for (target, kind) in links {
-        match kind {
-            LinkKind::Alt => spellings.push(target),
-            LinkKind::Form => lemmas.push(target),
-        }
-    }
-    lemmas.retain(|lemma| !spellings.contains(lemma));
-    let mut keys = vec![key.clone()];
-    keys.extend(spellings.iter().chain(&lemmas).cloned());
-    let rows = dictionary::entries_of(&state.pool, &keys)
-        .await
-        .map_err(store_error)?;
-    let of = |word: &str| -> Vec<&StoredEntry> {
-        rows.iter().filter(|row| row.headword_key == word).collect()
-    };
-
-    let mut own = of(&key);
-    let other: Vec<&StoredEntry> = spellings.iter().flat_map(|word| of(word)).collect();
-    // The other spelling's entries are shown under the spelling that was asked.
-    let shown_as = (!other.is_empty()).then_some(key.as_str());
-    own.extend(other);
-    let mut merged = merge(&own, shown_as);
-    for lemma in &lemmas {
-        merged.extend(merge(&of(lemma), None));
-    }
-    merged.truncate(MAX_ENTRIES);
+        .map_err(store_error)?
+        .remove(&key)
+        .unwrap_or_default();
+    drop(conn);
 
     let suggested = suggest(state, &key, merged.is_empty()).await?;
     let mut sources: BTreeSet<_> = merged

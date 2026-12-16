@@ -1,0 +1,105 @@
+//! The contract `Card` and `CardSummary` as JSON.
+
+use std::collections::BTreeMap;
+
+use serde_json::{Value, json};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
+
+use crate::store::cards::{CardRow, ContextRow, FieldRow, MemoryRow};
+use crate::vocab::card::{Field, stage};
+
+fn time_of(at: OffsetDateTime) -> String {
+    at.format(&Rfc3339).unwrap_or_default()
+}
+
+fn memory_json(memory: &MemoryRow) -> Value {
+    json!({
+        "memory": memory.memory.as_str(),
+        "enabled": memory.enabled,
+        "due_at": memory.due_at.map(time_of),
+        "reps": memory.reps,
+        "lapses": memory.lapses,
+    })
+}
+
+pub fn summary_json(card: &CardRow, memories: &[MemoryRow]) -> Value {
+    let stages: Vec<_> = memories
+        .iter()
+        .map(|memory| (memory.reps, memory.stability, memory.enabled))
+        .collect();
+    json!({
+        "id": card.id,
+        "headword": card.headword,
+        "pos": card.content.pos,
+        "meaning": {"vi": card.content.meaning_vi, "en": card.content.meaning_en},
+        "state": card.state,
+        "stage": stage(&stages),
+        "needs_check": card.needs_check,
+        "memories": memories.iter().map(memory_json).collect::<Vec<_>>(),
+    })
+}
+
+fn context_json(context: &ContextRow) -> Value {
+    let mut out = json!({
+        "id": context.id,
+        "sentence": context.sentence,
+        "source_kind": context.source_kind,
+        "section_id": context.section_id,
+        "attempt_id": context.attempt_id,
+        "created_at": time_of(context.created_at),
+    });
+    if let (Some(start), Some(end), Value::Object(map)) =
+        (context.start_ms, context.end_ms, &mut out)
+    {
+        map.insert("start_ms".to_owned(), json!(start));
+        map.insert("end_ms".to_owned(), json!(end));
+    }
+    out
+}
+
+pub fn card_json(
+    card: &CardRow,
+    memories: &[MemoryRow],
+    contexts: &[ContextRow],
+    fields: &BTreeMap<Field, FieldRow>,
+) -> Value {
+    let mut out = summary_json(card, memories);
+    let fields: Vec<Value> = fields
+        .iter()
+        .map(|(field, row)| {
+            json!({
+                "field": field.as_str(),
+                "source": row.source.as_str(),
+                "revision": row.revision,
+                "can_restore": row.previous.is_some(),
+            })
+        })
+        .collect();
+    let content = &card.content;
+    // Pictures and recorded pronunciations are not stored yet.
+    let rest = json!({
+        "ipa_uk": content.ipa_uk,
+        "ipa_us": content.ipa_us,
+        "word_family": content.word_family,
+        "paraphrases": content.paraphrases,
+        "collocations": content.collocations,
+        "topic": content.topic,
+        "cefr": content.cefr,
+        "note": content.note,
+        "image_url": null,
+        "audio_uk_url": null,
+        "audio_us_url": null,
+        "contexts": contexts.iter().map(context_json).collect::<Vec<_>>(),
+        "fields": fields,
+        "cambridge_checked_at": card.cambridge_checked_at.map(time_of),
+        "autofill": card.autofill,
+        "revision": card.revision,
+        "created_at": time_of(card.created_at),
+        "updated_at": time_of(card.updated_at),
+    });
+    if let (Value::Object(map), Value::Object(rest)) = (&mut out, rest) {
+        map.extend(rest);
+    }
+    out
+}

@@ -28,6 +28,8 @@ pub struct AppState {
     pub speller: Speller,
     /// How long a translation call waits for its job.
     pub translate_wait: Duration,
+    /// Sent with the audio pieces of a word (F07-R05).
+    pub youglish_allowed: bool,
 }
 
 /// The full router: contract routes, `/health`, `/ready`, trace ids and a problem+json 404.

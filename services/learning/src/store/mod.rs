@@ -2,6 +2,7 @@
 //! as one that does not exist.
 
 pub mod activity;
+pub mod autofill;
 pub mod cards;
 pub mod correct_answers;
 pub mod counted;
@@ -11,8 +12,10 @@ pub mod dictionary;
 pub mod error_instances;
 pub mod graded_events;
 pub mod idempotency;
+pub mod imports;
 pub mod listening;
 pub mod patterns;
+pub mod queue;
 pub mod reviews;
 pub mod stats;
 pub mod translations;

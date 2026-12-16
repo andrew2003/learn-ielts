@@ -3,7 +3,8 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use sqlx::{Postgres, Row, Transaction};
+use sqlx::postgres::PgRow;
+use sqlx::{PgConnection, Postgres, Row, Transaction};
 use time::{Date, Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -361,6 +362,52 @@ async fn insert(
     Ok(added.rows_affected() == 1)
 }
 
+fn entry_of(row: &PgRow) -> Result<LogEntry, StoreError> {
+    let undo_op_id: Option<Uuid> = row.try_get("undo_op_id")?;
+    let op = match undo_op_id {
+        Some(undo_op_id) => Op::Undo { undo_op_id },
+        None => {
+            let game: String = row.try_get("game")?;
+            let rating: String = row.try_get("rating")?;
+            Op::Review {
+                game: Game::parse(&game).ok_or(StoreError::Corrupt)?,
+                rating: Rating::parse(&rating).ok_or(StoreError::Corrupt)?,
+            }
+        }
+    };
+    Ok(LogEntry {
+        op_id: row.try_get("op_id")?,
+        reviewed_at: row.try_get("reviewed_at")?,
+        local_date: row.try_get("local_date")?,
+        op,
+    })
+}
+
+/// The whole log of each memory of these cards.
+pub async fn logs_of(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    card_ids: &[Uuid],
+) -> Result<HashMap<(Uuid, Memory), Vec<LogEntry>>, StoreError> {
+    let rows = sqlx::query(
+        "SELECT card_id, memory, op_id, reviewed_at, local_date, game, rating, undo_op_id \
+         FROM reviews WHERE user_id = $1 AND card_id = ANY($2)",
+    )
+    .bind(user_id)
+    .bind(card_ids)
+    .fetch_all(conn)
+    .await?;
+    let mut logs: HashMap<(Uuid, Memory), Vec<LogEntry>> = HashMap::new();
+    for row in &rows {
+        let memory: String = row.try_get("memory")?;
+        let memory = Memory::parse(&memory).ok_or(StoreError::Corrupt)?;
+        logs.entry((row.try_get("card_id")?, memory))
+            .or_default()
+            .push(entry_of(row)?);
+    }
+    Ok(logs)
+}
+
 /// Replays the whole log of one memory and stores the result; the new due date.
 async fn reschedule(
     tx: &mut Transaction<'_, Postgres>,
@@ -376,29 +423,7 @@ async fn reschedule(
     .bind(pair.memory.as_str())
     .fetch_all(&mut **tx)
     .await?;
-    let log = rows
-        .iter()
-        .map(|row| {
-            let undo_op_id: Option<Uuid> = row.try_get("undo_op_id")?;
-            let op = match undo_op_id {
-                Some(undo_op_id) => Op::Undo { undo_op_id },
-                None => {
-                    let game: String = row.try_get("game")?;
-                    let rating: String = row.try_get("rating")?;
-                    Op::Review {
-                        game: Game::parse(&game).ok_or(StoreError::Corrupt)?,
-                        rating: Rating::parse(&rating).ok_or(StoreError::Corrupt)?,
-                    }
-                }
-            };
-            Ok(LogEntry {
-                op_id: row.try_get("op_id")?,
-                reviewed_at: row.try_get("reviewed_at")?,
-                local_date: row.try_get("local_date")?,
-                op,
-            })
-        })
-        .collect::<Result<Vec<_>, StoreError>>()?;
+    let log = rows.iter().map(entry_of).collect::<Result<Vec<_>, _>>()?;
     let state = schedule::replay(&log).map_err(|_| StoreError::Corrupt)?;
     sqlx::query(
         "UPDATE card_memories SET stability = $4, stability_fast = $5, difficulty = $6, \

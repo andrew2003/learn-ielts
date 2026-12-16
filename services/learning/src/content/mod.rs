@@ -81,6 +81,29 @@ pub struct Candidate {
     pub created_at: OffsetDateTime,
 }
 
+/// The link to the recording of a [`Clip`].
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ClipAudio {
+    pub url: String,
+    pub expires_at: String,
+}
+
+/// A place where a word is said in the audio of the learner. Holds the text of a recording and a
+/// signed link: never logged.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Clip {
+    pub section_id: Uuid,
+    pub version_id: Uuid,
+    pub sentence_id: Uuid,
+    pub test_title: String,
+    pub text: String,
+    pub accent: Option<String>,
+    pub audio: ClipAudio,
+    /// Positions inside the file behind `audio.url`.
+    pub start_ms: i32,
+    pub end_ms: i32,
+}
+
 /// Why `content` gave no transcript. The text holds no body and no address.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ContentError {
@@ -119,6 +142,15 @@ pub trait Content: Send + Sync {
         job_id: Uuid,
         lesson: Value,
     ) -> BoxFuture<'a, Result<(), ContentError>>;
+
+    /// Places where `word` is said in the user's own audio, at most `limit`, in no fixed order.
+    /// `content` knows nothing about exams: the caller keeps them out.
+    fn word_clips<'a>(
+        &'a self,
+        user_id: Uuid,
+        word: &'a str,
+        limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>>;
 }
 
 /// Used when `CONTENT_URL` is not set: every call says content is unavailable.
@@ -149,6 +181,15 @@ impl Content for Unconfigured {
         _job_id: Uuid,
         _lesson: Value,
     ) -> BoxFuture<'a, Result<(), ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn word_clips<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _word: &'a str,
+        _limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>> {
         Box::pin(async { Err(ContentError::Unavailable) })
     }
 }

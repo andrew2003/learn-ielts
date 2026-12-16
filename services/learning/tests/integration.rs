@@ -21,7 +21,13 @@ mod t3_02_cards;
 mod t3_03_import;
 mod t3_03_lookup;
 mod t3_03_measure;
+mod t3_05_autofill;
+mod t3_05_cards;
+mod t3_05_http_ports;
+mod t3_05_measure;
+mod t3_06_card_import;
 mod t3_07_reviews;
+mod t3_08_queue;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

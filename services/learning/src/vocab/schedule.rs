@@ -108,6 +108,31 @@ pub fn replay(log: &[LogEntry]) -> Result<Option<State>, ScheduleError> {
     Ok(state)
 }
 
+/// The date each rating would give for a review made at `at`, in the order again, hard, good,
+/// easy: what the log would replay to with that review added.
+pub fn next_due(
+    log: &[LogEntry],
+    game: Game,
+    at: OffsetDateTime,
+) -> Result<[OffsetDateTime; 4], ScheduleError> {
+    let mut log = log.to_vec();
+    let mut due = [at; 4];
+    let ratings = [Rating::Again, Rating::Hard, Rating::Good, Rating::Easy];
+    for (due, rating) in due.iter_mut().zip(ratings) {
+        log.push(LogEntry {
+            op_id: Uuid::max(),
+            reviewed_at: at,
+            local_date: local_date(at),
+            op: Op::Review { game, rating },
+        });
+        if let Some(state) = replay(&log)? {
+            *due = state.due_at;
+        }
+        log.pop();
+    }
+    Ok(due)
+}
+
 /// One review newer than everything already in `state`.
 fn apply(
     model: &FSRS,

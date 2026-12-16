@@ -44,6 +44,9 @@ aws-sdk-s3 = { version = "=1.162.0", default-features = false, features = ["rt-t
 reqwest = { version = "=0.13.5", default-features = false, features = ["json", "rustls"] }
 fsrs = "=7.0.0"
 unicode-normalization = "=0.1.26"
+csv = "=1.4.0"
+calamine = "=0.40.0"
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 common = { path = "crates/common" }
 test-support = { path = "crates/test-support" }
 

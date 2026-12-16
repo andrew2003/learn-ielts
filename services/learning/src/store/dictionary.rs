@@ -1,7 +1,7 @@
 //! The imported open dictionaries. No learner data: nothing here carries a `user_id`.
 
 use sqlx::postgres::PgRow;
-use sqlx::{PgPool, Postgres, QueryBuilder, Row, Transaction};
+use sqlx::{PgConnection, PgPool, Postgres, QueryBuilder, Row, Transaction};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -123,19 +123,23 @@ pub async fn add(
     Ok(())
 }
 
-/// Where the forms and spellings of a word lead.
-pub async fn links_from(pool: &PgPool, key: &str) -> Result<Vec<(String, LinkKind)>, StoreError> {
+/// Where the forms and spellings of these words lead, as `(from, to, kind)`.
+pub async fn links_of(
+    conn: &mut PgConnection,
+    keys: &[String],
+) -> Result<Vec<(String, String, LinkKind)>, StoreError> {
     let rows = sqlx::query(
-        "SELECT DISTINCT kind, to_key FROM dictionary_links WHERE from_key = $1 \
-         ORDER BY kind, to_key",
+        "SELECT DISTINCT from_key, kind, to_key FROM dictionary_links WHERE from_key = ANY($1) \
+         ORDER BY from_key, kind, to_key",
     )
-    .bind(key)
-    .fetch_all(pool)
+    .bind(keys)
+    .fetch_all(&mut *conn)
     .await?;
     rows.iter()
         .map(|row| {
             let kind: String = row.try_get("kind")?;
             Ok((
+                row.try_get("from_key")?,
                 row.try_get("to_key")?,
                 LinkKind::parse(&kind).ok_or(StoreError::Corrupt)?,
             ))
@@ -145,7 +149,10 @@ pub async fn links_from(pool: &PgPool, key: &str) -> Result<Vec<(String, LinkKin
 
 /// The entries of these words with their senses, in the order they were imported. One
 /// statement, so that an import running meanwhile cannot mix old entries with new senses.
-pub async fn entries_of(pool: &PgPool, keys: &[String]) -> Result<Vec<StoredEntry>, StoreError> {
+pub async fn entries_of(
+    conn: &mut PgConnection,
+    keys: &[String],
+) -> Result<Vec<StoredEntry>, StoreError> {
     let rows = sqlx::query(
         "SELECT e.id AS entry_id, e.source, e.headword, e.headword_key, e.pos, e.ipa_uk, \
          e.ipa_us, e.word_family, e.cefr, s.id AS sense_id, s.meaning_en, s.meaning_vi, \
@@ -154,7 +161,7 @@ pub async fn entries_of(pool: &PgPool, keys: &[String]) -> Result<Vec<StoredEntr
          WHERE e.headword_key = ANY($1) ORDER BY e.id, s.rank",
     )
     .bind(keys)
-    .fetch_all(pool)
+    .fetch_all(&mut *conn)
     .await?;
     let mut entries: Vec<StoredEntry> = Vec::new();
     let mut last: Option<Uuid> = None;
