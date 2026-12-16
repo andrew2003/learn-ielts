@@ -94,6 +94,7 @@ const RULES: &[Rule] = &[
     tree(&[Lit("content-reports")], Upstream::Content),
     only(&[Lit("taxonomy")], Upstream::Content),
     tree(&[Lit("source-suggestions")], Upstream::Content),
+    tree(&[Lit("trash"), Lit("tests")], Upstream::Content),
     tree(&[Lit(ADMIN), Lit("content")], Upstream::Content),
     tree(&[Lit(ADMIN), Lit("sources")], Upstream::Content),
     tree(
@@ -242,6 +243,8 @@ mod tests {
             ("/api/v1/admin/content/tests", Some("content")),
             ("/api/v1/tests/1", Some("content")),
             ("/api/v1/taxonomy", Some("content")),
+            ("/api/v1/trash/tests/1/restore", Some("content")),
+            ("/api/v1/trash/cards", None),
             ("/api/v1/attempts", Some("practice")),
             ("/api/v1/attempts/x", Some("practice")),
             ("/api/v1/attempts/x/diagnoses", Some("learning")),
@@ -299,6 +302,41 @@ mod tests {
         assert!(!is_public("GET", "/api/v1/auth/otp"));
         assert!(!is_public("POST", "/api/v1/auth/logout"));
         assert!(!is_public("GET", "/api/v1/me"));
+    }
+
+    /// Every `/api/v1` path of every contract file reaches a service or the gateway itself.
+    #[test]
+    fn f10_r03_every_contract_path_has_a_route() {
+        let folder =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/api/openapi");
+        let mut files: Vec<_> = std::fs::read_dir(&folder)
+            .expect("contract folder")
+            .map(|entry| entry.expect("contract entry").path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
+            .collect();
+        files.sort();
+        assert!(!files.is_empty());
+        let mut missing = Vec::new();
+        let mut seen = 0;
+        for file in files {
+            let text = std::fs::read_to_string(&file).expect("contract file");
+            for line in text.lines() {
+                let Some(path) = line
+                    .strip_prefix("  ")
+                    .and_then(|rest| rest.strip_suffix(':'))
+                    .filter(|path| path.starts_with("/api/v1"))
+                else {
+                    continue;
+                };
+                seen += 1;
+                let concrete = path.replace(['{', '}'], "");
+                if resolve(&concrete) == Target::NotFound {
+                    missing.push(format!("{}: {path}", file.display()));
+                }
+            }
+        }
+        assert!(seen > 0);
+        assert!(missing.is_empty(), "no route for {missing:#?}");
     }
 
     #[test]
