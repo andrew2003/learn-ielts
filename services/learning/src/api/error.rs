@@ -95,6 +95,11 @@ pub mod problems {
         )
     }
 
+    pub fn words_locked() -> ApiError {
+        ApiError::new(StatusCode::CONFLICT, "EXAM_IN_PROGRESS", "Exam in progress")
+            .with_detail("An exam is open; word meanings are locked until it is submitted.")
+    }
+
     pub fn no_transcript() -> ApiError {
         ApiError::new(StatusCode::NOT_FOUND, "NO_TRANSCRIPT", "No transcript")
             .with_detail("This section has no transcript.")

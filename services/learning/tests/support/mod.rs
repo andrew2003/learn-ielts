@@ -2,6 +2,9 @@
 #![allow(dead_code)]
 #![cfg(test)]
 
+pub mod dictionary;
+pub mod vocab;
+
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
@@ -209,6 +212,7 @@ impl Api {
             } else {
                 ai_media.clone()
             },
+            speller: Default::default(),
             translate_wait: std::time::Duration::from_secs(1),
         });
         Self {

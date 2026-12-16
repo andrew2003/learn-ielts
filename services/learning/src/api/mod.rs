@@ -19,6 +19,7 @@ pub mod body;
 pub mod caller;
 pub mod diagnoses;
 pub mod dictation;
+pub mod dictionary;
 pub mod error;
 pub mod errors;
 pub mod idempotent;
@@ -33,9 +34,8 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 19] = [
+pub const NOT_YET_SERVED: [(&str, &str); 18] = [
     ("/health", "common"),
-    ("/api/v1/dictionary/lookup", "T-3-03"),
     ("/api/v1/cards", "T-3-05"),
     ("/api/v1/cards/{card_id}", "T-3-05"),
     ("/api/v1/cards/{card_id}/restore", "T-3-05"),
@@ -71,6 +71,7 @@ fn routes() -> Routes {
             post(dictation::save_dictation),
         ),
         ("/api/v1/activity", post(activity::record_activity)),
+        ("/api/v1/dictionary/lookup", get(dictionary::lookup)),
         (
             "/api/v1/errors/{error_id}/dispute",
             post(errors::dispute).delete(errors::withdraw_dispute),

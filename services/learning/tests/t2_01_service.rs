@@ -36,6 +36,7 @@ async fn f09_r01_service_serves_health_and_ready_and_a_problem_404() {
         content: Arc::new(FakeContent::new()),
         lock: Arc::new(ExamLock::new(clock, practice)),
         ai_media: Arc::new(learning::ai_media::Unconfigured),
+        speller: Default::default(),
         translate_wait: std::time::Duration::from_secs(1),
     }));
     let get = |path: &'static str| {

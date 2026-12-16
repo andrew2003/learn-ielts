@@ -1,0 +1,30 @@
+{
+  "with_marks": {
+    "query": "con mèo",
+    "expected": [
+      "cat"
+    ]
+  },
+  "without_marks": {
+    "query": "con meo",
+    "expected": [
+      "cat"
+    ]
+  },
+  "shared_word": {
+    "query": "phân tích",
+    "expected": [
+      "analyse",
+      "analyze"
+    ]
+  },
+  "other_marks": {
+    "query": "con méo",
+    "expected": []
+  },
+  "bracketed_words_are_not_terms": {
+    "query": "nuôi trong nhà",
+    "expected": []
+  },
+  "meaning_of_more_than_five_words": "xét kỹ từng phần một cách cẩn thận và đầy đủ"
+}

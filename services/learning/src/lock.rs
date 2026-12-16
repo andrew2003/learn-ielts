@@ -1,5 +1,6 @@
-//! The exam lock (F02-R18): while a learner has an exam open on a section, the transcript of
-//! that section is closed to them. The truth is in `practice`; this keeps its answer for a few
+//! The exam lock (F02-R18, F02-R08): while a learner has an exam open on a section, the
+//! transcript of that section is closed to them, and while any exam is open, so are word
+//! meanings. The truth is in `practice`; this keeps its answer for a few
 //! seconds, and when `practice` does not answer it uses the last answer for a while.
 
 use std::collections::HashMap;
@@ -42,27 +43,41 @@ impl ExamLock {
 
     /// Whether `user_id` has an open exam on `section_id`.
     pub async fn locked(&self, user_id: Uuid, section_id: Uuid) -> bool {
+        self.exam_of(user_id)
+            .await
+            .section_ids
+            .contains(&section_id)
+    }
+
+    /// Whether `user_id` has any exam open: word meanings are closed then, whatever the exam
+    /// covers (F02-R08).
+    pub async fn any_open(&self, user_id: Uuid) -> bool {
+        let exam = self.exam_of(user_id).await;
+        exam.attempt_id.is_some() || !exam.section_ids.is_empty()
+    }
+
+    /// The exam the learner has open as far as this service knows.
+    async fn exam_of(&self, user_id: Uuid) -> ActiveExam {
         let now = self.clock.now();
         let known = guard(&self.known).get(&user_id).cloned();
         if let Some((at, exam)) = &known
             && now - *at < FRESH
         {
-            return exam.section_ids.contains(&section_id);
+            return exam.clone();
         }
         match self.practice.active_exam(user_id).await {
             Ok(exam) => {
-                let locked = exam.section_ids.contains(&section_id);
-                self.remember(user_id, now, exam);
-                locked
+                self.remember(user_id, now, exam.clone());
+                exam
             }
             Err(_) => match known {
                 Some((at, exam)) if now - at < STALE_LIMIT => {
                     tracing::warn!("practice did not answer; using the last known exam state");
-                    exam.section_ids.contains(&section_id)
+                    exam
                 }
                 _ => {
                     tracing::warn!("practice did not answer and nothing is known; not locking");
-                    false
+                    ActiveExam::default()
                 }
             },
         }

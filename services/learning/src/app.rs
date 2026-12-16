@@ -12,6 +12,7 @@ use crate::ai_media::AiMedia;
 use crate::content::Content;
 use crate::lock::ExamLock;
 use crate::practice::Practice;
+use crate::speller::Speller;
 
 pub struct AppState {
     pub pool: PgPool,
@@ -23,6 +24,8 @@ pub struct AppState {
     pub content: Arc<dyn Content>,
     pub lock: Arc<ExamLock>,
     pub ai_media: Arc<dyn AiMedia>,
+    /// The words spelling suggestions are made from.
+    pub speller: Speller,
     /// How long a translation call waits for its job.
     pub translate_wait: Duration,
 }

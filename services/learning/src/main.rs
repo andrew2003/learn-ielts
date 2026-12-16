@@ -15,6 +15,7 @@ use learning::content::{self, Content};
 use learning::lock::ExamLock;
 use learning::practice::http::HttpPractice;
 use learning::practice::{self, Practice};
+use learning::speller::Speller;
 use learning::{DEFAULT_PORT, SERVICE, startup};
 
 fn main() -> ExitCode {
@@ -88,6 +89,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         content,
         lock,
         ai_media,
+        speller: Speller::default(),
         translate_wait,
     });
     learning::apply::spawn(state.clone(), Duration::from_millis(config.apply_sweep_ms));

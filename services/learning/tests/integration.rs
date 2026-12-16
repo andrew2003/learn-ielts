@@ -17,6 +17,11 @@ mod t2_15_dictation;
 mod t2_34_activity;
 mod t2_36_translations;
 mod t2_43_level;
+mod t3_02_cards;
+mod t3_03_import;
+mod t3_03_lookup;
+mod t3_03_measure;
+mod t3_07_reviews;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.
