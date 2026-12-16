@@ -50,6 +50,19 @@ HTTP_TIMEOUT_SECONDS = 60
 COUNT_ATTEMPTS = 3
 CHUNK_BYTES = 1024 * 1024
 
+KEY_FIGURES = (
+    "content.tests",
+    "content.sections",
+    "content.files",
+    "practice.attempts",
+    "practice.attempt_grades",
+    "learning.error_instances",
+    "learning.error_patterns",
+    "learning.graded_events",
+)
+FILES_FIGURE = "files"
+LIVE_CHANGED = "(live has changed since the backup)"
+
 COUNT_SQL = (
     "SELECT n.nspname, c.relname, "
     "(xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I', n.nspname, c.relname), "
@@ -662,6 +675,31 @@ def restore_into_temporary(deps: BackupDeps, number: int, folder: Path, manifest
     return table_counts(deps, number, name)
 
 
+def figure_text(value: int | None) -> str:
+    return "-" if value is None else str(value)
+
+
+def key_figure_lines(archive: dict, restored: dict, live: dict | None) -> list[str]:
+    """One line per key figure; only names and numbers, never a row."""
+    lines = []
+    for name in (*KEY_FIGURES, FILES_FIGURE):
+        values = [source.get(name) if source is not None else None for source in (archive, restored, live)]
+        line = f"{name}: archive {figure_text(values[0])}, restored {figure_text(values[1])}, live {figure_text(values[2])}"
+        if values[2] is not None and values[0] is not None and values[2] != values[0]:
+            line += f" {LIVE_CHANGED}"
+        lines.append(line)
+    return lines
+
+
+def live_figures(deps: BackupDeps, number: int) -> dict | None:
+    try:
+        counts = table_counts(deps, number, slot.names(number)["database"])
+        counts[FILES_FIGURE] = len(list_object_keys(deps, number))
+    except (Failure, OSError, ValueError):
+        return None
+    return counts
+
+
 def prepare_files_dir(path: str | None) -> Path | None:
     if path is None:
         return None
@@ -693,17 +731,23 @@ def restore_archive(deps: BackupDeps, argv: list[str], verify: bool) -> int:
         try:
             restored = restore_into_temporary(deps, number, folder, manifest, name)
             problems = compare_counts(manifest["counts"], restored)
+            restored_files = sum(1 for p in (folder / FILES_DIR).rglob("*") if p.is_file())
             if files_to is not None and (folder / FILES_DIR).is_dir():
                 shutil.copytree(folder / FILES_DIR, files_to / FILES_DIR, dirs_exist_ok=True)
         finally:
             if verify:
                 drop_temporary_database(deps, number, name)
+    archive_figures = {**manifest["counts"], FILES_FIGURE: len(manifest["files"])}
+    live = live_figures(deps, number)
     print(f"Temporary database: {name} (slot {number}).", file=deps.out)
     print(
         f"Tables compared: {len(restored)}. Rows restored: {sum(restored.values())}. "
         f"Files checked: {len(manifest['files'])}.",
         file=deps.out,
     )
+    print("Key figures", file=deps.out)
+    for line in key_figure_lines(archive_figures, {**restored, FILES_FIGURE: restored_files}, live):
+        print(f"  {line}", file=deps.out)
     if problems:
         print("MISMATCH", file=deps.out)
         for problem in problems:
