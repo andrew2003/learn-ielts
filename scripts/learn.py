@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import learn_accept  # noqa: E402
 import learn_backup  # noqa: E402
+import learn_suggestions  # noqa: E402
 from learn_slot import slot  # noqa: E402
 
 Failure = slot.Failure
@@ -120,6 +121,8 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   restore ARCHIVE         [--slot N] [--key-file FILE] [--files-to DIR]
   backup-keygen           [--key-file FILE]
   backup-schedule-hint    [--slot N]
+  suggestions             [--slot N] [--email ADDRESS] [--include-test-accounts]
+                          how often the suggested cause of a mistake was accepted
 The slot comes from LEARN_IELTS_SLOT (default 0)."""
 
 
@@ -583,6 +586,8 @@ def dispatch(argv: list[str], deps: Deps) -> int:
         return learn_accept.main(argv, deps.accept_deps())
     if command in learn_backup.COMMANDS:
         return learn_backup.main(argv, deps.backup_deps())
+    if command in learn_suggestions.COMMANDS:
+        return learn_suggestions.main(rest, deps.backup_deps())
     raise Usage(f"Unknown command {command!r}.\n{USAGE}")
 
 

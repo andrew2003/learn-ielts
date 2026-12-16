@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 import { asRecord, listField, textField } from "../src/json";
-import { signIn } from "../src/users";
+import { pooledUser } from "../src/users";
 import type { SignedInUser } from "../src/users";
 
 let userA: SignedInUser;
@@ -23,8 +23,8 @@ async function meOf(user: SignedInUser): Promise<Record<string, unknown>> {
 }
 
 test.beforeAll(async () => {
-  userA = await signIn("a");
-  userB = await signIn("b");
+  userA = await pooledUser("first");
+  userB = await pooledUser("second");
   const [first] = await devicesOf(userB);
   deviceOfB = textField(first, "id");
 });

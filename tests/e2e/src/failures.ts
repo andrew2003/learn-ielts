@@ -22,12 +22,11 @@ export const AFTER_OWN_SUBMIT = { status: 409, code: "ALREADY_SUBMITTED" } as co
 const DIAGNOSIS_QUEUE_PATH = /^\/api\/v1\/attempts\/[^/]+\/diagnoses$/;
 
 /**
- * The diagnosis queue the result page asks for after a graded attempt with a wrong answer. Until
- * the learning service serves diagnoses the route answers 404, and once it does it answers
- * NOT_GRADED while it has not read the grade yet. The page shows a quiet "try again" for both.
+ * The diagnosis queue the result page asks for after a graded attempt with a wrong answer. The
+ * learning service answers NOT_GRADED while it has not read the grade yet, and the page shows a
+ * quiet "try again".
  */
 export const DIAGNOSIS_QUEUE_PENDING: readonly AllowedFailure[] = [
-  { status: 404, code: "NOT_FOUND", method: "GET", path: DIAGNOSIS_QUEUE_PATH },
   { status: 409, code: "NOT_GRADED", method: "GET", path: DIAGNOSIS_QUEUE_PATH },
 ];
 
