@@ -13,6 +13,7 @@ import { ERROR_BOOK_PREFS_KEY, setErrorBookClock } from "./prefs";
 
 const en = i18n.getFixedT("en", "errors");
 const enApp = i18n.getFixedT("en", "app");
+const viText = i18n.getFixedT("vi", "errors");
 
 function seed(
   count: number,
@@ -480,7 +481,7 @@ describe("states", () => {
       language: "vi",
       theme: "dark",
     });
-    expect(await screen.findByRole("tab", { name: "Cần chữa" })).toBeVisible();
+    expect(await screen.findByRole("tab", { name: viText("tab.to-fix") })).toBeVisible();
     expect(await violationsIn(vi_.container)).toEqual([]);
   });
 
