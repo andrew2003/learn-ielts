@@ -191,6 +191,11 @@ export class SegmentPlayer {
     return Math.round((this.elements.get(this.active)?.currentTime ?? 0) * 1000);
   }
 
+  /** Takes a disposed player back into use: React runs effects twice in development. */
+  activate(): void {
+    this.disposed = false;
+  }
+
   dispose(): void {
     this.disposed = true;
     this.stopFrames();

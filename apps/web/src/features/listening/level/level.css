@@ -1,0 +1,13 @@
+/*
+ * The level check is tall enough to reach the bottom navigation on a phone, and the shared
+ * dialog sets no stacking order, so the navigation would cover its buttons.
+ */
+body:has(.level-step) .ui-dialog__overlay,
+.ui-dialog__content:has(.level-step) {
+  z-index: 45;
+}
+.drill-choices.level-step {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}

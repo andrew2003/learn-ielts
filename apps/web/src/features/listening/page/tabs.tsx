@@ -1,6 +1,6 @@
 import { Badge, Button, EmptyState } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { ExamStart } from "../../library/ExamStart";
 import { PracticeStart } from "../../library/PracticeStart";
@@ -15,22 +15,24 @@ import {
 import type { PracticeFilters } from "../practice/filters";
 import { PracticeFilterBar } from "../practice/PracticeFilterBar";
 import { SectionGroups } from "../practice/SectionGroups";
-import { dictationPath, sentenceToolPath, shadowingPath } from "../routes";
+import { DrillsBlock } from "../drills/DrillsBlock";
+import { LevelStrip } from "../level/LevelStrip";
+import { SuggestedCard } from "../suggested/SuggestedCard";
+import { SectionTools } from "./SectionTools";
 import { SectionsView } from "./SectionsView";
 import type { ListeningSections } from "./use-listening-sections";
 
 export function LearnTab({ data }: { data: ListeningSections }) {
   const { t } = useTranslation("listening");
   return (
-    <SectionsView data={data} hint={t("page.learnHint")}>
-      {(section) => (
-        <nav aria-label={t("page.tools", { title: section.title })} className="listening-links">
-          <Link to={sentenceToolPath(section.sectionId)}>{t("page.toSentence")}</Link>
-          <Link to={dictationPath(section.sectionId)}>{t("page.toDictation")}</Link>
-          <Link to={shadowingPath(section.sectionId)}>{t("page.toShadowing")}</Link>
-        </nav>
-      )}
-    </SectionsView>
+    <>
+      <LevelStrip />
+      <DrillsBlock />
+      <SectionsView data={data} hint={t("page.learnHint")}>
+        {(section) => <SectionTools sectionId={section.sectionId} title={section.title} />}
+      </SectionsView>
+      <SuggestedCard ownSection={data.sections.find((section) => section.source !== "ai_made")} />
+    </>
   );
 }
 

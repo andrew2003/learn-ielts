@@ -29,6 +29,10 @@ export type ErrorPatternDetail = Schemas["ErrorPatternDetail"];
 export type ErrorInstance = Schemas["ErrorInstance"];
 export type UpdateErrorRequest = Schemas["UpdateErrorRequest"];
 export type ErrorStats = Schemas["ErrorStats"];
+export type ListeningLevel = Schemas["ListeningLevel"];
+export type PlacementRequest = Schemas["PlaceListeningLevelRequest"];
+export type ListeningSuggested = Schemas["ListeningSuggested"];
+export type SuggestedLesson = Schemas["SuggestedLesson"];
 export type PatternTab = "to_fix" | "all" | "fixed";
 export type StatsRange = ErrorStats["range"];
 export type StatsMode = ErrorStats["mode"];
@@ -70,6 +74,9 @@ export interface LearningCalls {
   ) => Promise<ErrorPatternSummary>;
   updateError: (errorId: string, body: UpdateErrorRequest, key: string) => Promise<ErrorInstance>;
   getErrorStats: (range: StatsRange, mode: StatsMode) => Promise<ErrorStats>;
+  getListeningLevel: () => Promise<ListeningLevel>;
+  placeListeningLevel: (body: PlacementRequest, key: string) => Promise<ListeningLevel>;
+  getListeningSuggested: (limit: number) => Promise<ListeningSuggested>;
 }
 
 export function learningCalls(raw: Raw, write: WriteHeaders): LearningCalls {
@@ -158,5 +165,10 @@ export function learningCalls(raw: Raw, write: WriteHeaders): LearningCalls {
       ),
     getErrorStats: (range, mode) =>
       unwrap(raw.GET("/api/v1/errors/stats", { params: { query: { range, mode } } })),
+    getListeningLevel: () => unwrap(raw.GET("/api/v1/listening/level")),
+    placeListeningLevel: (body, key) =>
+      unwrap(raw.POST("/api/v1/listening/placement", { params: { header: write(key) }, body })),
+    getListeningSuggested: (limit) =>
+      unwrap(raw.GET("/api/v1/listening/suggested", { params: { query: { limit } } })),
   };
 }

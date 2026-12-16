@@ -1,0 +1,8 @@
+.suggested-writing {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.suggested-writing .ui-button__spinner {
+  flex: none;
+}

@@ -287,5 +287,104 @@
       "done": "Đã làm",
       "todo": "Chưa làm"
     }
+  },
+  "drills": {
+    "title": "Bài tập kỹ năng",
+    "kind": {
+      "numbers": "Nghe số",
+      "names": "Nghe tên riêng",
+      "spelling": "Nghe đánh vần",
+      "traps": "Bẫy nói rồi sửa",
+      "accents": "Nhận giọng"
+    }
+  },
+  "drill": {
+    "import": "Nhập đề",
+    "loading": "Đang chuẩn bị bài tập",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "replay": "Nghe lại",
+    "speed": "Tốc độ",
+    "answer": {
+      "numbers": "Gõ con số đầu tiên bạn nghe được",
+      "names": "Gõ tên riêng bạn nghe được",
+      "spelling": "Gõ từ vừa được đánh vần",
+      "traps": "Câu trả lời cuối cùng là gì?",
+      "accents": "Đây là giọng nào?"
+    },
+    "accent": {
+      "british": "Anh",
+      "american": "Mỹ",
+      "australian": "Úc"
+    },
+    "labelBy": {
+      "user": "Nhãn giọng do bạn đặt.",
+      "ai": "Nhãn giọng do AI gắn, có thể sai.",
+      "import": "Nhãn giọng đi kèm khi nhập đề."
+    },
+    "pattern": "Bài tập theo mẫu câu: người nói tự sửa lại lời mình.",
+    "hint": "Gợi ý",
+    "hintText": "Bắt đầu bằng {{first}}, gồm {{length}} chữ cái.",
+    "check": "Kiểm tra",
+    "result": "Kết quả",
+    "right": "Đúng.",
+    "wrong": "Chưa đúng. Đáp án là {{expected}}.",
+    "next": "Tiếp",
+    "progress": "Câu {{at}} trên {{total}}",
+    "score": "Điểm: {{score}}/{{total}}",
+    "hintsUsed": "Số lần gợi ý: {{count}}",
+    "again": "Làm lại",
+    "back": "Về tab Học",
+    "keys": "Phím: Enter để kiểm tra và sang câu tiếp. R để nghe lại khi không gõ chữ.",
+    "offline": "Bạn đang ngoại tuyến. Phải có mạng mới bắt đầu được bài tập; bài đang làm có thể vẫn phát.",
+    "exam": "Bài tập mở lại sau khi bạn nộp bài thi.",
+    "toLibrary": "Đặt nhãn giọng trong thư viện",
+    "empty": {
+      "numbers": "Chưa đủ câu có con số. Hãy nhập một đề Listening có transcript.",
+      "names": "Chưa đủ câu có tên riêng. Hãy nhập một đề Listening có transcript.",
+      "spelling": "Chưa đủ câu có đánh vần. Hãy nhập một đề Listening có transcript.",
+      "traps": "Chưa đủ câu nói rồi sửa. Hãy nhập một đề Listening có transcript.",
+      "accents": "Bài này cần các phần nghe thuộc ít nhất hai giọng khác nhau. Hãy đặt nhãn giọng trong thư viện hoặc nhập thêm đề."
+    }
+  },
+  "suggested": {
+    "meanwhile": "Trong lúc chờ, hãy luyện với đề của bạn: {{title}}",
+    "title": "Bài nghe vừa sức",
+    "level": "Bậc {{level}}",
+    "loading": "Đang tìm bài",
+    "noAudio": "Đang chuẩn bị âm thanh.",
+    "composing": "Đang soạn bài cho bạn. Bạn cứ làm việc khác, trang này sẽ báo khi bài xong.",
+    "late": "Bài vẫn đang được soạn. Hãy thử lại sau.",
+    "none": "Hiện chưa có bài gợi ý.",
+    "retry": "Kiểm tra lại",
+    "unavailable": "Chưa tải được bài gợi ý.",
+    "arrived": "Đã có bài mới: {{title}}",
+    "offline": "Bạn đang ngoại tuyến. Bài gợi ý sẽ cập nhật khi có mạng."
+  },
+  "level": {
+    "title": "Bậc nghe của bạn",
+    "loading": "Đang tải bậc của bạn",
+    "prompt": "Tìm bậc của bạn (30 giây, không bắt buộc)",
+    "find": "Xếp bậc",
+    "yours": "Bậc của bạn: {{level}}",
+    "redo": "Làm lại",
+    "check": "Xếp bậc",
+    "checkLead": "Trả lời ba câu, hoặc bỏ qua.",
+    "close": "Đóng",
+    "statement": {
+      "1": "Tôi theo kịp một cuộc trò chuyện chậm, rõ về việc hằng ngày, ví dụ đặt phòng.",
+      "2": "Tôi theo kịp cuộc trò chuyện tốc độ bình thường giữa hai người, ví dụ sinh viên bàn làm dự án.",
+      "3": "Tôi theo kịp một bài nói ngắn hoặc bài giảng và nhặt ra được thông tin."
+    },
+    "result": {
+      "yes": "Có",
+      "partly": "Một phần",
+      "no": "Không"
+    },
+    "skip": "Bỏ qua",
+    "save": "Lưu bậc của tôi",
+    "needAll": "Trả lời đủ ba câu để lưu, hoặc bỏ qua.",
+    "saved": "Bậc của bạn giờ là {{level}}.",
+    "offline": "Bạn đang ngoại tuyến. Có mạng mới lưu được bậc."
   }
 }

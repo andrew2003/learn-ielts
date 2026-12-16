@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 
 import type { SectionGroup } from "../../../api/content";
+import type { AccentLabel } from "../drills/extract";
 import { useApi } from "../../../api/context";
 import { NO_FILTERS, serverFilters } from "../practice/filters";
 import type { PracticeFilters } from "../practice/filters";
@@ -13,6 +14,8 @@ export interface ListeningSection {
   examAllowed: boolean;
   reasons: string[];
   groups: SectionGroup[];
+  source: string;
+  accents: AccentLabel[];
 }
 
 /** The learner's Listening sections: the Listening tests of the library, opened one by one. */
@@ -43,6 +46,10 @@ export function useListeningSections(filters: PracticeFilters = NO_FILTERS) {
         examAllowed: section.exam_allowed,
         reasons: section.reasons,
         groups: section.groups ?? [],
+        source: detail.data?.source ?? "",
+        accents: (section.parts ?? []).flatMap(({ part, accent }) =>
+          accent === null ? [] : [{ part, value: accent.value, source: accent.source }],
+        ),
       })),
   );
   const firstError = details.find((detail) => detail.isError)?.error;
