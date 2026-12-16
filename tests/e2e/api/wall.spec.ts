@@ -7,7 +7,7 @@ import { CookieJar } from "../src/cookies";
 import { readEnv } from "../src/env";
 import { createClient } from "../src/http";
 import { asRecord, textField } from "../src/json";
-import { signIn } from "../src/users";
+import { pooledUser, signIn } from "../src/users";
 
 const gateway = () => createClient(readEnv().gatewayUrl);
 
@@ -42,7 +42,7 @@ test("f10_r03_every_secured_operation_refuses_no_token_and_a_fake_token", async 
 });
 
 test("f10_r03_internal_paths_are_404_from_outside", async () => {
-  const user = await signIn("wall");
+  const user = await pooledUser("first");
   const client = gateway();
   const paths = [
     "/internal/v1/jwks",

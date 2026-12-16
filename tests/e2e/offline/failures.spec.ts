@@ -54,14 +54,14 @@ test("watcher_allows_a_beat_that_crosses_the_own_submit_and_nothing_else", () =>
 
 test("watcher_allows_the_pending_diagnosis_queue_only_on_its_own_path", () => {
   const queue = {
-    status: 404,
+    status: 409,
     method: "GET",
     path: "/api/v1/attempts/0192e1b4-2a6d-7c80-8f44-6b7a9c0d0201/diagnoses",
-    code: "NOT_FOUND",
+    code: "NOT_GRADED",
   };
   const allowed = [401, ...DIAGNOSIS_QUEUE_PENDING];
   expect(isAllowedFailure(queue, allowed)).toBe(true);
-  expect(isAllowedFailure({ ...queue, status: 409, code: "NOT_GRADED" }, allowed)).toBe(true);
+  expect(isAllowedFailure({ ...queue, status: 404, code: "NOT_FOUND" }, allowed)).toBe(false);
   expect(isAllowedFailure({ ...queue, method: "POST" }, allowed)).toBe(false);
   expect(isAllowedFailure({ ...queue, status: 500, code: "INTERNAL" }, allowed)).toBe(false);
   expect(isAllowedFailure({ ...queue, path: "/api/v1/attempts/a/result" }, allowed)).toBe(false);

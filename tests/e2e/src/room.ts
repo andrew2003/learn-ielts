@@ -53,13 +53,18 @@ export async function openSeededExam(page: Page, userId: string): Promise<Starte
   await page.goto("/library");
   await page.getByRole("link", { name: /^AI-written test 1/ }).click();
   await expect(page).toHaveURL(new RegExp(`/library/tests/${testId}`));
+  const attemptId = await startExam(page);
+  return { testId, title: "AI-written test 1", attemptId };
+}
+
+/** Starts the Listening exam of the test whose page is open; answers the new attempt's id. */
+export async function startExam(page: Page): Promise<string> {
   const section = page.getByRole("list", { name: library.sections.list }).getByRole("listitem");
   await section.getByRole("button", { name: library.sections.exam }).click();
   const dialog = page.getByRole("dialog", { name: library.start.title });
   await dialog.getByRole("button", { name: library.start.confirm, exact: true }).click();
   await expect(page).toHaveURL(/\/exam\/[0-9a-f-]{36}/, { timeout: START_MS });
-  const attemptId = /\/exam\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
-  return { testId, title: "AI-written test 1", attemptId };
+  return /\/exam\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
 }
 
 /** Waits for the four audio parts, confirms the sound and presses Start. */
@@ -117,6 +122,30 @@ export async function chooseOption(page: Page, number: number, letter: string): 
   await showQuestion(page, number);
   const group = page.getByRole("group", { name: questionName(number) });
   await group.getByRole("radio", { name: new RegExp(`^${letter}\\b`) }).check();
+}
+
+/** Picks a letter in a matching, map or diagram question. */
+export async function selectLetter(page: Page, number: number, letter: string): Promise<void> {
+  await showQuestion(page, number);
+  await page.getByRole("combobox", { name: questionName(number) }).selectOption(letter);
+}
+
+/** Ticks the letters of a "choose N answers" block that starts at `from` and ends at `to`. */
+export async function checkLetters(
+  page: Page,
+  from: number,
+  to: number,
+  letters: readonly string[],
+): Promise<void> {
+  await showQuestion(page, from);
+  const legend = room.choice.manyLegend
+    .replace("{{from}}", String(from))
+    .replace("{{to}}", String(to))
+    .replace("{{count}}", String(to - from + 1));
+  const group = page.getByRole("group", { name: new RegExp(legend) });
+  for (const letter of letters) {
+    await group.getByRole("checkbox", { name: new RegExp(`^${letter}\\b`) }).check();
+  }
 }
 
 export async function expectAnswer(page: Page, number: number, text: string): Promise<void> {

@@ -116,6 +116,21 @@ export async function signIn(
   };
 }
 
+const pool = new Map<string, Promise<SignedInUser>>();
+
+/**
+ * One user per `name` for all specs of a worker, so specs that only need some signed-in account
+ * do not ask for a code each. Never sign such a user out.
+ */
+export function pooledUser(name: "first" | "second"): Promise<SignedInUser> {
+  let user = pool.get(name);
+  if (user === undefined) {
+    user = signIn(name);
+    pool.set(name, user);
+  }
+  return user;
+}
+
 /** Browser tests ask the code through the page; they use the same budget and the same mailbox. */
 export function takeCode(): void {
   sharedBudget.take();

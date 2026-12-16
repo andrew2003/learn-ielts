@@ -17,7 +17,9 @@ use crate::config::{
     Config, DATABASE_URL_VAR, S3_ENDPOINT_VAR, host_of, is_loopback_url, resolve_s3,
 };
 use crate::domain::filetype::{Format, Kind};
-use crate::domain::tree::{AudioFile, Skill};
+use crate::domain::tree::{
+    AudioFile, Evidence, SectionContent, Sentence, Skill, Transcript, TranscriptSource,
+};
 use crate::driver::draft::listening_content;
 use crate::store::Ctx;
 use crate::store::complete::complete;
@@ -173,6 +175,120 @@ fn read_audio(fixture: &Value, audio_dir: &Path) -> Result<Vec<Wav>, Stop> {
     Ok(found)
 }
 
+/// The time of boundary `index` when `duration_ms` is cut into `count` even slices.
+fn slice_ms(duration_ms: i32, index: usize, count: usize) -> i32 {
+    let at = i128::from(duration_ms) * index as i128 / count.max(1) as i128;
+    i32::try_from(at).unwrap_or(duration_ms)
+}
+
+/// The transcript of each part. The sample audio is synthetic, so the sentences share the
+/// length of their file evenly.
+fn transcripts(fixture: &Value, audio: &[Wav]) -> Result<Vec<(Transcript, Vec<String>)>, Stop> {
+    let mut found = Vec::new();
+    for wav in audio {
+        let rows = fixture["parts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|part| part["number"] == wav.part)
+            .and_then(|part| part["sentences"].as_array())
+            .ok_or_else(|| failed(format!("transcripts.json has no part {}", wav.part)))?;
+        let mut ids = Vec::new();
+        let mut sentences = Vec::new();
+        for (index, row) in rows.iter().enumerate() {
+            let (Some(id), Some(text)) = (row["id"].as_str(), row["text"].as_str()) else {
+                return Err(failed("transcripts.json has a sentence without id or text"));
+            };
+            ids.push(id.to_owned());
+            sentences.push(Sentence {
+                text: text.to_owned(),
+                speaker: row["speaker"].as_str().map(str::to_owned),
+                start_ms: Some(slice_ms(wav.duration_ms, index, rows.len())),
+                end_ms: Some(slice_ms(wav.duration_ms, index + 1, rows.len())),
+                underlined: false,
+                words: Vec::new(),
+            });
+        }
+        let transcript = Transcript {
+            part: wav.part,
+            source: TranscriptSource::Book,
+            revision: 1,
+            sentences,
+        };
+        found.push((transcript, ids));
+    }
+    Ok(found)
+}
+
+/// The evidence of one question, from the sentences of its own part that the key names.
+fn evidence_of(
+    wanted: &[String],
+    transcript: &Transcript,
+    ids: &[String],
+) -> Result<Option<Evidence>, Stop> {
+    let mut positions = Vec::new();
+    for id in wanted {
+        let at = ids.iter().position(|known| known == id).ok_or_else(|| {
+            failed(format!(
+                "answers.json names the sentence {id}, which is not in part {}",
+                transcript.part
+            ))
+        })?;
+        positions.push(at);
+    }
+    let named: Vec<&Sentence> = positions
+        .iter()
+        .filter_map(|at| transcript.sentences.get(*at))
+        .collect();
+    let (Some(first), Some(last)) = (named.first(), named.last()) else {
+        return Ok(None);
+    };
+    Ok(Some(Evidence {
+        text: named
+            .iter()
+            .map(|sentence| sentence.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" "),
+        start_ms: first.start_ms,
+        end_ms: last.end_ms,
+        align_score: None,
+        page_number: None,
+        bbox: None,
+        sentence_seqs: positions
+            .iter()
+            .filter_map(|at| i32::try_from(at + 1).ok())
+            .collect(),
+    }))
+}
+
+/// The recognised section with its transcripts and the evidence of every question.
+fn section_content(
+    test: &Value,
+    answers: &Value,
+    spoken: &Value,
+    audio: &[Wav],
+) -> Result<SectionContent, Stop> {
+    let output = section_output(test, answers);
+    let mut content = listening_content(&output, &[], &mut Uuid::now_v7);
+    let parts = transcripts(spoken, audio)?;
+    for question in content.groups.iter_mut().flat_map(|g| &mut g.questions) {
+        let row = answers["answers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|row| row["number"] == question.number);
+        let wanted = row.map_or_else(Vec::new, |row| texts(&row["evidence_sentence_ids"]));
+        if let Some((transcript, ids)) = parts.iter().find(|(t, _)| t.part == question.part) {
+            question.evidence = evidence_of(&wanted, transcript, ids)?;
+        }
+    }
+    content.transcripts = parts
+        .into_iter()
+        .map(|(transcript, _)| transcript)
+        .collect();
+    Ok(content)
+}
+
 fn texts(value: &Value) -> Vec<String> {
     value
         .as_array()
@@ -302,8 +418,7 @@ async fn write_test(
     pool: &PgPool,
     user: Uuid,
     title: &str,
-    fixture: &Value,
-    answers: &Value,
+    mut content: SectionContent,
     audio: &[Wav],
     uploaded: &[Uploaded],
 ) -> Result<Uuid, Stop> {
@@ -321,8 +436,6 @@ async fn write_test(
     };
     let database = |_: sqlx::Error| failed("the database refused the write");
 
-    let output = section_output(fixture, answers);
-    let mut content = listening_content(&output, &[], &mut Uuid::now_v7);
     for (wav, file) in audio.iter().zip(uploaded) {
         content.audio.push(AudioFile {
             part: wav.part,
@@ -422,6 +535,8 @@ async fn seed(
     let test = read_json(&args.fixture_dir, "test.json")?;
     let answers = read_json(&args.fixture_dir, "answers.json")?;
     let audio = read_audio(&test, &args.audio_dir)?;
+    let spoken = read_json(&args.fixture_dir, "transcripts.json")?;
+    let content = section_content(&test, &answers, &spoken, &audio)?;
     let objects: Arc<dyn ObjectStore> = match objects {
         Some(store) => store,
         None => {
@@ -434,26 +549,18 @@ async fn seed(
         .await
         .map_err(|_| failed("cannot connect to the database"))?;
     let uploaded = upload_audio(objects.as_ref(), args.user_id, &audio).await?;
-    write_test(
-        &pool,
-        args.user_id,
-        &args.title,
-        &test,
-        &answers,
-        &audio,
-        &uploaded,
-    )
-    .await
-    .map_err(|stop| match stop {
-        Stop::Failed(text) => {
-            let keys: Vec<&str> = uploaded.iter().map(|item| item.key.as_str()).collect();
-            failed(format!(
-                "{text}; objects already written: {}",
-                keys.join(", ")
-            ))
-        }
-        other => other,
-    })
+    write_test(&pool, args.user_id, &args.title, content, &audio, &uploaded)
+        .await
+        .map_err(|stop| match stop {
+            Stop::Failed(text) => {
+                let keys: Vec<&str> = uploaded.iter().map(|item| item.key.as_str()).collect();
+                failed(format!(
+                    "{text}; objects already written: {}",
+                    keys.join(", ")
+                ))
+            }
+            other => other,
+        })
 }
 
 async fn run_inner(
