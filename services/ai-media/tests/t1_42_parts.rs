@@ -340,6 +340,37 @@ async fn f01_r25_page_roles_reads_only_listed_pages() {
 }
 
 #[tokio::test]
+async fn f01_r04_roles_prompt_v2_places_rps_pages() {
+    let pages = Pages::new().await;
+    pages.put(6);
+    let reply = r#"{"pages": [{"index": 1, "role": "reading"}, {"index": 2, "role": "writing"},
+        {"index": 3, "role": "speaking"}, {"index": 4, "role": "listening_questions"},
+        {"index": 5, "role": "unknown"}, {"index": 6, "role": "cover"}]}"#;
+    let (id, llm) = pages
+        .run(pages.input(&[1, 2, 3, 4, 5, 6]), vec![reply])
+        .await;
+    let result = result_of(&pages.setup.api, id).await;
+    assert_eq!(
+        result["output"]["pages"],
+        json!([
+            {"pdf_page": 1, "role": "reading"},
+            {"pdf_page": 2, "role": "writing"},
+            {"pdf_page": 3, "role": "speaking"},
+            {"pdf_page": 4, "role": "listening_questions"},
+            {"pdf_page": 5, "role": "other"},
+            {"pdf_page": 6, "role": "cover"},
+        ])
+    );
+    assert_eq!(
+        result["warnings"],
+        json!([{"path": "pages[4].role", "code": "NEEDS_CHECK"}])
+    );
+    assert_eq!(result["meta"]["prompt_version"], 2);
+    let system = &llm.requests()[0].system;
+    assert!(system.contains("listening_transcript, reading, writing, speaking, other"));
+}
+
+#[tokio::test]
 async fn f01_r26_page_roles_unknown_role_and_missing_page_become_other_with_needs_check() {
     let pages = Pages::new().await;
     pages.put(4);

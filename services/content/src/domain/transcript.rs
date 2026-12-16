@@ -51,17 +51,31 @@ fn to_i32(value: i64) -> Option<i32> {
     i32::try_from(value).ok()
 }
 
+/// How marks reach the play timeline of a part.
+#[derive(Clone, Copy)]
+enum Timeline<'a> {
+    /// The audio plan of the part: cuts and silences move or drop marks.
+    Plan(&'a PlaybackPlan),
+    /// A part that only has an embedded video: the video time is the play time.
+    Video,
+}
+
+impl Timeline<'_> {
+    fn map(self, start: i64, end: i64) -> Option<(i64, i64)> {
+        match self {
+            Self::Plan(plan) => mark_to_play(&plan.segments, start, end),
+            Self::Video => Some((start, end)),
+        }
+    }
+}
+
 /// The words of a sentence that still have a place on the play timeline.
-fn words_of(sentence: &Sentence, plan: &PlaybackPlan) -> Vec<WordOut> {
+fn words_of(sentence: &Sentence, timeline: Timeline<'_>) -> Vec<WordOut> {
     sentence
         .words
         .iter()
         .filter_map(|word| {
-            let (start, end) = mark_to_play(
-                &plan.segments,
-                i64::from(word.start_ms),
-                i64::from(word.end_ms),
-            )?;
+            let (start, end) = timeline.map(i64::from(word.start_ms), i64::from(word.end_ms))?;
             Some(WordOut {
                 text: word.text.clone(),
                 start_ms: to_i32(start)?,
@@ -96,7 +110,7 @@ fn numbers_by_seq(content: &SectionContent) -> BTreeMap<(i32, i32), BTreeSet<i32
 fn sentences_of(
     transcript: &Transcript,
     transcript_id: Uuid,
-    plan: &PlaybackPlan,
+    timeline: Timeline<'_>,
     numbers: &BTreeMap<(i32, i32), BTreeSet<i32>>,
 ) -> Vec<SentenceOut> {
     let mut out = Vec::new();
@@ -107,8 +121,7 @@ fn sentences_of(
         let (Some(start), Some(end)) = (sentence.start_ms, sentence.end_ms) else {
             continue;
         };
-        let Some((start, end)) = mark_to_play(&plan.segments, i64::from(start), i64::from(end))
-        else {
+        let Some((start, end)) = timeline.map(i64::from(start), i64::from(end)) else {
             continue;
         };
         let (Some(start_ms), Some(end_ms)) = (to_i32(start), to_i32(end)) else {
@@ -126,10 +139,16 @@ fn sentences_of(
                 .get(&(transcript.part, seq))
                 .map(|set| set.iter().copied().collect())
                 .unwrap_or_default(),
-            words: words_of(sentence, plan),
+            words: words_of(sentence, timeline),
         });
     }
     out
+}
+
+/// Whether `part` has an embedded video and no audio file.
+pub fn is_embedded(content: &SectionContent, part: i32) -> bool {
+    content.embeds.iter().any(|embed| embed.part == part)
+        && !content.audio.iter().any(|file| file.part == part)
 }
 
 /// The sentences of every part, in part and sentence order. Per part the first source of
@@ -148,13 +167,18 @@ pub fn build(
     let mut all = Vec::new();
     for part in parts {
         let playing = plan(&content.audio, &content.audio_edits, part);
+        let timeline = if is_embedded(content, part) {
+            Timeline::Video
+        } else {
+            Timeline::Plan(&playing)
+        };
         let chosen = SOURCE_ORDER.iter().find_map(|source| {
             let transcript = content
                 .transcripts
                 .iter()
                 .find(|found| found.part == part && found.source == *source)?;
             let id = *transcript_ids.get(&(part, *source))?;
-            let sentences = sentences_of(transcript, id, &playing, &numbers);
+            let sentences = sentences_of(transcript, id, timeline, &numbers);
             (!sentences.is_empty()).then_some(sentences)
         });
         all.extend(chosen.into_iter().flatten());

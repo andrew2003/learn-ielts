@@ -100,7 +100,7 @@ export interface paths {
         put?: never;
         /**
          * Start an import from uploaded files.
-         * @description The import runs in the background; read progress with `getImport`. The duplicate check only looks inside the caller's own files: a duplicate answers 409 DUPLICATE_IMPORT with `existing_import_id`, the older draft to open. Kind `speaking_set` is built in slice 10 and answers 422 with `errors[]` `{field: kind, code: NOT_AVAILABLE}` until then. A `file_id` that is not the caller's answers 404, never 403; the whole call fails and nothing is created.
+         * @description The import runs in the background; read progress with `getImport`. The duplicate check only looks inside the caller's own files: a duplicate answers 409 DUPLICATE_IMPORT with `existing_import_id`, the older draft to open. Kind `speaking_set` is built in slice 10 and answers 422 with `errors[]` `{field: kind, code: NOT_AVAILABLE}` until then. A `file_id` that is not the caller's answers 404, never 403; the whole call fails and nothing is created. `youtube_url` and `youtube_part` embed a video as the audio of one Listening part; `file_ids` still needs at least one file because the question pages come from files.
          */
         post: operations["createImport"];
         delete?: never;
@@ -279,6 +279,55 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/files/{slot}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace one bad file of an import.
+         * @description For a slot that has an `open` entry in `problems`. The new file must be the caller's, clean, and of the same
+         *     family as the old one (PDF, photo or Word versus audio). Only the steps that read this file run again: a new
+         *     audio file does not run page splitting or reading of pages again, and a new PDF does not run speech-to-text
+         *     again. A slot whose second file is bad again is rejected: the file is left out, the good parts stay in the draft
+         *     and the import can still be completed after the person confirms the warning. Needs `Idempotency-Key`. A record
+         *     that is not the caller's, an unknown slot or an unknown file answers 404, never 403.
+         */
+        put: operations["putImportFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/originals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Move a page kept as an original to another skill.
+         * @description Whole-exam files keep the pages of Reading, Writing and Speaking as originals. When the AI put a page under the
+         *     wrong skill, move it here before Complete. `page` is the page number of `GET /api/v1/imports/{import_id}/pages/{n}`;
+         *     `none` leaves the page out. Only while the import is a draft (else 409 `NOT_A_DRAFT`) and only for pages that are
+         *     not Listening pages (422 `PAGE_IS_LISTENING`, field `moves[i].page`). Nothing runs again. Needs `Idempotency-Key`.
+         *     A record that is not the caller's answers 404, never 403.
+         */
+        patch: operations["moveImportOriginals"];
         trace?: never;
     };
     "/api/v1/imports/{import_id}/complete": {
@@ -546,7 +595,7 @@ export interface paths {
         /**
          * Snapshot of a section by version, with no answers.
          * @description For practice. Carries no answer, key, evidence, transcript or word data. `duration_ms` of an audio entry is on the play timeline (what the learner hears); `segments` says how the part is played when it was cut or got a silence.
-         *     The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
+         *     The snapshot is of the newest complete version of the section, and only when the section belongs to a test of `user_id` (any other case is 404). A withdrawn test answers 410 TEST_WITHDRAWN. 422 carries `errors[]` with one entry per reason of the exam rule (codes MISSING_QUESTIONS, MISSING_ANSWERS, MISSING_AUDIO, EMBEDDED_AUDIO; field `section_id`). The call only reads: `Idempotency-Key` is accepted and ignored.
          */
         post: operations["createSnapshot"];
         delete?: never;
@@ -659,6 +708,16 @@ export interface paths {
          *     `confirm_sentence` give all words of the sentence the confidence 1.0 (the owner read it). 1 to 50 ops, applied in
          *     order in one transaction; `revision` goes up. A `seq` that is not a sentence of the part, or an empty text,
          *     answers 422 with `errors[]`. The text of a correction is never logged. Allowed also on a completed test.
+         *
+         *     Three ops are only for a part that has an embedded video (a YouTube link) and no audio file; on any other part
+         *     they answer 422 `ops[i].part` `NOT_EMBEDDED`. `paste_transcript` replaces the whole `user` transcript of the part
+         *     with the pasted text (1 to 200 000 characters after trimming, at most 2 000 sentences; else `TOO_LARGE` or
+         *     `INVALID` at `ops[i].text`). A line that is only a time (`m:ss`, `mm:ss`, `h:mm:ss`, also in square brackets) is
+         *     the start of the text that follows it, as in the transcript panel of YouTube; the end of a sentence is the start
+         *     of the next one and the last sentence has no marks. Text without times is cut at the end of each sentence and at
+         *     40 words, and has no marks. `set_sentence_time` gives a sentence of the `user` transcript a start and an end in
+         *     milliseconds (0 <= start < end <= 21 600 000); `clear_sentence_time` removes them (a sentence without marks is
+         *     not served to the learner).
          */
         patch: operations["editSectionTranscript"];
         trace?: never;
@@ -748,6 +807,11 @@ export interface components {
             section_id: string;
             /** Format: uuid */
             version_id: string;
+            /** @description One entry per part that has an embedded video and no audio file. The video time is the play time of its sentences (no cut, no silence). Always present; optional in the schema so older clients still compile. */
+            embeds?: {
+                part: number;
+                embed: components["schemas"]["Embed"];
+            }[];
             audio: {
                 part: number;
                 /** Format: uri */
@@ -795,6 +859,7 @@ export interface components {
                  * @enum {string}
                  */
                 source: "user" | "book" | "stt";
+                embed?: components["schemas"]["Embed"];
                 sentences: {
                     /** @description Position in the part, from 0. Use it in `edit_sentence` and `confirm_sentence`. */
                     seq: number;
@@ -804,10 +869,13 @@ export interface components {
                      * @enum {string}
                      */
                     source: "user" | "book" | "stt";
+                    /**
+                     * Format: int32
+                     * @description Absent only on a part with an embedded video, for a sentence that has no marks yet.
+                     */
+                    start_ms?: number;
                     /** Format: int32 */
-                    start_ms: number;
-                    /** Format: int32 */
-                    end_ms: number;
+                    end_ms?: number;
                     words: {
                         text: string;
                         /** Format: int32 */
@@ -820,7 +888,47 @@ export interface components {
             }[];
         };
         EditTranscriptRequest: {
-            ops: (components["schemas"]["OpEditSentence"] | components["schemas"]["OpConfirmSentence"])[];
+            ops: (components["schemas"]["OpEditSentence"] | components["schemas"]["OpConfirmSentence"] | components["schemas"]["OpPasteTranscript"] | components["schemas"]["OpSetSentenceTime"] | components["schemas"]["OpClearSentenceTime"])[];
+        };
+        Embed: {
+            /**
+             * @description The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            provider: "youtube";
+            /** @description The video is only embedded. When the embed is blocked the client shows the link `https://www.youtube.com/watch?v=<video_id>` itself. */
+            video_id: string;
+        };
+        OpPasteTranscript: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "paste_transcript";
+            part: number;
+            text: string;
+        };
+        OpSetSentenceTime: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "set_sentence_time";
+            part: number;
+            seq: number;
+            /** Format: int32 */
+            start_ms: number;
+            /** Format: int32 */
+            end_ms: number;
+        };
+        OpClearSentenceTime: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "clear_sentence_time";
+            part: number;
+            seq: number;
         };
         OpEditSentence: {
             /**
@@ -932,8 +1040,16 @@ export interface components {
              */
             kind: "test" | "book" | "speaking_set";
             file_ids: string[];
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description A YouTube link. Only the video id is kept and the video is only embedded: nothing is downloaded or fetched. A part with an embed and no audio file is never taken as an exam (`EMBEDDED_AUDIO`).
+             */
             youtube_url?: string | null;
+            /**
+             * @description The Listening part the video belongs to. Only with `youtube_url` (else 422 `youtube_part` INVALID). The same files with another part is another import.
+             * @default 1
+             */
+            youtube_part: number;
         };
         /**
          * @example {
@@ -966,13 +1082,26 @@ export interface components {
          *           ]
          *         }
          *       ],
+         *       "problems": [
+         *         {
+         *           "slot": 2,
+         *           "file_id": "0192f2a0-0000-7000-8000-0000000000f2",
+         *           "step": "paged",
+         *           "code": "FILE_CORRUPT",
+         *           "page": 3,
+         *           "fix": "UPLOAD_AGAIN",
+         *           "status": "open",
+         *           "attempts": 1
+         *         }
+         *       ],
          *       "sections": {
          *         "listening": {
          *           "questions": 40,
          *           "needs_check": 3
          *         },
          *         "reading": {
-         *           "state": "stored_original"
+         *           "state": "stored_original",
+         *           "pages": 38
          *         }
          *       }
          *     }
@@ -1000,7 +1129,7 @@ export interface components {
                  */
                 status: "pending" | "running" | "done" | "failed" | "skipped";
                 warnings?: number;
-                /** @description Why the step failed or was skipped. Includes `WORD_NOT_SUPPORTED_YET` (every uploaded file is a Word file; the import ends, retryable false) and `IMAGE_UNREADABLE` (a photo is under 600 pixels on a side or cannot be decoded; retryable false). The client shows a generic text for an unknown value. */
+                /** @description Why the step failed or was skipped. Includes `WORD_NOT_SUPPORTED_YET` (every uploaded file is a Word file; the import ends, retryable false) and `IMAGE_UNREADABLE` (a photo is under 600 pixels on a side or cannot be decoded; retryable false), `FILE_CORRUPT` and `FILE_INFECTED` (a file cannot be read or failed the virus scan; retryable false, the file is named in `problems`) and `NO_USABLE_FILE` (every PDF or photo was rejected; the import `state` is `rejected`). The client shows a generic text for an unknown value. */
                 code?: string;
                 /** @description Files the step left out and why, for example a Word file uploaded with a PDF (`WORD_NOT_SUPPORTED_YET`). Each item holds the `file_id` and a `code`, never a file name. */
                 skipped?: {
@@ -1018,14 +1147,47 @@ export interface components {
                     code?: string;
                 }[];
             }[];
-            /** @description Keyed by skill. */
+            /** @description The files that went wrong, one entry per slot, so the person can replace just that file with `putImportFile`. Never holds a file name: the client knows the slot and the `file_id`. Absent or empty when no file is bad. */
+            problems?: components["schemas"]["ImportProblem"][];
+            /** @description Keyed by skill. A skill that is only kept (Reading, Writing, Speaking pages of a whole-exam file) has `state: stored_original` and the number of `pages`; the pages can be moved with `moveImportOriginals`. */
             sections: {
                 [key: string]: {
                     state?: string;
                     questions?: number;
                     needs_check?: number;
+                    /** @description Pages kept as the original, set together with the state `stored_original`. */
+                    pages?: number;
                 };
             };
+        };
+        ImportProblem: {
+            /** @description The place of the file in the import (the order of `file_ids`). Use it in `putImportFile`. */
+            slot: number;
+            /** Format: uuid */
+            file_id: string;
+            /**
+             * @description The step that could not read the file. The client shows "Other" for an unknown value.
+             * @enum {string}
+             */
+            step: "checked" | "paged" | "transcribed";
+            /** @description Why the file is bad, for example `FILE_CORRUPT`, `FILE_INFECTED`, `IMAGE_UNREADABLE`, `STT_FAILED`. The client shows a generic text for an unknown value. */
+            code: string;
+            /** @description The audio part, when the file is an audio file. */
+            part?: number;
+            /** @description The page of the file where reading stopped, when the job says which one. */
+            page?: number;
+            /**
+             * @description How to fix it, as a code the client translates. `TRY_LATER` is a temporary fault of a provider: use `retryImport`, not `putImportFile`. The client shows a generic text for an unknown value.
+             * @enum {string}
+             */
+            fix: "UPLOAD_AGAIN" | "SCAN_CLEAN_COPY" | "RETAKE_PHOTO" | "UPLOAD_AUDIO_AGAIN" | "TRY_LATER";
+            /**
+             * @description `open`: the file can be replaced. `rejected`: the file was bad twice and is left out; the good parts stay in the draft and the import can still be completed after the person confirms the warning.
+             * @enum {string}
+             */
+            status: "open" | "rejected";
+            /** @description How many files this slot has had (1 for the first one). */
+            attempts: number;
         };
         ImportSummary: {
             /** Format: uuid */
@@ -1217,6 +1379,7 @@ export interface components {
             parts: {
                 part: number;
                 playback: components["schemas"]["PlaybackPlan"];
+                embed?: components["schemas"]["Embed"];
                 groups: {
                     /** Format: uuid */
                     id: string;
@@ -1228,7 +1391,7 @@ export interface components {
             }[];
             questions: components["schemas"]["PreviewQuestion"][];
             warnings: {
-                /** @description Includes the hints `PAGE_ROTATION_UNSURE` (a photographed page was kept as it is because its orientation could not be told; `page` says which one, the hint is not blocking) and `AI_ANSWERS_UNAVAILABLE` (the background job that proposes answers failed; not blocking). */
+                /** @description Includes the hints `PAGE_ROTATION_UNSURE` (a photographed page was kept as it is because its orientation could not be told; `page` says which one, the hint is not blocking) and `AI_ANSWERS_UNAVAILABLE` (the background job that proposes answers failed; not blocking), `TRANSCRIPT_NEEDED` (a part has questions and a video but no transcript yet; `part` says which one; not blocking) and `FILE_REJECTED` (a file was bad twice and was left out; `complete` needs `confirm_warnings`). */
                 code: string;
                 question?: number;
                 /** @description The page of the import the hint is about. Set by `PAGE_ROTATION_UNSURE`. */
@@ -1427,6 +1590,12 @@ export interface components {
             labels: string[];
             /** @enum {string} */
             visibility: "private" | "contribute";
+            /** @description Reading, Writing and Speaking pages kept as originals from a whole-exam file. Counts only: never a file id or a name. No section exists for them until their slices ship. Always present; optional in the schema so older clients still compile. */
+            stored_originals?: {
+                /** @enum {string} */
+                skill: "reading" | "writing" | "speaking";
+                pages: number;
+            }[];
             sections: {
                 /** @description One entry per part that has questions (Listening only for now). */
                 parts?: components["schemas"]["SectionPartLabels"][];
@@ -3382,6 +3551,237 @@ export interface operations {
             503: components["responses"]["ServiceUnavailable"];
         };
     };
+    putImportFile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                import_id: string;
+                /** @description The `slot` of an entry of `problems`. */
+                slot: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "file_id": "0192f2a0-0000-7000-8000-0000000000f3"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: uuid */
+                    file_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The file was replaced. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "test",
+                     *       "state": "paged",
+                     *       "selected_tests": [],
+                     *       "steps": [
+                     *         {
+                     *           "name": "checked",
+                     *           "status": "done"
+                     *         },
+                     *         {
+                     *           "name": "paged",
+                     *           "status": "pending"
+                     *         }
+                     *       ],
+                     *       "sections": {}
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The slot has no open problem (`NO_PROBLEM`), or the new files are the same as another import's (`DUPLICATE_IMPORT`, with `existing_import_id`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This file has no problem to fix.",
+                     *       "status": 409,
+                     *       "code": "NO_PROBLEM",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description `REJECTED_AGAIN`: the slot is already rejected, the new file has the same SHA-256 as the old one, or it is infected. `WRONG_KIND` (field `file_id`): the new file is not of the same family as the old one. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This file was already tried.",
+                     *       "status": 422,
+                     *       "code": "REJECTED_AGAIN",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    moveImportOriginals: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "moves": [
+                 *         {
+                 *           "page": 12,
+                 *           "skill": "writing"
+                 *         },
+                 *         {
+                 *           "page": 30,
+                 *           "skill": "none"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    moves: {
+                        page: number;
+                        /** @enum {string} */
+                        skill: "reading" | "writing" | "speaking" | "none";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The pages were moved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-000000000001",
+                     *       "kind": "test",
+                     *       "state": "recognized",
+                     *       "selected_tests": [],
+                     *       "steps": [
+                     *         {
+                     *           "name": "recognized",
+                     *           "status": "done"
+                     *         }
+                     *       ],
+                     *       "sections": {
+                     *         "listening": {
+                     *           "questions": 40,
+                     *           "needs_check": 3
+                     *         },
+                     *         "reading": {
+                     *           "state": "stored_original",
+                     *           "pages": 17
+                     *         },
+                     *         "writing": {
+                     *           "state": "stored_original",
+                     *           "pages": 3
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ImportState"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The import is not a draft any more. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "This import is already completed.",
+                     *       "status": 409,
+                     *       "code": "NOT_A_DRAFT",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A move is not valid (field `moves[i].page` code `OUT_OF_RANGE` or `PAGE_IS_LISTENING`, `moves[i].skill` code `INVALID`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "A page is a Listening page.",
+                     *       "status": 422,
+                     *       "code": "VALIDATION_FAILED",
+                     *       "trace_id": "0192f3c0-0000-7000-8000-000000000000",
+                     *       "errors": [
+                     *         {
+                     *           "field": "moves[0].page",
+                     *           "code": "PAGE_IS_LISTENING"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     completeImport: {
         parameters: {
             query?: never;
@@ -4799,7 +5199,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description An op is not valid (field `ops[i].seq` code OUT_OF_RANGE, `ops[i].text` code EMPTY or TOO_LONG, `ops` code TOO_MANY). */
+            /** @description An op is not valid (field `ops[i].seq` code OUT_OF_RANGE, `ops[i].text` code EMPTY, TOO_LONG, TOO_LARGE or INVALID, `ops[i].start_ms` and `ops[i].end_ms` code OUT_OF_RANGE, `ops[i].part` code NOT_EMBEDDED, `ops` code TOO_MANY). */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -100,6 +100,32 @@ page of the printed recording script of the Listening test.
 blank pages and any page you are not sure about.
 - Judge each page by what it shows. Do not guess.";
 
+/// Version 2 of the page roles: Reading, Writing and Speaking pages are told apart too, so a
+/// whole-exam file keeps them as originals. The Listening roles are as in version 1.
+pub const PAGE_ROLES_V2: &str = "\
+You look at pages of a PDF of one IELTS practice test and say what each page is. The images \
+are those pages, in the order given, and nothing else.
+
+Return only one JSON object, with no other text, of this shape:
+{\"pages\": [{\"index\": integer, \"role\": string}]}
+
+Rules:
+- \"index\" is the position of the image in the order given, starting at 1. Return one entry \
+for each image.
+- \"role\" is exactly one of: cover, insert, listening_questions, listening_answers, \
+listening_transcript, reading, writing, speaking, other.
+- cover: the title page of the test. insert: adverts, notes about the book, QR code boxes or \
+instructions to the owner of the book.
+- listening_questions: a page of the Listening test with questions to answer. \
+listening_answers: a page of the answer key of the Listening test. listening_transcript: a \
+page of the printed recording script of the Listening test.
+- reading: a page of the Reading test: a passage or its questions. writing: a page of the \
+Writing test: a task, a chart or an essay prompt. speaking: a page of the Speaking test: \
+the cue card or the questions of the examiner.
+- other: every other page, including answer keys and scripts of Reading, Writing and Speaking, \
+contents lists, blank pages and any page you are not sure about.
+- Judge each page by what it shows. Do not guess.";
+
 /// Finding the trap sentence of each wrong option of a Listening question. It is a constant: it
 /// holds no question, option, letter or sentence, which all go in the user part of the request.
 pub const TRAP_MARK_V1: &str = "\
@@ -296,10 +322,10 @@ pub const PAGE_PROMPTS: [PagePrompt; 9] = [
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
 pub fn prompt_versions(kind: &str) -> &'static [u32] {
     match kind {
+        "import.page_roles" => &[1, 2],
         "import.detect_tests"
         | "import.ocr"
         | "import.transcript"
-        | "import.page_roles"
         | "import.trap_mark"
         | "import.answer_suggest"
         | "import.classify"
@@ -315,6 +341,9 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
 pub fn prompt_for(kind: &str, version: u32) -> Option<String> {
     if !prompt_versions(kind).contains(&version) {
         return None;
+    }
+    if kind == "import.page_roles" && version == 2 {
+        return Some(framed(PAGE_ROLES_V2));
     }
     PAGE_PROMPTS
         .iter()
@@ -338,9 +367,19 @@ mod tests {
     fn f14_r02_prompt_version_chooses_the_text() {
         for (kind, build) in PAGE_PROMPTS {
             assert_eq!(prompt_for(kind, 1), Some(build()), "{kind}");
-            assert_eq!(prompt_for(kind, 2), None, "{kind}");
+            let has_second = kind == "import.page_roles";
+            assert_eq!(prompt_for(kind, 2).is_some(), has_second, "{kind}");
+            assert_eq!(prompt_for(kind, 3), None, "{kind}");
             assert_eq!(prompt_for(kind, 0), None, "{kind}");
         }
+        assert_eq!(prompt_versions("import.page_roles"), &[1, 2]);
+        let second = prompt_for("import.page_roles", 2).unwrap_or_default();
+        assert!(second.contains("listening_transcript, reading, writing, speaking, other"));
+        let first = prompt_for("import.page_roles", 1).unwrap_or_default();
+        assert!(
+            !first.contains("speaking, other"),
+            "version 1 does not change"
+        );
         assert_eq!(prompt_for("import.ocr", 1), Some(framed(OCR_LISTENING_V1)));
         assert_eq!(prompt_for("import.align", 1), None);
         assert_eq!(prompt_versions("stt.words"), &[1]);

@@ -8,9 +8,10 @@ use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::Ctx;
+use super::tree::insert_sentences;
 use crate::domain::hints::SOURCE_ORDER;
 use crate::domain::transcript_edit::{Op, confirm, respell};
-use crate::domain::tree::{TranscriptSource, Word};
+use crate::domain::tree::{Embed, TranscriptSource, Word};
 
 /// `(part, source)` to the id of the transcript, for a version the caller was already allowed to
 /// read.
@@ -55,8 +56,9 @@ pub struct EditableSentence {
     pub seq: i32,
     pub text: String,
     pub source: TranscriptSource,
-    pub start_ms: i32,
-    pub end_ms: i32,
+    /// `None` only on a part with an embedded video, for a sentence that has no marks.
+    pub start_ms: Option<i32>,
+    pub end_ms: Option<i32>,
     pub words: Vec<Word>,
 }
 
@@ -64,6 +66,7 @@ pub struct EditableSentence {
 pub struct EditablePart {
     pub part: i32,
     pub source: TranscriptSource,
+    pub embed: Option<Embed>,
     pub sentences: Vec<EditableSentence>,
 }
 
@@ -101,10 +104,41 @@ pub async fn revision(conn: &mut PgConnection, version_id: Uuid) -> Result<i32, 
     Ok(i32::try_from(sum).unwrap_or(i32::MAX))
 }
 
+/// The embedded videos of the parts that have no audio file.
+pub async fn embedded_parts(
+    conn: &mut PgConnection,
+    version_id: Uuid,
+) -> Result<BTreeMap<i32, Embed>, sqlx::Error> {
+    let rows: Vec<(i32, String, String)> = sqlx::query_as(
+        "SELECT e.part, e.provider, e.video_id FROM section_embeds e \
+         WHERE e.section_version_id = $1 AND NOT EXISTS ( \
+             SELECT 1 FROM section_audio a WHERE a.section_version_id = e.section_version_id \
+               AND a.part = e.part)",
+    )
+    .bind(version_id)
+    .fetch_all(conn)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(part, provider, video_id)| {
+            (
+                part,
+                Embed {
+                    part,
+                    provider,
+                    video_id,
+                },
+            )
+        })
+        .collect())
+}
+
 /// Per part the transcript of the first source of `SOURCE_ORDER` that has a sentence. Sentences
-/// without times are left out; the others keep their `seq`.
+/// without times are left out, except on a part with an embedded video; the others keep their
+/// `seq`.
 pub async fn editable(conn: &mut PgConnection, version_id: Uuid) -> Result<Editable, sqlx::Error> {
     let revision = revision(&mut *conn, version_id).await?;
+    let embeds = embedded_parts(&mut *conn, version_id).await?;
     let rows: Vec<SentenceRow> = sqlx::query_as(
         "SELECT t.part, t.source, s.seq, s.text, s.start_ms, s.end_ms, s.words, s.origin \
          FROM transcripts t JOIN transcript_sentences s ON s.transcript_id = t.id \
@@ -120,9 +154,9 @@ pub async fn editable(conn: &mut PgConnection, version_id: Uuid) -> Result<Edita
             continue;
         };
         let words: Vec<Word> = serde_json::from_value(words).unwrap_or_default();
-        let (Some(start_ms), Some(end_ms)) = (start_ms, end_ms) else {
+        if (start_ms.is_none() || end_ms.is_none()) && !embeds.contains_key(&part) {
             continue;
-        };
+        }
         let own = origin
             .as_deref()
             .and_then(TranscriptSource::parse)
@@ -150,6 +184,7 @@ pub async fn editable(conn: &mut PgConnection, version_id: Uuid) -> Result<Edita
             parts.push(EditablePart {
                 part,
                 source,
+                embed: embeds.get(&part).cloned(),
                 sentences,
             });
         }
@@ -239,6 +274,70 @@ async fn user_transcript(
     Ok(id)
 }
 
+/// What an op does to one sentence: the new text, the words and, when the op sets or clears the
+/// times, the new start and end.
+type Rewritten<'a> = (
+    Option<&'a str>,
+    Vec<Word>,
+    Option<(Option<i32>, Option<i32>)>,
+);
+
+/// Whether `part` of the version has an embedded video and no audio file.
+async fn is_embedded(
+    tx: &mut Transaction<'_, Postgres>,
+    version_id: Uuid,
+    part: i32,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM section_embeds e WHERE e.section_version_id = $1 AND e.part = $2) \
+         AND NOT EXISTS (SELECT 1 FROM section_audio a WHERE a.section_version_id = $1 AND a.part = $2)",
+    )
+    .bind(version_id)
+    .bind(part)
+    .fetch_one(&mut **tx)
+    .await
+}
+
+/// The `user` transcript of a part with its sentences taken away, made when it is not there.
+async fn emptied_user_transcript(
+    tx: &mut Transaction<'_, Postgres>,
+    ctx: Ctx<'_>,
+    version_id: Uuid,
+    part: i32,
+) -> Result<Uuid, sqlx::Error> {
+    let existing: Option<Uuid> = sqlx::query_scalar(
+        "SELECT id FROM transcripts WHERE section_version_id = $1 AND part = $2 AND source = 'user' \
+         FOR UPDATE",
+    )
+    .bind(version_id)
+    .bind(part)
+    .fetch_optional(&mut **tx)
+    .await?;
+    if let Some(id) = existing {
+        sqlx::query("DELETE FROM transcript_sentences WHERE transcript_id = $1")
+            .bind(id)
+            .execute(&mut **tx)
+            .await?;
+        return Ok(id);
+    }
+    let id = ctx.ids.next_id();
+    sqlx::query(
+        "INSERT INTO transcripts (id, section_version_id, part, source, revision, created_at) \
+         VALUES ($1, $2, $3, 'user', 1, $4)",
+    )
+    .bind(id)
+    .bind(version_id)
+    .bind(part)
+    .bind(ctx.now)
+    .execute(&mut **tx)
+    .await?;
+    Ok(id)
+}
+
+fn words_json(words: &[Word]) -> Value {
+    serde_json::to_value(words).unwrap_or_else(|_| Value::Array(Vec::new()))
+}
+
 /// Applies the corrections in order, in the caller's transaction. Only `user` rows are written.
 /// `if_match` is the revision the caller read.
 pub async fn apply_ops(
@@ -257,33 +356,68 @@ pub async fn apply_ops(
     }
     let mut touched: BTreeSet<Uuid> = BTreeSet::new();
     for (index, op) in ops.iter().enumerate() {
+        if op.needs_embed() && !is_embedded(tx, version_id, op.part()).await? {
+            return Err(invalid(index, "part", "NOT_EMBEDDED"));
+        }
+        if let Op::PasteTranscript { part, sentences } = op {
+            let transcript = emptied_user_transcript(tx, ctx, version_id, *part).await?;
+            insert_sentences(tx, transcript, sentences).await?;
+            touched.insert(transcript);
+            continue;
+        }
         let transcript = user_transcript(tx, ctx, version_id, op.part(), index).await?;
-        let row: Option<(Option<i32>, Option<i32>, Value)> = sqlx::query_as(
-            "SELECT start_ms, end_ms, words FROM transcript_sentences \
+        let seq = match op {
+            Op::EditSentence { seq, .. }
+            | Op::ConfirmSentence { seq, .. }
+            | Op::SetSentenceTime { seq, .. }
+            | Op::ClearSentenceTime { seq, .. } => seq.saturating_add(1),
+            Op::PasteTranscript { .. } => continue,
+        };
+        let row: Option<(String, Option<i32>, Option<i32>, Value)> = sqlx::query_as(
+            "SELECT text, start_ms, end_ms, words FROM transcript_sentences \
              WHERE transcript_id = $1 AND seq = $2 FOR UPDATE",
         )
         .bind(transcript)
-        .bind(op.seq().saturating_add(1))
+        .bind(seq)
         .fetch_optional(&mut **tx)
         .await?;
-        let Some((start_ms, end_ms, words)) = row else {
+        let Some((old_text, start_ms, end_ms, words)) = row else {
             return Err(invalid(index, "seq", "OUT_OF_RANGE"));
         };
         let old: Vec<Word> = serde_json::from_value(words).unwrap_or_default();
-        let (text, words) = match op {
-            Op::EditSentence { text, .. } => {
-                (Some(text.as_str()), respell(&old, start_ms, end_ms, text))
-            }
-            Op::ConfirmSentence { .. } => (None, confirm(&old)),
+        let (text, words, marks): Rewritten<'_> = match op {
+            Op::EditSentence { text, .. } => (
+                Some(text.as_str()),
+                respell(&old, start_ms, end_ms, text),
+                None,
+            ),
+            Op::SetSentenceTime {
+                start_ms, end_ms, ..
+            } => (
+                None,
+                respell(&[], Some(*start_ms), Some(*end_ms), &old_text),
+                Some((Some(*start_ms), Some(*end_ms))),
+            ),
+            Op::ClearSentenceTime { .. } => (None, Vec::new(), Some((None, None))),
+            Op::ConfirmSentence { .. } | Op::PasteTranscript { .. } => (None, confirm(&old), None),
+        };
+        let (set_marks, new_start, new_end) = match marks {
+            Some((start, end)) => (true, start, end),
+            None => (false, None, None),
         };
         sqlx::query(
-            "UPDATE transcript_sentences SET text = COALESCE($3, text), words = $4, origin = 'user' \
+            "UPDATE transcript_sentences SET text = COALESCE($3, text), words = $4, origin = 'user', \
+             start_ms = CASE WHEN $5 THEN $6 ELSE start_ms END, \
+             end_ms = CASE WHEN $5 THEN $7 ELSE end_ms END \
              WHERE transcript_id = $1 AND seq = $2",
         )
         .bind(transcript)
-        .bind(op.seq().saturating_add(1))
+        .bind(seq)
         .bind(text)
-        .bind(serde_json::to_value(&words).unwrap_or_else(|_| Value::Array(Vec::new())))
+        .bind(words_json(&words))
+        .bind(set_marks)
+        .bind(new_start)
+        .bind(new_end)
         .execute(&mut **tx)
         .await?;
         touched.insert(transcript);

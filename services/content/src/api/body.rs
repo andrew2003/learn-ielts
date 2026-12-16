@@ -11,15 +11,18 @@ use crate::domain::text::percent_decode;
 pub const MAX_BODY_BYTES: usize = 64 * 1024;
 
 pub async fn read_body(body: Body) -> ApiResult<Bytes> {
-    axum::body::to_bytes(body, MAX_BODY_BYTES)
-        .await
-        .map_err(|_| {
-            ApiError::from(Problem::new(
-                StatusCode::PAYLOAD_TOO_LARGE,
-                code::PAYLOAD_TOO_LARGE,
-                "The request body is too large.",
-            ))
-        })
+    read_body_up_to(body, MAX_BODY_BYTES).await
+}
+
+/// Like [`read_body`] with another limit, for the one call that carries a pasted transcript.
+pub async fn read_body_up_to(body: Body, limit: usize) -> ApiResult<Bytes> {
+    axum::body::to_bytes(body, limit).await.map_err(|_| {
+        ApiError::from(Problem::new(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            code::PAYLOAD_TOO_LARGE,
+            "The request body is too large.",
+        ))
+    })
 }
 
 /// A path id. One that is not a UUID names nothing, so it is a plain 404.

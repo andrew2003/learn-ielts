@@ -25,6 +25,8 @@ use tokio::net::TcpStream;
 use tower::ServiceExt;
 use uuid::Uuid;
 
+pub mod flow;
+
 pub const MIB: usize = 1_048_576;
 
 /// A database with the `content` account and all migrations of this service applied.
@@ -621,6 +623,7 @@ impl Api {
                 attempt,
                 input_hash: hash,
                 outcome,
+                problems: &[],
             },
         )
         .await

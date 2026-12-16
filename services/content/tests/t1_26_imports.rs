@@ -962,6 +962,7 @@ async fn f01_r03_events_are_written_with_the_state_change_or_not_at_all() {
                     output_hash: common_hash("paged"),
                     warnings: 0,
                 },
+                problems: &[],
             },
         )
         .await
@@ -1055,6 +1056,7 @@ async fn results_that_break_the_rules_are_refused_and_nothing_is_stored() {
                     output_hash: common_hash("x"),
                     warnings: 0,
                 },
+                problems: &[],
             },
         )
         .await;
@@ -1310,6 +1312,7 @@ async fn f01_r09_a_file_is_not_deleted_while_an_import_of_it_is_being_made() {
             kind: ImportKind::Test,
             file_ids: vec![file_id],
             youtube_url: None,
+            youtube_part: None,
         },
     )
     .await

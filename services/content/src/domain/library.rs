@@ -24,8 +24,11 @@ pub struct SectionFacts {
     /// Questions whose only answer is the AI's.
     pub ai_only: i32,
     pub flagged: i32,
-    /// Parts that have questions and no audio file.
+    /// Parts that have questions and neither an audio file nor an embedded video.
     pub parts_without_audio: i32,
+    /// Parts that have questions, no audio file and an embedded video: they can be practised
+    /// and are never an exam.
+    pub embedded_parts: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +36,7 @@ pub enum Reason {
     MissingQuestions,
     MissingAnswers,
     MissingAudio,
+    EmbeddedAudio,
 }
 
 impl Reason {
@@ -41,6 +45,7 @@ impl Reason {
             Self::MissingQuestions => "MISSING_QUESTIONS",
             Self::MissingAnswers => "MISSING_ANSWERS",
             Self::MissingAudio => "MISSING_AUDIO",
+            Self::EmbeddedAudio => "EMBEDDED_AUDIO",
         }
     }
 }
@@ -61,6 +66,9 @@ pub fn reasons(facts: &SectionFacts) -> Vec<Reason> {
     }
     if facts.skill == Skill::Listening && facts.parts_without_audio > 0 {
         reasons.push(Reason::MissingAudio);
+    }
+    if facts.skill == Skill::Listening && facts.embedded_parts > 0 {
+        reasons.push(Reason::EmbeddedAudio);
     }
     reasons
 }
@@ -146,6 +154,7 @@ mod tests {
             ai_only: 0,
             flagged: 0,
             parts_without_audio: 0,
+            embedded_parts: 0,
         }
     }
 
@@ -186,6 +195,12 @@ mod tests {
                 name: "a part has no audio",
                 change: |f| f.parts_without_audio = 1,
                 reasons: &["MISSING_AUDIO"],
+                complete: true,
+            },
+            Case {
+                name: "a part is only a video",
+                change: |f| f.embedded_parts = 1,
+                reasons: &["EMBEDDED_AUDIO"],
                 complete: true,
             },
             Case {

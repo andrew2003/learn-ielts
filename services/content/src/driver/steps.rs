@@ -14,9 +14,13 @@ use crate::ai_media::{ClientError, JobResult, ResultWarning};
 use crate::domain::audio_names;
 use crate::domain::canon::{hash_json, hex};
 use crate::domain::flow::ImportKind;
+use crate::domain::problems::blames_the_file;
 use crate::domain::stt_transcript::{HeardWord, sentences_from_words};
-use crate::domain::tree::{SectionContent, Skill, Transcript, TranscriptSource};
+use crate::domain::tree::{
+    EMBED_YOUTUBE, Embed, SectionContent, Skill, Transcript, TranscriptSource,
+};
 use crate::store::Ctx;
+use crate::store::imports::{CODE_NO_USABLE_FILE, FileProblem};
 use crate::store::tree::{NewTest, SaveError, create_test, create_test_set, save_section_draft};
 
 const KIND_SPLIT: &str = "import.page_split";
@@ -44,6 +48,18 @@ const MAX_WORDS: usize = 200_000;
 /// A Word file cannot be read into pages yet.
 const CODE_WORD_NOT_SUPPORTED: &str = "WORD_NOT_SUPPORTED_YET";
 const NOTE_DRAFT_KEPT: &str = "DRAFT_KEPT";
+/// The roles a page may have; anything else the model says becomes `other`.
+const KNOWN_ROLES: [&str; 9] = [
+    "cover",
+    "insert",
+    "listening_questions",
+    "listening_answers",
+    "listening_transcript",
+    "reading",
+    "writing",
+    "speaking",
+    "other",
+];
 
 macro_rules! early {
     ($expr:expr) => {
@@ -64,6 +80,29 @@ fn failure_of(ended: &[Ended]) -> Option<StepEnd> {
     })
 }
 
+/// The first failure of a step that read one job per file, with every file whose job failed for
+/// a reason the file explains (not a provider that is down) named on its slot.
+fn file_failure_of(files: &[&FileInfo], ended: &[Ended]) -> Option<StepEnd> {
+    let first = ended.iter().find_map(|end| end.failure.as_ref())?;
+    let problems = files
+        .iter()
+        .zip(ended)
+        .filter_map(|(file, end)| {
+            let failure = end
+                .failure
+                .as_ref()
+                .filter(|failure| blames_the_file(&failure.code, failure.retryable))?;
+            Some(FileProblem {
+                file_id: file.id,
+                code: failure.code.clone(),
+                part: None,
+                page: failure.page,
+            })
+        })
+        .collect();
+    Some(StepEnd::fail_with(&first.code, first.retryable, problems))
+}
+
 /// The output of a result whose shape the model got right, with its warnings.
 fn shaped(result: JobResult, schema: &str) -> Early<(Value, Vec<ResultWarning>)> {
     match result.output {
@@ -77,6 +116,7 @@ fn done(result: Value, warnings: i32) -> StepEnd {
         output_hash: hash_json(&result),
         result,
         warnings,
+        problems: Vec::new(),
     }
 }
 
@@ -96,6 +136,20 @@ fn with_role<'a>(pages: &[(usize, &'a PageInfo)], role: &str) -> Vec<(usize, &'a
         .iter()
         .filter(|(_, page)| page.role.as_deref() == Some(role))
         .copied()
+        .collect()
+}
+
+/// How many pages are only kept as originals, by skill. A skill with no page is not listed.
+fn originals_of(pages: &[PageInfo]) -> BTreeMap<&'static str, usize> {
+    ["reading", "writing", "speaking"]
+        .into_iter()
+        .filter_map(|skill| {
+            let count = pages
+                .iter()
+                .filter(|page| page.role.as_deref() == Some(skill))
+                .count();
+            (count > 0).then_some((skill, count))
+        })
         .collect()
 }
 
@@ -172,7 +226,24 @@ impl Driver {
 
     pub(super) async fn checked(&self, step: &AskedStep) -> Result<StepEnd, DriverError> {
         let files = db::files(&self.pool, step.import_id).await?;
-        if files.is_empty() || files.iter().any(|file| file.scan_state == "infected") {
+        let infected: Vec<FileProblem> = files
+            .iter()
+            .filter(|file| file.scan_state == "infected")
+            .map(|file| FileProblem {
+                file_id: file.id,
+                code: "FILE_INFECTED".to_owned(),
+                part: None,
+                page: None,
+            })
+            .collect();
+        if !infected.is_empty() {
+            return Ok(StepEnd::fail_with("FILE_REJECTED", false, infected));
+        }
+        if files.is_empty()
+            && db::rejected_files(&self.pool, step.import_id)
+                .await?
+                .is_empty()
+        {
             return Ok(StepEnd::fail("FILE_REJECTED", false));
         }
         let ids: Vec<Uuid> = files.iter().map(|file| file.id).collect();
@@ -200,6 +271,15 @@ impl Driver {
             .iter()
             .filter(|file| matches!(file.kind.as_str(), "pdf" | "image"))
             .collect();
+        if pdfs.is_empty() {
+            let left_out = db::rejected_files(&self.pool, step.import_id).await?;
+            if left_out
+                .iter()
+                .any(|file| matches!(file.kind.as_str(), "pdf" | "image"))
+            {
+                return Ok(StepEnd::fail(CODE_NO_USABLE_FILE, false));
+            }
+        }
         let specs: Vec<Spec> = pdfs
             .iter()
             .map(|file| Spec {
@@ -225,12 +305,12 @@ impl Driver {
                 db::set_scan_state(&self.pool, step.owner_id, file.id, "infected", None).await?;
             }
         }
-        if let Some(end) = failure_of(&ended) {
+        if let Some(end) = file_failure_of(&pdfs, &ended) {
             return Ok(end);
         }
         let mut total = 0usize;
         let mut layout: Vec<Value> = Vec::new();
-        let mut infected = false;
+        let mut infected: Vec<FileProblem> = Vec::new();
         let now = self.clock.now();
         for (file, end) in pdfs.iter().zip(&ended) {
             let result = early!(self.fetch(step, end.job_id).await?);
@@ -244,7 +324,14 @@ impl Driver {
             } else {
                 "unscanned".to_owned()
             };
-            infected |= state == "infected";
+            if state == "infected" {
+                infected.push(FileProblem {
+                    file_id: file.id,
+                    code: "FILE_INFECTED".to_owned(),
+                    part: None,
+                    page: None,
+                });
+            }
             let pages = output["pages"].as_array().cloned().unwrap_or_default();
             let prefix = format!("imports/{}/{}/{}/", step.owner_id, step.import_id, file.id);
             let mut keys: Vec<(String, Option<String>)> = Vec::with_capacity(pages.len());
@@ -292,13 +379,14 @@ impl Driver {
                 "pages": writes.iter().map(|w| json!([w.pdf_page, w.printed_number, w.rotation, w.clean_key.is_some()])).collect::<Vec<_>>(),
             }));
         }
-        if infected {
-            return Ok(StepEnd::fail("FILE_INFECTED", false));
+        if !infected.is_empty() {
+            return Ok(StepEnd::fail_with("FILE_INFECTED", false, infected));
         }
         Ok(StepEnd::Done {
             result: json!({"files": pdfs.len(), "pages": total}),
             output_hash: hash_json(&json!(layout)),
             warnings: 0,
+            problems: Vec::new(),
         })
     }
 
@@ -435,6 +523,10 @@ impl Driver {
         if kept {
             result["note"] = json!(NOTE_DRAFT_KEPT);
         }
+        let originals = originals_of(&pages);
+        if !originals.is_empty() {
+            result["originals"] = json!(originals);
+        }
         let output_hash = hash_json(&json!({
             "ocr": hex(&hash_json(&output)),
             "revision": revision,
@@ -444,6 +536,7 @@ impl Driver {
             result,
             output_hash,
             warnings: i32::from(kept),
+            problems: Vec::new(),
         })
     }
 
@@ -489,7 +582,11 @@ impl Driver {
             }
         }
         for (seq, page) in &all {
-            let role = roles.get(seq).map_or("other", String::as_str);
+            let role = roles
+                .get(seq)
+                .map(String::as_str)
+                .filter(|role| KNOWN_ROLES.contains(role))
+                .unwrap_or("other");
             db::set_role(
                 &self.pool,
                 step.import_id,
@@ -576,9 +673,11 @@ impl Driver {
 
     pub(super) async fn transcribed(&self, step: &AskedStep) -> Result<StepEnd, DriverError> {
         let files = db::files(&self.pool, step.import_id).await?;
-        let entries = audio_entries(&files);
+        let left_out = db::rejected_files(&self.pool, step.import_id).await?;
+        let entries = audio_entries(&files, &left_out);
         let specs: Vec<Spec> = entries
             .iter()
+            .filter(|(_, file)| !file.rejected)
             .map(|(part, file)| Spec {
                 scope: part.to_string(),
                 kind: KIND_STT,
@@ -595,28 +694,57 @@ impl Driver {
             Phase::Finished(ended) => ended,
         };
         let mut parts: Vec<Value> = Vec::new();
+        let mut problems: Vec<FileProblem> = Vec::new();
         let mut failed = 0;
-        for ((part, _), end) in entries.iter().zip(&ended) {
-            if let Some(failure) = &end.failure {
+        let mut ended = ended.iter();
+        for (part, file) in &entries {
+            if file.rejected {
                 failed += 1;
-                parts.push(json!({"part": part, "status": "failed", "code": failure.code}));
+                let code = file.problem_code.as_deref().unwrap_or("FILE_REJECTED");
+                parts.push(json!({"part": part, "status": "failed", "code": code}));
                 continue;
             }
-            let result = early!(self.fetch(step, end.job_id).await?);
-            match shaped(result, "stt_words@1") {
-                Ok((output, _)) => parts.push(json!({
-                    "part": part,
-                    "status": "done",
-                    "duration_ms": output["duration_ms"],
-                    "word_count": output["word_count"],
-                })),
-                Err(_) => {
-                    failed += 1;
-                    parts.push(json!({"part": part, "status": "failed", "code": "NEEDS_CHECK"}));
+            let Some(end) = ended.next() else {
+                return Ok(StepEnd::fail("INTERNAL", true));
+            };
+            let (code, blamed) = match &end.failure {
+                Some(failure) => (
+                    failure.code.clone(),
+                    blames_the_file(&failure.code, failure.retryable),
+                ),
+                None => {
+                    let result = early!(self.fetch(step, end.job_id).await?);
+                    match shaped(result, "stt_words@1") {
+                        Ok((output, _)) => {
+                            parts.push(json!({
+                                "part": part,
+                                "status": "done",
+                                "duration_ms": output["duration_ms"],
+                                "word_count": output["word_count"],
+                            }));
+                            continue;
+                        }
+                        Err(_) => ("NEEDS_CHECK".to_owned(), false),
+                    }
                 }
+            };
+            failed += 1;
+            parts.push(json!({"part": part, "status": "failed", "code": code}));
+            if blamed {
+                problems.push(FileProblem {
+                    file_id: file.id,
+                    code,
+                    part: Some(*part),
+                    page: None,
+                });
             }
         }
-        Ok(done(json!({"parts": parts}), failed))
+        Ok(StepEnd::Done {
+            output_hash: hash_json(&json!({"parts": parts})),
+            result: json!({"parts": parts}),
+            warnings: failed,
+            problems,
+        })
     }
 
     pub(super) async fn aligned(&self, step: &AskedStep) -> Result<StepEnd, DriverError> {
@@ -626,7 +754,7 @@ impl Driver {
             return Ok(StepEnd::fail("INTERNAL", true));
         };
         let files = db::files(&self.pool, step.import_id).await?;
-        let audio = audio_entries(&files);
+        let audio = audio_entries(&files, &[]);
         let transcribed = db::step_result(
             &self.pool,
             step.import_id,
@@ -747,6 +875,13 @@ impl Driver {
                 .and_then(|text| text.parse::<i32>().ok())
         };
         let mut merged = merge::build(transcript.as_ref(), &good, &aligned, &printed);
+        if let Some((part, video_id)) = db::embed_of_import(&self.pool, step.import_id).await? {
+            merged.embeds.push(Embed {
+                part,
+                provider: EMBED_YOUTUBE.to_owned(),
+                video_id,
+            });
+        }
         for part in good.iter().filter(|_| self.objects.is_some()) {
             if !sentences_of(transcript.as_ref(), part.part).is_empty() {
                 continue;
@@ -783,8 +918,12 @@ impl Driver {
         if let Err(error) = self.start_suggestion(step, version).await {
             tracing::warn!(import_id = %step.import_id, error = %error, "the answers could not be asked for");
         }
+        let mut part_numbers: Vec<i32> = audio.iter().map(|(part, _)| *part).collect();
+        part_numbers.extend(failures.keys().copied());
+        part_numbers.sort_unstable();
+        part_numbers.dedup();
         let mut parts: Vec<Value> = Vec::new();
-        for (part, _) in &audio {
+        for part in &part_numbers {
             match failures.get(part) {
                 Some(code) => parts.push(json!({"part": part, "status": "failed", "code": code})),
                 None => parts.push(json!({"part": part, "status": "done"})),
@@ -803,11 +942,12 @@ impl Driver {
     }
 }
 
-/// The audio file of each part of the confirmed map: the lowest test number in the map.
-fn audio_entries(files: &[FileInfo]) -> Vec<(i32, &FileInfo)> {
-    let lowest = files.iter().filter_map(|file| file.audio_test).min();
-    let mut entries: Vec<(i32, &FileInfo)> = files
-        .iter()
+/// The audio file of each part of the confirmed map: the lowest test number in the map. `left_out`
+/// are the rejected files: they keep their place so the part shows as failed.
+fn audio_entries<'a>(files: &'a [FileInfo], left_out: &'a [FileInfo]) -> Vec<(i32, &'a FileInfo)> {
+    let all = || files.iter().chain(left_out);
+    let lowest = all().filter_map(|file| file.audio_test).min();
+    let mut entries: Vec<(i32, &FileInfo)> = all()
         .filter(|file| file.audio_test.is_some() && file.audio_test == lowest)
         .filter_map(|file| Some((file.audio_part?, file)))
         .collect();

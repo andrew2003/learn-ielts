@@ -375,6 +375,7 @@ impl Both {
                 kind: ImportKind::Test,
                 file_ids: file_ids.clone(),
                 youtube_url: None,
+                youtube_part: None,
             },
         )
         .await
