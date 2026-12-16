@@ -182,7 +182,7 @@ describe("to fix", () => {
   });
 
   test("f09_r08_a_soon_target_is_labelled_and_careless_has_no_button", async () => {
-    const gateway = seed(2, (n) => ({ cause: n === 1 ? "UNKNOWN_WORD" : "CARELESS", count_7d: 1 }));
+    const gateway = seed(2, (n) => ({ cause: n === 1 ? "PARAPHRASE" : "CARELESS", count_7d: 1 }));
     open(gateway);
     expect(await screen.findByText(en("fix.soon"))).toBeVisible();
     expect(screen.getByText(en("fix.note"))).toBeVisible();

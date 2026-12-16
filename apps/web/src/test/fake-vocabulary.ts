@@ -1,0 +1,358 @@
+import type { LearningComponents } from "@learn-ielts/api";
+
+import { problemBody } from "./fake-content";
+
+type Schemas = LearningComponents["schemas"];
+export type FakeCard = Schemas["Card"];
+export type FakeReviewItem = Schemas["ReviewItem"];
+export type FakeGameItem = Schemas["GameItem"];
+export type FakeLookup = Schemas["DictionaryLookup"];
+export type FakeSync = Schemas["SyncReviewsResult"];
+type Op = Schemas["ReviewInput"] | Schemas["ReviewUndoInput"];
+
+const ID = "0192e1b4-2a6d-7c80-8f44-";
+export const cardId = (n: number) => `${ID}6b7a9c2a${String(n).padStart(4, "0")}`;
+
+export const SOON = {
+  again: "2026-12-17T01:10:00Z",
+  hard: "2026-12-17T03:00:00Z",
+  good: "2026-12-20T01:00:00Z",
+  easy: "2026-12-26T01:00:00Z",
+};
+
+export function makeItem(
+  n: number,
+  overrides: Partial<FakeReviewItem> = {},
+  face: Partial<Schemas["CardFace"]> = {},
+): FakeReviewItem {
+  return {
+    card_id: cardId(n),
+    memory: "read",
+    is_new: false,
+    game: "flashcard",
+    face: {
+      headword: `word${String(n)}`,
+      pos: "noun",
+      ipa_uk: null,
+      ipa_us: null,
+      meaning: { vi: null, en: `meaning ${String(n)}` },
+      sentence: null,
+      audio_uk_url: null,
+      audio_us_url: null,
+      image_url: null,
+      ai_fields: [],
+      ...face,
+    },
+    next_due: SOON,
+    choices: [],
+    synonyms: [],
+    ...overrides,
+  };
+}
+
+export const choicesFor = (right: string) =>
+  [right, "other", "third", "fourth"].map((text) => ({ text, correct: text === right }));
+
+export function makeSoundItem(n: number, overrides: Partial<FakeReviewItem> = {}): FakeReviewItem {
+  return makeItem(
+    n,
+    {
+      memory: "listen",
+      game: "catch_sound",
+      choices: choicesFor(`word${String(n)}`),
+      ...overrides,
+    },
+    { audio_uk_url: `https://media.example.test/${String(n)}.mp3` },
+  );
+}
+
+export function makeGameItem(n: number, overrides: Partial<FakeGameItem> = {}): FakeGameItem {
+  return {
+    card_id: cardId(n),
+    memory: "listen",
+    headword: `word${String(n)}`,
+    pos: "noun",
+    meaning: { vi: null, en: `meaning ${String(n)}` },
+    ipa_uk: null,
+    ipa_us: null,
+    sentence: null,
+    audio_uk_url: `https://media.example.test/${String(n)}.mp3`,
+    audio_us_url: null,
+    choices: choicesFor(`word${String(n)}`),
+    synonyms: [],
+    ...overrides,
+  };
+}
+
+export function makeCard(n: number, overrides: Partial<FakeCard> = {}): FakeCard {
+  return {
+    id: cardId(n),
+    headword: `word${String(n)}`,
+    pos: "noun",
+    meaning: { vi: null, en: `meaning ${String(n)}` },
+    state: "active",
+    stage: "new",
+    needs_check: false,
+    memories: [
+      { memory: "read", enabled: true, due_at: "2026-12-20T01:00:00Z", reps: 1, lapses: 0 },
+      { memory: "use", enabled: false, due_at: null, reps: 0, lapses: 0 },
+    ],
+    ipa_uk: null,
+    ipa_us: null,
+    word_family: [],
+    paraphrases: [],
+    collocations: [],
+    topic: null,
+    cefr: null,
+    note: null,
+    image_url: null,
+    audio_uk_url: null,
+    audio_us_url: null,
+    contexts: [],
+    fields: [{ field: "meaning_en", source: "original", revision: 2, can_restore: false }],
+    cambridge_checked_at: null,
+    autofill: "idle",
+    revision: 3,
+    created_at: "2026-12-10T01:00:00Z",
+    updated_at: "2026-12-10T01:00:00Z",
+    ...overrides,
+  };
+}
+
+export const EXAMPLE_LOOKUP: FakeLookup = {
+  query: "curator",
+  entries: [
+    {
+      headword: "curator",
+      pos: "noun",
+      ipa_uk: "kjʊəˈreɪtə",
+      ipa_us: null,
+      senses: [
+        {
+          sense_id: `${ID}6b7a9c2b0001`,
+          meaning: { vi: null, en: "a person who looks after a museum collection" },
+          examples: ["The curator opened the new gallery."],
+          cefr: "C1",
+        },
+      ],
+      word_family: [],
+      cambridge_url: "https://dictionary.cambridge.org/dictionary/english/curator",
+    },
+  ],
+  suggestions: [],
+  attribution: [
+    { source: "Example Open Dictionary", licence: "CC BY-SA 4.0", url: "https://example.test/l" },
+  ],
+};
+
+function reply(status: number, body: unknown): Response {
+  return status === 204
+    ? new Response(null, { status })
+    : new Response(JSON.stringify(body), {
+        status,
+        headers: {
+          "Content-Type": status >= 400 ? "application/problem+json" : "application/json",
+        },
+      });
+}
+
+const problem = (status: number, code: string) => reply(status, problemBody({ status, code }));
+
+/** The vocabulary routes of the fake server. Refusals are scripted on the gateway. */
+export class FakeVocabulary {
+  queue: FakeReviewItem[] = [];
+  spreadDays = 0;
+  round: FakeGameItem[] = [];
+  lookups = new Map<string, FakeLookup>();
+  cards: FakeCard[] = [];
+  /** The next `createCard` answers that the meaning already had this card. */
+  mergeInto: string | null = null;
+  readonly created: Record<string, unknown>[] = [];
+  readonly edits: Record<string, unknown>[][] = [];
+  readonly stateCalls: Record<string, unknown>[] = [];
+  /** Fields the next update reports as changed elsewhere. */
+  conflictNext: Schemas["CardField"] | null = null;
+  readonly synced: Op[][] = [];
+  syncAnswer: (items: Op[]) => Omit<FakeSync, "states"> = (items) => ({
+    applied: items.map((item) => item.op_id),
+    duplicates: [],
+    rejected: [],
+  });
+  private readonly deleted = new Map<string, FakeCard>();
+
+  get sentOps(): Op[] {
+    return this.synced.flat();
+  }
+
+  handle(method: string, url: URL, body: unknown): Response | null {
+    const path = url.pathname.replace("/api/v1", "");
+    const input = (body ?? {}) as Record<string, unknown>;
+    if (path === "/reviews/queue") {
+      const items = this.queue;
+      return reply(200, {
+        items,
+        new_count: items.filter((item) => item.is_new).length,
+        due_count: items.filter((item) => !item.is_new).length,
+        spread_days: this.spreadDays,
+        estimated_minutes: items.length === 0 ? 0 : 9,
+      });
+    }
+    if (path === "/sync/reviews") {
+      const items = input["items"] as Op[];
+      this.synced.push(items);
+      const answer = this.syncAnswer(items);
+      const applied = new Set(answer.applied);
+      // What the server took is no longer due.
+      this.queue = this.queue.filter(
+        (item) =>
+          !items.some(
+            (op) =>
+              "card_id" in op &&
+              applied.has(op.op_id) &&
+              op.card_id === item.card_id &&
+              op.memory === item.memory,
+          ),
+      );
+      return reply(200, { ...answer, states: [] });
+    }
+    if (path === "/games/catch_sound/rounds") {
+      return this.round.length === 0
+        ? problem(404, "NOT_ENOUGH_CARDS")
+        : reply(200, { items: this.round });
+    }
+    if (path === "/dictionary/lookup") {
+      const q = url.searchParams.get("q") ?? "";
+      return reply(
+        200,
+        this.lookups.get(q) ?? { query: q, entries: [], suggestions: [], attribution: [] },
+      );
+    }
+    if (path === "/cards") {
+      return method === "GET" ? this.list(url) : this.create(input);
+    }
+    return this.card(method, path, url, input);
+  }
+
+  private list(url: URL): Response {
+    const q = url.searchParams.get("q");
+    const state = url.searchParams.get("state");
+    const check = url.searchParams.get("needs_check");
+    const limit = Number(url.searchParams.get("limit") ?? 20);
+    const start = Number(url.searchParams.get("cursor") ?? 0);
+    const all = this.cards.filter(
+      (item) =>
+        (q === null || item.headword.includes(q)) &&
+        (state === null || item.state === state) &&
+        (check === null || String(item.needs_check) === check),
+    );
+    const items = all.slice(start, start + limit);
+    const more = start + items.length < all.length;
+    return reply(200, {
+      items,
+      next_cursor: more ? String(start + items.length) : null,
+      has_more: more,
+    });
+  }
+
+  private create(input: Record<string, unknown>): Response {
+    this.created.push(input);
+    if (this.mergeInto !== null) {
+      const card = this.cards.find((item) => item.id === this.mergeInto) ?? makeCard(1);
+      return reply(200, { card, merged_into: card.id });
+    }
+    const card = makeCard(900 + this.created.length, { headword: String(input["headword"]) });
+    this.cards.unshift(card);
+    return reply(201, card);
+  }
+
+  private card(
+    method: string,
+    path: string,
+    url: URL,
+    input: Record<string, unknown>,
+  ): Response | null {
+    const match = /^\/cards\/([^/]+)(?:\/([a-z-]+))?$/.exec(path);
+    if (match === null) {
+      return null;
+    }
+    const [, id = "", action] = match;
+    if (action === "restore") {
+      const gone = this.deleted.get(id);
+      if (gone === undefined) {
+        return problem(404, "NOT_FOUND");
+      }
+      this.cards.unshift(gone);
+      this.deleted.delete(id);
+      return reply(200, gone);
+    }
+    const card = this.cards.find((item) => item.id === id);
+    if (card === undefined) {
+      return problem(404, "NOT_FOUND");
+    }
+    if (action === "autofill") {
+      card.autofill = "pending";
+      return reply(202, { state: "pending" });
+    }
+    if (action === "state") {
+      this.stateCalls.push(input);
+      if (typeof input["state"] === "string") {
+        card.state = input["state"] as FakeCard["state"];
+      }
+      if (typeof input["use_memory"] === "boolean") {
+        for (const memory of card.memories) {
+          if (memory.memory === "use") {
+            memory.enabled = input["use_memory"];
+          }
+        }
+      }
+      return reply(200, card);
+    }
+    if (action === "verify-cambridge") {
+      card.cambridge_checked_at = input["verified"] === true ? "2026-12-17T02:00:00Z" : null;
+      return reply(200, card);
+    }
+    if (method === "GET") {
+      return reply(200, card);
+    }
+    if (method === "DELETE") {
+      if (url.searchParams.get("revision") !== String(card.revision)) {
+        return problem(409, "DELETED_BUT_EDITED");
+      }
+      this.cards = this.cards.filter((item) => item !== card);
+      this.deleted.set(id, card);
+      return reply(204, null);
+    }
+    return this.update(card, input["ops"] as Record<string, unknown>[]);
+  }
+
+  private update(card: FakeCard, ops: Record<string, unknown>[]): Response {
+    this.edits.push(ops);
+    const conflicts: Schemas["CardConflict"][] = [];
+    for (const op of ops) {
+      const field = op["field"] as Schemas["CardField"];
+      let info = card.fields.find((item) => item.field === field);
+      if (info === undefined) {
+        info = { field, source: "user", revision: 0, can_restore: false };
+        card.fields.push(info);
+      }
+      if (this.conflictNext === field) {
+        this.conflictNext = null;
+        info.revision += 1;
+      }
+      if (op["base_revision"] !== info.revision) {
+        conflicts.push({ field, current_revision: info.revision });
+        continue;
+      }
+      info.revision += 1;
+      info.source = "user";
+      info.can_restore = op["restore_previous"] !== true;
+      const value = op["restore_previous"] === true ? "restored" : op["value"];
+      if (field === "meaning_en" || field === "meaning_vi") {
+        card.meaning[field === "meaning_en" ? "en" : "vi"] = value as string | null;
+      } else {
+        Object.assign(card, { [field]: value });
+      }
+    }
+    return reply(200, { card, conflicts });
+  }
+}

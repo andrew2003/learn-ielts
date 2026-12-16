@@ -1,0 +1,17 @@
+.game-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2);
+}
+.game-choices .ui-button {
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.game-choices__number {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-timer__bar {
+    display: none;
+  }
+}

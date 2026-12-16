@@ -9,6 +9,8 @@ import { practiceCalls } from "./practice";
 import type { PracticeCalls } from "./practice";
 import { uuidv7 } from "./uuid";
 import { unwrap } from "./unwrap";
+import { vocabularyCalls } from "./vocabulary";
+import type { VocabularyCalls } from "./vocabulary";
 
 export type Session = IdentityComponents["schemas"]["Session"];
 export type Me = IdentityComponents["schemas"]["Me"];
@@ -37,7 +39,7 @@ export interface ApiClientOptions {
 const WEB_REQUEST = "ielts-web";
 const NO_REFRESH_PATHS = ["/api/v1/auth/otp", "/api/v1/auth/otp/verify", "/api/v1/auth/refresh"];
 
-export interface ApiClient extends ContentCalls, PracticeCalls, LearningCalls {
+export interface ApiClient extends ContentCalls, PracticeCalls, LearningCalls, VocabularyCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
@@ -106,6 +108,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ...contentCalls(raw, write),
     ...practiceCalls(raw, write),
     ...learningCalls(raw, write),
+    ...vocabularyCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {
