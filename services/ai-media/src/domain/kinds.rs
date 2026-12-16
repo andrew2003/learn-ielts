@@ -49,7 +49,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 13] = [
+pub const KINDS: [KindInfo; 15] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -102,6 +102,16 @@ pub const KINDS: [KindInfo; 13] = [
     },
     KindInfo {
         name: "listening.compose",
+        capability: Capability::Llm,
+        default_priority: Priority::Minutes,
+    },
+    KindInfo {
+        name: "vocab.autofill",
+        capability: Capability::Llm,
+        default_priority: Priority::Minutes,
+    },
+    KindInfo {
+        name: "vocab.collocations",
         capability: Capability::Llm,
         default_priority: Priority::Minutes,
     },

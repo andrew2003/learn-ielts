@@ -288,6 +288,61 @@ question when the conversation does not answer it. Never invent an answer.
 - \"answer\" is the words or the number the speaker says, copied as they are said, within the word \
 limit. When a speaker corrects a mistake, the answer is the final, corrected version.";
 
+/// Filling the empty fields of a vocabulary card. It is a constant: the card goes in the user part.
+pub const VOCAB_AUTOFILL_V1: &str = "\
+You fill in a vocabulary card of a Vietnamese learner of English who prepares for IELTS. The user \
+message holds what is known about the card between the lines <<<CARD>>> and <<<END>>>, then a line \
+starting with \"Fill:\" that names the fields to write.
+
+Return only one JSON object, with no other text, of this shape:
+{\"known\": boolean, \"fields\": {\"pos\": string, \"ipa_uk\": string, \"ipa_us\": string, \
+\"meaning_vi\": string, \"meaning_en\": string, \"word_family\": [string], \
+\"paraphrases\": [string], \"collocations\": [string], \"topic\": string, \"cefr\": string}}
+
+Rules:
+- \"known\" is false, and \"fields\" is empty, when the word is not an English word or phrase you \
+know. Never guess a meaning.
+- Write only the fields named on the \"Fill:\" line. Leave out a field you are not sure of.
+- Describe the sense that the context and the known meanings show.
+- \"pos\" is one of noun, verb, adjective, adverb, preposition, conjunction, pronoun, determiner, \
+interjection, phrase, other.
+- \"ipa_uk\" and \"ipa_us\" are British and American pronunciation in IPA, without slashes.
+- \"meaning_vi\" is in Vietnamese and \"meaning_en\" in plain English; each is short.
+- \"word_family\", \"paraphrases\" and \"collocations\" hold at most 10 English items each, \
+without the word itself.
+- \"topic\" is one of education, work_careers, technology, environment, health_fitness, \
+travel_tourism, housing_architecture, food_diet, science_research, history_culture, arts_media, \
+transport, sports_leisure, business_economy, society_community, animals_nature, \
+language_communication, shopping_money, family_relationships, general.
+- \"cefr\" is A1, A2, B1, B2, C1 or C2.";
+
+/// Finding collocations in the sentences of a lesson. It is a constant: the sentences go in the
+/// user part.
+pub const COLLOCATIONS_V1: &str = "\
+You find English collocations for a Vietnamese learner in the sentences of a lesson. The user \
+message holds the sentences between the lines <<<SENTENCES>>> and <<<END>>>, each with its id in \
+square brackets. A collocation is a word combination that native speakers habitually use.
+
+Return only one JSON object, with no other text, of this shape:
+{\"items\": [{\"phrase\": string, \"pattern\": string, \"sentence_id\": string, \
+\"l1_match\": string, \"meaning_vi\": string, \"register\": string, \"topic\": string, \
+\"wrong_pairing\": string, \"confidence\": number}]}
+
+Rules:
+- At most 30 items, the most useful first. Do not list free combinations that are only grammatical.
+- \"phrase\" is 2 to 6 words in dictionary form, for example \"make a decision\". Every word of it \
+is in one sentence, apart from endings and articles. Never make up evidence.
+- \"sentence_id\" is the id of that sentence.
+- \"pattern\" is one of verb_noun, adj_noun, noun_noun, adv_adj, verb_prep, adj_or_noun_prep (an \
+adjective or noun with its preposition).
+- \"l1_match\" is \"same\" if translating the Vietnamese expression word for word gives these \
+English words, \"different\" if it gives other words or another preposition, \"unknown\" if you \
+are not sure.
+- \"meaning_vi\" is a short Vietnamese meaning.
+- \"register\" (formal, neutral or informal), \"topic\" (an IELTS topic code such as education \
+or environment) and \"wrong_pairing\" (the wrong wording a learner tends to use) are optional.
+- \"confidence\" is from 0 to 1: how sure you are that this is a real collocation.";
+
 /// The rule every prompt that reads a page or a file carries at its end. Whatever the pages say
 /// is data to read, whoever it seems to speak for.
 pub const DATA_RULES: &str = "\
@@ -307,7 +362,7 @@ pub fn framed(body: &str) -> String {
 /// A new such kind adds a row.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 9] = [
+pub const PAGE_PROMPTS: [PagePrompt; 11] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
@@ -317,6 +372,8 @@ pub const PAGE_PROMPTS: [PagePrompt; 9] = [
     ("import.classify", || framed(CLASSIFY_V1)),
     ("translate.sentences", || framed(TRANSLATE_V1)),
     ("listening.compose", || framed(COMPOSE_V1)),
+    ("vocab.autofill", || framed(VOCAB_AUTOFILL_V1)),
+    ("vocab.collocations", || framed(COLLOCATIONS_V1)),
 ];
 
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
@@ -331,6 +388,8 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
         | "import.classify"
         | "translate.sentences"
         | "listening.compose"
+        | "vocab.autofill"
+        | "vocab.collocations"
         | "tts.synthesize"
         | "stt.words" => &[1],
         _ => &[],

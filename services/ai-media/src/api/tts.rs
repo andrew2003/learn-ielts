@@ -25,12 +25,17 @@ use crate::domain::voices::{MAX_VOICE_ID_CHARS, voices_of};
 use crate::store::jobs::{self, Created, NewJob};
 use crate::store::{profiles, tts as audio_store};
 
-const FIELDS: [&str; 6] = ["unit", "text", "voice_id", "owner", "user_id", "priority"];
+/// The accents a caller may ask for by name, without knowing the voices.
+const REQUESTABLE_ACCENTS: [&str; 3] = ["british", "american", "australian"];
+const FIELDS: [&str; 7] = [
+    "unit", "text", "voice_id", "accent", "owner", "user_id", "priority",
+];
 
 struct Parsed {
     unit: Unit,
     text: String,
     voice_id: Option<String>,
+    accent: Option<String>,
     owner: Owner,
     priority: Priority,
 }
@@ -98,6 +103,16 @@ fn parse_request(bytes: &[u8]) -> ApiResult<Parsed> {
             None
         }
     };
+    let accent = match string_of(&map, "accent") {
+        Some(None) => None,
+        Some(Some(accent)) if REQUESTABLE_ACCENTS.contains(&accent) && voice_id.is_none() => {
+            Some(accent.to_owned())
+        }
+        _ => {
+            errors.push(FieldError::new("accent", "INVALID"));
+            None
+        }
+    };
     let user_id = match string_of(&map, "user_id") {
         Some(None) => None,
         Some(Some(text)) => match Uuid::parse_str(text) {
@@ -143,6 +158,7 @@ fn parse_request(bytes: &[u8]) -> ApiResult<Parsed> {
             unit,
             text,
             voice_id,
+            accent,
             owner,
             priority,
         }),
@@ -169,12 +185,18 @@ pub async fn synthesize_speech(
     let (voices, default_voice) =
         voices_of(&profile.params).ok_or_else(|| ApiError::from(Problem::unavailable()))?;
     let known = |id: &str| voices.iter().any(|voice| voice.id == id);
-    let requested = request
-        .voice_id
-        .as_deref()
-        .unwrap_or(default_voice.as_str())
-        .to_owned();
-    let voice = resolve_voice(request.voice_id.as_deref(), known, &default_voice).to_owned();
+    let asked = match &request.accent {
+        None => request.voice_id.clone(),
+        Some(accent) => Some(
+            voices
+                .iter()
+                .find(|voice| &voice.accent == accent)
+                .map(|voice| voice.id.clone())
+                .ok_or_else(|| field_errors(vec![FieldError::new("accent", "NO_VOICE")]))?,
+        ),
+    };
+    let requested = asked.clone().unwrap_or_else(|| default_voice.clone());
+    let voice = resolve_voice(asked.as_deref(), known, &default_voice).to_owned();
     let sha = text_sha256(&request.text);
 
     if let Some(row) = audio_store::find(&state.pool, request.owner, &voice, &sha).await? {
@@ -186,7 +208,7 @@ pub async fn synthesize_speech(
         "text": request.text,
         "owner": request.owner.as_str(),
     });
-    if let Some(id) = &request.voice_id {
+    if let Some(id) = &asked {
         input["voice_id"] = json!(id);
     }
     if let Some(user) = request.owner.user_id() {

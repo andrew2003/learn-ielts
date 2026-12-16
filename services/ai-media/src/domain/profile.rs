@@ -21,6 +21,7 @@ const FAKE_TTS_MODEL: &str = "fake-tts";
 pub const TRAP_MARK_TASK: &str = "import.trap_mark";
 pub const ANSWER_SUGGEST_TASK: &str = "import.answer_suggest";
 pub const CLASSIFY_TASK: &str = "import.classify";
+pub const COLLOCATIONS_TASK: &str = "vocab.collocations";
 pub const TTS_TASK: &str = "tts.synthesize";
 /// The lowest confidence at which a trap mark is kept, when the profile does not say.
 pub const DEFAULT_TRAP_MIN_CONFIDENCE: f64 = 0.80;
@@ -30,6 +31,9 @@ pub const DEFAULT_ANSWER_MIN_CONFIDENCE: f64 = 0.75;
 /// The lowest confidence at which a label of `import.classify` is kept, when the profile does not
 /// say. Provisional until the first measurement with a real model.
 pub const DEFAULT_CLASSIFY_MIN_CONFIDENCE: f64 = 0.70;
+/// The lowest confidence at which a collocation is not marked for a check, when the profile does
+/// not say. Provisional until the first measurement with a real model.
+pub const DEFAULT_COLLOCATION_MIN_CONFIDENCE: f64 = 0.70;
 const TRAP_MIN_CONFIDENCE_RANGE: std::ops::RangeInclusive<f64> = 0.50..=1.00;
 const FAKE_DEFAULT_VOICE: &str = "fake-us-1";
 const DEFAULT_STT_MODEL: &str = "medium.en";
@@ -236,6 +240,18 @@ fn check_task_params(profile: &Profile) -> Result<(), ProfileError> {
             "not a number from 0.50 to 1.00",
         ));
     }
+    if task == COLLOCATIONS_TASK
+        && let Some(value) = profile.params.get("collocation_min_confidence")
+        && !value
+            .as_f64()
+            .is_some_and(|number| TRAP_MIN_CONFIDENCE_RANGE.contains(&number))
+    {
+        return Err(field_error(
+            task,
+            "params.collocation_min_confidence",
+            "not a number from 0.50 to 1.00",
+        ));
+    }
     if task == TTS_TASK
         && let Err(field) = parse_voices(&profile.params)
     {
@@ -280,6 +296,16 @@ pub fn classify_min_confidence(profile: &Profile) -> f64 {
         .and_then(Value::as_f64)
         .filter(|number| TRAP_MIN_CONFIDENCE_RANGE.contains(number))
         .unwrap_or(DEFAULT_CLASSIFY_MIN_CONFIDENCE)
+}
+
+/// The confidence from which a collocation needs no check.
+pub fn collocation_min_confidence(profile: &Profile) -> f64 {
+    profile
+        .params
+        .get("collocation_min_confidence")
+        .and_then(Value::as_f64)
+        .filter(|number| TRAP_MIN_CONFIDENCE_RANGE.contains(number))
+        .unwrap_or(DEFAULT_COLLOCATION_MIN_CONFIDENCE)
 }
 
 pub fn validate_reason(task: &str, reason: &str) -> Result<(), ProfileError> {

@@ -109,6 +109,30 @@
       "state": "active"
     },
     {
+      "task": "vocab.autofill",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0},
+      "prompt_version": 1,
+      "mode": "minutes",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "vocab.collocations",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0, "collocation_min_confidence": 0.7},
+      "prompt_version": 1,
+      "mode": "minutes",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
       "task": "tts.synthesize",
       "version": 1,
       "provider": "fake",

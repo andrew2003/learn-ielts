@@ -8,7 +8,9 @@ use crate::worker::JobContext;
 
 pub mod align;
 pub mod answer_suggest;
+pub mod autofill;
 pub mod classify;
+pub mod collocations;
 pub mod compose;
 pub mod detect_tests;
 pub mod page_roles;

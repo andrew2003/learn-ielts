@@ -601,3 +601,66 @@ async fn f03_r04_contract_and_routes_agree() {
         assert!(declared, "{path}");
     }
 }
+
+fn accented(text: &str, accent: &str) -> Value {
+    json!({"unit": "sentence", "text": text, "owner": "system", "accent": accent})
+}
+
+#[tokio::test]
+async fn f07_r06_tts_accent_picks_the_voice() {
+    let run = Speech4::new(ScriptedTts::default()).await;
+    let body = accented("The museum opens at nine.", "british");
+    let id = job_id(&run.speak(&body).await);
+    run.run().await;
+    let made = result_of(&run.api, id).await["output"].clone();
+    assert_eq!(made["voice_id"], UK);
+    assert_eq!(made["requested_voice_id"], UK);
+    assert_eq!(made["fallback"], false);
+
+    let again = run.speak(&body).await;
+    assert_eq!(again.status, 200, "{}", again.text());
+    assert_eq!(again.json()["audio_id"], made["audio_id"]);
+    let mut by_voice = system("The museum opens at nine.");
+    by_voice["voice_id"] = json!(UK);
+    assert_eq!(
+        run.speak(&by_voice).await.json()["audio_id"],
+        made["audio_id"]
+    );
+    assert_eq!(run.engine.call_count(), 1);
+    assert_eq!(run.jobs().await, 1);
+}
+
+#[tokio::test]
+async fn f07_r06_tts_accent_is_checked() {
+    let run = Speech4::new(ScriptedTts::default()).await;
+    let mut profile = Profiles::built_in().active(KIND).unwrap();
+    profile.version = 2;
+    profile.params = json!({"default_voice": "a", "voices": [
+        {"id": "a", "name": "A", "accent": "american"}]})
+    .as_object()
+    .unwrap()
+    .clone();
+    run.api.activate(profile).await;
+
+    let missing = run.speak(&accented("Hello", "british")).await;
+    assert_eq!(
+        errors(&missing),
+        vec![("accent".to_owned(), "NO_VOICE".to_owned())]
+    );
+    let mut both = accented("Hello", "american");
+    both["voice_id"] = json!("a");
+    for body in [
+        both,
+        accented("Hello", "other"),
+        accented("Hello", "martian"),
+        json!({"unit": "word", "text": "x", "owner": "system", "accent": 1}),
+    ] {
+        let reply = run.speak(&body).await;
+        assert_eq!(
+            errors(&reply),
+            vec![("accent".to_owned(), "INVALID".to_owned())],
+            "{body}"
+        );
+    }
+    assert_eq!(run.jobs().await, 0);
+}

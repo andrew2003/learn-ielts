@@ -44,6 +44,8 @@ fn kinds_table_matches_the_contract() {
         "import.classify",
         "translate.sentences",
         "listening.compose",
+        "vocab.autofill",
+        "vocab.collocations",
     ] {
         assert!(code.contains(&kind.to_owned()), "{kind}");
     }
@@ -54,4 +56,18 @@ fn f03_r20_the_learning_contract_has_the_translation_call() {
     let text = contract("learning");
     assert!(text.contains("operationId: translateSectionSentences"));
     assert!(text.contains("/api/v1/listening/sections/{section_id}/translations:"));
+}
+
+#[test]
+fn f07_r01_the_contract_has_the_vocabulary_shapes_and_the_accent() {
+    let text = contract("ai-media");
+    for name in [
+        "VocabAutofillInput",
+        "VocabAutofillOutput",
+        "CollocationsInput",
+        "CollocationsOutput",
+    ] {
+        assert!(text.contains(&format!("\n    {name}:\n")), "{name}");
+    }
+    assert!(text.contains("NO_VOICE"));
 }

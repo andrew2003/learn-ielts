@@ -266,7 +266,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Problem"
         "422":
-          description: A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID or UNKNOWN_FIELD).
+          description: A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID, UNKNOWN_FIELD or NO_VOICE, the last one on `accent` when no voice has that accent).
           content:
             application/problem+json:
               schema:
@@ -428,6 +428,8 @@ components:
         - import.classify
         - translate.sentences
         - listening.compose
+        - vocab.autofill
+        - vocab.collocations
         - tts.synthesize
         - stt.words
     JobPriority:
@@ -627,6 +629,10 @@ components:
           type: string
           maxLength: 40
           description: The voice asked for. Absent means the default voice, which is not a fallback.
+        accent:
+          type: string
+          enum: [british, american, australian]
+          description: Ask for an accent instead of a voice. The first voice of that accent in the active profile is used and becomes `requested_voice_id`. Not allowed together with `voice_id`.
         owner:
           type: string
           enum: [user, system]
@@ -845,6 +851,199 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TranslateItem"
+    VocabField:
+      type: string
+      enum:
+        [
+          pos,
+          ipa_uk,
+          ipa_us,
+          meaning_vi,
+          meaning_en,
+          word_family,
+          paraphrases,
+          collocations,
+          topic,
+          cefr,
+        ]
+    VocabAutofillInput:
+      type: object
+      description: "The `input` of a `vocab.autofill` job (resource `{type: card, id: card_id}`, `user_id` required). The word, context and meanings are data; they are never logged."
+      required: [word, want]
+      additionalProperties: false
+      properties:
+        word:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pos:
+          type: string
+          maxLength: 40
+        context:
+          type: string
+          maxLength: 500
+        meaning_en:
+          type: string
+          maxLength: 500
+        meaning_vi:
+          type: string
+          maxLength: 500
+        want:
+          type: array
+          description: The empty fields to fill. Only these can come back.
+          minItems: 1
+          maxItems: 10
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/VocabField"
+    VocabFields:
+      type: object
+      description: Only names of `want`. Every value was written by the AI and the caller labels it so.
+      additionalProperties: false
+      properties:
+        pos:
+          type: string
+          enum:
+            [
+              noun,
+              verb,
+              adjective,
+              adverb,
+              preposition,
+              conjunction,
+              pronoun,
+              determiner,
+              interjection,
+              phrase,
+              other,
+            ]
+        ipa_uk:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Without surrounding slashes or brackets.
+        ipa_us:
+          type: string
+          minLength: 1
+          maxLength: 60
+        meaning_vi:
+          type: string
+          minLength: 1
+          maxLength: 500
+        meaning_en:
+          type: string
+          minLength: 1
+          maxLength: 500
+        word_family:
+          $ref: "#/components/schemas/VocabList"
+        paraphrases:
+          $ref: "#/components/schemas/VocabList"
+        collocations:
+          $ref: "#/components/schemas/VocabList"
+        topic:
+          type: string
+          description: A topic code.
+        cefr:
+          type: string
+          enum: [A1, A2, B1, B2, C1, C2]
+    VocabList:
+      type: array
+      minItems: 1
+      maxItems: 10
+      items:
+        type: string
+        minLength: 1
+        maxLength: 200
+    VocabAutofillOutput:
+      type: object
+      description: The `output` of a `vocab.autofill` job (`schema` `vocab_autofill@1`). `known` false means the model does not know the word; `fields` is then empty and `warnings` holds `NEEDS_CHECK` with an empty path. A wanted field that is missing or invalid has `NEEDS_CHECK` with the path `fields.<name>`.
+      required: [known, fields]
+      properties:
+        known:
+          type: boolean
+        fields:
+          $ref: "#/components/schemas/VocabFields"
+    CollocationsInput:
+      type: object
+      description: "The `input` of a `vocab.collocations` job (resource `{type: section, id: section_id}`, `user_id` required). The caller checks that the learner may see the lesson. At most 20000 characters in all; the sentences are never logged."
+      required: [sentences]
+      additionalProperties: false
+      properties:
+        sentences:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [id, text]
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+                format: uuid
+              text:
+                type: string
+                minLength: 1
+                maxLength: 500
+    CollocationPattern:
+      type: string
+      enum: [verb_noun, adj_noun, noun_noun, adv_adj, verb_prep, adj_or_noun_prep]
+    Collocation:
+      type: object
+      required: [phrase, pattern, sentence_id, l1_match, meaning_vi, needs_check]
+      properties:
+        phrase:
+          type: string
+          maxLength: 100
+          description: 2 to 6 words, each found in the sentence of `sentence_id`.
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        sentence_id:
+          type: string
+          format: uuid
+          description: The input sentence that is the evidence.
+        l1_match:
+          type: string
+          enum: [same, different, unknown]
+          description: Whether a word for word translation from Vietnamese gives these English words.
+        meaning_vi:
+          type: string
+          maxLength: 500
+          description: Empty when the model gave none; `needs_check` is then true.
+        register:
+          type: string
+          enum: [formal, neutral, informal]
+        topic:
+          type: string
+        wrong_pairing:
+          type: string
+          maxLength: 100
+        needs_check:
+          type: boolean
+    CollocationDrop:
+      type: object
+      required: [code, count]
+      properties:
+        code:
+          type: string
+          enum: [BAD_ITEM, UNKNOWN_PATTERN, NO_EVIDENCE, NOT_IN_SENTENCE, DUPLICATE]
+        count:
+          type: integer
+          minimum: 1
+    CollocationsOutput:
+      type: object
+      description: The `output` of a `vocab.collocations` job (`schema` `collocations@1`). At most 30 items; an item with `needs_check` also has `NEEDS_CHECK` at `items[<index>]`.
+      required: [items, dropped]
+      properties:
+        items:
+          type: array
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/Collocation"
+        dropped:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollocationDrop"
     ComposeInput:
       type: object
       description: "The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required)."

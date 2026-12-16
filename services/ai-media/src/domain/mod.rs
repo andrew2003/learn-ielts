@@ -3,8 +3,10 @@
 pub mod align;
 pub mod answer_key;
 pub mod answer_suggest;
+pub mod autofill;
 pub mod classify;
 pub mod codes;
+pub mod collocations;
 pub mod compose;
 pub mod kinds;
 pub mod listening;
