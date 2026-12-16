@@ -1604,6 +1604,30 @@ const LEARNING_OPERATION_IDS = [
   "disputeError",
   "withdrawErrorDispute",
   "getErrorStats",
+  "lookupWord",
+  "listCards",
+  "createCard",
+  "getCard",
+  "updateCard",
+  "deleteCard",
+  "restoreCard",
+  "addCardContext",
+  "setCardState",
+  "verifyCardWithCambridge",
+  "autofillCard",
+  "getCardClips",
+  "previewCardImport",
+  "commitCardImport",
+  "getReviewQueue",
+  "syncReviews",
+  "listDecks",
+  "createDeck",
+  "getDeck",
+  "updateDeck",
+  "deleteDeck",
+  "addDeckCards",
+  "startGameRound",
+  "getVocabProgress",
 ];
 
 const LEARNING_PROBLEM_CODES = [
@@ -1879,7 +1903,8 @@ describe("t2_02 learning contract", () => {
       const responses = isJson(op.operation["responses"]) ? op.operation["responses"] : {};
       const success = Object.entries(responses).filter(([status]) => status.startsWith("2"));
       expect(success.length, op.label).toBeGreaterThan(0);
-      for (const [status, response] of success) {
+      // A 204 has no body, so there is nothing to give an example of.
+      for (const [status, response] of success.filter(([code]) => code !== "204")) {
         const body = jsonContentOf(doc, response);
         expect(
           body !== undefined && ("example" in body || "examples" in body),

@@ -33,7 +33,27 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 1] = [("/health", "common")];
+pub const NOT_YET_SERVED: [(&str, &str); 19] = [
+    ("/health", "common"),
+    ("/api/v1/dictionary/lookup", "T-3-03"),
+    ("/api/v1/cards", "T-3-05"),
+    ("/api/v1/cards/{card_id}", "T-3-05"),
+    ("/api/v1/cards/{card_id}/restore", "T-3-05"),
+    ("/api/v1/cards/{card_id}/contexts", "T-3-05"),
+    ("/api/v1/cards/{card_id}/state", "T-3-05"),
+    ("/api/v1/cards/{card_id}/verify-cambridge", "T-3-05"),
+    ("/api/v1/cards/{card_id}/autofill", "T-3-05"),
+    ("/api/v1/cards/{card_id}/clips", "T-3-05"),
+    ("/api/v1/cards/imports", "T-3-06"),
+    ("/api/v1/cards/imports/{import_id}/commit", "T-3-06"),
+    ("/api/v1/reviews/queue", "T-3-08"),
+    ("/api/v1/games/{kind}/rounds", "T-3-08"),
+    ("/api/v1/sync/reviews", "T-3-09"),
+    ("/api/v1/decks", "T-3-11"),
+    ("/api/v1/decks/{deck_id}", "T-3-11"),
+    ("/api/v1/decks/{deck_id}/add", "T-3-11"),
+    ("/api/v1/progress/vocab", "T-3-12"),
+];
 
 /// The one list of routes.
 fn routes() -> Routes {
