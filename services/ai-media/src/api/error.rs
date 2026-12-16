@@ -98,12 +98,27 @@ pub mod problems {
         )
     }
 
-    pub fn not_ready() -> ApiError {
-        ApiError::new(
+    /// `409 NOT_READY` with the members `state` and, for a failed job, `failure`, so a caller can
+    /// tell a job that will still finish from one that never will.
+    pub fn not_ready(state: &str, failure: Option<&str>) -> Response {
+        let problem = Problem::new(
             StatusCode::CONFLICT,
             "NOT_READY",
             "The job has not succeeded yet.",
-        )
+        );
+        let mut body = serde_json::to_value(&problem).unwrap_or_default();
+        if let Some(object) = body.as_object_mut() {
+            object.insert("state".to_owned(), state.into());
+            if let Some(code) = failure {
+                object.insert("failure".to_owned(), code.into());
+            }
+        }
+        let mut response = (StatusCode::CONFLICT, axum::Json(body)).into_response();
+        response.headers_mut().insert(
+            axum::http::header::CONTENT_TYPE,
+            axum::http::HeaderValue::from_static("application/problem+json"),
+        );
+        response
     }
 
     pub fn key_reused() -> ApiError {

@@ -1,0 +1,264 @@
+{
+  "origin": "ai_composed",
+  "level": 3,
+  "part": 1,
+  "context": "social_dialogue",
+  "accent": "british",
+  "topic": "transport",
+  "title": "Reporting a lost bag",
+  "speakers": [
+    {
+      "id": "A",
+      "role": "lost property clerk"
+    },
+    {
+      "id": "B",
+      "role": "passenger"
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "speaker": "A",
+      "text": "Hello, Northern Railway lost property office."
+    },
+    {
+      "index": 1,
+      "speaker": "B",
+      "text": "Good morning. I think I left my bag on the train yesterday."
+    },
+    {
+      "index": 2,
+      "speaker": "A",
+      "text": "I am sorry to hear that. Can I take some details?"
+    },
+    {
+      "index": 3,
+      "speaker": "B",
+      "text": "Of course."
+    },
+    {
+      "index": 4,
+      "speaker": "A",
+      "text": "Which train were you on?"
+    },
+    {
+      "index": 5,
+      "speaker": "B",
+      "text": "It was the express from Leeds to London."
+    },
+    {
+      "index": 6,
+      "speaker": "A",
+      "text": "And what time did it leave Leeds?"
+    },
+    {
+      "index": 7,
+      "speaker": "B",
+      "text": "It left at 4.15 in the afternoon."
+    },
+    {
+      "index": 8,
+      "speaker": "A",
+      "text": "Can you describe the bag?"
+    },
+    {
+      "index": 9,
+      "speaker": "B",
+      "text": "It is a medium-sized rucksack, dark green."
+    },
+    {
+      "index": 10,
+      "speaker": "A",
+      "text": "Was there anything valuable inside?"
+    },
+    {
+      "index": 11,
+      "speaker": "B",
+      "text": "There was a laptop and a camera."
+    },
+    {
+      "index": 12,
+      "speaker": "A",
+      "text": "Do you remember which seat you had?"
+    },
+    {
+      "index": 13,
+      "speaker": "B",
+      "text": "I was in coach D, seat 32."
+    },
+    {
+      "index": 14,
+      "speaker": "A",
+      "text": "Okay. And could I have your name?"
+    },
+    {
+      "index": 15,
+      "speaker": "B",
+      "text": "It is Fiona Garside, G-A-R-S-I-D-E."
+    },
+    {
+      "index": 16,
+      "speaker": "A",
+      "text": "Thank you. What is the best number to reach you on?"
+    },
+    {
+      "index": 17,
+      "speaker": "B",
+      "text": "You can call me on 07700 900456."
+    },
+    {
+      "index": 18,
+      "speaker": "A",
+      "text": "And I need an address for you."
+    },
+    {
+      "index": 19,
+      "speaker": "B",
+      "text": "I live at 14 Willow Road in Bristol."
+    },
+    {
+      "index": 20,
+      "speaker": "A",
+      "text": "Right. When did you lose it, exactly? Was it Tuesday?"
+    },
+    {
+      "index": 21,
+      "speaker": "B",
+      "text": "No, sorry, it was Wednesday, not Tuesday."
+    },
+    {
+      "index": 22,
+      "speaker": "A",
+      "text": "Thank you. There is a fee of five pounds to collect an item."
+    },
+    {
+      "index": 23,
+      "speaker": "B",
+      "text": "That is fine. Where is your office?"
+    },
+    {
+      "index": 24,
+      "speaker": "A",
+      "text": "We are on Platform 9 at the main station."
+    },
+    {
+      "index": 25,
+      "speaker": "B",
+      "text": "Is the office open at the weekend?"
+    },
+    {
+      "index": 26,
+      "speaker": "A",
+      "text": "No, we are closed on Sundays but open on Saturdays until noon."
+    },
+    {
+      "index": 27,
+      "speaker": "B",
+      "text": "Thank you. I will come on Saturday morning."
+    },
+    {
+      "index": 28,
+      "speaker": "A",
+      "text": "Please bring some photo identification."
+    },
+    {
+      "index": 29,
+      "speaker": "B",
+      "text": "I will. Thank you for your help."
+    },
+    {
+      "index": 30,
+      "speaker": "A",
+      "text": "Not at all. Goodbye."
+    }
+  ],
+  "groups": [
+    {
+      "type": "form_completion",
+      "instruction": "Complete the form. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+      "word_limit": 2,
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Train route: Leeds to ____",
+          "answer": "London",
+          "accepted": [],
+          "evidence": [
+            5
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Departure time: ____",
+          "answer": "4.15",
+          "accepted": [],
+          "evidence": [
+            7
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Item: dark green ____",
+          "answer": "rucksack",
+          "accepted": [],
+          "evidence": [
+            9
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Seat: coach D, seat ____",
+          "answer": "32",
+          "accepted": [],
+          "evidence": [
+            13
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Surname: ____",
+          "answer": "Garside",
+          "accepted": [],
+          "evidence": [
+            15
+          ]
+        },
+        {
+          "number": 6,
+          "prompt": "Phone: ____",
+          "answer": "07700 900456",
+          "accepted": [],
+          "evidence": [
+            17
+          ]
+        },
+        {
+          "number": 7,
+          "prompt": "Day lost: ____",
+          "answer": "Wednesday",
+          "accepted": [],
+          "evidence": [
+            21
+          ]
+        },
+        {
+          "number": 8,
+          "prompt": "Fee to collect: ____ pounds",
+          "answer": "five",
+          "accepted": [
+            "5"
+          ],
+          "evidence": [
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "asked": 8,
+    "kept": 8,
+    "dropped": []
+  }
+}

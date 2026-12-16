@@ -8,18 +8,21 @@ use std::time::Duration;
 use common::auth::InternalKey;
 use common::events::Clock;
 
-use crate::adapters::material::{HttpMaterial, MaterialSource};
+use crate::adapters::material::{ClassifyMaterial, HttpMaterial, MaterialSource};
 use crate::adapters::object_store::ObjectStore;
 use crate::adapters::{AdapterError, AdapterSet};
 use crate::config::{Config, FileConfig};
 use crate::handlers::align::{self, AlignHandler};
 use crate::handlers::answer_suggest::{self, AnswerSuggestHandler};
+use crate::handlers::classify::{self, ClassifyHandler};
+use crate::handlers::compose::{self, ComposeHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_roles::{self, PageRolesHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
 use crate::handlers::stt_words::{self, SttWordsHandler};
 use crate::handlers::transcript::{self, TranscriptHandler};
+use crate::handlers::translate::{self, TranslateHandler};
 use crate::handlers::trap_mark::{self, TrapMarkHandler};
 use crate::handlers::tts::{self, TtsHandler};
 use crate::sandbox::FileSandbox;
@@ -70,6 +73,39 @@ pub fn material_source(
     }
 }
 
+/// The client of `content`'s completed tests, when `CONTENT_URL` is set.
+pub fn classify_source(
+    config: &Config,
+    key: InternalKey,
+    clock: Arc<dyn Clock>,
+) -> Result<Option<Arc<dyn ClassifyMaterial>>, AdapterError> {
+    match &config.content_url {
+        None => Ok(None),
+        Some(url) => {
+            let source: Arc<dyn ClassifyMaterial> = Arc::new(HttpMaterial::new(url, key, clock)?);
+            Ok(Some(source))
+        }
+    }
+}
+
+/// Adds `import.classify` to the general lane when its source exists. Without `CONTENT_URL` the
+/// kind has no handler and its jobs wait in the queue.
+pub fn add_classify(
+    lanes: &mut Lanes,
+    source: Option<Arc<dyn ClassifyMaterial>>,
+    adapters: Arc<AdapterSet>,
+) {
+    match source {
+        Some(source) => {
+            lanes.general = std::mem::take(&mut lanes.general).with(
+                classify::KIND,
+                Arc::new(ClassifyHandler::new(source, adapters)),
+            );
+        }
+        None => tracing::warn!("CONTENT_URL is not set: import.classify has no handler"),
+    }
+}
+
 /// Builds the registries. A kind that reads the draft of an import runs when `material` is
 /// given; the file and book kinds and the speech kind need a file store. Without what a kind
 /// needs it has no handler and its jobs wait in the queue.
@@ -80,7 +116,15 @@ pub fn build(
     sandbox: Arc<dyn FileSandbox>,
     material: Option<Arc<dyn MaterialSource>>,
 ) -> Lanes {
-    let mut general = Registry::new();
+    let mut general = Registry::new()
+        .with(
+            translate::KIND,
+            Arc::new(TranslateHandler::new(adapters.clone())),
+        )
+        .with(
+            compose::KIND,
+            Arc::new(ComposeHandler::new(adapters.clone())),
+        );
     match material {
         Some(source) => {
             general = general

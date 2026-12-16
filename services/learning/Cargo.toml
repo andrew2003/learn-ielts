@@ -17,6 +17,7 @@ tracing.workspace = true
 thiserror.workspace = true
 futures-util.workspace = true
 reqwest.workspace = true
+sha2.workspace = true
 async-nats.workspace = true
 
 [dev-dependencies]

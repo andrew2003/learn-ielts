@@ -1,0 +1,169 @@
+{
+  "origin": "ai_composed",
+  "level": 1,
+  "part": 1,
+  "context": "social_dialogue",
+  "accent": "british",
+  "topic": "education",
+  "title": "Enrolling on an evening course",
+  "speakers": [
+    {
+      "id": "A",
+      "role": "college clerk"
+    },
+    {
+      "id": "B",
+      "role": "student"
+    }
+  ],
+  "sentences": [
+    {
+      "index": 0,
+      "speaker": "A",
+      "text": "Good morning, Riverside College. How can I help you?"
+    },
+    {
+      "index": 1,
+      "speaker": "B",
+      "text": "Hello. I would like to enrol on an evening course, please."
+    },
+    {
+      "index": 2,
+      "speaker": "A",
+      "text": "Certainly. Which course are you interested in?"
+    },
+    {
+      "index": 3,
+      "speaker": "B",
+      "text": "I am looking at the photography course."
+    },
+    {
+      "index": 4,
+      "speaker": "A",
+      "text": "That is a good choice. May I take your surname?"
+    },
+    {
+      "index": 5,
+      "speaker": "B",
+      "text": "Yes, it is Hartley, H-A-R-T-L-E-Y."
+    },
+    {
+      "index": 6,
+      "speaker": "A",
+      "text": "Thank you. And your phone number?"
+    },
+    {
+      "index": 7,
+      "speaker": "B",
+      "text": "It is 07700 900123."
+    },
+    {
+      "index": 8,
+      "speaker": "A",
+      "text": "The photography course runs on Tuesday evenings."
+    },
+    {
+      "index": 9,
+      "speaker": "B",
+      "text": "What time does it start?"
+    },
+    {
+      "index": 10,
+      "speaker": "A",
+      "text": "Classes begin at seven and finish at nine."
+    },
+    {
+      "index": 11,
+      "speaker": "B",
+      "text": "And how much is the course fee?"
+    },
+    {
+      "index": 12,
+      "speaker": "A",
+      "text": "The fee is ninety pounds, and you pay in the first lesson."
+    },
+    {
+      "index": 13,
+      "speaker": "B",
+      "text": "Lovely. Where do I find the classroom?"
+    },
+    {
+      "index": 14,
+      "speaker": "A",
+      "text": "It is in the Fenton building, room twelve."
+    },
+    {
+      "index": 15,
+      "speaker": "B",
+      "text": "Thank you very much for your help."
+    },
+    {
+      "index": 16,
+      "speaker": "A",
+      "text": "You are welcome. See you on Tuesday."
+    }
+  ],
+  "groups": [
+    {
+      "type": "form_completion",
+      "instruction": "Complete the form. Write ONE WORD AND/OR A NUMBER for each answer.",
+      "word_limit": 1,
+      "questions": [
+        {
+          "number": 1,
+          "prompt": "Surname: ____",
+          "answer": "Hartley",
+          "accepted": [],
+          "evidence": [
+            5
+          ]
+        },
+        {
+          "number": 2,
+          "prompt": "Phone number: ____",
+          "answer": "07700 900123",
+          "accepted": [],
+          "evidence": [
+            7
+          ]
+        },
+        {
+          "number": 3,
+          "prompt": "Course day: ____ evenings",
+          "answer": "Tuesday",
+          "accepted": [],
+          "evidence": [
+            8
+          ]
+        },
+        {
+          "number": 4,
+          "prompt": "Course fee: ____ pounds",
+          "answer": "ninety",
+          "accepted": [
+            "90"
+          ],
+          "evidence": [
+            12
+          ]
+        },
+        {
+          "number": 5,
+          "prompt": "Room: ____",
+          "answer": "twelve",
+          "accepted": [
+            "12"
+          ],
+          "evidence": [
+            14
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "asked": 5,
+    "kept": 5,
+    "dropped": []
+  }
+}

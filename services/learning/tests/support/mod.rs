@@ -14,6 +14,7 @@ use common::db::{
 use common::events::{
     Clock, Delivery, EventContext, IdGenerator, Outbox, SystemClock, UuidV7Generator,
 };
+use learning::ai_media::fake::FakeAiMedia;
 use learning::app::{AppState, router};
 use learning::content::fake::FakeContent;
 use learning::events::graded::GradedHandler;
@@ -168,6 +169,7 @@ pub struct Api {
     pub clock: Arc<ManualClock>,
     pub practice: Arc<FakePractice>,
     pub content: Arc<FakeContent>,
+    pub ai_media: Arc<FakeAiMedia>,
     pub lock: Arc<ExamLock>,
     pub internal_key: InternalKey,
     router: Router,
@@ -175,11 +177,21 @@ pub struct Api {
 
 impl Api {
     pub async fn new() -> Self {
+        Self::build(false).await
+    }
+
+    /// The same, but `AI_MEDIA_URL` is not set: the port answers unavailable to every call.
+    pub async fn without_ai_media() -> Self {
+        Self::build(true).await
+    }
+
+    async fn build(unconfigured: bool) -> Self {
         let db = Db::new().await;
         let clock = Arc::new(ManualClock::new());
         let ids: Arc<dyn IdGenerator> = Arc::new(UuidV7Generator);
         let practice = Arc::new(FakePractice::new());
         let content = Arc::new(FakeContent::new());
+        let ai_media = Arc::new(FakeAiMedia::new());
         let lock = Arc::new(ExamLock::new(clock.clone(), practice.clone()));
         let internal_key = InternalKey::development();
         let state = Arc::new(AppState {
@@ -191,12 +203,19 @@ impl Api {
             practice: practice.clone(),
             content: content.clone(),
             lock: lock.clone(),
+            ai_media: if unconfigured {
+                Arc::new(learning::ai_media::Unconfigured)
+            } else {
+                ai_media.clone()
+            },
+            translate_wait: std::time::Duration::from_secs(1),
         });
         Self {
             db,
             clock,
             practice,
             content,
+            ai_media,
             lock,
             internal_key,
             router: router(state),

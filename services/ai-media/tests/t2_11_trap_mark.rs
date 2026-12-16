@@ -782,7 +782,15 @@ async fn f03_r17_without_content_url_the_job_waits() {
         idle_sandbox(),
         none,
     );
-    assert!(lanes_without.general.kinds().is_empty());
+    let mut without_kinds = lanes_without.general.kinds();
+    without_kinds.sort();
+    assert_eq!(
+        without_kinds,
+        vec![
+            "listening.compose".to_owned(),
+            "translate.sentences".to_owned()
+        ]
+    );
     let id = submit(&api, KIND, Some(Uuid::now_v7()), Run::input(None)).await;
     let ran = run_all(&api, lanes_without.general).await;
     assert_eq!(ran, 0);
@@ -803,7 +811,12 @@ async fn f03_r17_without_content_url_the_job_waits() {
     kinds.sort();
     assert_eq!(
         kinds,
-        vec!["import.answer_suggest".to_owned(), KIND.to_owned()]
+        vec![
+            "import.answer_suggest".to_owned(),
+            KIND.to_owned(),
+            "listening.compose".to_owned(),
+            "translate.sentences".to_owned()
+        ]
     );
     assert!(lanes_with.file.is_none());
 }

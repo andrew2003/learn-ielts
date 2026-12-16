@@ -104,6 +104,10 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     deferred: "T-2-05",
   },
   { operation: "GET /api/v1/listening/sections/{section_id}/transcript", deferred: "T-2-10" },
+  {
+    operation: "POST /api/v1/listening/sections/{section_id}/translations",
+    deferred: "T-2-36",
+  },
   { operation: "GET /api/v1/error-patterns/{pattern_id}", deferred: "T-2-07" },
   { operation: "POST /api/v1/error-patterns/{pattern_id}/status", deferred: "T-2-07" },
   { operation: "PATCH /api/v1/errors/{error_id}", deferred: "T-2-07" },

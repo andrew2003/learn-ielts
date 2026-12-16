@@ -1,0 +1,123 @@
+//! The calls this service makes to `ai-media`: one job that translates sentences, and reading its
+//! result. The code talks to the [`AiMedia`] trait, so a test can script the answers. The
+//! sentences and their translations are text of the learner's own files: never logged.
+
+use std::time::Duration;
+
+use futures_util::future::BoxFuture;
+use uuid::Uuid;
+
+pub mod fake;
+pub mod http;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lang {
+    Vi,
+    En,
+    Both,
+}
+
+impl Lang {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Vi => "vi",
+            Self::En => "en",
+            Self::Both => "both",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "vi" => Some(Self::Vi),
+            "en" => Some(Self::En),
+            "both" => Some(Self::Both),
+            _ => None,
+        }
+    }
+
+    pub const fn wants_vi(self) -> bool {
+        matches!(self, Self::Vi | Self::Both)
+    }
+
+    pub const fn wants_en(self) -> bool {
+        matches!(self, Self::En | Self::Both)
+    }
+
+    /// The smallest language that covers what is missing.
+    pub const fn covering(vi: bool, en: bool) -> Option<Self> {
+        match (vi, en) {
+            (true, true) => Some(Self::Both),
+            (true, false) => Some(Self::Vi),
+            (false, true) => Some(Self::En),
+            (false, false) => None,
+        }
+    }
+}
+
+/// One sentence to translate.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentenceText {
+    pub id: Uuid,
+    pub text: String,
+}
+
+/// A `translate.sentences` job to make.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TranslateJob {
+    pub user_id: Uuid,
+    pub section_id: Uuid,
+    pub lang: Lang,
+    pub dedupe_key: String,
+    /// Chosen for this call; a repeat of the same call may use it again.
+    pub idempotency_key: Uuid,
+    pub sentences: Vec<SentenceText>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Translated {
+    pub id: Uuid,
+    pub vi: Option<String>,
+    pub en: Option<String>,
+}
+
+/// Where a job is, as the requester reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JobState {
+    /// Queued or running: it will still finish.
+    Pending,
+    /// Failed or cancelled: it never will.
+    Failed,
+    /// Succeeded. A job whose model gave no usable answer has no items.
+    Done(Vec<Translated>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum AiMediaError {
+    #[error("ai-media cannot answer now")]
+    Unavailable,
+    #[error("the quota is used up")]
+    QuotaExceeded { retry_after: Duration },
+}
+
+pub trait AiMedia: Send + Sync {
+    fn create_job<'a>(&'a self, job: &'a TranslateJob)
+    -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn job_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<JobState, AiMediaError>>;
+}
+
+/// Used when `AI_MEDIA_URL` is not set: every call says ai-media is unavailable.
+pub struct Unconfigured;
+
+impl AiMedia for Unconfigured {
+    fn create_job<'a>(
+        &'a self,
+        _job: &'a TranslateJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn job_result<'a>(&'a self, _job_id: Uuid) -> BoxFuture<'a, Result<JobState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+}

@@ -21,6 +21,7 @@ pub mod dictation;
 pub mod error;
 pub mod reply;
 pub mod transcript;
+pub mod translations;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 
@@ -52,6 +53,10 @@ fn routes() -> Routes {
         (
             "/api/v1/listening/sections/{section_id}/transcript",
             get(transcript::get_section_transcript),
+        ),
+        (
+            "/api/v1/listening/sections/{section_id}/translations",
+            post(translations::translate_sentences),
         ),
         (
             "/api/v1/listening/dictations",

@@ -1589,6 +1589,7 @@ const LEARNING_OPERATION_IDS = [
   "saveDiagnosis",
   "saveDictation",
   "getSectionTranscript",
+  "translateSectionSentences",
   "recordActivity",
   "listErrorPatterns",
   "getErrorPattern",
@@ -1609,6 +1610,7 @@ const LEARNING_PROBLEM_CODES = [
   "INVALID_BLANK_REASON",
   "INVALID_STATUS_CHANGE",
   "IDEMPOTENCY_MISMATCH",
+  "UNKNOWN_SENTENCE",
 ];
 
 function isJson(value: unknown): value is Json {
@@ -2071,5 +2073,25 @@ describe("t2_28 transcript correction and AI answers contract", () => {
     ]);
     expectTypeOf<AiMediaComponents["schemas"]["AnswerSuggestOutput"]>().toHaveProperty("skipped");
     expectTypeOf<AiMediaComponents["schemas"]["JobKind"]>().toExtend<string>();
+  });
+});
+
+describe("t2_25 contract: classify, translate and compose", () => {
+  it("t2_36_contract_lists_the_new_job_kinds_and_the_translation_call", () => {
+    const text = readSpec("ai-media");
+    for (const kind of ["import.classify", "translate.sentences", "listening.compose"]) {
+      expect(text).toContain(`- ${kind}`);
+    }
+    for (const name of ["ClassifyOutput", "TranslateOutput", "ComposeOutput", "NotReadyProblem"]) {
+      expect(text).toContain(`${name}:`);
+    }
+    expectTypeOf<"import.classify">().toExtend<AiMediaComponents["schemas"]["JobKind"]>();
+    expectTypeOf<"translate.sentences">().toExtend<AiMediaComponents["schemas"]["JobKind"]>();
+    expectTypeOf<"listening.compose">().toExtend<AiMediaComponents["schemas"]["JobKind"]>();
+    const ops = learningOperations(learningDoc());
+    expect(ops.map((o) => o.operationId)).toContain("translateSectionSentences");
+    expectTypeOf<LearningComponents["schemas"]["TranslateSentencesRequest"]>().toHaveProperty(
+      "sentence_ids",
+    );
   });
 });
