@@ -99,6 +99,15 @@ pub async fn complete(
             return Err(CompleteError::WarningsNotConfirmed);
         }
     }
+    let rejected: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM import_files WHERE import_id = $1 AND rejected_at IS NOT NULL)",
+    )
+    .bind(import_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    if rejected && !confirm_warnings {
+        return Err(CompleteError::WarningsNotConfirmed);
+    }
     for (version_id, _) in &drafts {
         lock_version(tx, env.ctx, owner, *version_id).await?;
     }
@@ -116,6 +125,20 @@ pub async fn complete(
     .bind(visibility)
     .bind(env.ctx.now)
     .fetch_one(&mut **tx)
+    .await?;
+    sqlx::query(
+        "INSERT INTO test_originals (test_id, skill, position, file_id, pdf_page, printed_number) \
+         SELECT $2, p.role, row_number() OVER (PARTITION BY p.role ORDER BY f.slot, p.pdf_page), \
+                p.file_id, p.pdf_page, p.printed_number \
+         FROM import_pages p \
+         JOIN import_files f ON f.import_id = p.import_id AND f.file_id = p.file_id \
+         WHERE p.import_id = $1 AND f.rejected_at IS NULL \
+           AND p.role IN ('reading', 'writing', 'speaking') \
+         ON CONFLICT DO NOTHING",
+    )
+    .bind(import_id)
+    .bind(test_id)
+    .execute(&mut **tx)
     .await?;
     let another_draft: bool = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM section_versions v \

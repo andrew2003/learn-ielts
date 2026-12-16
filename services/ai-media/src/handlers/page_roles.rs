@@ -1,5 +1,5 @@
 //! `import.page_roles`: the images of up to 12 pages go to a model, which says what each page is
-//! (cover, insert, Listening questions, answer key, transcript, other). Only the pages the caller
+//! (cover, insert, Listening questions, answer key, transcript, Reading, Writing, Speaking, other). Only the pages the caller
 //! names are read, from the import's own folder.
 
 use std::sync::Arc;
@@ -25,12 +25,15 @@ pub const SCHEMA: &str = "page_roles@1";
 pub const MAX_PAGES: usize = 12;
 const MAX_TOKENS: u32 = 1500;
 const MAX_ENTRIES: usize = 2 * MAX_PAGES;
-pub const ROLES: [&str; 6] = [
+pub const ROLES: [&str; 9] = [
     "cover",
     "insert",
     "listening_questions",
     "listening_answers",
     "listening_transcript",
+    "reading",
+    "writing",
+    "speaking",
     "other",
 ];
 const FALLBACK_ROLE: &str = "other";
@@ -52,7 +55,7 @@ struct Input {
     pages: Vec<PageRef>,
 }
 
-/// What the model must return. A role outside the six words is mapped afterwards, not refused,
+/// What the model must return. A role outside the nine words is mapped afterwards, not refused,
 /// so one odd page does not cost the answer for all the others.
 pub fn shape() -> Shape {
     Shape::Object(vec![Field::required(

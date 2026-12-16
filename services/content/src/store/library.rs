@@ -326,6 +326,7 @@ struct RawFacts {
     ai_only: i32,
     flagged: i32,
     parts_without_audio: i32,
+    embedded_parts: i32,
 }
 
 /// The facts of the newest complete version of every section of the given tests, in one
@@ -355,7 +356,9 @@ pub async fn section_facts(
                     EXISTS (SELECT 1 FROM answers a WHERE a.question_id = q.id \
                             AND a.superseded_at IS NULL AND a.source IN ('user', 'original')) AS has_key, \
                     EXISTS (SELECT 1 FROM section_audio sa WHERE sa.section_version_id = n.version_id \
-                            AND sa.part = q.part) AS has_audio \
+                            AND sa.part = q.part) AS has_audio, \
+                    EXISTS (SELECT 1 FROM section_embeds se WHERE se.section_version_id = n.version_id \
+                            AND se.part = q.part) AS has_embed \
              FROM newest n LEFT JOIN questions q ON q.section_version_id = n.version_id) \
          SELECT test_id, section_id, skill, \
                 count(question_id)::int4 AS total_questions, \
@@ -363,7 +366,8 @@ pub async fn section_facts(
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND NOT answered))::int4 AS unanswered, \
                 (count(*) FILTER (WHERE question_id IS NOT NULL AND answered AND NOT has_key))::int4 AS ai_only, \
                 (count(*) FILTER (WHERE flagged))::int4 AS flagged, \
-                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio))::int4 AS parts_without_audio \
+                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio AND NOT has_embed))::int4 AS parts_without_audio, \
+                (count(DISTINCT part) FILTER (WHERE question_id IS NOT NULL AND NOT has_audio AND has_embed))::int4 AS embedded_parts \
          FROM per_question GROUP BY test_id, section_id, skill",
     )
     .bind(caller)
@@ -384,10 +388,30 @@ pub async fn section_facts(
             ai_only: row.ai_only,
             flagged: row.flagged,
             parts_without_audio: row.parts_without_audio,
+            embedded_parts: row.embedded_parts,
         });
     }
     for list in by_test.values_mut() {
         list.sort_by_key(|facts| facts.skill);
     }
     Ok(by_test)
+}
+
+/// The pages kept as originals with a test, by skill: `(skill, pages)`, reading first. Only the
+/// owner's test gives anything.
+pub async fn stored_originals(
+    pool: &PgPool,
+    owner: Uuid,
+    test_id: Uuid,
+) -> Result<Vec<(String, i64)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT o.skill, count(*) FROM test_originals o JOIN tests t ON t.id = o.test_id \
+         WHERE o.test_id = $1 AND t.owner_id = $2 \
+         GROUP BY o.skill \
+         ORDER BY CASE o.skill WHEN 'reading' THEN 1 WHEN 'writing' THEN 2 ELSE 3 END",
+    )
+    .bind(test_id)
+    .bind(owner)
+    .fetch_all(pool)
+    .await
 }

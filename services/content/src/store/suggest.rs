@@ -290,9 +290,9 @@ pub async fn apply(
     Ok(applied)
 }
 
-/// Hints about the import of a draft that the draft itself does not show: the job that proposes
-/// answers failed, and photographed pages whose orientation could not be told. Neither stops the
-/// owner from finishing.
+/// Warnings about the import of a draft that the draft itself does not show: files left out
+/// (finishing needs a confirmation), the job that proposes answers failed, and photographed pages
+/// whose orientation could not be told. The last two never stop the owner from finishing.
 pub async fn import_hints(
     conn: &mut PgConnection,
     version_id: Uuid,
@@ -326,12 +326,24 @@ pub async fn import_hints(
          WHERE p.import_id = $1 AND p.rotation_unsure ORDER BY f.slot, p.pdf_page",
     )
     .bind(import_id)
-    .fetch_all(conn)
+    .fetch_all(&mut *conn)
     .await?;
     hints.extend(
         pages
             .into_iter()
             .map(|page| Warning::hint("PAGE_ROTATION_UNSURE", Some(page))),
+    );
+    let rejected: Vec<(Option<i32>, Option<i32>)> = sqlx::query_as(
+        "SELECT problem_part, problem_page FROM import_files \
+         WHERE import_id = $1 AND rejected_at IS NOT NULL ORDER BY slot",
+    )
+    .bind(import_id)
+    .fetch_all(conn)
+    .await?;
+    hints.extend(
+        rejected
+            .into_iter()
+            .map(|(part, page)| Warning::rejected(part, page)),
     );
     Ok(hints)
 }

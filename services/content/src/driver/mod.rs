@@ -17,7 +17,7 @@ use uuid::Uuid;
 use crate::ai_media::AiMedia;
 use crate::domain::flow::Step;
 use crate::store::Ctx;
-use crate::store::imports::{ImportEnv, ImportError, Outcome, Recorded, StepReport};
+use crate::store::imports::{FileProblem, ImportEnv, ImportError, Outcome, Recorded, StepReport};
 use crate::store::objects::ObjectStore;
 
 pub mod classify;
@@ -51,10 +51,13 @@ pub enum StepEnd {
         result: Value,
         output_hash: Vec<u8>,
         warnings: i32,
+        /// Files the step could not read, written on their slots.
+        problems: Vec<FileProblem>,
     },
     Fail {
         code: String,
         retryable: bool,
+        problems: Vec<FileProblem>,
     },
 }
 
@@ -63,6 +66,16 @@ impl StepEnd {
         Self::Fail {
             code: code.to_owned(),
             retryable,
+            problems: Vec::new(),
+        }
+    }
+
+    /// A step that failed because of files that the person can replace.
+    pub fn fail_with(code: &str, retryable: bool, problems: Vec<FileProblem>) -> Self {
+        Self::Fail {
+            code: code.to_owned(),
+            retryable,
+            problems,
         }
     }
 }
@@ -188,20 +201,28 @@ impl Driver {
 
     /// Writes the end of a step. A result the store refuses becomes a `NEEDS_CHECK` failure.
     async fn finish(&self, step: &db::AskedStep, end: StepEnd) -> Result<Recorded, DriverError> {
-        let outcome = match end {
+        let (outcome, problems) = match end {
             StepEnd::Wait => return Ok(Recorded::Ignored),
             StepEnd::Done {
                 result,
                 output_hash,
                 warnings,
-            } => Outcome::Done {
-                result,
-                output_hash,
-                warnings,
-            },
-            StepEnd::Fail { code, retryable } => Outcome::Failed { code, retryable },
+                problems,
+            } => (
+                Outcome::Done {
+                    result,
+                    output_hash,
+                    warnings,
+                },
+                problems,
+            ),
+            StepEnd::Fail {
+                code,
+                retryable,
+                problems,
+            } => (Outcome::Failed { code, retryable }, problems),
         };
-        match self.record(step, outcome).await {
+        match self.record(step, outcome, &problems).await {
             Err(DriverError::Import(ImportError::Validation(_))) => {
                 tracing::warn!(import_id = %step.import_id, "a step result was refused");
                 self.record(
@@ -210,6 +231,7 @@ impl Driver {
                         code: CODE_NEEDS_CHECK.to_owned(),
                         retryable: true,
                     },
+                    &[],
                 )
                 .await
             }
@@ -221,6 +243,7 @@ impl Driver {
         &self,
         step: &db::AskedStep,
         outcome: Outcome,
+        problems: &[FileProblem],
     ) -> Result<Recorded, DriverError> {
         let mut tx = self.pool.begin().await?;
         let env = ImportEnv {
@@ -240,6 +263,7 @@ impl Driver {
                 attempt: step.attempt,
                 input_hash: &step.input_hash,
                 outcome,
+                problems,
             },
         )
         .await?;

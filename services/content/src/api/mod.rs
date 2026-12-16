@@ -74,6 +74,14 @@ fn routes() -> Routes {
             post(imports::retry_import),
         ),
         (
+            "/api/v1/imports/{import_id}/files/{slot}",
+            axum::routing::put(imports::put_import_file),
+        ),
+        (
+            "/api/v1/imports/{import_id}/originals",
+            axum::routing::patch(imports::move_originals),
+        ),
+        (
             "/api/v1/imports/{import_id}/sections/{skill}",
             get(sections::get_section).patch(sections::edit_section),
         ),

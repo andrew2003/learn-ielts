@@ -466,6 +466,8 @@ const CONTENT_L1 = [
   "POST /api/v1/imports/{import_id}/select-tests",
   "GET /api/v1/imports/{import_id}/audio-map",
   "PUT /api/v1/imports/{import_id}/audio-map",
+  "PUT /api/v1/imports/{import_id}/files/{slot}",
+  "PATCH /api/v1/imports/{import_id}/originals",
   "GET /api/v1/imports/{import_id}/pages/{n}",
   "GET /api/v1/imports/{import_id}/sections/{skill}",
   "PATCH /api/v1/imports/{import_id}/sections/{skill}",
@@ -624,13 +626,7 @@ describe("t1_23 content contract", () => {
 
     expect(found).toEqual([...CONTENT_L1].sort());
     const text = readSpec("content");
-    for (const left of [
-      "/taxonomy",
-      "/composites",
-      "/content-reports",
-      "/admin/",
-      "/files/{slot}",
-    ]) {
+    for (const left of ["/taxonomy", "/composites", "/content-reports", "/admin/"]) {
       expect(text, left).not.toContain(left);
     }
   });
@@ -2162,5 +2158,108 @@ describe("t2_25 contract: classify, translate and compose", () => {
     expectTypeOf<LearningComponents["schemas"]["TranslateSentencesRequest"]>().toHaveProperty(
       "sentence_ids",
     );
+  });
+});
+
+describe("t2_31 contract: YouTube embed, bad files and whole-exam originals", () => {
+  const schema = (name: string): Json => asJson(asJson(contentDoc().components["schemas"])[name]);
+  const props = (name: string): Json => asJson(schema(name)["properties"]);
+
+  it("t2_31_contract_create_import_takes_a_youtube_part", () => {
+    const part = asJson(props("CreateImportRequest")["youtube_part"]);
+    expect(part["minimum"]).toBe(1);
+    expect(part["maximum"]).toBe(4);
+    expect(part["default"]).toBeUndefined();
+    expect(String(part["description"])).toContain("Absent means part 1");
+    expect(asJson(props("CreateImportRequest")["file_ids"])["minItems"]).toBe(1);
+  });
+
+  it("t2_31_contract_youtube_part_stays_optional_in_the_client", () => {
+    const body: ContentComponents["schemas"]["CreateImportRequest"] = {
+      kind: "test",
+      file_ids: ["018f2c1e-7b3a-7cde-8f00-000000000001"],
+    };
+    expect(body.youtube_part).toBeUndefined();
+    expectTypeOf<
+      ContentComponents["schemas"]["CreateImportRequest"]["youtube_part"]
+    >().toEqualTypeOf<number | undefined>();
+  });
+
+  it("t2_31_contract_transcript_ops_for_an_embedded_part", () => {
+    const ops = asJson(asJson(props("EditTranscriptRequest")["ops"])["items"]);
+    const mapping = asJson(asJson(ops["discriminator"])["mapping"]);
+    expect(Object.keys(mapping)).toEqual([
+      "edit_sentence",
+      "confirm_sentence",
+      "paste_transcript",
+      "set_sentence_time",
+      "clear_sentence_time",
+    ]);
+    expect(asJson(props("OpPasteTranscript")["text"])["maxLength"]).toBe(200000);
+    expect(asJson(props("OpSetSentenceTime")["end_ms"])["maximum"]).toBe(21600000);
+    const patch = JSON.stringify(contentOp("editSectionTranscript"));
+    expect(patch).toContain("NOT_EMBEDDED");
+    expect(patch).toContain("TOO_LARGE");
+    expectTypeOf<
+      ContentComponents["schemas"]["OpPasteTranscript"]["op"]
+    >().toEqualTypeOf<"paste_transcript">();
+  });
+
+  it("t2_31_contract_embed_is_served_instead_of_an_audio_link", () => {
+    expect(schema("Embed")["required"]).toEqual(["provider", "video_id"]);
+    expect(Object.keys(props("SectionTranscript"))).toContain("embeds");
+    expect(schema("SectionTranscript")["required"]).not.toContain("embeds");
+    expect(JSON.stringify(schema("SectionPreview"))).toContain("#/components/schemas/Embed");
+    expect(JSON.stringify(contentOp("createSnapshot"))).toContain("EMBEDDED_AUDIO");
+    expect(JSON.stringify(schema("TestDetail"))).toContain("EMBEDDED_AUDIO");
+  });
+
+  it("t2_31_contract_a_bad_file_is_named_and_replaced_by_slot", () => {
+    const problem = schema("ImportProblem");
+    expect(problem["required"]).toEqual([
+      "slot",
+      "file_id",
+      "step",
+      "code",
+      "fix",
+      "status",
+      "attempts",
+    ]);
+    expect(asJson(asJson(problem["properties"])["fix"])["enum"]).toEqual([
+      "UPLOAD_AGAIN",
+      "SCAN_CLEAN_COPY",
+      "RETAKE_PHOTO",
+      "UPLOAD_AUDIO_AGAIN",
+      "TRY_LATER",
+    ]);
+    expect(Object.keys(asJson(problem["properties"]))).not.toContain("filename");
+    expect(Object.keys(props("ImportState"))).toContain("problems");
+
+    const put = contentOp("putImportFile");
+    const names = ((put["parameters"] ?? []) as Json[]).map((p) => p["name"] ?? p["$ref"]);
+    expect(names).toContain("slot");
+    expect(names).toContain("#/components/parameters/IdempotencyKey");
+    const text = JSON.stringify(put);
+    for (const code of ["NO_PROBLEM", "DUPLICATE_IMPORT", "REJECTED_AGAIN", "WRONG_KIND"]) {
+      expect(text).toContain(code);
+    }
+    expect(asJson(contentDoc().paths)["/api/v1/imports/{import_id}/files/{slot}"]).toBeDefined();
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports/{import_id}/files/{slot}");
+  });
+
+  it("t2_31_contract_whole_exam_originals_can_be_moved_and_are_counted", () => {
+    const move = contentOp("moveImportOriginals");
+    const text = JSON.stringify(move);
+    for (const word of ["PAGE_IS_LISTENING", "NOT_A_DRAFT", "Idempotency-Key"]) {
+      expect(text.toLowerCase()).toContain(word.toLowerCase());
+    }
+    const state = asJson(
+      asJson(asJson(props("ImportState")["sections"])["additionalProperties"])["properties"],
+    );
+    expect(Object.keys(state)).toContain("pages");
+    const stored = asJson(asJson(props("TestDetail")["stored_originals"])["items"]);
+    expect(Object.keys(asJson(stored["properties"]))).toEqual(["skill", "pages"]);
+    expect(schema("TestDetail")["required"]).not.toContain("stored_originals");
+    expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports/{import_id}/originals");
   });
 });

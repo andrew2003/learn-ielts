@@ -213,6 +213,7 @@ async fn test_detail(state: &AppState, caller: Uuid, id: Uuid) -> ApiResult<Valu
     let labelled = page.labels.get(&id);
     let classification = page.classification_of(id);
     let groups = label_store::groups_of(&state.pool, caller, id).await?;
+    let originals = library::stored_originals(&state.pool, caller, id).await?;
     let items: Vec<Value> = sections
         .iter()
         .map(|section| {
@@ -262,6 +263,10 @@ async fn test_detail(state: &AppState, caller: Uuid, id: Uuid) -> ApiResult<Valu
         "visibility": row.visibility,
         "topic": label_json(labelled.and_then(TestLabels::topic).as_ref()),
         "classification": classification.as_str(),
+        "stored_originals": originals
+            .iter()
+            .map(|(skill, pages)| json!({"skill": skill, "pages": pages}))
+            .collect::<Vec<_>>(),
         "sections": items,
     }))
 }

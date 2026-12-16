@@ -143,7 +143,21 @@ pub struct SectionContent {
     pub answer_groups: Vec<AnswerGroup>,
     pub transcripts: Vec<Transcript>,
     pub audio_edits: Vec<AudioEdit>,
+    /// Videos that are only embedded, one per part at most.
+    #[serde(default)]
+    pub embeds: Vec<Embed>,
 }
+
+/// A video shown instead of an audio file. Only its id is kept: nothing is downloaded.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Embed {
+    pub part: i32,
+    pub provider: String,
+    pub video_id: String,
+}
+
+/// The only provider of an embed.
+pub const EMBED_YOUTUBE: &str = "youtube";
 
 /// One file of a part. Files of a part are laid end to end, in `position` order, on the source
 /// timeline.
@@ -277,6 +291,7 @@ impl SectionContent {
         self.transcripts
             .sort_by_key(|transcript| (transcript.part, transcript.source));
         self.audio_edits.sort_by_key(|edit| (edit.part, edit.seq));
+        self.embeds.sort_by_key(|embed| embed.part);
         self
     }
 

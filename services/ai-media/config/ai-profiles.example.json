@@ -30,7 +30,7 @@
       "provider": "claude",
       "model": "choose-a-model",
       "params": {"temperature": 0.0},
-      "prompt_version": 1,
+      "prompt_version": 2,
       "mode": "now",
       "limits": {},
       "fallback": null,

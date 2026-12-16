@@ -12,7 +12,7 @@ use common::problem::Problem;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::body::{parse_id, parse_object, read_body};
+use super::body::{parse_id, parse_object, read_body_up_to};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult};
 use super::idempotent::{Call, Reply, run};
@@ -21,7 +21,10 @@ use crate::app::AppState;
 use crate::domain::transcript::LOW_CONFIDENCE;
 use crate::domain::transcript_edit;
 use crate::store::Ctx;
-use crate::store::transcripts::{self, EditError, Editable};
+use crate::store::transcripts::{self, EditError, Editable, EditablePart, EditableSentence};
+
+/// A pasted transcript may hold 200 000 characters.
+const MAX_PATCH_BYTES: usize = 1024 * 1024;
 
 impl From<EditError> for ApiError {
     fn from(error: EditError) -> Self {
@@ -41,24 +44,44 @@ fn body_of(section_id: Uuid, editable: &Editable) -> Value {
     json!({
         "section_id": section_id,
         "revision": editable.revision,
-        "parts": editable.parts.iter().map(|part| json!({
-            "part": part.part,
-            "source": part.source.as_str(),
-            "sentences": part.sentences.iter().map(|sentence| json!({
-                "seq": sentence.seq,
-                "text": sentence.text,
-                "source": sentence.source.as_str(),
-                "start_ms": sentence.start_ms,
-                "end_ms": sentence.end_ms,
-                "words": sentence.words.iter().map(|word| json!({
-                    "text": word.text,
-                    "start_ms": word.start_ms,
-                    "end_ms": word.end_ms,
-                    "low_confidence": word.confidence.is_some_and(|c| c < LOW_CONFIDENCE),
-                })).collect::<Vec<_>>(),
-            })).collect::<Vec<_>>(),
-        })).collect::<Vec<_>>(),
+        "parts": editable.parts.iter().map(part_body).collect::<Vec<_>>(),
     })
+}
+
+fn part_body(part: &EditablePart) -> Value {
+    let mut body = json!({
+        "part": part.part,
+        "source": part.source.as_str(),
+        "sentences": part.sentences.iter().map(sentence_body).collect::<Vec<_>>(),
+    });
+    if let (Some(embed), Some(map)) = (&part.embed, body.as_object_mut()) {
+        map.insert(
+            "embed".to_owned(),
+            json!({"provider": embed.provider, "video_id": embed.video_id}),
+        );
+    }
+    body
+}
+
+fn sentence_body(sentence: &EditableSentence) -> Value {
+    let mut body = json!({
+        "seq": sentence.seq,
+        "text": sentence.text,
+        "source": sentence.source.as_str(),
+        "words": sentence.words.iter().map(|word| json!({
+            "text": word.text,
+            "start_ms": word.start_ms,
+            "end_ms": word.end_ms,
+            "low_confidence": word.confidence.is_some_and(|c| c < LOW_CONFIDENCE),
+        })).collect::<Vec<_>>(),
+    });
+    if let (Some(start), Some(end), Some(map)) =
+        (sentence.start_ms, sentence.end_ms, body.as_object_mut())
+    {
+        map.insert("start_ms".to_owned(), json!(start));
+        map.insert("end_ms".to_owned(), json!(end));
+    }
+    body
 }
 
 async fn read_reply(state: &AppState, section_id: Uuid, version_id: Uuid) -> ApiResult<Reply> {
@@ -96,7 +119,7 @@ pub async fn edit_section_transcript(
     body: Body,
 ) -> ApiResult<Response> {
     let section_id = parse_id(&section_id)?;
-    let bytes = read_body(body).await?;
+    let bytes = read_body_up_to(body, MAX_PATCH_BYTES).await?;
     let owner = caller.user_id;
     let call = Call {
         scope: owner,

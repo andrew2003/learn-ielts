@@ -10,7 +10,7 @@ use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::domain::tree::{AudioFile, Evidence, Sentence, Transcript, TranscriptSource};
+use crate::domain::tree::{AudioFile, Embed, Evidence, Sentence, Transcript, TranscriptSource};
 use crate::store::Ctx;
 
 pub const FLAG_NEEDS_CHECK_EVIDENCE: &str = "NEEDS_CHECK_EVIDENCE";
@@ -45,6 +45,8 @@ pub struct EvidenceWrite {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Merge {
     pub audio: Vec<AudioFile>,
+    /// The video of the import, when it has one.
+    pub embeds: Vec<Embed>,
     pub transcripts: Vec<Transcript>,
     pub evidence: Vec<EvidenceWrite>,
     /// Questions the transcript step could not find evidence for.
@@ -187,6 +189,7 @@ pub fn build(
         .collect();
     Merge {
         audio,
+        embeds: Vec::new(),
         transcripts,
         evidence,
         missing,
@@ -204,6 +207,22 @@ pub async fn apply(
         .bind(version_id)
         .execute(&mut **tx)
         .await?;
+    sqlx::query("DELETE FROM section_embeds WHERE section_version_id = $1")
+        .bind(version_id)
+        .execute(&mut **tx)
+        .await?;
+    for embed in &merge.embeds {
+        sqlx::query(
+            "INSERT INTO section_embeds (section_version_id, part, provider, video_id) \
+             VALUES ($1, $2, $3, $4)",
+        )
+        .bind(version_id)
+        .bind(embed.part)
+        .bind(&embed.provider)
+        .bind(&embed.video_id)
+        .execute(&mut **tx)
+        .await?;
+    }
     for file in &merge.audio {
         sqlx::query(
             "INSERT INTO section_audio (section_version_id, part, position, file_id, duration_ms) \
