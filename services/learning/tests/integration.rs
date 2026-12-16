@@ -1,0 +1,42 @@
+#![cfg(test)]
+
+mod support;
+
+mod t2_01_events;
+mod t2_01_nats;
+mod t2_01_service;
+mod t2_04_diagnosis;
+mod t2_05_diagnosis;
+mod t2_06_apply;
+mod t2_07_patterns;
+mod t2_08_disputes;
+mod t2_08_stats;
+mod t2_10_http_ports;
+mod t2_10_transcript;
+mod t2_15_dictation;
+mod t2_34_activity;
+mod t2_36_translations;
+mod t2_43_level;
+
+/// Test files are not discovered on their own: each one is a module here or a target of the
+/// manifest, or it would never run.
+#[test]
+fn every_test_file_is_built() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let suite = include_str!("integration.rs");
+    let manifest = include_str!("../Cargo.toml");
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("rs") {
+            continue;
+        }
+        let stem = path.file_stem().and_then(|stem| stem.to_str()).unwrap();
+        let module = format!("\nmod {stem};\n");
+        let target = format!("path = \"tests/{stem}.rs\"");
+        if stem != "integration" && !suite.contains(&module) && !manifest.contains(&target) {
+            missing.push(stem.to_owned());
+        }
+    }
+    assert_eq!(missing, Vec::<String>::new());
+}

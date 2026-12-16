@@ -13,7 +13,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{AiMedia, AiMediaError, JobState, TranslateJob, Translated};
+use super::{AiMedia, AiMediaError, ComposeJob, JobState, LessonState, TranslateJob, Translated};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -99,6 +99,12 @@ struct Item {
     id: Uuid,
     vi: Option<String>,
     en: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct LessonBody {
+    #[serde(default)]
+    output: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -188,6 +194,84 @@ impl AiMedia for HttpAiMedia {
                     }
                 }
                 StatusCode::NOT_FOUND => Ok(JobState::Failed),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn compose<'a>(&'a self, job: &'a ComposeJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({
+                "kind": "listening.compose",
+                "priority": "minutes",
+                "dedupe_key": format!("compose:{}", job.request_id),
+                "resource": {"type": "lesson", "id": job.request_id},
+                "user_id": job.user_id,
+                "input": {
+                    "level": job.level,
+                    "context": "social_dialogue",
+                    "accent": job.accent,
+                },
+            });
+            let response = self
+                .http
+                .post(format!("{}/internal/v1/jobs", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .header("Idempotency-Key", job.request_id.to_string())
+                .json(&body)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, retry_after, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::ACCEPTED | StatusCode::OK | StatusCode::CREATED => {
+                    serde_json::from_slice::<Created>(&bytes)
+                        .map(|created| created.job_id)
+                        .map_err(|_| AiMediaError::Unavailable)
+                }
+                StatusCode::TOO_MANY_REQUESTS => Err(AiMediaError::QuotaExceeded {
+                    retry_after: retry_after.unwrap_or(DEFAULT_RETRY_AFTER),
+                }),
+                other => {
+                    tracing::warn!(status = other.as_u16(), "ai-media did not accept the job");
+                    Err(AiMediaError::Unavailable)
+                }
+            }
+        })
+    }
+
+    fn lesson_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<LessonState, AiMediaError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{}/internal/v1/jobs/{job_id}/result", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, _, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::OK => {
+                    let body: LessonBody =
+                        serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+                    Ok(LessonState::Done(
+                        body.output.filter(|output| !output.is_null()),
+                    ))
+                }
+                StatusCode::CONFLICT => {
+                    let state = serde_json::from_slice::<NotReady>(&bytes)
+                        .ok()
+                        .and_then(|body| body.state);
+                    match state.as_deref() {
+                        Some("queued" | "running") => Ok(LessonState::Pending),
+                        Some("failed" | "cancelled") => Ok(LessonState::Failed),
+                        _ => Err(AiMediaError::Unavailable),
+                    }
+                }
+                StatusCode::NOT_FOUND => Ok(LessonState::Failed),
                 _ => Err(AiMediaError::Unavailable),
             }
         })

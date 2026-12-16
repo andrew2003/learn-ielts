@@ -3,6 +3,7 @@ name = "learning"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+autotests = false
 
 [dependencies]
 common.workspace = true
@@ -18,6 +19,7 @@ thiserror.workspace = true
 futures-util.workspace = true
 reqwest.workspace = true
 sha2.workspace = true
+base64.workspace = true
 async-nats.workspace = true
 
 [dev-dependencies]
@@ -25,6 +27,28 @@ test-support = { workspace = true, features = ["postgres", "nats"] }
 tower.workspace = true
 tracing-subscriber.workspace = true
 http-body-util.workspace = true
+
+# Every integration test binary links the whole service, so the tests share one binary.
+# Each log test installs the process-wide log subscriber and needs a process of its own.
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+
+[[test]]
+name = "t2_08_logs"
+path = "tests/t2_08_logs.rs"
+
+[[test]]
+name = "t2_10_logs"
+path = "tests/t2_10_logs.rs"
+
+[[test]]
+name = "t2_15_logs"
+path = "tests/t2_15_logs.rs"
+
+[[test]]
+name = "t2_36_logs"
+path = "tests/t2_36_logs.rs"
 
 [lints]
 workspace = true

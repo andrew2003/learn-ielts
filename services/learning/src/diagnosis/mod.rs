@@ -6,6 +6,7 @@
 //! produces it. The rules cover Listening and Reading types; for any other type they do not
 //! suggest.
 
+pub mod keywords;
 mod spelling;
 
 use common::taxonomy::{Cause, QuestionType, Skill};

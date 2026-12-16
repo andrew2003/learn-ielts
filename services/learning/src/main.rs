@@ -90,5 +90,6 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         ai_media,
         translate_wait,
     });
+    learning::apply::spawn(state.clone(), Duration::from_millis(config.apply_sweep_ms));
     Ok(router(state))
 }

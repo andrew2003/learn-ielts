@@ -7,7 +7,9 @@ use std::sync::{Mutex, MutexGuard};
 use futures_util::future::BoxFuture;
 use uuid::Uuid;
 
-use super::{AiMedia, AiMediaError, JobState, TranslateJob, Translated};
+use serde_json::Value;
+
+use super::{AiMedia, AiMediaError, ComposeJob, JobState, LessonState, TranslateJob, Translated};
 
 /// What the next jobs do.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +29,26 @@ pub enum Behaviour {
     Result(AiMediaError),
 }
 
+/// What the next compose jobs do.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ComposeBehaviour {
+    /// Never done.
+    Pending,
+    Failed,
+    /// Done with this lesson.
+    Lesson(Value),
+    /// Done, but the model gave no usable lesson.
+    Empty,
+    /// The job cannot be made.
+    Create(AiMediaError),
+    /// The job is made but its result cannot be read.
+    Result(AiMediaError),
+}
+
 pub struct FakeAiMedia {
+    compose_behaviour: Mutex<ComposeBehaviour>,
+    compose_jobs: Mutex<Vec<ComposeJob>>,
+    compose_ids: Mutex<BTreeMap<Uuid, usize>>,
     behaviour: Mutex<Behaviour>,
     jobs: Mutex<Vec<TranslateJob>>,
     ids: Mutex<BTreeMap<Uuid, usize>>,
@@ -49,6 +70,9 @@ impl Default for FakeAiMedia {
 impl FakeAiMedia {
     pub fn new() -> Self {
         Self {
+            compose_behaviour: Mutex::new(ComposeBehaviour::Pending),
+            compose_jobs: Mutex::new(Vec::new()),
+            compose_ids: Mutex::new(BTreeMap::new()),
             behaviour: Mutex::new(Behaviour::Translate),
             jobs: Mutex::new(Vec::new()),
             ids: Mutex::new(BTreeMap::new()),
@@ -58,6 +82,15 @@ impl FakeAiMedia {
 
     pub fn behave(&self, behaviour: Behaviour) {
         *lock(&self.behaviour) = behaviour;
+    }
+
+    pub fn behave_compose(&self, behaviour: ComposeBehaviour) {
+        *lock(&self.compose_behaviour) = behaviour;
+    }
+
+    /// Every compose job made so far.
+    pub fn compose_jobs(&self) -> Vec<ComposeJob> {
+        lock(&self.compose_jobs).clone()
     }
 
     /// Every job made so far.
@@ -121,6 +154,41 @@ impl AiMedia for FakeAiMedia {
                             .collect(),
                     ))
                 }
+            }
+        })
+    }
+
+    fn compose<'a>(&'a self, job: &'a ComposeJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        let behaviour = lock(&self.compose_behaviour).clone();
+        Box::pin(async move {
+            if let ComposeBehaviour::Create(error) = behaviour {
+                return Err(error);
+            }
+            let mut jobs = lock(&self.compose_jobs);
+            jobs.push(job.clone());
+            let id = Uuid::now_v7();
+            lock(&self.compose_ids).insert(id, jobs.len() - 1);
+            Ok(id)
+        })
+    }
+
+    fn lesson_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<LessonState, AiMediaError>> {
+        let behaviour = lock(&self.compose_behaviour).clone();
+        *lock(&self.polls) += 1;
+        let known = lock(&self.compose_ids).contains_key(&job_id);
+        Box::pin(async move {
+            if !known {
+                return Ok(LessonState::Failed);
+            }
+            match behaviour {
+                ComposeBehaviour::Pending | ComposeBehaviour::Create(_) => Ok(LessonState::Pending),
+                ComposeBehaviour::Failed => Ok(LessonState::Failed),
+                ComposeBehaviour::Empty => Ok(LessonState::Done(None)),
+                ComposeBehaviour::Lesson(lesson) => Ok(LessonState::Done(Some(lesson))),
+                ComposeBehaviour::Result(error) => Err(error),
             }
         })
     }

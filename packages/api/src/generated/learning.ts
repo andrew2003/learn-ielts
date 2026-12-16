@@ -105,6 +105,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listening/level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the learner's Listening level.
+         * @description F10-R01, F03-R04. A learner who has not placed or skipped is at level 1 with reason DEFAULT_LEVEL. Level 1 to 4 is the `level` of the AI lessons. `open_part` is 1 in this version.
+         */
+        get: operations["getListeningLevel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Place the learner's Listening level, or skip placing.
+         * @description F10-R01. Send `{skip: true}` for level 1 (reason SKIPPED), or the three self-check answers (step 1 slow everyday talk, step 2 normal-speed talk of two people, step 3 a short talk or lecture; each yes, partly or no). The level is 1 plus the number of `yes` answers counted from step 1 until the first answer that is not `yes`. A new call replaces the old one. The answers themselves are not stored.
+         */
+        post: operations["placeListeningLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/suggested": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get suggested AI lessons of the learner's level.
+         * @description F03-R04. Only AI lessons of the learner's level; the learner's own tests are not in this list (the web shows them from the library first). A lesson with `audio` missing has no audio yet. When there are too few lessons of the level the service asks for one to be written and answers `composing` true; that request is limited per learner and per day, and a failed one waits an hour. Answers `Cache-Control: private, no-store`.
+         */
+        get: operations["getListeningSuggested"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listening/sections/{section_id}/transcript": {
         parameters: {
             query?: never;
@@ -481,6 +541,54 @@ export interface components {
             /** @enum {string} */
             change: "raise" | "lower" | "keep";
         };
+        ListeningLevel: {
+            level: number;
+            /** @description The highest part the learner may open. Always 1 in this version. */
+            open_part: number;
+            /** @enum {string} */
+            reason: "DEFAULT_LEVEL" | "PLACED" | "SKIPPED";
+            /** Format: date-time */
+            placed_at: string | null;
+        };
+        /** @description Exactly one of `skip` or `answers`. */
+        PlaceListeningLevelRequest: {
+            /** @enum {boolean} */
+            skip?: true;
+            /** @description The three steps, each once. */
+            answers?: {
+                /** @enum {integer} */
+                step: 1 | 2 | 3;
+                /** @enum {string} */
+                result: "yes" | "partly" | "no";
+            }[];
+        };
+        SuggestedLesson: {
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            title: string;
+            /** @enum {string} */
+            source: "ai_made";
+            level: number;
+            topic: string | null;
+            accent: string | null;
+            /**
+             * @description `missing` means the audio is being prepared.
+             * @enum {string}
+             */
+            audio: "ready" | "missing";
+            /** Format: date-time */
+            created_at: string;
+        };
+        ListeningSuggested: {
+            level: number;
+            items: components["schemas"]["SuggestedLesson"][];
+            /** @description True while a lesson is being written for this learner. */
+            composing: boolean;
+        };
         TranscriptWord: {
             text: string;
             start_ms: number;
@@ -611,7 +719,7 @@ export interface components {
             suggested_cause: components["schemas"]["CauseCode"] | null;
             cause_by: components["schemas"]["CauseSource"];
             code: components["schemas"]["ErrorCode"] | null;
-            excluded_reason: ("DISPUTED" | "AI_UNREVIEWED" | "POOR_AUDIO" | "REPORTED_WRONG" | "INTERRUPTED_BLANK") | null;
+            excluded_reason: ("DISPUTED" | "AI_UNREVIEWED" | "POOR_AUDIO" | "REPORTED_WRONG" | "INTERRUPTED_BLANK" | "GUESSED") | null;
             disputed: boolean;
             removed_reason: "REGRADED_CORRECT" | null;
             /** Format: date-time */
@@ -1268,6 +1376,157 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getListeningLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "level": 1,
+                     *       "open_part": 1,
+                     *       "reason": "DEFAULT_LEVEL",
+                     *       "placed_at": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ListeningLevel"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    placeListeningLevel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "answers": [
+                 *         {
+                 *           "step": 1,
+                 *           "result": "yes"
+                 *         },
+                 *         {
+                 *           "step": 2,
+                 *           "result": "yes"
+                 *         },
+                 *         {
+                 *           "step": 3,
+                 *           "result": "partly"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["PlaceListeningLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "level": 3,
+                     *       "open_part": 1,
+                     *       "reason": "PLACED",
+                     *       "placed_at": "2026-12-14T09:30:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ListeningLevel"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getListeningSuggested: {
+        parameters: {
+            query?: {
+                /** @description How many lessons at most. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "level": 2,
+                     *       "items": [
+                     *         {
+                     *           "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0801",
+                     *           "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0301",
+                     *           "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0802",
+                     *           "title": "Booking a room",
+                     *           "source": "ai_made",
+                     *           "level": 2,
+                     *           "topic": "education",
+                     *           "accent": "british",
+                     *           "audio": "missing",
+                     *           "created_at": "2026-12-14T09:30:00Z"
+                     *         }
+                     *       ],
+                     *       "composing": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ListeningSuggested"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            /** @description Content cannot answer now (code UNAVAILABLE); try again after `Retry-After` seconds. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
         };
     };
     getSectionTranscript: {

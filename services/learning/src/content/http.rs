@@ -8,7 +8,10 @@ use futures_util::future::BoxFuture;
 use reqwest::StatusCode;
 use uuid::Uuid;
 
-use super::{Content, ContentError, SectionTranscript};
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use super::{Candidate, Content, ContentError, SectionTranscript};
 use crate::http::ServiceClient;
 
 pub struct HttpContent {
@@ -51,6 +54,54 @@ impl Content for HttpContent {
                     Err(ContentError::NoTranscript)
                 }
                 StatusCode::NOT_FOUND | StatusCode::GONE => Err(ContentError::NotFound),
+                _ => Err(ContentError::Unavailable),
+            }
+        })
+    }
+
+    fn candidates<'a>(
+        &'a self,
+        user_id: Uuid,
+        level: u8,
+        limit: u32,
+    ) -> BoxFuture<'a, Result<Vec<Candidate>, ContentError>> {
+        #[derive(Deserialize)]
+        struct Reply {
+            items: Vec<Candidate>,
+        }
+        Box::pin(async move {
+            let (status, bytes) = self
+                .client
+                .get(&format!(
+                    "/internal/v1/sections/candidates?user_id={user_id}&skill=listening\
+                     &level={level}&limit={limit}"
+                ))
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            if status != StatusCode::OK {
+                return Err(ContentError::Unavailable);
+            }
+            serde_json::from_slice::<Reply>(&bytes)
+                .map(|reply| reply.items)
+                .map_err(|_| ContentError::Unavailable)
+        })
+    }
+
+    fn create_ai_section<'a>(
+        &'a self,
+        user_id: Uuid,
+        job_id: Uuid,
+        lesson: Value,
+    ) -> BoxFuture<'a, Result<(), ContentError>> {
+        Box::pin(async move {
+            let body = json!({"user_id": user_id, "job_id": job_id, "lesson": lesson});
+            let (status, _) = self
+                .client
+                .post_json("/internal/v1/ai-sections", &body, job_id)
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            match status {
+                StatusCode::OK | StatusCode::CREATED => Ok(()),
                 _ => Err(ContentError::Unavailable),
             }
         })

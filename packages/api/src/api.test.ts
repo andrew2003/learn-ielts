@@ -1595,6 +1595,9 @@ const LEARNING_OPERATION_IDS = [
   "suggestDiagnosisCause",
   "saveDiagnosis",
   "saveDictation",
+  "getListeningLevel",
+  "placeListeningLevel",
+  "getListeningSuggested",
   "getSectionTranscript",
   "translateSectionSentences",
   "recordActivity",
@@ -1864,7 +1867,7 @@ describe("t2_02 learning contract", () => {
   const doc = learningDoc();
   const ops = learningOperations(doc);
 
-  it("t2_02_learning_contract_has_the_13_operations", () => {
+  it("t2_02_learning_contract_has_the_operations", () => {
     expect(ops.map((o) => o.operationId).sort()).toEqual([...LEARNING_OPERATION_IDS].sort());
     for (const { label } of ops) {
       expect(label.split(" ")[1] ?? "").toMatch(/^\/(api\/v1\/|health$)/);

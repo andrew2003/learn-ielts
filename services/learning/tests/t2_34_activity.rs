@@ -2,7 +2,7 @@
 
 #![cfg(test)]
 
-mod support;
+use crate::support;
 
 use learning::store::activity::study_seconds;
 use serde_json::{Value, json};
