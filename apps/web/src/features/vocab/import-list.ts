@@ -18,12 +18,12 @@ export interface ImportRow {
   cut: { word: boolean; meaning: boolean };
 }
 
-/** Only the first fault of a row is named, so a long word can hide a cut meaning. */
+/** Only the first fault of a row is named, so any problem row can hide a cut meaning. */
 const cutCells = (row: CardImportRow): ImportRow["cut"] => ({
   word: row.code === "WORD_TOO_LONG",
   meaning:
     row.code === "MEANING_TOO_LONG" ||
-    (row.code === "WORD_TOO_LONG" && Array.from(row.meaning_vi ?? "").length >= CUT_MEANING_CHARS),
+    (row.status === "error" && Array.from(row.meaning_vi ?? "").length >= CUT_MEANING_CHARS),
 });
 
 export const fromPreview = (row: CardImportRow): ImportRow => ({

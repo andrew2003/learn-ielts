@@ -4,7 +4,9 @@
   "tab": {
     "today": "Today",
     "words": "My words",
-    "collocations": "Collocation"
+    "collocations": "Collocation",
+    "decks": "Decks",
+    "stats": "Statistics"
   },
   "loading": "Loading your words",
   "retry": "Try again",
@@ -30,7 +32,7 @@
     "games": "Games",
     "timer": "Timer",
     "start": "Start",
-    "play": "Play \"Catch the sound\"",
+    "play": "Play",
     "empty": "Nothing to review today."
   },
   "add": {
@@ -200,15 +202,23 @@
     "deleteFailed": "The word was not deleted. Try again."
   },
   "round": {
-    "title": "Catch the sound",
     "progress": "{{current}} of {{total}}",
-    "tooFew": "This game needs at least 8 reviewed words with sound.",
+    "tooFew": {
+      "catch_sound": "This game needs at least 8 reviewed words with sound.",
+      "type_by_ear": "This game needs at least 8 reviewed words with sound.",
+      "synonym_pairs": "This game needs at least 8 reviewed words with synonyms.",
+      "patch_sentence": "This game needs at least 8 reviewed words with a sentence.",
+      "collocation_match": "This game needs at least 8 reviewed words with collocations."
+    },
     "end": "Round finished",
     "score": "Right answers: {{right}} of {{total}}",
     "again": "Play again",
     "skipped": "Skipped because the sound could not be played: {{count}}",
     "noSound": "The sounds could not be played. Check your connection, then start a new round.",
-    "newRound": "New round"
+    "newRound": "New round",
+    "noPlayable": "These words cannot be played in this game. Try a new round later.",
+    "skippedOther": "Skipped because the word could not be played: {{count}}",
+    "noPairs": "Not enough words with different synonyms for this game."
   },
   "heard": {
     "title": "Heard in real life",
@@ -296,5 +306,79 @@
     "committed": "This list is already saved.",
     "done": "Saved. New: {{created}}, added to existing: {{merged}}, left out: {{skipped}}.",
     "another": "Import another list"
+  },
+  "play": {
+    "catch_sound": "Catch the sound",
+    "type_by_ear": "Type by ear",
+    "synonym_pairs": "Synonym pairs",
+    "patch_sentence": "Patch the sentence",
+    "collocation_match": "Match the phrase"
+  },
+  "decks": {
+    "new": "New deck",
+    "newText": "Name the deck and choose who it is for.",
+    "create": "Create",
+    "name": "Deck name",
+    "visibility": "Visibility",
+    "visible": {
+      "private": "Private",
+      "contribute": "Contribute"
+    },
+    "contributeNote": "Review of contributed decks is not open yet, so only you see this deck for now.",
+    "kind": {
+      "system": "System",
+      "user": "Yours"
+    },
+    "counts": "Words: {{words}} · In my cards: {{mine}}",
+    "empty": "You have no decks yet.",
+    "addWords": "Add words",
+    "noWords": "This deck has no words yet.",
+    "words": "Words of the deck",
+    "inMyCardsOf": "In my cards: {{word}}",
+    "removed": "Removed: {{count}}",
+    "addAll": "Add all to my cards",
+    "addSelected": "Add selected",
+    "remove": "Remove selected",
+    "addFromWords": "Add from My words",
+    "pickText": "Choose the words to put in this deck.",
+    "addChosen": "Add chosen: {{count}}",
+    "added": "Added: {{added}}. Already had: {{had}}.",
+    "edit": "Edit deck",
+    "editText": "Change the name or who can see the deck.",
+    "save": "Save",
+    "delete": "Delete deck",
+    "deleteTitle": "Delete this deck?",
+    "deleteText": "Only the deck is removed. Your cards stay.",
+    "deleteConfirm": "Delete",
+    "notFound": "This deck was not found.",
+    "toList": "Go to the decks",
+    "error": {
+      "DECK_LIMIT": "You have as many decks as you can.",
+      "DECK_FULL": "This deck cannot take that many words.",
+      "UNKNOWN_CARD": "One of these words is no longer in your cards. Search again.",
+      "UNKNOWN_ITEM": "One of these words is no longer in the deck. The deck was loaded again.",
+      "other": "That did not work. Try again."
+    }
+  },
+  "stats": {
+    "empty": "No numbers yet. Add words to start.",
+    "words": "Words by state",
+    "state": {
+      "new": "New: {{count}}",
+      "learning": "Learning: {{count}}",
+      "review": "In review: {{count}}",
+      "known": "Known: {{count}}",
+      "suspended": "Suspended: {{count}}"
+    },
+    "retention": "Retention, last 30 days",
+    "retentionValue": "{{rate}} · reviews: {{count}}",
+    "tooFew": "not enough data (under 30 reviews)",
+    "memories": "By memory",
+    "memory": "due now {{due}}, reviews {{reviews}}, rate {{rate}}",
+    "readNotHeard": "Read but not recognised by ear: {{count}}",
+    "weak": "Weak topics",
+    "noWeak": "No weak topic yet.",
+    "topic": "{{topic}}: {{rate}} · reviews: {{count}}",
+    "forecast": "Cards due in the next 14 days"
   }
 }

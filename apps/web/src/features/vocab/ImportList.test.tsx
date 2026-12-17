@@ -175,6 +175,23 @@ describe("preview", () => {
     expect(include(1)).toBeChecked();
   });
 
+  test("f07_r01_a_long_meaning_stays_cut", async () => {
+    const user = userEvent.setup();
+    const gateway = signedIn();
+    // The server named the empty word, and sent back its cut copy of the 1200-character meaning.
+    gateway.vocabulary.previews = [
+      [row(1, null, "m".repeat(499), "error", "EMPTY_WORD")],
+      [row(1, "typed", "m", "new")],
+    ];
+    open(PATH, gateway);
+    await preview(user);
+    await user.type(word(1), "typed");
+    await user.click(button(en("import.check")));
+    expect(await screen.findByText(en("import.reason.MEANING_TOO_LONG"))).toBeVisible();
+    expect(include(1)).not.toBeChecked();
+    expect(save(0)).toBeDisabled();
+  });
+
   test("rows cannot be typed in while they are checked", async () => {
     const user = userEvent.setup();
     const gateway = signedIn();

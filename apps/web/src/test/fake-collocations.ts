@@ -110,6 +110,12 @@ export class FakeCollocations {
   refuseNext: { field: string; code: string }[] | null = null;
   /** Fields the next update reports as changed elsewhere. */
   conflictNext: Schemas["CollocationField"] | null = null;
+  /** The answers of the next suggestion calls; the last one stays. */
+  suggestions: Schemas["CollocationSuggestions"][] = [
+    { items: [], pending: false, attribution: null },
+  ];
+  /** The checks the next `getCollocation` calls report; the last one stays. */
+  checks: Schemas["CollocationSentenceCheck"][] = [];
   readonly created: Record<string, unknown>[] = [];
   readonly edits: Record<string, unknown>[][] = [];
   readonly answers: Record<string, unknown>[] = [];
@@ -118,6 +124,17 @@ export class FakeCollocations {
   handle(method: string, url: URL, body: unknown): Response | null {
     const path = url.pathname.replace("/api/v1", "");
     const input = (body ?? {}) as Record<string, unknown>;
+    if (path === "/collocations/suggestions") {
+      const next = this.suggestions.length > 1 ? this.suggestions.shift() : this.suggestions[0];
+      return reply(200, next);
+    }
+    if (method === "GET" && this.checks.length > 0) {
+      const found = this.phrases.find((item) => path === `/collocations/${item.id}`);
+      if (found !== undefined) {
+        const check = this.checks.length > 1 ? this.checks.shift() : this.checks[0];
+        return reply(200, { ...found, sentence_check: check });
+      }
+    }
     if (path === "/progress/collocations") {
       return reply(200, this.progress);
     }

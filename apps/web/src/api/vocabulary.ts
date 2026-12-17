@@ -41,6 +41,16 @@ export type CardImportPreview = Schemas["CardImportPreview"];
 export type CardImportRow = Schemas["CardImportRow"];
 export type CardImportResult = Schemas["CardImportResult"];
 
+export type DeckSummary = Schemas["DeckSummary"];
+export type DeckPage = Schemas["DeckPage"];
+export type DeckDetail = Schemas["DeckDetail"];
+export type DeckItem = Schemas["DeckItem"];
+export type DeckVisibility = Schemas["DeckVisibility"];
+export type CreateDeckRequest = Schemas["CreateDeckRequest"];
+export type UpdateDeckRequest = Schemas["UpdateDeckRequest"];
+export type AddDeckCardsResult = Schemas["AddDeckCardsResult"];
+export type VocabProgress = Schemas["VocabProgress"];
+
 export interface CardQuery {
   q?: string;
   state?: CardState;
@@ -70,11 +80,58 @@ export interface VocabularyCalls {
     skipRows: number[],
     key: string,
   ) => Promise<CardImportResult>;
+  listDecks: (limit: number, cursor: string | null) => Promise<DeckPage>;
+  createDeck: (body: CreateDeckRequest, key: string) => Promise<DeckSummary>;
+  getDeck: (deckId: string, limit: number, cursor: string | null) => Promise<DeckDetail>;
+  updateDeck: (deckId: string, body: UpdateDeckRequest, key: string) => Promise<DeckSummary>;
+  deleteDeck: (deckId: string, key: string) => Promise<void>;
+  /** Without `itemIds` the whole deck is added. */
+  addDeckCards: (
+    deckId: string,
+    itemIds: string[] | null,
+    key: string,
+  ) => Promise<AddDeckCardsResult>;
+  getVocabProgress: () => Promise<VocabProgress>;
 }
 
 export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls {
   const card = (cardId: string) => ({ card_id: cardId });
+  const deck = (deckId: string) => ({ deck_id: deckId });
+  const page = (limit: number, cursor: string | null) =>
+    cursor === null ? { limit } : { limit, cursor };
   return {
+    listDecks: (limit, cursor) =>
+      unwrap(raw.GET("/api/v1/decks", { params: { query: page(limit, cursor) } })),
+    createDeck: (body, key) =>
+      unwrap(raw.POST("/api/v1/decks", { params: { header: write(key) }, body })),
+    getDeck: (deckId, limit, cursor) =>
+      unwrap(
+        raw.GET("/api/v1/decks/{deck_id}", {
+          params: { path: deck(deckId), query: page(limit, cursor) },
+        }),
+      ),
+    updateDeck: (deckId, body, key) =>
+      unwrap(
+        raw.PATCH("/api/v1/decks/{deck_id}", {
+          params: { path: deck(deckId), header: write(key) },
+          body,
+        }),
+      ),
+    deleteDeck: async (deckId, key) => {
+      await unwrap(
+        raw.DELETE("/api/v1/decks/{deck_id}", {
+          params: { path: deck(deckId), header: write(key) },
+        }),
+      );
+    },
+    addDeckCards: (deckId, itemIds, key) =>
+      unwrap(
+        raw.POST("/api/v1/decks/{deck_id}/add", {
+          params: { path: deck(deckId), header: write(key) },
+          body: itemIds === null ? {} : { item_ids: itemIds },
+        }),
+      ),
+    getVocabProgress: () => unwrap(raw.GET("/api/v1/progress/vocab")),
     lookupWord: (q) => unwrap(raw.GET("/api/v1/dictionary/lookup", { params: { query: { q } } })),
     listCards: (query, cursor) =>
       unwrap(

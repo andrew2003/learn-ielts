@@ -117,9 +117,33 @@
   background: var(--color-highlight);
   color: var(--color-on-highlight);
 }
-/* Three tabs on a narrow phone: less padding, so that no label breaks inside a word. */
+/* Five tabs: they wrap on a narrow phone instead of making the page scroll sideways. */
+.vocab-tabs .ui-tabs__list {
+  flex-wrap: wrap;
+}
 @media (max-width: 420px) {
   .vocab-tabs .ui-tabs__tab {
     padding: 0 var(--space-2);
   }
+}
+.vocab-games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vocab-forecast {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vocab-forecast li {
+  display: grid;
+  grid-template-columns: 7rem 3rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+.vocab-forecast__track span {
+  display: block;
+  height: 0.75rem;
+  background: var(--color-primary);
 }

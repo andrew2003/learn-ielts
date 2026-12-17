@@ -120,6 +120,60 @@ export function makeCard(n: number, overrides: Partial<FakeCard> = {}): FakeCard
   };
 }
 
+export type FakeDeckSummary = Schemas["DeckSummary"];
+export type FakeDeckItem = Schemas["DeckItem"];
+export type FakeProgress = Schemas["VocabProgress"];
+
+export interface FakeDeck {
+  summary: Omit<FakeDeckSummary, "word_count" | "in_my_cards_count">;
+  items: FakeDeckItem[];
+}
+
+export const deckId = (n: number) => `${ID}6b7a9c6a${String(n).padStart(4, "0")}`;
+
+export function makeDeckItem(n: number, overrides: Partial<FakeDeckItem> = {}): FakeDeckItem {
+  return {
+    item_id: `${ID}6b7a9c6b${String(n).padStart(4, "0")}`,
+    headword: `deckword${String(n)}`,
+    pos: "noun",
+    meaning: { vi: null, en: `deck meaning ${String(n)}` },
+    card_id: null,
+    ...overrides,
+  };
+}
+
+export function makeDeck(
+  n: number,
+  summary: Partial<FakeDeck["summary"]> = {},
+  items: FakeDeckItem[] = [],
+): FakeDeck {
+  return {
+    summary: {
+      id: deckId(n),
+      title: `Deck ${String(n)}`,
+      kind: "user",
+      visibility: "private",
+      ...summary,
+    },
+    items,
+  };
+}
+
+const summaryOf = (deck: FakeDeck): FakeDeckSummary => ({
+  ...deck.summary,
+  word_count: deck.items.length,
+  in_my_cards_count: deck.items.filter((item) => item.card_id !== null).length,
+});
+
+export const EMPTY_PROGRESS: FakeProgress = {
+  states: { new: 0, learning: 0, review: 0, known: 0, suspended: 0 },
+  retention_30d: { reviews: 0, rate: null },
+  by_memory: [],
+  read_not_heard_count: 0,
+  weak_topics: [],
+  forecast: [],
+};
+
 export const EXAMPLE_LOOKUP: FakeLookup = {
   query: "curator",
   entries: [
@@ -185,6 +239,9 @@ export class FakeVocabulary {
   /** The next `createCard` answers that the meaning already had this card. */
   mergeInto: string | null = null;
   clips: FakeClip[] = [];
+  decks: FakeDeck[] = [];
+  readonly deckCalls: { method: string; path: string; body: unknown }[] = [];
+  progress: FakeProgress = EMPTY_PROGRESS;
   youglishAllowed = true;
   /** Previews asked for, as sent. */
   readonly imports: Schemas["CardImportRequest"][] = [];
@@ -240,10 +297,16 @@ export class FakeVocabulary {
       );
       return reply(200, { ...answer, states: [] });
     }
-    if (path === "/games/catch_sound/rounds") {
+    if (/^\/games\/[a-z_]+\/rounds$/.test(path)) {
       return this.round.length === 0
         ? problem(404, "NOT_ENOUGH_CARDS")
         : reply(200, { items: this.round });
+    }
+    if (path === "/progress/vocab") {
+      return reply(200, this.progress);
+    }
+    if (path === "/decks" || path.startsWith("/decks/")) {
+      return this.deck(method, path, url, input);
     }
     if (path === "/dictionary/lookup") {
       const q = url.searchParams.get("q") ?? "";
@@ -274,6 +337,70 @@ export class FakeVocabulary {
       return method === "GET" ? this.list(url) : this.create(input);
     }
     return this.card(method, path, url, input);
+  }
+
+  private deck(method: string, path: string, url: URL, input: Record<string, unknown>): Response {
+    if (method !== "GET") {
+      this.deckCalls.push({ method, path, body: input });
+    }
+    const start = Number(url.searchParams.get("cursor") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? 20);
+    const page = <T>(all: T[]) => {
+      const items = all.slice(start, start + limit);
+      const more = start + items.length < all.length;
+      return { items, next_cursor: more ? String(start + items.length) : null, has_more: more };
+    };
+    if (path === "/decks") {
+      if (method === "GET") {
+        return reply(200, page(this.decks.map(summaryOf)));
+      }
+      const deck = makeDeck(800 + this.decks.length, {
+        title: String(input["title"]),
+        visibility: input["visibility"] as FakeDeckSummary["visibility"],
+      });
+      this.decks.push(deck);
+      return reply(201, summaryOf(deck));
+    }
+    const [, , id = "", action] = path.split("/");
+    const deck = this.decks.find((item) => item.summary.id === id);
+    if (deck === undefined) {
+      return problem(404, "NOT_FOUND");
+    }
+    if (action === "add") {
+      const wanted = input["item_ids"] as string[] | undefined;
+      const chosen = deck.items.filter((item) => wanted?.includes(item.item_id) ?? true);
+      const added = chosen.filter((item) => item.card_id === null);
+      for (const [at, item] of added.entries()) {
+        item.card_id = cardId(700 + at);
+      }
+      return reply(200, { added: added.length, already_had: chosen.length - added.length });
+    }
+    if (method === "GET") {
+      const { items, ...rest } = page(deck.items);
+      return reply(200, { deck: summaryOf(deck), items, ...rest });
+    }
+    if (method === "DELETE") {
+      this.decks = this.decks.filter((item) => item !== deck);
+      return reply(204, null);
+    }
+    const removed = (input["remove_item_ids"] as string[] | undefined) ?? [];
+    deck.items = deck.items.filter((item) => !removed.includes(item.item_id));
+    for (const card of (input["add_card_ids"] as string[] | undefined) ?? []) {
+      const found = this.cards.find((item) => item.id === card);
+      deck.items.push(
+        makeDeckItem(500 + deck.items.length, {
+          headword: found?.headword ?? "unknown",
+          card_id: card,
+        }),
+      );
+    }
+    if (typeof input["title"] === "string") {
+      deck.summary.title = input["title"];
+    }
+    if (typeof input["visibility"] === "string") {
+      deck.summary.visibility = input["visibility"] as FakeDeckSummary["visibility"];
+    }
+    return reply(200, summaryOf(deck));
   }
 
   private list(url: URL): Response {

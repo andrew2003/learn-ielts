@@ -1,7 +1,7 @@
 import { Button, EmptyState, LoadingState, Notice, TextField } from "@learn-ielts/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
-import type { ReactNode, SyntheticEvent } from "react";
+import type { SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -24,7 +24,8 @@ import { readVocabPrefs } from "../vocab/prefs";
 import { isLocked, lockVocab, orLocked, vocabKeys } from "../vocab/query";
 import { meaningOf } from "../vocab/text";
 import { useExamCheck } from "../vocab/use-exam-check";
-import { rangesInSentence } from "./phrase";
+import { Marked } from "./Marked";
+import { StudyCheck } from "./SentenceCheck";
 import "../vocab/vocab.css";
 
 const LIMIT = 10;
@@ -32,21 +33,6 @@ const MAX_ANSWER = 500;
 const LIST = "/vocabulary/collocations";
 
 type Notable = "wrongStep" | "gone" | null;
-
-function Marked({ sentence, phrase }: { sentence: string; phrase: string | null }) {
-  const ranges = phrase === null ? null : rangesInSentence(phrase, sentence);
-  if (ranges === null) {
-    return <p>{sentence}</p>;
-  }
-  const parts: ReactNode[] = [];
-  let from = 0;
-  for (const [start, end] of ranges) {
-    parts.push(sentence.slice(from, start), <mark key={start}>{sentence.slice(start, end)}</mark>);
-    from = end;
-  }
-  parts.push(sentence.slice(from));
-  return <p>{parts}</p>;
-}
 
 interface StepProps {
   item: CollocationSessionItem;
@@ -210,13 +196,13 @@ function Step({ item, value, onChange, onSubmit, busy, error }: StepProps) {
   );
 }
 
-function Result({
-  result,
-  onNext,
-}: {
-  result: CollocationAnswerResult & { judged: boolean };
-  onNext: () => void;
-}) {
+type Shown = CollocationAnswerResult & {
+  judged: boolean;
+  /** The sentence just written, on the produce step. */
+  produced: { collocationId: string; sentence: string } | null;
+};
+
+function Result({ result, onNext }: { result: Shown; onNext: () => void }) {
   const { t } = useTranslation("collocations");
   const title = !result.judged ? "study.shown" : result.correct ? "study.right" : "study.wrong";
   return (
@@ -229,6 +215,7 @@ function Result({
       {!result.correct && result.next !== null && result.next.step === "recall" ? (
         <p>{t("study.tryAgain")}</p>
       ) : null}
+      {result.produced === null ? null : <StudyCheck {...result.produced} />}
       <div>
         <Button onClick={onNext}>{t("study.next")}</Button>
       </div>
@@ -258,9 +245,7 @@ function Runner({ session, notice, onRestart, onLocked }: RunnerProps) {
   const [index, setIndex] = useState(0);
   const [turn, setTurn] = useState(0);
   const [value, setValue] = useState("");
-  const [result, setResult] = useState<(CollocationAnswerResult & { judged: boolean }) | null>(
-    null,
-  );
+  const [result, setResult] = useState<Shown | null>(null);
   const [counts, setCounts] = useState({ finished: 0, skipped: 0 });
   const [gone, setGone] = useState(false);
   const [fault, setFault] = useState<"failed" | "invalid" | "missing" | null>(null);
@@ -341,7 +326,11 @@ function Runner({ session, notice, onRestart, onLocked }: RunnerProps) {
       } else {
         const judged = item.step !== "contrast" || item.choices.length > 0;
         setGone(false);
-        setResult({ ...reply, judged });
+        const produced =
+          item.step === "produce"
+            ? { collocationId: item.collocation_id, sentence: attempt.body.value }
+            : null;
+        setResult({ ...reply, judged, produced });
       }
     } catch (error) {
       if (error instanceof ApiError && error.status < 500) {

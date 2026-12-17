@@ -23,6 +23,10 @@ export type CollocationAnswerRequest = Schemas["CollocationAnswerRequest"];
 export type CollocationAnswerResult = Schemas["CollocationAnswerResult"];
 export type L1Match = Schemas["L1Match"];
 
+export type CollocationSuggestion = Schemas["CollocationSuggestion"];
+export type CollocationSuggestions = Schemas["CollocationSuggestions"];
+export type SentenceCheckData = Schemas["CollocationSentenceCheck"];
+
 export interface CollocationQuery {
   q?: string;
   state?: Schemas["CardState"];
@@ -46,6 +50,7 @@ export interface CollocationCalls {
   deleteCollocation: (collocationId: string, revision: number, key: string) => Promise<void>;
   restoreCollocation: (collocationId: string, key: string) => Promise<Collocation>;
   getCollocationProgress: () => Promise<CollocationProgress>;
+  listCollocationSuggestions: () => Promise<CollocationSuggestions>;
   startCollocationSession: (limit: number, key: string) => Promise<CollocationSession>;
   answerCollocationStep: (
     sessionId: string,
@@ -103,6 +108,7 @@ export function collocationCalls(raw: Raw, write: WriteHeaders): CollocationCall
         }),
       ),
     getCollocationProgress: () => unwrap(raw.GET("/api/v1/progress/collocations")),
+    listCollocationSuggestions: () => unwrap(raw.GET("/api/v1/collocations/suggestions")),
     startCollocationSession: (limit, key) =>
       unwrap(
         raw.POST("/api/v1/collocations/sessions", {

@@ -15,3 +15,32 @@
     display: none;
   }
 }
+.game-typed {
+  align-items: flex-end;
+}
+.game-typed .ui-field {
+  flex: 1 1 12rem;
+  margin-bottom: 0;
+}
+.game-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.game-pairs__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.game-pairs__column .ui-button {
+  /* Never shorter than its own lines; the tap target would otherwise win over them. */
+  flex: 1 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding-inline: var(--space-2);
+  overflow-wrap: anywhere;
+}
+/* The sentence wraps beside its symbol, not below it. */
+.game-pairs__status {
+  flex-wrap: nowrap;
+}

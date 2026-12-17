@@ -1,6 +1,6 @@
 import { ApiError } from "../../api/errors";
 import { uuidv7 } from "../../api/uuid";
-import type { ReviewOp, SyncReviewsResult } from "../../api/vocabulary";
+import type { ReviewInput, ReviewOp, ReviewRating, SyncReviewsResult } from "../../api/vocabulary";
 
 export const outboxKey = (userId: string): string => `learn-ielts:review-outbox:v1:${userId}`;
 export const MAX_BATCH = 500;
@@ -91,6 +91,26 @@ export const outboxNotices = (userId: string): OutboxNotices => notices.get(user
 
 export function appendReview(userId: string, op: ReviewOp): void {
   write(userId, [...readOutbox(userId), op]);
+}
+
+/**
+ * Takes a queued or sent review back and records the same answer with another rating. Nothing is
+ * removed from the queue: the server applies the three in order.
+ */
+export function rerateReview(
+  userId: string,
+  previous: ReviewInput,
+  rating: ReviewRating,
+  now: number,
+): ReviewInput {
+  appendReview(userId, {
+    op_id: uuidv7(),
+    undo_op_id: previous.op_id,
+    reviewed_at: new Date(now).toISOString(),
+  });
+  const next = { ...previous, op_id: uuidv7(), rating };
+  appendReview(userId, next);
+  return next;
 }
 
 const undone = (ops: ReviewOp[]): Set<string> =>

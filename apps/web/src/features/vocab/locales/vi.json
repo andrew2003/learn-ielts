@@ -4,7 +4,9 @@
   "tab": {
     "today": "Hôm nay",
     "words": "Từ của tôi",
-    "collocations": "Collocation"
+    "collocations": "Collocation",
+    "decks": "Bộ từ",
+    "stats": "Thống kê"
   },
   "loading": "Đang tải từ của bạn",
   "retry": "Thử lại",
@@ -30,7 +32,7 @@
     "games": "Trò chơi",
     "timer": "Đếm giờ",
     "start": "Bắt đầu",
-    "play": "Chơi \"Bắt âm\"",
+    "play": "Chơi",
     "empty": "Hôm nay không có gì để ôn."
   },
   "add": {
@@ -200,15 +202,23 @@
     "deleteFailed": "Chưa xóa được. Thử lại."
   },
   "round": {
-    "title": "Bắt âm",
     "progress": "{{current}} trên {{total}}",
-    "tooFew": "Trò này cần ít nhất 8 từ đã ôn và có âm thanh.",
+    "tooFew": {
+      "catch_sound": "Trò này cần ít nhất 8 từ đã ôn và có âm thanh.",
+      "type_by_ear": "Trò này cần ít nhất 8 từ đã ôn và có âm thanh.",
+      "synonym_pairs": "Trò này cần ít nhất 8 từ đã ôn và có từ đồng nghĩa.",
+      "patch_sentence": "Trò này cần ít nhất 8 từ đã ôn và có câu ví dụ.",
+      "collocation_match": "Trò này cần ít nhất 8 từ đã ôn và có cụm từ đi kèm."
+    },
     "end": "Xong lượt chơi",
     "score": "Trả lời đúng: {{right}} trên {{total}}",
     "again": "Chơi lại",
     "skipped": "Bỏ qua vì không phát được âm thanh: {{count}}",
     "noSound": "Không phát được âm thanh. Hãy kiểm tra mạng rồi chơi lượt mới.",
-    "newRound": "Lượt mới"
+    "newRound": "Lượt mới",
+    "noPlayable": "Các từ này chưa chơi được ở trò này. Hãy thử lượt mới sau.",
+    "skippedOther": "Bỏ qua vì từ chưa chơi được: {{count}}",
+    "noPairs": "Chưa đủ từ có từ đồng nghĩa khác nhau cho trò này."
   },
   "heard": {
     "title": "Nghe trong thực tế",
@@ -296,5 +306,79 @@
     "committed": "Danh sách này đã được lưu.",
     "done": "Đã lưu. Thêm mới: {{created}}, gộp vào từ có sẵn: {{merged}}, bỏ qua: {{skipped}}.",
     "another": "Nhập danh sách khác"
+  },
+  "play": {
+    "catch_sound": "Bắt âm",
+    "type_by_ear": "Gõ theo tai",
+    "synonym_pairs": "Cặp đồng nghĩa",
+    "patch_sentence": "Vá câu",
+    "collocation_match": "Ghép cụm"
+  },
+  "decks": {
+    "new": "Bộ từ mới",
+    "newText": "Đặt tên bộ từ và chọn ai được xem.",
+    "create": "Tạo",
+    "name": "Tên bộ từ",
+    "visibility": "Hiển thị",
+    "visible": {
+      "private": "Riêng tư",
+      "contribute": "Đóng góp"
+    },
+    "contributeNote": "Chưa mở duyệt bộ từ đóng góp, nên hiện chỉ mình bạn thấy bộ này.",
+    "kind": {
+      "system": "Hệ thống",
+      "user": "Của bạn"
+    },
+    "counts": "Số từ: {{words}} · Đã có trong thẻ: {{mine}}",
+    "empty": "Bạn chưa có bộ từ nào.",
+    "addWords": "Thêm từ",
+    "noWords": "Bộ này chưa có từ nào.",
+    "words": "Các từ trong bộ",
+    "inMyCardsOf": "Đã có trong thẻ: {{word}}",
+    "removed": "Đã bỏ khỏi bộ: {{count}}",
+    "addAll": "Thêm tất cả vào thẻ của tôi",
+    "addSelected": "Thêm từ đã chọn",
+    "remove": "Bỏ từ đã chọn",
+    "addFromWords": "Thêm từ \"Từ của tôi\"",
+    "pickText": "Chọn các từ để đưa vào bộ này.",
+    "addChosen": "Thêm đã chọn: {{count}}",
+    "added": "Đã thêm: {{added}}. Đã có sẵn: {{had}}.",
+    "edit": "Sửa bộ từ",
+    "editText": "Đổi tên hoặc ai được xem bộ từ.",
+    "save": "Lưu",
+    "delete": "Xóa bộ từ",
+    "deleteTitle": "Xóa bộ từ này?",
+    "deleteText": "Chỉ bộ từ bị xóa. Thẻ của bạn vẫn còn.",
+    "deleteConfirm": "Xóa",
+    "notFound": "Không tìm thấy bộ từ này.",
+    "toList": "Về danh sách bộ từ",
+    "error": {
+      "DECK_LIMIT": "Bạn đã có số bộ từ tối đa.",
+      "DECK_FULL": "Bộ này không nhận thêm được nhiều từ như vậy.",
+      "UNKNOWN_CARD": "Một trong các từ không còn trong thẻ của bạn. Hãy tìm lại.",
+      "UNKNOWN_ITEM": "Một trong các từ không còn trong bộ. Bộ từ đã được tải lại.",
+      "other": "Chưa làm được. Hãy thử lại."
+    }
+  },
+  "stats": {
+    "empty": "Chưa có số liệu. Thêm từ để bắt đầu.",
+    "words": "Số từ theo trạng thái",
+    "state": {
+      "new": "Mới: {{count}}",
+      "learning": "Đang học: {{count}}",
+      "review": "Đang ôn: {{count}}",
+      "known": "Đã biết: {{count}}",
+      "suspended": "Tạm ngưng: {{count}}"
+    },
+    "retention": "Tỷ lệ nhớ, 30 ngày qua",
+    "retentionValue": "{{rate}} · lượt ôn: {{count}}",
+    "tooFew": "chưa đủ dữ liệu (dưới 30 lượt)",
+    "memories": "Theo loại trí nhớ",
+    "memory": "đến hạn {{due}}, lượt ôn {{reviews}}, tỷ lệ nhớ {{rate}}",
+    "readNotHeard": "Đọc biết, nghe chưa ra: {{count}}",
+    "weak": "Chủ đề còn yếu",
+    "noWeak": "Chưa có chủ đề yếu.",
+    "topic": "{{topic}}: {{rate}} · lượt ôn: {{count}}",
+    "forecast": "Số thẻ đến hạn trong 14 ngày tới"
   }
 }

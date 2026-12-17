@@ -30,6 +30,7 @@ import { ImportPage } from "../features/import/ImportPage";
 import { ReviewPage } from "../features/import/review/ReviewPage";
 import { RoundPage } from "../features/games/RoundPage";
 import { CardPage } from "../features/vocab/CardPage";
+import { DeckPage } from "../features/vocab/DeckPage";
 import { ImportListPage } from "../features/vocab/ImportListPage";
 import { SessionPage } from "../features/vocab/SessionPage";
 import { VocabularyRedirect, VocabularyRoute } from "../features/vocab/VocabularyPage";
@@ -105,6 +106,7 @@ export const routes: RouteObject[] = [
           { path: "/vocabulary/play/:kind", element: <RoundPage /> },
           { path: "/vocabulary/words/import", element: <ImportListPage /> },
           { path: "/vocabulary/words/:cardId", element: <CardPage /> },
+          { path: "/vocabulary/decks/:deckId", element: <DeckPage /> },
           { path: "/vocabulary/collocations/study", element: <StudyPage /> },
           { path: "/vocabulary/collocations/practice/:kind", element: <PracticeRoute /> },
           { path: "/vocabulary/collocations/:collocationId", element: <CollocationPage /> },

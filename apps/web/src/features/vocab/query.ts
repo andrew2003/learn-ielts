@@ -8,9 +8,14 @@ export const vocabKeys = {
   queue: (games: boolean) => ["vocab", "queue", games] as const,
   cards: ["vocab", "cards"] as const,
   collocations: ["vocab", "collocations"] as const,
+  decks: ["vocab", "decks"] as const,
+  deck: (deckId: string) => ["vocab", "deck", deckId] as const,
   card: (cardId: string) => ["vocab", "card", cardId] as const,
   clips: (cardId: string) => ["vocab", "clips", cardId] as const,
 };
+
+/** Numbers only, so an exam does not lock them: kept outside the vocabulary keys. */
+export const STATS_KEY = ["vocab-stats"] as const;
 
 /** What a read answers while an exam is open: it replaces any word that was held before. */
 export const LOCKED = { examLocked: true } as const;
@@ -44,7 +49,12 @@ export async function lockVocab(queries: QueryClient): Promise<void> {
   announceExam();
   await queries.cancelQueries({ queryKey: vocabKeys.all });
   // Paged lists keep their shape; every other entry is replaced whole.
-  const paged: readonly string[] = [vocabKeys.cards[1], vocabKeys.collocations[1]];
+  const paged: readonly string[] = [
+    vocabKeys.cards[1],
+    vocabKeys.collocations[1],
+    vocabKeys.decks[1],
+    "deck",
+  ];
   queries.setQueriesData(
     { queryKey: vocabKeys.all, predicate: (query) => paged.includes(String(query.queryKey[1])) },
     { pages: [LOCKED], pageParams: [null] },

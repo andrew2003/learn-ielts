@@ -180,5 +180,28 @@
     "again": "Again",
     "none": "Learn some phrases first.",
     "study": "Go to study"
+  },
+  "ai": "AI",
+  "checkAgain": "Check again",
+  "lessons": {
+    "title": "From your lessons",
+    "reading": "Reading your lessons for phrases.",
+    "none": "Finish a Listening lesson to get suggestions.",
+    "needsCheck": "Needs check",
+    "save": "Save phrase: {{phrase}}",
+    "saved": "Saved.",
+    "saveFailed": "The phrase was not saved. Try again."
+  },
+  "check": {
+    "title": "Comment on your sentence",
+    "opinion": "An opinion, not a grade.",
+    "pending": "Your sentence is being checked.",
+    "failed": "The sentence could not be checked.",
+    "verdict": {
+      "correct": "Looks right",
+      "needs_work": "Needs work",
+      "unsure": "Not sure"
+    },
+    "suggestion": "Suggestion: {{text}}"
   }
 }

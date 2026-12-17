@@ -270,7 +270,7 @@ export const isAccepted = (value: string, accepted: readonly string[]): boolean 
   accepted.some((phrase) => typed(phrase) === typed(value));
 
 /** One insertion, deletion, substitution or swap of neighbours. */
-function oneEditApart(a: string[], b: string[]): boolean {
+export function oneEditApart(a: string[], b: string[]): boolean {
   if (Math.abs(a.length - b.length) > 1) {
     return false;
   }

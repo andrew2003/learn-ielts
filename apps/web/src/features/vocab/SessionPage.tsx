@@ -1,27 +1,28 @@
 import { Button, LoadingState } from "@learn-ielts/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useApi } from "../../api/context";
 import { uuidv7 } from "../../api/uuid";
-import type { ReviewItem, ReviewRating } from "../../api/vocabulary";
+import type { ReviewInput, ReviewItem, ReviewRating } from "../../api/vocabulary";
 import { Page } from "../../app/Page";
 import { QueryError } from "../../app/QueryError";
 import { useSettings } from "../../app/settings";
 import { GAMES } from "../games/registry";
 import type { Game } from "../games/registry";
+import { PairsBoard } from "../games/PairsBoard";
 import type { GameAnswer, GameData } from "../games/types";
 import { systemClock } from "../import/review/audio-env";
 import { ExamLocked } from "./ExamLocked";
 import { Flashcard, RATINGS } from "./Flashcard";
 import { FocusedHeading } from "./FocusedHeading";
-import { appendReview, memoryKey, queuedMemories } from "./outbox";
+import { appendReview, memoryKey, queuedMemories, rerateReview } from "./outbox";
 import { OutboxStatus } from "./OutboxStatus";
 import { readVocabPrefs } from "./prefs";
 import { isLocked, lockVocab, orLocked, vocabKeys } from "./query";
-import { moveOn, rated, startSession, takeBack } from "./session";
+import { moveOn, rated, rerated, showPlain, startSession, takeBack } from "./session";
 import type { SessionState, Turn } from "./session";
 import { useExamCheck } from "./use-exam-check";
 import { useFlushOnOnline, useOutbox } from "./use-outbox";
@@ -31,10 +32,13 @@ type Outbox = ReturnType<typeof useOutbox>;
 
 const gameData = (item: ReviewItem): GameData => ({
   headword: item.face.headword,
+  pos: item.face.pos,
   meaning: item.face.meaning,
+  sentence: item.face.sentence,
   audio_uk_url: item.face.audio_uk_url,
   audio_us_url: item.face.audio_us_url,
   choices: item.choices,
+  synonyms: item.synonyms,
 });
 
 /** The game of a turn, or none when it is shown as a flashcard. */
@@ -141,48 +145,71 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
   const outbox = useOutbox();
   const { flush, userId } = outbox;
   useFlushOnOnline(flush);
-  const [state, setState] = useState(() => startSession(items));
-  const [plain, setPlain] = useState<ReadonlySet<number>>(new Set());
+  const [state, setState] = useState(() => startSession(items, Math.random));
   const { games, timer } = readVocabPrefs();
   useExamCheck(games, onLocked);
   const turn = state.turns[state.index];
 
   const send = useCallback(
     (current: Turn, rating: ReviewRating, elapsedMs: number, game: ReviewItem["game"]) => {
-      const opId = uuidv7();
-      appendReview(userId, {
-        op_id: opId,
+      const op: ReviewInput = {
+        op_id: uuidv7(),
         card_id: current.item.card_id,
         memory: current.item.memory,
         game,
         rating,
         elapsed_ms: elapsedMs,
         reviewed_at: new Date(systemClock.now()).toISOString(),
-      });
+      };
+      appendReview(userId, op);
       void flush();
-      return opId;
+      return op;
     },
     [userId, flush],
   );
+
+  const lastAnswer = useRef<ReviewInput | null>(null);
 
   const answer = useCallback(
     (result: GameAnswer) => {
       if (turn === undefined) {
         return;
       }
-      const opId = send(turn, result.rating, result.elapsed_ms, turn.item.game);
-      setState((current) => rated(current, turn, opId, result.rating, false));
+      const op = send(turn, result.rating, result.elapsed_ms, turn.item.game);
+      lastAnswer.current = op;
+      setState((current) => rated(current, turn, op.op_id, result.rating, false));
     },
     [turn, send],
   );
+  const rerate = useCallback(
+    (rating: ReviewRating) => {
+      if (turn === undefined || lastAnswer.current === null) {
+        return;
+      }
+      const op = rerateReview(userId, lastAnswer.current, rating, systemClock.now());
+      lastAnswer.current = op;
+      void flush();
+      setState((current) => rerated(current, turn, op.op_id, rating));
+    },
+    [turn, userId, flush],
+  );
   const next = useCallback(() => {
-    setState(moveOn);
+    setState((current) => moveOn(current, Math.random));
   }, []);
   const unplayable = useCallback(() => {
     if (turn !== undefined) {
-      setPlain((current) => new Set([...current, turn.id]));
+      setState((current) => showPlain(current, turn.id));
     }
   }, [turn]);
+  const matched = (turnId: number, firstTry: boolean, elapsedMs: number) => {
+    const found = state.turns.find((other) => other.id === turnId);
+    if (found === undefined) {
+      return;
+    }
+    const rating: ReviewRating = firstTry ? "good" : "again";
+    const { op_id: opId } = send(found, rating, elapsedMs, "synonym_pairs");
+    setState((current) => rated(current, found, opId, rating, false));
+  };
 
   const undo = () => {
     const last = state.undo;
@@ -210,17 +237,29 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
       />
     );
   }
-  const game = plain.has(turn.id) ? undefined : gameOf(turn.item);
+  const { board } = state;
+  const game = state.plain.has(turn.id) ? undefined : gameOf(turn.item);
+  const boardDone = state.done.filter((record) =>
+    board?.pairs.some((pair) => pair.key === record.turn.id),
+  ).length;
+  // Cards are counted, so a board moves the number on with every word matched.
+  const position =
+    state.index + 1 + (board === null ? 0 : Math.min(boardDone, board.pairs.length - 1));
   return (
     <div className="vocab-stack">
       <p className="vocab-row">
-        <span>
-          {t("session.progress", { current: state.index + 1, total: state.turns.length })}
-        </span>
+        <span>{t("session.progress", { current: position, total: state.turns.length })}</span>
         {turn.item.is_new ? <strong>{t("session.new")}</strong> : null}
       </p>
       <OutboxStatus outbox={outbox} quiet />
-      {game === undefined ? (
+      {board !== null ? (
+        <PairsBoard
+          key={board.pairs.map((pair) => pair.key).join()}
+          board={board}
+          onMatch={matched}
+          onNext={next}
+        />
+      ) : game === undefined ? (
         <Flashcard
           key={turn.id}
           turn={turn}
@@ -229,8 +268,8 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
             setState((current) => ({ ...current, side: "back" }));
           }}
           onRate={(rating, elapsedMs) => {
-            const opId = send(turn, rating, elapsedMs, "flashcard");
-            setState((current) => moveOn(rated(current, turn, opId, rating, true)));
+            const { op_id: opId } = send(turn, rating, elapsedMs, "flashcard");
+            setState((current) => moveOn(rated(current, turn, opId, rating, true), Math.random));
           }}
         />
       ) : (
@@ -240,6 +279,7 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
           timed={timer}
           nextDue={turn.repeat > 0 ? null : turn.item.next_due}
           onAnswer={answer}
+          onRerate={rerate}
           onUnplayable={unplayable}
           onNext={next}
         />
@@ -251,7 +291,9 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
           </Button>
         </div>
       )}
-      {shortcuts && game === undefined ? <p className="vocab-muted">{t("session.keys")}</p> : null}
+      {shortcuts && game === undefined && board === null ? (
+        <p className="vocab-muted">{t("session.keys")}</p>
+      ) : null}
     </div>
   );
 }

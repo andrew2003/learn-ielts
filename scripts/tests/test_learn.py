@@ -190,10 +190,27 @@ class DevTest(unittest.TestCase):
         self.assertEqual(len(web), 1)
         self.assertIn("--strictPort", web[0].cmd)
         self.assertEqual(web[0].cmd[web[0].cmd.index("--port") + 1], "5373")
-        self.assertIn("http://127.0.0.1:8280/health", answered)
+        self.assertIn("http://127.0.0.1:8280/ready", answered)
+        self.assertIn("http://127.0.0.1:8281/health", answered)
         self.assertIn("http://127.0.0.1:5373/", answered)
         self.assertIn("ready", out)
         self.assertIn("http://127.0.0.1:8280", out)
+
+    def test_dev_is_ready_only_when_the_gateway_can_check_sign_ins(self):
+        h = harness(self)
+        h.interrupt_after = 3
+        gateway_ready = iter([False, False, True])
+
+        def probe(url):
+            if url == "http://127.0.0.1:8280/ready":
+                return next(gateway_ready)
+            return url != "http://127.0.0.1:8280/health"
+
+        h.probe = probe
+        code, out, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        self.assertIn(learn.READY_LINE, out)
+        self.assertEqual(next(gateway_ready, "used up"), "used up")
 
     def test_learn_py_starts_learning_in_the_dev_stack(self):
         services = list(learn.SERVICES)
