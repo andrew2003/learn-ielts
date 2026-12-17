@@ -444,3 +444,6 @@
 .room-reveal--wrong {
   color: var(--color-danger, inherit);
 }
+.room-words {
+  display: contents;
+}

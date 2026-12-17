@@ -7,7 +7,12 @@ import { Link } from "react-router";
 
 import { useApi } from "../../api/context";
 import { ApiError } from "../../api/errors";
-import type { CreateCardRequest, DictionaryEntry, DictionaryLookup } from "../../api/vocabulary";
+import type {
+  CardContextInput,
+  CreateCardRequest,
+  DictionaryEntry,
+  DictionaryLookup,
+} from "../../api/vocabulary";
 import { useSettings } from "../../app/settings";
 import { isCambridgeUrl } from "./cambridge";
 import { ExamLocked } from "./ExamLocked";
@@ -81,14 +86,24 @@ function Entry({
   );
 }
 
-export function AddWordForm({ onLeave }: { onLeave?: () => void }) {
+export interface AddWordFormProps {
+  onLeave?: () => void;
+  /** Filled in and looked up as soon as the form opens. */
+  initialWord?: string | undefined;
+  /** Where the word was met; its sentence can still be edited. */
+  context?: CardContextInput | undefined;
+}
+
+export function AddWordForm({ onLeave, initialWord = "", context }: AddWordFormProps) {
   const { t } = useTranslation("vocab");
   const api = useApi();
   const queries = useQueryClient();
   const [write] = useState(intentKeys);
-  const [word, setWord] = useState("");
+  const [word, setWord] = useState(initialWord);
   const [meaning, setMeaning] = useState("");
-  const [sentence, setSentence] = useState("");
+  const [sentence, setSentence] = useState(context?.sentence ?? "");
+  // The place belongs to the word the form was opened with, not to the next one.
+  const [place, setPlace] = useState(context);
   const [useMemory, setUseMemory] = useState(false);
   const [found, setFound] = useState<DictionaryLookup | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -133,6 +148,14 @@ export function AddWordForm({ onLeave }: { onLeave?: () => void }) {
     }
   };
 
+  const openedWith = useRef(false);
+  useEffect(() => {
+    if (!openedWith.current && initialWord !== "") {
+      openedWith.current = true;
+      void lookUp(initialWord);
+    }
+  });
+
   const save = async () => {
     const headword = word.trim();
     if (headword === "" || saving) {
@@ -144,7 +167,12 @@ export function AddWordForm({ onLeave }: { onLeave?: () => void }) {
       ...(meaning.trim() === "" ? {} : { meaning_vi: meaning.trim() }),
       ...(sentence.trim() === ""
         ? {}
-        : { context: { sentence: sentence.trim(), source_kind: "manual" as const } }),
+        : {
+            context: {
+              ...(place ?? { source_kind: "manual" as const }),
+              sentence: sentence.trim(),
+            },
+          }),
       ...(useMemory ? { use_memory: true } : {}),
     };
     setSaving(true);
@@ -164,6 +192,7 @@ export function AddWordForm({ onLeave }: { onLeave?: () => void }) {
       setWord("");
       setMeaning("");
       setSentence("");
+      setPlace(undefined);
       setUseMemory(false);
       setFound(null);
       setChoice(null);
@@ -171,7 +200,7 @@ export function AddWordForm({ onLeave }: { onLeave?: () => void }) {
       wordField.current?.focus();
       await queries.invalidateQueries({ queryKey: vocabKeys.all });
     } catch (error) {
-      if (error instanceof ApiError && error.code === "UNKNOWN_SENSE") {
+      if (error instanceof ApiError && error.errors.some((item) => item.code === "UNKNOWN_SENSE")) {
         setFound(null);
         setChoice(null);
         setProblem("lookupAgain");

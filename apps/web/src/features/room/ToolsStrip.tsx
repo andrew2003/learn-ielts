@@ -13,6 +13,8 @@ export interface ToolsStripProps {
   onClear: () => void;
   onToggleMark: () => void;
   onNote: () => void;
+  /** Practice with its tools shown only. */
+  onLookup?: (() => void) | undefined;
 }
 
 export function ToolsStrip({
@@ -25,6 +27,7 @@ export function ToolsStrip({
   onClear,
   onToggleMark,
   onNote,
+  onLookup,
 }: ToolsStripProps) {
   const { t } = useTranslation("room");
   return (
@@ -61,6 +64,17 @@ export function ToolsStrip({
       >
         {t("tools.note")}
       </Button>
+      {onLookup === undefined ? null : (
+        <Button
+          variant="secondary"
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
+          onClick={onLookup}
+        >
+          {t("tools.lookup")}
+        </Button>
+      )}
       <span role="status" className="room-tools__status">
         {full ? t("tools.full") : ""}
       </span>

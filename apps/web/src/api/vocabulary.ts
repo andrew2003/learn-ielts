@@ -33,6 +33,9 @@ export type ReviewInput = Schemas["ReviewInput"];
 export type ReviewUndoInput = Schemas["ReviewUndoInput"];
 export type ReviewOp = ReviewInput | ReviewUndoInput;
 export type SyncReviewsResult = Schemas["SyncReviewsResult"];
+export type CardClips = Schemas["CardClips"];
+export type WordClip = Schemas["WordClip"];
+export type CardContextInput = Schemas["CardContextInput"];
 
 export interface CardQuery {
   q?: string;
@@ -52,6 +55,8 @@ export interface VocabularyCalls {
   setCardState: (cardId: string, body: SetCardStateRequest, key: string) => Promise<Card>;
   verifyCardWithCambridge: (cardId: string, verified: boolean, key: string) => Promise<Card>;
   autofillCard: (cardId: string, key: string) => Promise<unknown>;
+  getCardClips: (cardId: string) => Promise<CardClips>;
+  addCardContext: (cardId: string, body: CardContextInput, key: string) => Promise<Card>;
   getReviewQueue: (games: boolean) => Promise<ReviewQueue>;
   syncReviews: (items: ReviewOp[], key: string) => Promise<SyncReviewsResult>;
   startGameRound: (kind: GameKind, size: number, key: string) => Promise<GameRound>;
@@ -119,6 +124,15 @@ export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls 
       unwrap(
         raw.POST("/api/v1/cards/{card_id}/autofill", {
           params: { path: card(cardId), header: write(key) },
+        }),
+      ),
+    getCardClips: (cardId) =>
+      unwrap(raw.GET("/api/v1/cards/{card_id}/clips", { params: { path: card(cardId) } })),
+    addCardContext: (cardId, body, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/{card_id}/contexts", {
+          params: { path: card(cardId), header: write(key) },
+          body,
         }),
       ),
     getReviewQueue: (games) =>

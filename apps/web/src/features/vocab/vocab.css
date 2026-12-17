@@ -83,3 +83,13 @@
   color: var(--color-text);
   font: inherit;
 }
+.vocab-quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* The terms of the widget ask for a player of at least 200 by 200 pixels. */
+.vocab-youglish {
+  width: 100%;
+  min-width: 200px;
+  min-height: 200px;
+}

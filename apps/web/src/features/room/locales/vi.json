@@ -175,7 +175,8 @@
     "clear": "Xóa tô sáng",
     "mark": "Đánh dấu xem lại",
     "note": "Ghi chú",
-    "full": "Quá nhiều chỗ tô sáng và ghi chú. Hãy xóa bớt trước."
+    "full": "Quá nhiều chỗ tô sáng và ghi chú. Hãy xóa bớt trước.",
+    "lookup": "Tra từ"
   },
   "note": {
     "label": "Ghi chú cho câu {{number}}"

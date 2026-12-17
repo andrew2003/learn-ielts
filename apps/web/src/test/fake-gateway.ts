@@ -18,7 +18,13 @@ export type Outcome =
   | "network"
   /** The server does the work and the answer never arrives. */
   | "reply_lost"
-  | { status: number; code: string; retryAfter?: number; traceId?: string };
+  | {
+      status: number;
+      code: string;
+      retryAfter?: number;
+      traceId?: string;
+      errors?: { field: string; code: string }[];
+    };
 
 export interface RecordedCall {
   method: string;
@@ -208,7 +214,10 @@ export class FakeGateway {
   private failWith(outcome: Exclude<Outcome, "ok" | "network" | "reply_lost">): Response {
     return this.respond(
       outcome.status,
-      problem(outcome.status, outcome.code, outcome.traceId),
+      {
+        ...problem(outcome.status, outcome.code, outcome.traceId),
+        ...(outcome.errors === undefined ? {} : { errors: outcome.errors }),
+      },
       outcome.retryAfter === undefined ? {} : { "Retry-After": String(outcome.retryAfter) },
     );
   }
