@@ -45,7 +45,7 @@ async fn check_of(api: &Api, user: Uuid, card: &Value) -> Value {
 fn needs_work() -> Checked {
     Checked {
         verdict: "needs_work".to_owned(),
-        comment_vi: "Thiếu mạo từ.".to_owned(),
+        comment_vi: "vi: missing article.".to_owned(),
         comment_en: "An article is missing.".to_owned(),
         suggestion: Some("I make a lot of progress.".to_owned()),
     }
@@ -95,7 +95,7 @@ async fn f07_r23_the_sentence_is_checked_once() {
             "sentence": sentence,
             "state": "ready",
             "verdict": "needs_work",
-            "comment": {"vi": "Thiếu mạo từ.", "en": "An article is missing."},
+            "comment": {"vi": "vi: missing article.", "en": "An article is missing."},
             "suggestion": "I make a lot of progress.",
             "label": "AI",
         })

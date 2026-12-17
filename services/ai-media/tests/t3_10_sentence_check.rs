@@ -76,7 +76,7 @@ fn f07_r23_the_sentence_check_has_a_profile_and_a_prompt() {
 async fn f07_r23_the_verdict_and_comments_are_returned() {
     let api = Api::new().await;
     let (logs, _guard) = capture_logs();
-    let reply = json!({"verdict": "needs_work", "comment_vi": "Dùng sai giới từ.",
+    let reply = json!({"verdict": "needs_work", "comment_vi": "vi: wrong preposition.",
         "comment_en": "The preposition is wrong.", "suggestion": "We made progress.",
         "score": 9});
     let (job, _) = run(
@@ -91,7 +91,7 @@ async fn f07_r23_the_verdict_and_comments_are_returned() {
     assert_eq!(result["schema"], "sentence_check@1");
     assert_eq!(
         result["output"],
-        json!({"verdict": "needs_work", "comment_vi": "Dùng sai giới từ.",
+        json!({"verdict": "needs_work", "comment_vi": "vi: wrong preposition.",
             "comment_en": "The preposition is wrong.", "suggestion": "We made progress."})
     );
     assert!(!everything_stored(&api).await.contains("zebrawood"));
@@ -99,7 +99,7 @@ async fn f07_r23_the_verdict_and_comments_are_returned() {
 
     // No better sentence is an explicit null.
     for suggestion in [json!(null), json!("  ")] {
-        let reply = json!({"verdict": "correct", "comment_vi": "Tốt.", "comment_en": "Good.",
+        let reply = json!({"verdict": "correct", "comment_vi": "vi: good.", "comment_en": "Good.",
             "suggestion": suggestion});
         let (job, _) = run(
             &api,

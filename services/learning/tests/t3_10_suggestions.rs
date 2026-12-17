@@ -79,7 +79,7 @@ fn found(phrase: &str, sentence_id: Uuid) -> FoundPhrase {
         pattern: "verb_noun".to_owned(),
         sentence_id,
         l1_match: "same".to_owned(),
-        meaning_vi: format!("nghĩa của {phrase}"),
+        meaning_vi: format!("vi: meaning of {phrase}"),
         needs_check: false,
     }
 }
@@ -188,7 +188,7 @@ async fn f07_r22_only_listed_phrases_are_suggested() {
         json!({
             "phrase": "heavy rain",
             "pattern": "adj_noun",
-            "meaning_vi": "nghĩa của heavy rain",
+            "meaning_vi": "vi: meaning of heavy rain",
             "l1_match": "same",
             "evidence": "We ate lunch in heavy rain.",
             "source_ref": {"section_id": section, "sentence_id": ids[1]},
@@ -197,7 +197,7 @@ async fn f07_r22_only_listed_phrases_are_suggested() {
     );
 
     // A phrase the learner has a card of is not suggested again.
-    let card = json!({"phrase": "heavy rain", "pattern": "adj_noun", "meaning_vi": "mưa to"});
+    let card = json!({"phrase": "heavy rain", "pattern": "adj_noun", "meaning_vi": "mua to"});
     let made = post(&api, user, "/api/v1/collocations", &card).await;
     assert_eq!(made.status, 201, "{}", made.text());
     assert_eq!(
