@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { Page } from "../../app/Page";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
+import { AddedWords } from "./AddedWords";
 import { ProblemState } from "./ProblemState";
 import { useDiagnosisQueue } from "./use-diagnosis-queue";
 import "./diagnosis.css";
@@ -58,6 +59,7 @@ export function DiagnosisQueuePage() {
   }
   return (
     <Page title={title}>
+      <AddedWords />
       <p>{t("queue.lead")}</p>
       <ol className="diagnosis-queue">
         {items.map((item) => (

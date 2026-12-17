@@ -10,8 +10,10 @@ use crate::app::AppState;
 use crate::dictionary::lookup::{FoundEntry, Merged};
 use crate::store::StoreError;
 use crate::store::autofill as line;
+use crate::store::card_audio;
 use crate::store::cards::{self as store, Added, FieldRow, Inserted, NewCard, NewContext};
 use crate::vocab::card::{Draft, MAX_CONTEXTS, Origin, prepare, wanted};
+use crate::vocab::headword_key;
 
 pub mod view;
 
@@ -98,6 +100,10 @@ pub async fn save(
             if !wanted(content, &prepared.sources).is_empty() {
                 line::request(tx, user_id, card_id, state.ids.next_id(), now).await?;
             }
+            // Cards made many at a time wait for their sound until they are about to be seen.
+            if !matches!(request.origin, Origin::Import | Origin::Deck) {
+                card_audio::request(tx, user_id, &[card_id], now).await?;
+            }
             Saved::Created(card_id)
         }
         Inserted::Exists(card_id) => {
@@ -110,6 +116,42 @@ pub async fn save(
         store::add_to_deck(tx, user_id, deck_id, card_id, state.ids.next_id()).await?;
     }
     Ok(saved)
+}
+
+/// A word the learner got wrong or did not know. The card they already have takes the sentence
+/// and is due today, unless they set it aside; else a new card is made.
+pub async fn learn_again(
+    state: &AppState,
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    word: &str,
+    context: Option<NewContext>,
+    entries: &[Merged],
+) -> Result<Uuid, SaveError> {
+    let now = state.clock.now();
+    if let Some(card) = store::lock_word(tx, user_id, &headword_key(word)).await? {
+        if let Some(context) = &context
+            && store::add_context(tx, user_id, card.id, context, MAX_CONTEXTS, now).await?
+                == Added::Added
+        {
+            store::bump(tx, user_id, card.id, now).await?;
+        }
+        if card.state == "active" {
+            store::make_due(tx, user_id, card.id, now).await?;
+        }
+        return Ok(card.id);
+    }
+    let request = Request {
+        headword: word.to_owned(),
+        draft: Draft::default(),
+        context,
+        deck_id: None,
+        use_memory: false,
+        origin: Origin::Error,
+    };
+    let (Saved::Created(card_id) | Saved::Merged(card_id)) =
+        save(state, tx, user_id, &request, entries).await?;
+    Ok(card_id)
 }
 
 async fn merge_into(

@@ -8,6 +8,7 @@ use time::format_description::well_known::Rfc3339;
 
 use crate::store::cards::{CardRow, ContextRow, FieldRow, MemoryRow};
 use crate::store::collocations::Collocation;
+use crate::store::sentence_checks::Check;
 use crate::vocab::card::{Field, stage};
 use crate::vocab::collocation::Register;
 
@@ -104,6 +105,19 @@ pub fn collocation_json(
     });
     if let (Value::Object(map), Value::Object(rest)) = (&mut out, rest) {
         map.extend(rest);
+    }
+    out
+}
+
+/// The `CollocationSentenceCheck` of the contract: always labelled as a model's answer.
+pub fn sentence_check_json(check: &Check) -> Value {
+    let mut out = json!({"sentence": check.sentence, "state": check.state, "label": "AI"});
+    if let Some(said) = &check.verdict {
+        out["verdict"] = json!(said.verdict);
+        out["comment"] = json!({"vi": said.comment_vi, "en": said.comment_en});
+        if let Some(suggestion) = &said.suggestion {
+            out["suggestion"] = json!(suggestion);
+        }
     }
     out
 }

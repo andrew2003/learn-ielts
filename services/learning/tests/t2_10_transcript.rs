@@ -306,10 +306,7 @@ fn f09_r01_every_contract_path_is_served_or_listed_with_its_task() {
             contract.contains(path),
             "{path} is listed but not in the contract"
         );
-        assert!(
-            task.starts_with("T-2-") || task.starts_with("T-3-") || task == "common",
-            "{path}"
-        );
+        assert!(task.starts_with("T-2-") || task == "common", "{path}");
     }
 }
 

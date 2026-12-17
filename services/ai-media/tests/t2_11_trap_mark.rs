@@ -790,7 +790,8 @@ async fn f03_r17_without_content_url_the_job_waits() {
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),
-            "vocab.collocations".to_owned()
+            "vocab.collocations".to_owned(),
+            "vocab.sentence_check".to_owned()
         ]
     );
     let id = submit(&api, KIND, Some(Uuid::now_v7()), Run::input(None)).await;
@@ -819,7 +820,8 @@ async fn f03_r17_without_content_url_the_job_waits() {
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),
-            "vocab.collocations".to_owned()
+            "vocab.collocations".to_owned(),
+            "vocab.sentence_check".to_owned()
         ]
     );
     assert!(lanes_with.file.is_none());

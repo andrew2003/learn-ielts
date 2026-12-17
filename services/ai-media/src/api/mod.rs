@@ -33,6 +33,7 @@ fn routes() -> Routes {
             get(jobs::get_job_result),
         ),
         ("/internal/v1/tts", post(tts::synthesize_speech)),
+        ("/internal/v1/tts/links", post(tts::link_speech)),
         ("/ready", get(ready)),
     ]
 }

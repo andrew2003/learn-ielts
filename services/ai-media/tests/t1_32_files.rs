@@ -364,7 +364,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             "translate.sentences".to_owned(),
             "tts.synthesize".to_owned(),
             "vocab.autofill".to_owned(),
-            "vocab.collocations".to_owned()
+            "vocab.collocations".to_owned(),
+            "vocab.sentence_check".to_owned()
         ]
     );
     let with_clamd = build(&[("SCAN_REQUIRED", "1"), ("CLAMD_ADDR", "127.0.0.1:3310")]);
@@ -392,7 +393,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),
-            "vocab.collocations".to_owned()
+            "vocab.collocations".to_owned(),
+            "vocab.sentence_check".to_owned()
         ]
     );
 }

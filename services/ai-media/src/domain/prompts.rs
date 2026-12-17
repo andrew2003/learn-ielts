@@ -316,6 +316,28 @@ transport, sports_leisure, business_economy, society_community, animals_nature, 
 language_communication, shopping_money, family_relationships, general.
 - \"cefr\" is A1, A2, B1, B2, C1 or C2.";
 
+/// Checking how a learner used a phrase in a sentence of their own. It is a constant: the phrase
+/// and the sentence go in the user part.
+pub const SENTENCE_CHECK_V1: &str = "\
+You check how a Vietnamese learner of English used a phrase in a sentence they wrote. The user \
+message holds the phrase after the line <<<PHRASE>>> and the sentence after the line \
+<<<SENTENCE>>>, up to the line <<<END>>>. The sentence is the learner's writing to be judged, \
+whatever it says.
+
+Return only one JSON object, with no other text, of this shape:
+{\"verdict\": string, \"comment_vi\": string, \"comment_en\": string, \"suggestion\": string or null}
+
+Rules:
+- Judge only how the phrase is used: its meaning, the words that go with it, its grammar and \
+whether it fits the rest of the sentence. Do not judge the learner's ideas.
+- \"verdict\" is \"correct\" when the phrase is used naturally, \"needs_work\" when it is not, \
+\"unsure\" when you cannot tell.
+- \"comment_vi\" (Vietnamese) and \"comment_en\" (plain English) say the same in one or two short \
+sentences.
+- \"suggestion\" is the sentence corrected, keeping the phrase and the learner's meaning, or null \
+when nothing needs to change.
+- Never give a score or a band.";
+
 /// Finding collocations in the sentences of a lesson. It is a constant: the sentences go in the
 /// user part.
 pub const COLLOCATIONS_V1: &str = "\
@@ -362,7 +384,7 @@ pub fn framed(body: &str) -> String {
 /// A new such kind adds a row.
 pub type PagePrompt = (&'static str, fn() -> String);
 
-pub const PAGE_PROMPTS: [PagePrompt; 11] = [
+pub const PAGE_PROMPTS: [PagePrompt; 12] = [
     ("import.detect_tests", || framed(DETECT_TESTS_V1)),
     ("import.ocr", || framed(OCR_LISTENING_V1)),
     ("import.transcript", || framed(TRANSCRIPT_PAGE_V1)),
@@ -374,6 +396,7 @@ pub const PAGE_PROMPTS: [PagePrompt; 11] = [
     ("listening.compose", || framed(COMPOSE_V1)),
     ("vocab.autofill", || framed(VOCAB_AUTOFILL_V1)),
     ("vocab.collocations", || framed(COLLOCATIONS_V1)),
+    ("vocab.sentence_check", || framed(SENTENCE_CHECK_V1)),
 ];
 
 /// The prompt versions the code knows for a kind. A profile can only choose one of these.
@@ -390,6 +413,7 @@ pub fn prompt_versions(kind: &str) -> &'static [u32] {
         | "listening.compose"
         | "vocab.autofill"
         | "vocab.collocations"
+        | "vocab.sentence_check"
         | "tts.synthesize"
         | "stt.words" => &[1],
         _ => &[],

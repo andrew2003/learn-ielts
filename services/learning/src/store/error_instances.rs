@@ -54,6 +54,44 @@ pub async fn get_owned(
     }))
 }
 
+/// What decides whether a wrong answer becomes a word card. `correct` is the key: never logged.
+pub struct WordFacts {
+    pub attempt_id: Uuid,
+    pub question_id: Uuid,
+    pub section_id: Uuid,
+    pub cause: Option<String>,
+    pub correct: Vec<String>,
+    pub counted: bool,
+}
+
+pub async fn word_facts(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    id: Uuid,
+) -> Result<Option<WordFacts>, StoreError> {
+    let row = sqlx::query(concat!(
+        "SELECT attempt_id, question_id, section_id, cause, correct, ",
+        crate::counted_sql!(),
+        " AS counted FROM error_instances WHERE user_id = $1 AND id = $2"
+    ))
+    .bind(user_id)
+    .bind(id)
+    .fetch_optional(conn)
+    .await?;
+    let Some(row) = row else {
+        return Ok(None);
+    };
+    let correct: Value = row.try_get("correct")?;
+    Ok(Some(WordFacts {
+        attempt_id: row.try_get("attempt_id")?,
+        question_id: row.try_get("question_id")?,
+        section_id: row.try_get("section_id")?,
+        cause: row.try_get("cause")?,
+        correct: serde_json::from_value(correct).map_err(|_| StoreError::Corrupt)?,
+        counted: row.try_get("counted")?,
+    }))
+}
+
 /// A row to write for a wrong answer of a graded attempt.
 pub struct NewRow<'a> {
     pub id: Uuid,

@@ -1,6 +1,8 @@
 //! `POST /internal/v1/tts` and `GET /api/v1/voices`.
 
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Json;
 use axum::body::Body;
@@ -8,8 +10,10 @@ use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use common::problem::{FieldError, Problem};
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
+use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
 
 use super::caller::{ServiceCaller, UserCaller};
@@ -243,6 +247,62 @@ pub async fn synthesize_speech(
         Json(json!({"job_id": head.id, "state": head.state})),
     )
         .into_response())
+}
+
+/// Links of at most this many ids in one call.
+const MAX_LINKS: usize = 100;
+/// How long a link of speech works.
+const AUDIO_LINK_TTL: Duration = Duration::from_secs(4 * 60 * 60);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LinksRequest {
+    user_id: Uuid,
+    audio_ids: Vec<Uuid>,
+}
+
+/// `POST /internal/v1/tts/links`. An id the user may not hear is left out, the same as one that
+/// does not exist. The links are never logged.
+pub async fn link_speech(
+    State(state): State<Arc<AppState>>,
+    caller: ServiceCaller,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult<Response> {
+    if caller.service != "learning" {
+        return Err(ApiError::forbidden());
+    }
+    idempotency_key(&headers)?;
+    let bytes = read_body(body).await?;
+    let value: Value = serde_json::from_slice(&bytes)
+        .map_err(|_| ApiError::from(Problem::bad_request("The body is not valid JSON.")))?;
+    let request = serde_json::from_value::<LinksRequest>(value)
+        .ok()
+        .filter(|request| (1..=MAX_LINKS).contains(&request.audio_ids.len()))
+        .ok_or_else(|| field_errors(vec![FieldError::new("body", "INVALID")]))?;
+    let unavailable = || ApiError::from(Problem::unavailable());
+    let store = state.store.as_ref().ok_or_else(unavailable)?;
+    let keys: HashMap<Uuid, String> =
+        audio_store::keys_for(&state.pool, request.user_id, &request.audio_ids)
+            .await?
+            .into_iter()
+            .collect();
+    let expires_at = (state.clock.now() + AUDIO_LINK_TTL)
+        .format(&Rfc3339)
+        .map_err(|_| ApiError::from(Problem::internal()))?;
+    let mut seen = HashSet::new();
+    let mut items = Vec::new();
+    for id in &request.audio_ids {
+        let Some(key) = keys.get(id).filter(|_| seen.insert(*id)) else {
+            continue;
+        };
+        let url = store
+            .presign_get(key, AUDIO_LINK_TTL)
+            .await
+            .map_err(|_| unavailable())?;
+        items.push(json!({"audio_id": id, "url": url, "expires_at": expires_at}));
+    }
+    Ok(Json(json!({"items": items})).into_response())
 }
 
 /// `GET /api/v1/voices`.

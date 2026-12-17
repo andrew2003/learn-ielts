@@ -275,6 +275,53 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/tts/links:
+    post:
+      operationId: linkSpeechAudio
+      summary: Short-lived download links of stored speech.
+      description: |
+        Only `learning` may call, signed as a service (a token signed for a user answers `401`, another service `403`). Only audio owned by `system` or by `user_id` gets a link; any other id, and an id that does not exist, is left out without an error, so the call never says whether another person has some audio. The caller has already checked who the user is. A link works for four hours without any other credential. Nothing is written: the `Idempotency-Key` is required as on every `POST`, and a repeat simply answers again with fresh links. Links are never logged.
+      security:
+        - serviceToken: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TtsLinksRequest"
+            example:
+              user_id: 0192fd00-0000-7000-8000-000000000001
+              audio_ids: ["0192fd00-0000-7000-8000-000000000011"]
+      responses:
+        "200":
+          description: One entry for each id the user may hear, in the order asked for.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TtsLinks"
+              example:
+                items:
+                  - audio_id: 0192fd00-0000-7000-8000-000000000011
+                    url: https://files.example/tts/audio.wav?signature=example
+                    expires_at: "2026-12-17T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: A field is invalid (code VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /api/v1/voices:
     get:
       operationId: listVoices
@@ -430,6 +477,7 @@ components:
         - listening.compose
         - vocab.autofill
         - vocab.collocations
+        - vocab.sentence_check
         - tts.synthesize
         - stt.words
     JobPriority:
@@ -1044,6 +1092,75 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CollocationDrop"
+    SentenceCheckInput:
+      type: object
+      description: "The `input` of a `vocab.sentence_check` job (resource `{type: card, id: card_id}`, `user_id` required). The sentence is data written by the learner, never an instruction; neither text is logged."
+      required: [phrase, sentence]
+      additionalProperties: false
+      properties:
+        phrase:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sentence:
+          type: string
+          minLength: 1
+          maxLength: 500
+    SentenceCheckOutput:
+      type: object
+      description: The `output` of a `vocab.sentence_check` job (`schema` `sentence_check@1`). It is a model's opinion on how the phrase is used, never a grade.
+      required: [verdict, comment_vi, comment_en, suggestion]
+      properties:
+        verdict:
+          type: string
+          enum: [correct, needs_work, unsure]
+        comment_vi:
+          type: string
+          maxLength: 500
+        comment_en:
+          type: string
+          maxLength: 500
+        suggestion:
+          type: [string, "null"]
+          maxLength: 500
+          description: A better sentence, or null.
+    TtsLinksRequest:
+      type: object
+      required: [user_id, audio_ids]
+      additionalProperties: false
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        audio_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            format: uuid
+    TtsLinks:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/TtsLink"
+    TtsLink:
+      type: object
+      required: [audio_id, url, expires_at]
+      properties:
+        audio_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
     ComposeInput:
       type: object
       description: "The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required)."

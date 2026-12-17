@@ -25,6 +25,7 @@ use crate::cards::view;
 use crate::patterns::InstanceCursor;
 use crate::store::cards::{self as card_store, Added, Inserted, NewCard, NewContext};
 use crate::store::collocations::{self as store, Collocation, Details, Filter};
+use crate::store::sentence_checks as checks;
 use crate::vocab::card::{self, MAX_CONTEXTS, MAX_MEANING_CHARS, MAX_NOTE_CHARS, Origin};
 use crate::vocab::collocation::{
     self, L1Match, MAX_PAIRING_CHARS, MAX_VARIANT_CHARS, MAX_VARIANTS, Pattern, Register,
@@ -66,7 +67,7 @@ async fn read(conn: &mut PgConnection, user_id: Uuid, card_id: Uuid) -> ApiResul
     let contexts = card_store::contexts_of(conn, user_id, &ids)
         .await
         .map_err(store_error)?;
-    Ok(view::collocation_json(
+    let mut collocation = view::collocation_json(
         &found,
         memories
             .get(&card_id)
@@ -76,7 +77,14 @@ async fn read(conn: &mut PgConnection, user_id: Uuid, card_id: Uuid) -> ApiResul
             .get(&card_id)
             .map(Vec::as_slice)
             .unwrap_or_default(),
-    ))
+    );
+    let check = checks::latest(conn, user_id, card_id)
+        .await
+        .map_err(store_error)?;
+    if let Some(check) = check {
+        collocation["sentence_check"] = view::sentence_check_json(&check);
+    }
+    Ok(collocation)
 }
 
 /// Trimmed text of 1 to `max` characters.

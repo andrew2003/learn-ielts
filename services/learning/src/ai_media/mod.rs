@@ -1,8 +1,9 @@
-//! The calls this service makes to `ai-media`: translating sentences, composing a lesson and
-//! filling the empty fields of a card, each as a job whose result is read later. The code talks to
-//! the [`AiMedia`] trait, so a test can script the answers. Sentences, words and meanings are text
-//! of the learner: never logged.
+//! The calls this service makes to `ai-media`: translating sentences, composing a lesson,
+//! filling the empty fields of a card, finding phrases and checking a sentence, each as a job whose result is read later; the recorded
+//! sound of a word and the links to it. The code talks to the [`AiMedia`] trait, so a test can
+//! script the answers. Sentences, words, meanings and links are of the learner: never logged.
 
+use std::collections::HashMap;
 use std::time::Duration;
 
 use futures_util::future::BoxFuture;
@@ -147,6 +148,114 @@ pub enum FillState {
     Done(Option<Filled>),
 }
 
+/// A `vocab.collocations` job to make: the word combinations in the sentences of a section.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CollocationJob {
+    pub user_id: Uuid,
+    pub section_id: Uuid,
+    pub dedupe_key: String,
+    /// New for every try.
+    pub idempotency_key: Uuid,
+    pub sentences: Vec<SentenceText>,
+}
+
+/// One combination the model found. The values are checked again before they are kept.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct FoundPhrase {
+    pub phrase: String,
+    pub pattern: String,
+    pub sentence_id: Uuid,
+    pub l1_match: String,
+    pub meaning_vi: String,
+    #[serde(default)]
+    pub needs_check: bool,
+}
+
+/// Where a collocation job is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PhraseState {
+    Pending,
+    Failed,
+    /// Succeeded. A job whose model gave no usable answer found nothing.
+    Done(Vec<FoundPhrase>),
+}
+
+/// A `vocab.sentence_check` job to make: one sentence the learner wrote with a phrase.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentenceCheckJob {
+    pub user_id: Uuid,
+    pub card_id: Uuid,
+    pub dedupe_key: String,
+    /// New for every try.
+    pub idempotency_key: Uuid,
+    pub phrase: String,
+    pub sentence: String,
+}
+
+/// What the model said. The values are checked again before they are kept.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Checked {
+    pub verdict: String,
+    pub comment_vi: String,
+    pub comment_en: String,
+    #[serde(default)]
+    pub suggestion: Option<String>,
+}
+
+/// Where a sentence check is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckState {
+    Pending,
+    Failed,
+    /// Succeeded. `None`: the model gave no usable answer.
+    Done(Option<Checked>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Accent {
+    British,
+    American,
+}
+
+impl Accent {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::British => "british",
+            Self::American => "american",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "british" => Some(Self::British),
+            "american" => Some(Self::American),
+            _ => None,
+        }
+    }
+}
+
+/// The recorded sound of a headword to get, for one learner.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpeechJob {
+    pub user_id: Uuid,
+    pub text: String,
+    /// `ai-media` takes a single short word as `word`, anything else as `sentence`.
+    pub unit: &'static str,
+    pub accent: Accent,
+    /// New for every try: a repeat asks what has become of the sound.
+    pub idempotency_key: Uuid,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Speech {
+    /// The sound exists. `fallback`: it was spoken by another voice than the one asked for.
+    Ready { audio_id: Uuid, fallback: bool },
+    /// A job is making it: ask again later.
+    Pending { job_id: Uuid },
+    /// This text or accent cannot be spoken now.
+    Unusable,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum AiMediaError {
     #[error("ai-media cannot answer now")]
@@ -171,6 +280,35 @@ pub trait AiMedia: Send + Sync {
     fn create_fill<'a>(&'a self, job: &'a FillJob) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
 
     fn fill_result<'a>(&'a self, job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>>;
+
+    fn create_collocations<'a>(
+        &'a self,
+        job: &'a CollocationJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn collocations_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<PhraseState, AiMediaError>>;
+
+    fn create_sentence_check<'a>(
+        &'a self,
+        job: &'a SentenceCheckJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn sentence_check_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<CheckState, AiMediaError>>;
+
+    fn speak<'a>(&'a self, job: &'a SpeechJob) -> BoxFuture<'a, Result<Speech, AiMediaError>>;
+
+    /// A short-lived link for each of these sounds the learner may hear; at most 100 ids.
+    fn audio_links<'a>(
+        &'a self,
+        user_id: Uuid,
+        audio_ids: &'a [Uuid],
+    ) -> BoxFuture<'a, Result<HashMap<Uuid, String>, AiMediaError>>;
 }
 
 /// Used when `AI_MEDIA_URL` is not set: every call says ai-media is unavailable.
@@ -204,6 +342,46 @@ impl AiMedia for Unconfigured {
     }
 
     fn fill_result<'a>(&'a self, _job_id: Uuid) -> BoxFuture<'a, Result<FillState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn create_collocations<'a>(
+        &'a self,
+        _job: &'a CollocationJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn collocations_result<'a>(
+        &'a self,
+        _job_id: Uuid,
+    ) -> BoxFuture<'a, Result<PhraseState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn create_sentence_check<'a>(
+        &'a self,
+        _job: &'a SentenceCheckJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn sentence_check_result<'a>(
+        &'a self,
+        _job_id: Uuid,
+    ) -> BoxFuture<'a, Result<CheckState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn speak<'a>(&'a self, _job: &'a SpeechJob) -> BoxFuture<'a, Result<Speech, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn audio_links<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _audio_ids: &'a [Uuid],
+    ) -> BoxFuture<'a, Result<HashMap<Uuid, String>, AiMediaError>> {
         Box::pin(async { Err(AiMediaError::Unavailable) })
     }
 }

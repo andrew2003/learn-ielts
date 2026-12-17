@@ -3,6 +3,7 @@
 
 pub mod activity;
 pub mod autofill;
+pub mod card_audio;
 pub mod cards;
 pub mod collocations;
 pub mod correct_answers;
@@ -12,14 +13,18 @@ pub mod diagnoses;
 pub mod dictation;
 pub mod dictionary;
 pub mod error_instances;
+pub mod error_words;
 pub mod graded_events;
 pub mod idempotency;
 pub mod imports;
 pub mod listening;
 pub mod patterns;
+pub mod progress;
 pub mod queue;
 pub mod reviews;
+pub mod sentence_checks;
 pub mod stats;
+pub mod suggestions;
 pub mod translations;
 
 /// What can go wrong in a store function.

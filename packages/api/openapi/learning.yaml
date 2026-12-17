@@ -3712,7 +3712,10 @@ paths:
     get:
       operationId: listCollocationSuggestions
       summary: Phrases suggested from the learner's lessons and errors.
-      description: "F07-R22. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      description:
+        "F07-R17, F07-R22. Lessons the learner did recently are read in the background; `pending` says
+        one is still being read. Only phrases also listed in DANTE are suggested, newest first, at most
+        30, and `attribution` credits it. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -3725,6 +3728,8 @@ paths:
                 $ref: "#/components/schemas/CollocationSuggestions"
               example:
                 {
+                  "pending": false,
+                  "attribution": "DANTE (Lexical Computing), CC BY 4.0",
                   "items":
                     [
                       {
@@ -4910,6 +4915,11 @@ components:
         duration_ms:
           type: integer
           minimum: 0
+        add_unknown_words:
+          type: boolean
+          description:
+            "Absent means true: every keyword answered `known: false` becomes a word card, due today
+            (F03-R18, F07-R01)."
       required:
         - op_id
         - replays
@@ -7521,6 +7531,45 @@ components:
         updated_at:
           type: string
           format: date-time
+        sentence_check:
+          $ref: "#/components/schemas/CollocationSentenceCheck"
+    CollocationSentenceCheck:
+      type: object
+      description:
+        "F07-R23. The check of the last sentence the learner wrote with this phrase. It is made in the
+        background and never changes a schedule or a step: read the collocation again while `state` is
+        `pending`. `verdict`, `comment` and `suggestion` are there only when `state` is `ready`. At most
+        20 sentences are checked per study day."
+      required:
+        - sentence
+        - state
+        - label
+      properties:
+        sentence:
+          type: string
+          maxLength: 500
+        state:
+          type: string
+          enum:
+            - pending
+            - ready
+            - failed
+        verdict:
+          type: string
+          enum:
+            - correct
+            - needs_work
+            - unsure
+        comment:
+          $ref: "#/components/schemas/LocalizedText"
+        suggestion:
+          type: string
+          maxLength: 500
+        label:
+          type: string
+          enum:
+            - AI
+          description: A code the app turns into its own text. The answer comes from a model.
     CollocationPage:
       type: object
       required:
@@ -7706,11 +7755,24 @@ components:
       type: object
       required:
         - items
+        - pending
+        - attribution
       properties:
         items:
           type: array
+          maxItems: 30
           items:
             $ref: "#/components/schemas/CollocationSuggestion"
+        pending:
+          type: boolean
+          description: A lesson is still being read. Call again later for more.
+        attribution:
+          type:
+            - string
+            - "null"
+          description:
+            "The credit of the list the phrases were checked against. When it is not null the screen
+            shows it under the suggestions."
     StartCollocationSessionRequest:
       type: object
       additionalProperties: false

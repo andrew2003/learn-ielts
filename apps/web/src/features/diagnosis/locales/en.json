@@ -64,7 +64,9 @@
     "answered": "You answered this word before.",
     "yes": "Yes",
     "no": "No",
-    "unsure": "Not sure"
+    "unsure": "Not sure",
+    "add": "Add words I don't know to My words",
+    "added": "Added to My words: <en>{{words}}</en>"
   },
   "listen": {
     "lead": "Listen to the part of the recording with the answer, then write what you hear.",

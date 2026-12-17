@@ -64,7 +64,9 @@
     "answered": "Bạn đã trả lời từ này rồi.",
     "yes": "Có",
     "no": "Không",
-    "unsure": "Không chắc"
+    "unsure": "Không chắc",
+    "add": "Thêm từ tôi chưa biết vào Từ của tôi",
+    "added": "Đã đưa vào Từ của tôi: <en>{{words}}</en>"
   },
   "listen": {
     "lead": "Nghe đoạn ghi âm có đáp án, rồi viết lại điều bạn nghe được.",

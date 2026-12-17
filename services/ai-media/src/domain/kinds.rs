@@ -49,7 +49,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 15] = [
+pub const KINDS: [KindInfo; 16] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -112,6 +112,11 @@ pub const KINDS: [KindInfo; 15] = [
     },
     KindInfo {
         name: "vocab.collocations",
+        capability: Capability::Llm,
+        default_priority: Priority::Minutes,
+    },
+    KindInfo {
+        name: "vocab.sentence_check",
         capability: Capability::Llm,
         default_priority: Priority::Minutes,
     },

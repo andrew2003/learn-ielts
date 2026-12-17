@@ -12,6 +12,7 @@ use sqlx::postgres::PgConnectOptions;
 use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
+use crate::events::error_recorded::{ErrorRecordedHandler, run_error_word_consumer};
 use crate::events::graded::{GradedHandler, Source, run_graded_consumers};
 use crate::lock::ExamLock;
 
@@ -176,6 +177,47 @@ pub fn spawn_graded_consumers(
                         Err(error) => {
                             tracing::warn!(error = %error, "cannot listen to practice events");
                         }
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(error = %error, "NATS is not reachable; not listening")
+                }
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
+}
+
+/// Listens to the service's own error events, so that a wrong word can become a card.
+pub fn spawn_error_word_consumer(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let context = EventContext {
+            clock: clock.clone(),
+            ids,
+        };
+        let handler = ErrorRecordedHandler::new(clock);
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    let stream = StreamSpec::for_service(Service::Learning);
+                    match ensure_stream(&jetstream, &stream).await {
+                        Ok(()) => {
+                            let run =
+                                run_error_word_consumer(&jetstream, &pool, &handler, &context);
+                            match run.await {
+                                Ok(()) => return,
+                                Err(error) => {
+                                    tracing::warn!(error = %error, "cannot listen to error events");
+                                }
+                            }
+                        }
+                        Err(error) => tracing::warn!(error = %error, "cannot prepare the stream"),
                     }
                 }
                 Err(error) => {

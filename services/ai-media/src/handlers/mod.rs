@@ -16,6 +16,7 @@ pub mod detect_tests;
 pub mod page_roles;
 pub mod page_split;
 pub mod recognize;
+pub mod sentence_check;
 pub mod stt_words;
 pub mod transcript;
 pub mod translate;

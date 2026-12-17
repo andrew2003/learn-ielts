@@ -22,6 +22,7 @@ use crate::handlers::detect_tests::{self, DetectTestsHandler};
 use crate::handlers::page_roles::{self, PageRolesHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
+use crate::handlers::sentence_check::{self, SentenceCheckHandler};
 use crate::handlers::stt_words::{self, SttWordsHandler};
 use crate::handlers::transcript::{self, TranscriptHandler};
 use crate::handlers::translate::{self, TranslateHandler};
@@ -134,6 +135,10 @@ pub fn build(
         .with(
             collocations::KIND,
             Arc::new(CollocationsHandler::new(adapters.clone())),
+        )
+        .with(
+            sentence_check::KIND,
+            Arc::new(SentenceCheckHandler::new(adapters.clone())),
         );
     match material {
         Some(source) => {

@@ -622,7 +622,8 @@ async fn f01_r10_classify_has_no_handler_without_content_url() {
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),
-            "vocab.collocations".to_owned()
+            "vocab.collocations".to_owned(),
+            "vocab.sentence_check".to_owned()
         ]
     );
     let id = submit(&api, KIND, Some(Uuid::now_v7()), Run::input()).await;

@@ -766,7 +766,7 @@ export interface paths {
         };
         /**
          * Phrases suggested from the learner's lessons and errors.
-         * @description F07-R22. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         * @description F07-R17, F07-R22. Lessons the learner did recently are read in the background; `pending` says one is still being read. Only phrases also listed in DANTE are suggested, newest first, at most 30, and `attribution` credits it. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
          */
         get: operations["listCollocationSuggestions"];
         put?: never;
@@ -1003,6 +1003,8 @@ export interface components {
                 state: "later" | "now" | "done";
             } | null;
             duration_ms: number;
+            /** @description Absent means true: every keyword answered `known: false` becomes a word card, due today (F03-R18, F07-R01). */
+            add_unknown_words?: boolean;
         };
         /** @description A saved diagnosis. `final_cause` always wins; `system_cause` is kept next to it (F03-R11). The stored body does not return `op_id`. */
         Diagnosis: {
@@ -1866,6 +1868,22 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+            sentence_check?: components["schemas"]["CollocationSentenceCheck"];
+        };
+        /** @description F07-R23. The check of the last sentence the learner wrote with this phrase. It is made in the background and never changes a schedule or a step: read the collocation again while `state` is `pending`. `verdict`, `comment` and `suggestion` are there only when `state` is `ready`. At most 20 sentences are checked per study day. */
+        CollocationSentenceCheck: {
+            sentence: string;
+            /** @enum {string} */
+            state: "pending" | "ready" | "failed";
+            /** @enum {string} */
+            verdict?: "correct" | "needs_work" | "unsure";
+            comment?: components["schemas"]["LocalizedText"];
+            suggestion?: string;
+            /**
+             * @description A code the app turns into its own text. The answer comes from a model.
+             * @enum {string}
+             */
+            label: "AI";
         };
         CollocationPage: {
             items: components["schemas"]["CollocationSummary"][];
@@ -1931,6 +1949,10 @@ export interface components {
         };
         CollocationSuggestions: {
             items: components["schemas"]["CollocationSuggestion"][];
+            /** @description A lesson is still being read. Call again later for more. */
+            pending: boolean;
+            /** @description The credit of the list the phrases were checked against. When it is not null the screen shows it under the suggestions. */
+            attribution: string | null;
         };
         StartCollocationSessionRequest: {
             /** @description Absent means 10. */
@@ -5971,6 +5993,8 @@ export interface operations {
                 content: {
                     /**
                      * @example {
+                     *       "pending": false,
+                     *       "attribution": "DANTE (Lexical Computing), CC BY 4.0",
                      *       "items": [
                      *         {
                      *           "phrase": "raise awareness",
