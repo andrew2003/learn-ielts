@@ -173,4 +173,9 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "PATCH /api/v1/decks/{deck_id}", deferred: "T-3-11" },
   { operation: "DELETE /api/v1/decks/{deck_id}", deferred: "T-3-11" },
   { operation: "POST /api/v1/decks/{deck_id}/add", deferred: "T-3-11" },
+  { operation: "GET /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
+  { operation: "PATCH /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
+  { operation: "DELETE /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
+  { operation: "POST /api/v1/collocations/{collocation_id}/restore", deferred: "T-3-27" },
+  { operation: "POST /api/v1/collocations/sessions/{session_id}/answers", deferred: "T-3-27" },
 ];

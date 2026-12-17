@@ -34,6 +34,16 @@ const OPERATIONS: readonly [string, string, string, boolean][] = [
   ["post", "/api/v1/decks/{deck_id}/add", "addDeckCards", false],
   ["post", "/api/v1/games/{kind}/rounds", "startGameRound", true],
   ["get", "/api/v1/progress/vocab", "getVocabProgress", false],
+  ["get", "/api/v1/collocations", "listCollocations", true],
+  ["post", "/api/v1/collocations", "createCollocation", true],
+  ["get", "/api/v1/collocations/{collocation_id}", "getCollocation", true],
+  ["patch", "/api/v1/collocations/{collocation_id}", "updateCollocation", true],
+  ["delete", "/api/v1/collocations/{collocation_id}", "deleteCollocation", false],
+  ["post", "/api/v1/collocations/{collocation_id}/restore", "restoreCollocation", true],
+  ["get", "/api/v1/collocations/suggestions", "listCollocationSuggestions", true],
+  ["post", "/api/v1/collocations/sessions", "startCollocationSession", true],
+  ["post", "/api/v1/collocations/sessions/{session_id}/answers", "answerCollocationStep", true],
+  ["get", "/api/v1/progress/collocations", "getCollocationProgress", false],
 ];
 
 function isObject(value: unknown): value is JsonObject {
@@ -97,7 +107,7 @@ describe("vocabulary contract", () => {
     ]);
 
     expect(found).toEqual(OPERATIONS.map(([method, path, id]) => [method, path, id]));
-    expect(found).toHaveLength(24);
+    expect(found).toHaveLength(34);
   });
 
   it("t301_every_call_with_a_meaning_locks_during_an_exam", () => {
@@ -115,7 +125,7 @@ describe("vocabulary contract", () => {
     for (const [method, path, id] of locked) {
       expect(codes(method, path), id).toContain("EXAM_IN_PROGRESS");
     }
-    expect(locked).toHaveLength(13);
+    expect(locked).toHaveLength(21);
     expect(operation("post", "/api/v1/sync/reviews")).toBeDefined();
     expect(codes("post", "/api/v1/sync/reviews")).not.toContain("EXAM_IN_PROGRESS");
   });
@@ -165,6 +175,33 @@ describe("vocabulary contract", () => {
     expect(
       bodies.flatMap(([method, path, id]) => defaultsIn(requestSchema(method, path), id)),
     ).toEqual([]);
+  });
+
+  it("t327_a_review_item_may_say_what_kind_of_card_it_is", () => {
+    const item = at(document, "components", "schemas", "ReviewItem");
+
+    expect(at(item, "required")).not.toContain("kind");
+    expect(at(resolve(at(item, "properties", "kind")), "enum")).toEqual(["word", "collocation"]);
+  });
+
+  it("t327_a_collocation_session_never_gives_the_phrase_type_away", () => {
+    const schema = (name: string): unknown => at(document, "components", "schemas", name);
+
+    expect(at(schema("CollocationSessionItem"), "required")).toEqual(
+      expect.arrayContaining(["phrase", "sentence", "choices"]),
+    );
+    expect(at(schema("CollocationSessionItem"), "properties", "phrase", "type")).toEqual([
+      "string",
+      "null",
+    ]);
+    expect(at(resolve(at(schema("CollocationPattern"))), "enum")).toEqual([
+      "verb_noun",
+      "adj_noun",
+      "noun_noun",
+      "adv_adj",
+      "verb_prep",
+      "adj_or_noun_prep",
+    ]);
   });
 
   it("t301_generated_types_accept_the_sync_batch", () => {

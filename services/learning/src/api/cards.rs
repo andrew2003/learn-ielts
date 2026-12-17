@@ -40,18 +40,18 @@ const CLIPS: u32 = 20;
 const CONTENT_RETRY_SECONDS: u64 = 5;
 
 /// Refuses while the learner has an exam open.
-async fn words_open(state: &AppState, user_id: Uuid) -> ApiResult<()> {
+pub(super) async fn words_open(state: &AppState, user_id: Uuid) -> ApiResult<()> {
     if state.lock.any_open(user_id).await {
         return Err(problems::words_locked());
     }
     Ok(())
 }
 
-fn refused(field: &str, code: &str) -> ApiError {
+pub(super) fn refused(field: &str, code: &str) -> ApiError {
     ApiError::from(Problem::validation(vec![FieldError::new(field, code)]))
 }
 
-fn invalid(field: &str) -> ApiError {
+pub(super) fn invalid(field: &str) -> ApiError {
     refused(field, "INVALID")
 }
 
@@ -66,7 +66,7 @@ pub(super) fn save_error(error: SaveError) -> ApiError {
 
 /// A write that is kept by its key; the path carries the card (and the query, where the call
 /// depends on it).
-async fn write<F, Fut>(
+pub(super) async fn write<F, Fut>(
     state: &AppState,
     user_id: Uuid,
     method: &'static str,

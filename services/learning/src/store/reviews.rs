@@ -9,7 +9,7 @@ use time::{Date, Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use super::StoreError;
-use crate::vocab::schedule::{self, LogEntry, Op};
+use crate::vocab::schedule::{self, LogEntry, Op, Retention};
 use crate::vocab::{Game, Memory, Rating};
 
 /// A device clock may run this far ahead.
@@ -139,8 +139,14 @@ pub async fn record(
             Verdict::Reject(reason) => outcome.rejected.push((item.op_id(), reason)),
         }
     }
+    let higher = higher_retention(tx, user_id, &pairs).await?;
     for pair in pairs {
-        let due_at = reschedule(tx, user_id, pair).await?;
+        let retention = if higher.contains(&pair.card_id) {
+            Retention::Higher
+        } else {
+            Retention::Usual
+        };
+        let due_at = reschedule(tx, user_id, pair, retention).await?;
         outcome.states.push(Touched {
             card_id: pair.card_id,
             memory: pair.memory,
@@ -408,11 +414,32 @@ pub async fn logs_of(
     Ok(logs)
 }
 
+/// The cards among these that are asked again sooner: the collocations that Vietnamese puts
+/// differently.
+async fn higher_retention(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    pairs: &BTreeSet<Pair>,
+) -> Result<HashSet<Uuid>, StoreError> {
+    let card_ids: Vec<Uuid> = pairs.iter().map(|pair| pair.card_id).collect();
+    Ok(sqlx::query_scalar(
+        "SELECT card_id FROM collocations \
+         WHERE user_id = $1 AND card_id = ANY($2) AND l1_match = 'different'",
+    )
+    .bind(user_id)
+    .bind(card_ids)
+    .fetch_all(&mut **tx)
+    .await?
+    .into_iter()
+    .collect())
+}
+
 /// Replays the whole log of one memory and stores the result; the new due date.
 async fn reschedule(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
     pair: Pair,
+    retention: Retention,
 ) -> Result<Option<OffsetDateTime>, StoreError> {
     let rows = sqlx::query(
         "SELECT op_id, reviewed_at, local_date, game, rating, undo_op_id FROM reviews \
@@ -424,7 +451,7 @@ async fn reschedule(
     .fetch_all(&mut **tx)
     .await?;
     let log = rows.iter().map(entry_of).collect::<Result<Vec<_>, _>>()?;
-    let state = schedule::replay(&log).map_err(|_| StoreError::Corrupt)?;
+    let state = schedule::replay_with(&log, retention).map_err(|_| StoreError::Corrupt)?;
     sqlx::query(
         "UPDATE card_memories SET stability = $4, stability_fast = $5, difficulty = $6, \
          due_at = $7, scheduled_due_at = $8, last_scheduled_day = $9, reps = $10, lapses = $11, \

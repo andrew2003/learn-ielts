@@ -290,6 +290,15 @@ pub async fn spelling_candidates(pool: &PgPool) -> Result<Vec<Candidate>, StoreE
     candidates(&rows)
 }
 
+/// The words that a CEFR list gives a level.
+pub async fn leveled_keys(conn: &mut PgConnection) -> Result<Vec<String>, StoreError> {
+    Ok(sqlx::query_scalar(
+        "SELECT DISTINCT headword_key FROM dictionary_entries WHERE cefr IS NOT NULL",
+    )
+    .fetch_all(conn)
+    .await?)
+}
+
 /// Records what this import of the source held.
 pub async fn finish(
     tx: &mut Transaction<'_, Postgres>,

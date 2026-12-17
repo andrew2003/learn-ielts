@@ -235,7 +235,7 @@ pub struct Candidate {
 }
 
 /// Damerau-Levenshtein distance (adjacent swaps), `None` when it is over `MAX_DISTANCE`.
-fn distance(a: &[char], b: &[char]) -> Option<usize> {
+pub(crate) fn distance(a: &[char], b: &[char]) -> Option<usize> {
     if a.len().abs_diff(b.len()) > MAX_DISTANCE {
         return None;
     }

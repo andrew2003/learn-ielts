@@ -4,8 +4,10 @@
 pub mod activity;
 pub mod autofill;
 pub mod cards;
+pub mod collocations;
 pub mod correct_answers;
 pub mod counted;
+pub mod decks;
 pub mod diagnoses;
 pub mod dictation;
 pub mod dictionary;

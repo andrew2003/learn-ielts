@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use common::phrase::{phrase_in_sentence, words};
 use common::taxonomy::Topic;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
@@ -37,59 +38,6 @@ const PATTERNS: [&str; 6] = [
 ];
 const L1_VALUES: [&str; 3] = ["same", "different", "unknown"];
 const REGISTERS: [&str; 3] = ["formal", "neutral", "informal"];
-const DETERMINERS: [&str; 10] = [
-    "a", "an", "the", "my", "your", "his", "her", "its", "our", "their",
-];
-const IRREGULAR: [&str; 47] = [
-    "be am is are was were been being",
-    "become became becoming",
-    "break broke broken",
-    "bring brought",
-    "build built",
-    "buy bought",
-    "catch caught",
-    "choose chose chosen choosing",
-    "come came coming",
-    "do does did done doing",
-    "draw drew drawn",
-    "drive drove driven driving",
-    "fall fell fallen",
-    "feel felt",
-    "find found",
-    "get got gotten getting",
-    "give gave given giving",
-    "go goes went gone",
-    "grow grew grown",
-    "have has had having",
-    "hold held",
-    "keep kept",
-    "know knew known",
-    "lead led",
-    "leave left leaving",
-    "lose lost losing",
-    "make made making",
-    "meet met",
-    "pay paid",
-    "put putting",
-    "rise rose risen rising",
-    "run ran running",
-    "say said",
-    "see saw seen",
-    "sell sold",
-    "send sent",
-    "set setting",
-    "sit sat sitting",
-    "spend spent",
-    "stand stood",
-    "take took taken taking",
-    "teach taught",
-    "tell told",
-    "think thought",
-    "wear wore worn",
-    "win won winning",
-    "write wrote written writing",
-];
-
 pub fn invalid() -> JobError {
     JobError::permanent(JobCode::InputInvalid)
 }
@@ -140,90 +88,6 @@ pub fn user_text(input: &Input) -> String {
     }
     text.push_str("<<<END>>>");
     text
-}
-
-/// Lower-case English words and numbers, each with at most one ending after an apostrophe.
-fn words(text: &str) -> Vec<String> {
-    let chars: Vec<char> = text
-        .to_lowercase()
-        .replace('\u{2019}', "'")
-        .chars()
-        .collect();
-    let in_word = |c: &char| c.is_ascii_lowercase() || c.is_ascii_digit();
-    let mut found = Vec::new();
-    let mut at = 0;
-    while at < chars.len() {
-        if !in_word(&chars[at]) {
-            at += 1;
-            continue;
-        }
-        let start = at;
-        while chars.get(at).is_some_and(in_word) {
-            at += 1;
-        }
-        if chars.get(at) == Some(&'\'') && chars.get(at + 1).is_some_and(char::is_ascii_lowercase) {
-            at += 1;
-            while chars.get(at).is_some_and(char::is_ascii_lowercase) {
-                at += 1;
-            }
-        }
-        found.push(chars[start..at].iter().collect());
-    }
-    found
-}
-
-/// The word with its regular and irregular endings. `word` comes from [`words`], so it is ASCII.
-fn forms(word: &str) -> BTreeSet<String> {
-    let mut found: BTreeSet<String> = ["", "s", "es", "ed", "ing", "d", "r", "st", "er", "est"]
-        .iter()
-        .map(|ending| format!("{word}{ending}"))
-        .collect();
-    if let Some(stem) = word.strip_suffix('e') {
-        found.insert(format!("{stem}ing"));
-    }
-    if let Some(stem) = word.strip_suffix('y') {
-        found.insert(format!("{stem}ies"));
-        found.insert(format!("{stem}ied"));
-    }
-    let letters: Vec<char> = word.chars().collect();
-    let vowel = |c: char| "aeiou".contains(c);
-    if let [.., before, last] = letters[..]
-        && letters.len() > 2
-        && !(vowel(last) || "wxy".contains(last))
-        && vowel(before)
-    {
-        found.insert(format!("{word}{last}ed"));
-        found.insert(format!("{word}{last}ing"));
-    }
-    for group in IRREGULAR {
-        if group.split(' ').any(|form| form == word) {
-            found.extend(group.split(' ').map(str::to_owned));
-        }
-    }
-    found
-}
-
-fn same_word(a: &str, b: &str) -> bool {
-    forms(b).contains(a) || forms(a).contains(b)
-}
-
-/// Every word of the phrase, determiners aside, is in the sentence, allowing endings. A word of the
-/// sentence serves only once.
-pub fn phrase_in_sentence(phrase: &str, sentence: &str) -> bool {
-    let wanted: Vec<String> = words(phrase)
-        .into_iter()
-        .filter(|word| !DETERMINERS.contains(&word.as_str()))
-        .collect();
-    let mut free = words(sentence);
-    for word in &wanted {
-        match free.iter().position(|token| same_word(word, token)) {
-            Some(index) => {
-                free.remove(index);
-            }
-            None => return false,
-        }
-    }
-    !wanted.is_empty()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

@@ -19,6 +19,9 @@ pub mod body;
 pub mod caller;
 pub mod card_imports;
 pub mod cards;
+pub mod collocation_sessions;
+pub mod collocations;
+pub mod decks;
 pub mod diagnoses;
 pub mod dictation;
 pub mod dictionary;
@@ -29,6 +32,7 @@ pub mod listening;
 pub mod patterns;
 pub mod reply;
 pub mod reviews;
+pub mod sync;
 pub mod transcript;
 pub mod translations;
 
@@ -37,12 +41,9 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 6] = [
+pub const NOT_YET_SERVED: [(&str, &str); 3] = [
     ("/health", "common"),
-    ("/api/v1/sync/reviews", "T-3-09"),
-    ("/api/v1/decks", "T-3-11"),
-    ("/api/v1/decks/{deck_id}", "T-3-11"),
-    ("/api/v1/decks/{deck_id}/add", "T-3-11"),
+    ("/api/v1/collocations/suggestions", "T-3-10"),
     ("/api/v1/progress/vocab", "T-3-12"),
 ];
 
@@ -83,7 +84,37 @@ fn routes() -> Routes {
         ("/api/v1/cards/{card_id}/autofill", post(cards::autofill)),
         ("/api/v1/cards/{card_id}/clips", get(cards::clips)),
         ("/api/v1/reviews/queue", get(reviews::queue)),
+        ("/api/v1/sync/reviews", post(sync::sync_reviews)),
         ("/api/v1/games/{kind}/rounds", post(reviews::start_round)),
+        ("/api/v1/decks", get(decks::list).post(decks::create)),
+        (
+            "/api/v1/decks/{deck_id}",
+            get(decks::get).patch(decks::update).delete(decks::delete),
+        ),
+        ("/api/v1/decks/{deck_id}/add", post(decks::add)),
+        (
+            "/api/v1/collocations",
+            get(collocations::list).post(collocations::create),
+        ),
+        (
+            "/api/v1/collocations/sessions",
+            post(collocation_sessions::start),
+        ),
+        (
+            "/api/v1/collocations/sessions/{session_id}/answers",
+            post(collocation_sessions::answer),
+        ),
+        (
+            "/api/v1/collocations/{collocation_id}",
+            get(collocations::get)
+                .patch(collocations::update)
+                .delete(collocations::delete),
+        ),
+        (
+            "/api/v1/collocations/{collocation_id}/restore",
+            post(collocations::restore),
+        ),
+        ("/api/v1/progress/collocations", get(collocations::progress)),
         (
             "/api/v1/errors/{error_id}/dispute",
             post(errors::dispute).delete(errors::withdraw_dispute),

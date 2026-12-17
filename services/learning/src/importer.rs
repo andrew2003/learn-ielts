@@ -18,7 +18,8 @@ const MAX_LINE_BYTES: usize = 4 * 1024 * 1024;
 const BATCH_SIZE: usize = 500;
 
 pub const USAGE: &str = "usage: learning-dictionary import --source \
-    <enwiktionary|viwiktionary|cmudict|cefr-j|octanove> <file|->";
+    <enwiktionary|viwiktionary|cmudict|cefr-j|octanove> <file|->\n\
+    or: learning-dictionary decks";
 
 /// What the command line asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]

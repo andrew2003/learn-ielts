@@ -10,30 +10,39 @@ use uuid::Uuid;
 use super::StoreError;
 use crate::vocab::Memory;
 use crate::vocab::card::Origin;
+use crate::vocab::collocation::L1Match;
 use crate::vocab::games::Others;
 use crate::vocab::queue::{Candidate, State};
 
 /// Cards read to pick wrong choices from.
 const CHOICE_POOL: i64 = 100;
 
-/// The active cards with their enabled memories; `first_day` is left for the caller to set.
-pub async fn active_cards(
-    conn: &mut PgConnection,
-    user_id: Uuid,
-) -> Result<Vec<Candidate>, StoreError> {
+/// The cards that may be reviewed, and which of them are collocations.
+#[derive(Debug, Default)]
+pub struct Active {
+    pub cards: Vec<Candidate>,
+    /// How each collocation among the cards differs from Vietnamese.
+    pub phrases: HashMap<Uuid, L1Match>,
+}
+
+/// The active cards with their enabled memories; `first_day` is left for the caller to set. A
+/// collocation is among them once its steps are done.
+pub async fn active_cards(conn: &mut PgConnection, user_id: Uuid) -> Result<Active, StoreError> {
     let rows = sqlx::query(
         "SELECT c.id, c.created_at, c.origin, \
          EXISTS (SELECT 1 FROM card_contexts x WHERE x.card_id = c.id \
                  AND x.user_id = c.user_id AND x.source_kind = 'error') AS error_context, \
-         m.memory, m.reps, m.due_at, m.scheduled_due_at \
+         m.memory, m.reps, m.due_at, m.scheduled_due_at, k.l1_match \
          FROM cards c JOIN card_memories m ON m.card_id = c.id AND m.user_id = c.user_id \
+         LEFT JOIN collocations k ON k.card_id = c.id AND k.user_id = c.user_id \
          WHERE c.user_id = $1 AND c.deleted_at IS NULL AND c.state = 'active' AND m.enabled \
-         ORDER BY c.id",
+         AND (c.kind = 'word' OR k.step = 'done') ORDER BY c.id",
     )
     .bind(user_id)
     .fetch_all(conn)
     .await?;
     let mut cards: Vec<Candidate> = Vec::new();
+    let mut phrases = HashMap::new();
     for row in rows {
         let card_id: Uuid = row.try_get("id")?;
         if cards.last().is_none_or(|card| card.card_id != card_id) {
@@ -46,6 +55,11 @@ pub async fn active_cards(
                 first_day: None,
                 memories: Vec::new(),
             });
+            let l1_match: Option<String> = row.try_get("l1_match")?;
+            if let Some(l1_match) = l1_match {
+                let l1_match = L1Match::parse(&l1_match).ok_or(StoreError::Corrupt)?;
+                phrases.insert(card_id, l1_match);
+            }
         }
         let memory: String = row.try_get("memory")?;
         if let Some(card) = cards.last_mut() {
@@ -60,7 +74,7 @@ pub async fn active_cards(
     for card in &mut cards {
         card.memories.sort_by_key(|state| state.memory);
     }
-    Ok(cards)
+    Ok(Active { cards, phrases })
 }
 
 /// The reviews of one memory that still stand.
@@ -105,11 +119,11 @@ pub async fn history(
         .collect()
 }
 
-/// Words and collocations of some active cards, picked at random.
+/// Words and collocations of some active word cards, picked at random.
 pub async fn choice_pool(conn: &mut PgConnection, user_id: Uuid) -> Result<Others, StoreError> {
     let headwords: Vec<String> = sqlx::query_scalar(
         "SELECT headword FROM cards \
-         WHERE user_id = $1 AND deleted_at IS NULL AND state = 'active' \
+         WHERE user_id = $1 AND deleted_at IS NULL AND state = 'active' AND kind = 'word' \
          ORDER BY random() LIMIT $2",
     )
     .bind(user_id)
@@ -118,7 +132,7 @@ pub async fn choice_pool(conn: &mut PgConnection, user_id: Uuid) -> Result<Other
     .await?;
     let collocations: Vec<Json<Vec<String>>> = sqlx::query_scalar(
         "SELECT collocations FROM cards \
-         WHERE user_id = $1 AND deleted_at IS NULL AND state = 'active' \
+         WHERE user_id = $1 AND deleted_at IS NULL AND state = 'active' AND kind = 'word' \
          AND collocations <> '[]'::jsonb ORDER BY random() LIMIT $2",
     )
     .bind(user_id)

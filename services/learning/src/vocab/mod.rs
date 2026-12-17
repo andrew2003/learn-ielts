@@ -87,6 +87,7 @@ macro_rules! names {
 }
 
 pub mod card;
+pub mod collocation;
 pub mod games;
 pub mod import;
 pub mod queue;
