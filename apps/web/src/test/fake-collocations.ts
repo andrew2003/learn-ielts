@@ -15,7 +15,7 @@ export function makePhrase(n: number, overrides: Partial<FakePhrase> = {}): Fake
     id: phraseId(n),
     phrase: "make progress",
     pattern: "verb_noun",
-    meaning: { vi: "tiến bộ", en: "to improve" },
+    meaning: { vi: "ti\u1ebfn b\u1ed9", en: "to improve" },
     topic: null,
     register: null,
     l1_match: "different",

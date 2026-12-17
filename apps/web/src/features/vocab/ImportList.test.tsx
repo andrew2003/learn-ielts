@@ -266,9 +266,9 @@ describe("refusals", () => {
     expect(gateway.vocabulary.imports[0]).toEqual({ kind: "xlsx", data_base64: "UEsDBA==" });
     view.unmount();
     open(PATH, gateway);
-    await chooseFile(new File(["từ,nghĩa\na,b"], "list.txt"));
+    await chooseFile(new File(["t\u1eeb,ngh\u0129a\na,b"], "list.txt"));
     await screen.findByRole("textbox", { name: en("import.word", { n: 1 }) });
-    expect(gateway.vocabulary.imports[1]).toEqual({ kind: "csv", text: "từ,nghĩa\na,b" });
+    expect(gateway.vocabulary.imports[1]).toEqual({ kind: "csv", text: "t\u1eeb,ngh\u0129a\na,b" });
   });
 
   test.each([
