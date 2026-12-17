@@ -238,7 +238,8 @@ def cmd_stop(deps: Deps) -> int:
 
 
 def probe_url(name: str, port: int) -> str:
-    suffix = "" if name == "web" else "health"
+    # The gateway answers `/health` before it has identity's keys; signed-in calls fail until `/ready`.
+    suffix = {"web": "", "gateway": "ready"}.get(name, "health")
     return f"http://{LOOPBACK}:{port}/{suffix}"
 
 
