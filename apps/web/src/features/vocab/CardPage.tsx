@@ -24,6 +24,7 @@ import { audioEnv } from "../import/review/audio-env";
 import type { AudioLike } from "../import/review/audio-env";
 import { cambridgeUrl, DICTIONARY_SOURCES } from "./cambridge";
 import { CardFields } from "./CardFields";
+import { HeardSection } from "./clips/HeardSection";
 import { ExamLocked } from "./ExamLocked";
 import { intentKeys } from "./intent";
 import { isLocked, lockVocab, orLocked, vocabKeys } from "./query";
@@ -307,6 +308,8 @@ function CardView({ card, onLocked }: { card: Card; onLocked: () => void }) {
             ))}
           </ul>
         )}
+
+        <HeardSection card={card} onCard={store} onLocked={onLocked} />
 
         <h2>{t("card.schedule")}</h2>
         <ul className="vocab-list">

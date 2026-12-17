@@ -40,6 +40,9 @@ import { PracticeClock } from "./practice/PracticeClock";
 import { useToolsHidden } from "./practice/tools-store";
 import { useListeningKeys } from "../listening/player/use-listening-keys";
 import type { PracticeView } from "./practice/RevealMark";
+import { LookupDialog } from "../vocab/LookupDialog";
+import type { LookupRequest } from "../vocab/LookupDialog";
+import { lookupAtPoint, lookupFromSelection } from "./lookup/word-at";
 import "./room.css";
 
 const MARK_KEYS = { 600: "clock10", 300: "clock5", 60: "clock1", 30: "clock30s" } as const;
@@ -100,7 +103,13 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
   const { shortcuts } = useSettings();
   const barShown = practiceMode && phase === "practice" && !tools.hidden;
   const { practice: practiceAudio } = audio;
-  useListeningKeys(barShown && shortcuts, (key) => {
+  const [lookup, setLookup] = useState<LookupRequest | null>(null);
+  // An exam, and practice that looks like one, has no way to a meaning.
+  const lookupOn = barShown;
+  if (!lookupOn && lookup !== null) {
+    setLookup(null);
+  }
+  useListeningKeys(barShown && shortcuts && lookup === null, (key) => {
     switch (key) {
       case "toggle":
         void practiceAudio.toggle();
@@ -216,6 +225,11 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
       return;
     }
     annotations.highlight(target.id, textSpans(target.prompt));
+  };
+
+  const lookupSource = {
+    promptOf: (id: string) => questions.find((q) => q.id === id)?.prompt,
+    sectionId: content?.section_id,
   };
 
   const closeNote = () => {
@@ -518,6 +532,13 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
               setNoteOpen(noteOpen === target.number ? null : target.number);
             }
           }}
+          onLookup={
+            lookupOn
+              ? () => {
+                  setLookup(lookupFromSelection(lookupSource));
+                }
+              : undefined
+          }
         />
         {barShown ? (
           <PracticeBar
@@ -568,23 +589,43 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
           </Button>
         ) : null}
         {phase === "exam" || phase === "practice" ? <VolumeControl audio={audio} /> : null}
-        <PartView
-          part={part}
-          questions={questions}
-          groups={content.question_groups}
-          values={room.values}
-          readOnly={room.readOnly}
-          annotations={annotations.items}
-          noteOpen={noteOpen}
-          onNote={annotations.setNote}
-          onCloseNote={closeNote}
-          focusRequest={focusRequest}
-          onAnswer={room.answer}
-          onCommit={room.commit}
-          onFocusNumber={setCurrentNumber}
-          onNextPart={nextPart}
-          practice={practiceMode ? practiceView : undefined}
-        />
+        {/* The button above is the keyboard way; this only adds the click on a word. */}
+        <div
+          className="room-words"
+          onClick={
+            lookupOn
+              ? (event) => {
+                  const found = lookupAtPoint(
+                    event.target as Element,
+                    event.clientX,
+                    event.clientY,
+                    lookupSource,
+                  );
+                  if (found !== null) {
+                    setLookup(found);
+                  }
+                }
+              : undefined
+          }
+        >
+          <PartView
+            part={part}
+            questions={questions}
+            groups={content.question_groups}
+            values={room.values}
+            readOnly={room.readOnly}
+            annotations={annotations.items}
+            noteOpen={noteOpen}
+            onNote={annotations.setNote}
+            onCloseNote={closeNote}
+            focusRequest={focusRequest}
+            onAnswer={room.answer}
+            onCommit={room.commit}
+            onFocusNumber={setCurrentNumber}
+            onNextPart={nextPart}
+            practice={practiceMode ? practiceView : undefined}
+          />
+        </div>
       </>
     );
   }
@@ -663,6 +704,14 @@ function RoomShell({ attemptId, userId }: { attemptId: string; userId: string })
               void room.submit("user");
             }}
           />
+          {lookupOn ? (
+            <LookupDialog
+              request={lookup}
+              onClose={() => {
+                setLookup(null);
+              }}
+            />
+          ) : null}
           <ConfirmDialog
             open={room.exitAsked}
             onOpenChange={room.askExit}

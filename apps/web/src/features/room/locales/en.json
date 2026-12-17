@@ -175,7 +175,8 @@
     "clear": "Clear highlights",
     "mark": "Mark for review",
     "note": "Note",
-    "full": "Too many highlights and notes. Clear some first."
+    "full": "Too many highlights and notes. Clear some first.",
+    "lookup": "Look up"
   },
   "note": {
     "label": "Note for question {{number}}"
