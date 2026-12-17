@@ -5,14 +5,47 @@
     "choices": "Choices",
     "time": "You have {{seconds}} seconds.",
     "left": "Time left",
-    "right": "Right",
-    "wrong": "Wrong",
-    "timeout": "Time is up",
-    "chosen": "You chose: {{word}}",
-    "correct": "Correct word: {{word}}",
-    "next": "Next",
-    "nextDue": "Next review: {{when}}",
     "replay": "Play again",
     "pressPlay": "Press Play to hear the word."
+  },
+  "result": {
+    "right": "Right",
+    "almost": "Almost",
+    "wrong": "Wrong",
+    "timeout": "Time is up",
+    "typed": "You typed: {{word}}",
+    "chosen": "You chose: {{word}}",
+    "correct": "Correct answer: {{word}}",
+    "countedAs": "Counted as: {{rating}}",
+    "rating": "Change the rating",
+    "nextDue": "Next review: {{when}}",
+    "next": "Next"
+  },
+  "typed": {
+    "answer": "Your answer",
+    "check": "Check"
+  },
+  "ear": {
+    "title": "Type the word you hear",
+    "play": "Play",
+    "replay": "Play again"
+  },
+  "patch": {
+    "title": "Fill the gap",
+    "choices": "Show 4 choices"
+  },
+  "phrase": {
+    "title": "Which phrase matches?"
+  },
+  "pairs": {
+    "title": "Match the synonyms",
+    "hint": "Pick a word, then its synonym.",
+    "hintKeys": "Pick a word, then its synonym. Keys: 1 to 6 pick a word, a to f pick a synonym, Esc cancels.",
+    "words": "Words",
+    "synonyms": "Synonyms",
+    "matched": "Matched",
+    "right": "{{word}} and {{synonym}}: right",
+    "wrong": "{{word}} and {{synonym}} do not match",
+    "board": "Board {{current}} of {{total}}"
   }
 }

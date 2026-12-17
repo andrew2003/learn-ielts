@@ -180,5 +180,28 @@
     "again": "Làm lại",
     "none": "Hãy học vài cụm từ trước.",
     "study": "Đi học cụm từ"
+  },
+  "ai": "AI",
+  "checkAgain": "Kiểm tra lại",
+  "lessons": {
+    "title": "Từ bài bạn đã học",
+    "reading": "Đang đọc bài học để tìm cụm từ.",
+    "none": "Học xong một bài Nghe để nhận gợi ý.",
+    "needsCheck": "Cần kiểm tra",
+    "save": "Lưu cụm: {{phrase}}",
+    "saved": "Đã lưu.",
+    "saveFailed": "Chưa lưu được cụm từ. Hãy thử lại."
+  },
+  "check": {
+    "title": "Nhận xét về câu của bạn",
+    "opinion": "Một ý kiến tham khảo, không phải điểm.",
+    "pending": "Đang kiểm tra câu của bạn.",
+    "failed": "Chưa kiểm tra được câu này.",
+    "verdict": {
+      "correct": "Có vẻ đúng",
+      "needs_work": "Cần sửa",
+      "unsure": "Không chắc"
+    },
+    "suggestion": "Gợi ý: {{text}}"
   }
 }

@@ -1,5 +1,6 @@
 import { VisuallyHidden } from "@learn-ielts/ui";
 import { memo, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TranscriptSentence } from "../../../api/learning";
@@ -21,6 +22,7 @@ interface RowProps {
   showText: boolean;
   translation: string | undefined;
   onPlay: (sentence: TranscriptSentence) => void;
+  extra: ReactNode;
 }
 
 const Row = memo(function Row({
@@ -30,6 +32,7 @@ const Row = memo(function Row({
   showText,
   translation,
   onPlay,
+  extra,
 }: RowProps) {
   const { t } = useTranslation("listening");
   const item = useRef<HTMLLIElement>(null);
@@ -82,6 +85,7 @@ const Row = memo(function Row({
         </span>
       </button>
       {translation !== undefined ? <p className="tool-translation">{translation}</p> : null}
+      {extra}
     </li>
   );
 });
@@ -92,6 +96,8 @@ export interface SentenceListProps {
   showText: boolean;
   language: TranslationLanguage | null;
   onPlay: (sentence: TranscriptSentence) => void;
+  /** Controls under a sentence; null for a sentence without any. */
+  below?: (sentence: TranscriptSentence) => ReactNode;
 }
 
 export function SentenceList({
@@ -100,6 +106,7 @@ export function SentenceList({
   showText,
   language,
   onPlay,
+  below,
 }: SentenceListProps) {
   const { t } = useTranslation("listening");
   const parts = [...new Set(sentences.map((sentence) => sentence.part))];
@@ -120,6 +127,7 @@ export function SentenceList({
                   showText={showText}
                   translation={language === null ? undefined : translationOf(sentence, language)}
                   onPlay={onPlay}
+                  extra={below?.(sentence) ?? null}
                 />
               ))}
           </ul>

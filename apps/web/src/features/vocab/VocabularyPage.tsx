@@ -6,14 +6,22 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { APP_NAME } from "../../app/app-name";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { CollocationsTab } from "../collocations/CollocationsTab";
+import { DecksTab } from "./DecksTab";
+import { StatsTab } from "./StatsTab";
 import { TodayTab } from "./TodayTab";
 import { WordsTab } from "./WordsTab";
 import "./vocab.css";
 
-const TABS = ["today", "collocations", "words"] as const;
+const TABS = ["today", "collocations", "words", "decks", "stats"] as const;
 type VocabTab = (typeof TABS)[number];
 
-const PANELS = { today: TodayTab, collocations: CollocationsTab, words: WordsTab };
+const PANELS = {
+  today: TodayTab,
+  collocations: CollocationsTab,
+  words: WordsTab,
+  decks: DecksTab,
+  stats: StatsTab,
+};
 
 export const VocabularyRedirect = () => <Navigate to="/vocabulary/today" replace />;
 

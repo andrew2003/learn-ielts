@@ -1,5 +1,5 @@
 import { Badge, Button, ConfirmDialog, EmptyState, LoadingState, Notice } from "@learn-ielts/ui";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
@@ -15,13 +15,21 @@ import { intentKeys } from "../vocab/intent";
 import { isLocked, lockVocab, orLocked, vocabKeys } from "../vocab/query";
 import { meaningOf } from "../vocab/text";
 import { useFlushOnOpen, useOutbox } from "../vocab/use-outbox";
+import { usePolled } from "../vocab/use-polled";
 import { CollocationFields, collocationKey, StateField } from "./CollocationFields";
 import { stepKey } from "./labels";
+import { SentenceCheck } from "./SentenceCheck";
 import "../vocab/vocab.css";
 
 const LIST = "/vocabulary/collocations";
 
-function CardView({ item, onLocked }: { item: Collocation; onLocked: () => void }) {
+interface CardViewProps {
+  item: Collocation;
+  onLocked: () => void;
+  check: { gaveUp: boolean; again: () => void };
+}
+
+function CardView({ item, onLocked, check }: CardViewProps) {
   const { t } = useTranslation("collocations");
   const { language } = useSettings();
   const api = useApi();
@@ -71,6 +79,13 @@ function CardView({ item, onLocked }: { item: Collocation; onLocked: () => void 
         </p>
         <p className="vocab-muted">{t("card.step", { step: t(stepKey(item.step)) })}</p>
         {problem === null ? null : <Notice kind="error">{t(`card.${problem}`)}</Notice>}
+        {item.sentence_check === undefined ? null : (
+          <SentenceCheck
+            check={item.sentence_check}
+            gaveUp={check.gaveUp}
+            onCheckAgain={check.again}
+          />
+        )}
         <h2>{t("card.sentences")}</h2>
         {item.contexts.length === 0 ? (
           <p>{t("card.noSentences")}</p>
@@ -123,15 +138,20 @@ export function CollocationPage() {
   const queries = useQueryClient();
   const outbox = useOutbox();
   useFlushOnOpen(outbox.flush);
-  const query = useQuery({
+  const { query, gaveUp } = usePolled({
     queryKey: collocationKey(collocationId),
     queryFn: () => orLocked(api.getCollocation(collocationId)),
-    gcTime: 0,
+    pending: (data) => !isLocked(data) && data.sentence_check?.state === "pending",
   });
   const retry = () => void query.refetch();
   if (query.data !== undefined && !isLocked(query.data)) {
     return (
-      <CardView key={collocationId} item={query.data} onLocked={() => void lockVocab(queries)} />
+      <CardView
+        key={collocationId}
+        item={query.data}
+        onLocked={() => void lockVocab(queries)}
+        check={{ gaveUp, again: retry }}
+      />
     );
   }
   const body = () => {

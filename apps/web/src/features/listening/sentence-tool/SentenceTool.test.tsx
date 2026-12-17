@@ -428,3 +428,104 @@ describe("doubtful words and states", () => {
     expect(await violationsIn(container)).toEqual([]);
   });
 });
+
+describe("f07_r18_a_phrase_is_saved_from_the_lesson", () => {
+  const SUGGEST = "GET /api/v1/collocations/suggestions";
+  const vocab = i18n.getFixedT("en", "collocations");
+  const saveName = vocab("lessons.save", { phrase: "bring your passport" });
+  const CREDIT = "DANTE (Lexical Computing), CC BY 4.0";
+  const suggested = (section: string) => ({
+    pending: false,
+    attribution: CREDIT,
+    items: [
+      {
+        phrase: "bring your passport",
+        pattern: "verb_noun" as const,
+        meaning_vi: "mang",
+        l1_match: "same" as const,
+        evidence: TEXTS[1] ?? "",
+        source_ref: { section_id: section, sentence_id: sentenceId(2) },
+        flags: [],
+      },
+    ],
+  });
+  const showText = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole("checkbox", { name: en("tool.showText") }));
+  };
+
+  test("only under its sentence, and only while the text shows", async () => {
+    const user = userEvent.setup();
+    const gateway = gatewayWith();
+    gateway.collocations.suggestions = [suggested(SECTION_ID)];
+    const { container } = open(gateway);
+    await waitFor(() => {
+      expect(gateway.count(SUGGEST)).toBe(1);
+    });
+    expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+    expect(screen.queryByText(CREDIT)).toBeNull();
+    await showText(user);
+    const button = await screen.findByRole("button", { name: saveName });
+    expect(button.closest("li")).toHaveTextContent(TEXTS[1] ?? "");
+    // Once, under the list and not inside a sentence.
+    expect(screen.getByText(CREDIT).closest("li")).toBeNull();
+    expect(await violationsIn(container)).toEqual([]);
+    await user.click(button);
+    expect(await screen.findByText(vocab("lessons.saved"))).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByText(vocab("lessons.saved")));
+    });
+    expect(screen.getByText(CREDIT)).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: en("tool.showText") }));
+    expect(screen.queryByText(CREDIT)).toBeNull();
+    // Showing the text again does not move the focus to what was saved earlier.
+    await user.click(screen.getByRole("checkbox", { name: en("tool.showText") }));
+    expect(screen.getByRole("checkbox", { name: en("tool.showText") })).toHaveFocus();
+    expect(gateway.collocations.created).toMatchObject([
+      { phrase: "bring your passport", source_kind: "listening", section_id: SECTION_ID },
+    ]);
+  });
+
+  test("another section gets no button", async () => {
+    const user = userEvent.setup();
+    const gateway = gatewayWith();
+    gateway.collocations.suggestions = [suggested("0192e1b4-2a6d-7c80-8f44-6b7a9c7a0009")];
+    open(gateway);
+    await showText(user);
+    await screen.findByText(TEXTS[1] ?? "");
+    await waitFor(() => {
+      expect(gateway.count(SUGGEST)).toBe(1);
+    });
+    expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+    expect(screen.queryByText(CREDIT)).toBeNull();
+  });
+
+  test.each([
+    [500, "INTERNAL"],
+    [409, "EXAM_IN_PROGRESS"],
+  ])("suggestions answering %i leave the tool as it is", async (status, code) => {
+    const user = userEvent.setup();
+    const gateway = gatewayWith();
+    gateway.script(SUGGEST, { status, code });
+    open(gateway);
+    await showText(user);
+    expect(await screen.findByText(TEXTS[1] ?? "")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(gateway.count(SUGGEST)).toBe(1);
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: saveName })).toBeNull();
+  });
+
+  test("a failed save says so next to the button", async () => {
+    const user = userEvent.setup();
+    const gateway = gatewayWith();
+    gateway.collocations.suggestions = [suggested(SECTION_ID)];
+    gateway.script("POST /api/v1/collocations", "network");
+    open(gateway);
+    await showText(user);
+    await user.click(await screen.findByRole("button", { name: saveName }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(vocab("lessons.saveFailed"));
+    expect(screen.getByRole("button", { name: saveName })).toBeEnabled();
+  });
+});

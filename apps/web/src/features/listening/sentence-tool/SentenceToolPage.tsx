@@ -12,6 +12,7 @@ import { TranscriptGate } from "../transcript/TranscriptGate";
 import { useSectionTranscript } from "../transcript/use-section-transcript";
 import { ControlPanel } from "./ControlPanel";
 import { KeyHelpDialog } from "./KeyHelpDialog";
+import { useLessonPhrases } from "./SavePhrase";
 import { SentenceList } from "./SentenceList";
 import { neighbour, orderSentences } from "./sentence-state";
 import { RATES } from "./tool-settings";
@@ -33,6 +34,7 @@ function Tool({ sectionId, transcript }: { sectionId: string; transcript: Sectio
   });
   const sentences = useMemo(() => orderSentences(transcript.sentences), [transcript]);
   const tool = useSentenceTool(sentences, player, state);
+  const phrases = useLessonPhrases(sectionId, sentences);
   const [help, setHelp] = useState(false);
   const [showTranslation, setShowTranslation] = useState(false);
 
@@ -132,7 +134,11 @@ function Tool({ sectionId, transcript }: { sectionId: string; transcript: Sectio
         showText={tool.settings.showText}
         language={showTranslation && hasTranslation ? language : null}
         onPlay={tool.playSentence}
+        {...(tool.settings.showText ? { below: phrases.below } : {})}
       />
+      {tool.settings.showText && phrases.credit !== null ? (
+        <p className="vocab-muted">{phrases.credit}</p>
+      ) : null}
       <p>
         <Link to={shadowingPath(sectionId, currentId ?? undefined)}>{t("tool.toShadowing")}</Link>
       </p>

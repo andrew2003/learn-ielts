@@ -5,14 +5,47 @@
     "choices": "Các lựa chọn",
     "time": "Bạn có {{seconds}} giây.",
     "left": "Thời gian còn lại",
-    "right": "Đúng",
-    "wrong": "Sai",
-    "timeout": "Hết giờ",
-    "chosen": "Bạn chọn: {{word}}",
-    "correct": "Từ đúng: {{word}}",
-    "next": "Tiếp",
-    "nextDue": "Ôn lại: {{when}}",
     "replay": "Phát lại",
     "pressPlay": "Bấm Phát để nghe từ."
+  },
+  "result": {
+    "right": "Đúng",
+    "almost": "Gần đúng",
+    "wrong": "Sai",
+    "timeout": "Hết giờ",
+    "typed": "Bạn gõ: {{word}}",
+    "chosen": "Bạn chọn: {{word}}",
+    "correct": "Đáp án đúng: {{word}}",
+    "countedAs": "Được tính là: {{rating}}",
+    "rating": "Đổi mức đánh giá",
+    "nextDue": "Ôn lại: {{when}}",
+    "next": "Tiếp"
+  },
+  "typed": {
+    "answer": "Câu trả lời của bạn",
+    "check": "Kiểm tra"
+  },
+  "ear": {
+    "title": "Gõ từ bạn nghe được",
+    "play": "Phát",
+    "replay": "Phát lại"
+  },
+  "patch": {
+    "title": "Điền vào chỗ trống",
+    "choices": "Hiện 4 lựa chọn"
+  },
+  "phrase": {
+    "title": "Cụm từ nào khớp?"
+  },
+  "pairs": {
+    "title": "Ghép từ đồng nghĩa",
+    "hint": "Chọn một từ, rồi chọn từ đồng nghĩa của nó.",
+    "hintKeys": "Chọn một từ, rồi chọn từ đồng nghĩa. Phím: 1 đến 6 chọn từ, a đến f chọn từ đồng nghĩa, Esc để bỏ chọn.",
+    "words": "Các từ",
+    "synonyms": "Từ đồng nghĩa",
+    "matched": "Đã ghép",
+    "right": "{{word}} và {{synonym}}: đúng",
+    "wrong": "{{word}} và {{synonym}} không khớp",
+    "board": "Bảng {{current}}/{{total}}"
   }
 }

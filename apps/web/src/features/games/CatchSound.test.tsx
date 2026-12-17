@@ -51,9 +51,9 @@ describe("catch the sound", () => {
     await advance(wait);
     await user.click(choice(word));
     expect(
-      await screen.findByText(game(word === "word1" ? "catch.right" : "catch.wrong")),
+      await screen.findByText(game(word === "word1" ? "result.right" : "result.wrong")),
     ).toBeVisible();
-    expect(screen.getByText(game("catch.correct", { word: "word1" }))).toBeVisible();
+    expect(screen.getByText(game("result.correct", { word: "word1" }))).toBeVisible();
     await waitFor(() => {
       expect(gateway.vocabulary.sentOps).toHaveLength(1);
     });
@@ -69,7 +69,7 @@ describe("catch the sound", () => {
     await ready();
     expect(screen.getByText(game("catch.time", { seconds: 8 }))).toBeInTheDocument();
     await advance(8100);
-    expect(await screen.findByText(game("catch.timeout"))).toBeVisible();
+    expect(await screen.findByText(game("result.timeout"))).toBeVisible();
     await waitFor(() => {
       expect(gateway.vocabulary.sentOps).toHaveLength(1);
     });
@@ -106,7 +106,7 @@ describe("catch the sound", () => {
     await user.click(screen.getByRole("button", { name: game("catch.replay") }));
     expect(audio.elements.length).toBeGreaterThan(0);
     await user.keyboard("1");
-    expect(await screen.findByText(game("catch.right"))).toBeVisible();
+    expect(await screen.findByText(game("result.right"))).toBeVisible();
     await user.keyboard("2");
     await user.keyboard("{Enter}");
     await ready("word2");
@@ -151,7 +151,7 @@ describe("round", () => {
       await screen.findByText(en("round.progress", { current: n, total: 8 }));
       await ready(`word${String(n)}`);
       await user.click(choice(n === 8 ? "other" : `word${String(n)}`));
-      await user.click(await screen.findByRole("button", { name: game("catch.next") }));
+      await user.click(await screen.findByRole("button", { name: game("result.next") }));
     }
     expect(await screen.findByText(en("round.score", { right: 7, total: 8 }))).toBeVisible();
     await waitFor(() => {
@@ -170,7 +170,7 @@ describe("round", () => {
 
   test("too few cards, an unplayable item and an exam", async () => {
     const few = open("/vocabulary/play/catch_sound");
-    expect(await screen.findByText(en("round.tooFew"))).toBeVisible();
+    expect(await screen.findByText(en("round.tooFew.catch_sound"))).toBeVisible();
     few.unmount();
 
     const gateway = signedIn();
@@ -220,7 +220,7 @@ describe("round", () => {
     });
     await ready("word2");
     await user.click(choice("word2"));
-    await user.click(await screen.findByRole("button", { name: game("catch.next") }));
+    await user.click(await screen.findByRole("button", { name: game("result.next") }));
     expect(await screen.findByText(en("round.score", { right: 1, total: 1 }))).toBeVisible();
     expect(screen.getByText(en("round.skipped", { count: 1 }))).toBeVisible();
   });
@@ -284,7 +284,7 @@ describe("round", () => {
   });
 
   test("an unknown game is not found", async () => {
-    open("/vocabulary/play/type_by_ear");
+    open("/vocabulary/play/flashcard");
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
   });
 

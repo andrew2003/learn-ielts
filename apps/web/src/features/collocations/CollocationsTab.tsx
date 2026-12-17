@@ -29,6 +29,8 @@ import { isLocked, orLocked, vocabKeys } from "../vocab/query";
 import { meaningOf } from "../vocab/text";
 import { useFlushOnOpen, useOutbox } from "../vocab/use-outbox";
 import { AddPhraseDialog } from "./AddPhraseDialog";
+import { LessonSuggestions } from "./LessonSuggestions";
+import { useSuggestions } from "./use-suggestions";
 import { PATTERNS, STATES, stepKey } from "./labels";
 import { PRACTICE_KINDS } from "./exercises";
 import "../vocab/vocab.css";
@@ -186,8 +188,10 @@ export function CollocationsTab() {
     gcTime: 0,
     placeholderData: keepPreviousData,
   });
+  const suggestions = useSuggestions();
+  const suggested = suggestions.query.data;
   const pages = query.data?.pages ?? [];
-  if (pages.some(isLocked)) {
+  if (pages.some(isLocked) || isLocked(suggested)) {
     return <ExamLocked />;
   }
   const items = pages.flatMap((page) => (isLocked(page) ? [] : page.items));
@@ -315,6 +319,7 @@ export function CollocationsTab() {
           ) : null}
         </>
       )}
+      <LessonSuggestions state={suggestions} data={suggested ?? null} />
       <AddPhraseDialog open={adding} onOpenChange={setAdding} />
     </div>
   );

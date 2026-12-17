@@ -7,6 +7,7 @@ import { Link } from "react-router";
 import { useApi } from "../../api/context";
 import type { ReviewQueue } from "../../api/vocabulary";
 import { QueryError } from "../../app/QueryError";
+import { GAME_KINDS } from "../games/kinds";
 import { AddWordDialog } from "./AddWordDialog";
 import { ExamLocked } from "./ExamLocked";
 import { memoryKey } from "./outbox";
@@ -88,10 +89,17 @@ export function TodayTab() {
             <Link className="ui-button ui-button--primary" to="/vocabulary/review">
               {t("today.start")}
             </Link>
-            <Link className="ui-button ui-button--secondary" to="/vocabulary/play/catch_sound">
-              {t("today.play")}
-            </Link>
           </div>
+          <h2>{t("today.play")}</h2>
+          <ul className="vocab-row vocab-games">
+            {GAME_KINDS.map((kind) => (
+              <li key={kind}>
+                <Link className="ui-button ui-button--secondary" to={`/vocabulary/play/${kind}`}>
+                  {t(`play.${kind}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </>
       )}
       <AddWordDialog open={adding} onOpenChange={setAdding} />
