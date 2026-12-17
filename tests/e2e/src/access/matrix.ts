@@ -156,26 +156,86 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   // The 404 for another person's import is proved in services/content/tests/t2_31_whole_exam.rs
   // (f01_r22_a_wrong_page_can_be_moved_back).
   { operation: "PATCH /api/v1/imports/{import_id}/originals", deferred: "T-2-31" },
-  // Vocabulary: in the contract before the service serves it.
-  { operation: "GET /api/v1/cards/{card_id}", deferred: "T-3-05" },
-  { operation: "PATCH /api/v1/cards/{card_id}", deferred: "T-3-05" },
-  { operation: "DELETE /api/v1/cards/{card_id}", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/{card_id}/restore", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/{card_id}/contexts", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/{card_id}/state", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/{card_id}/verify-cambridge", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/{card_id}/autofill", deferred: "T-3-05" },
-  { operation: "GET /api/v1/cards/{card_id}/clips", deferred: "T-3-05" },
-  { operation: "POST /api/v1/cards/imports/{import_id}/commit", deferred: "T-3-06" },
+  // Vocabulary: one test walks every call with an id of another learner.
+  {
+    operation: "GET /api/v1/cards/{card_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "PATCH /api/v1/cards/{card_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "DELETE /api/v1/cards/{card_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/{card_id}/restore",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/{card_id}/contexts",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/{card_id}/state",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/{card_id}/verify-cambridge",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/{card_id}/autofill",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "GET /api/v1/cards/{card_id}/clips",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/cards/imports/{import_id}/commit",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
   // `kind` is not a record id, but the guard counts every path parameter.
-  { operation: "POST /api/v1/games/{kind}/rounds", deferred: "T-3-08" },
-  { operation: "GET /api/v1/decks/{deck_id}", deferred: "T-3-11" },
-  { operation: "PATCH /api/v1/decks/{deck_id}", deferred: "T-3-11" },
-  { operation: "DELETE /api/v1/decks/{deck_id}", deferred: "T-3-11" },
-  { operation: "POST /api/v1/decks/{deck_id}/add", deferred: "T-3-11" },
-  { operation: "GET /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
-  { operation: "PATCH /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
-  { operation: "DELETE /api/v1/collocations/{collocation_id}", deferred: "T-3-27" },
-  { operation: "POST /api/v1/collocations/{collocation_id}/restore", deferred: "T-3-27" },
-  { operation: "POST /api/v1/collocations/sessions/{session_id}/answers", deferred: "T-3-27" },
+  {
+    operation: "POST /api/v1/games/{kind}/rounds",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "GET /api/v1/decks/{deck_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "PATCH /api/v1/decks/{deck_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "DELETE /api/v1/decks/{deck_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/decks/{deck_id}/add",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "GET /api/v1/collocations/{collocation_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "PATCH /api/v1/collocations/{collocation_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "DELETE /api/v1/collocations/{collocation_id}",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/collocations/{collocation_id}/restore",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
+  {
+    operation: "POST /api/v1/collocations/sessions/{session_id}/answers",
+    test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
+  },
 ];

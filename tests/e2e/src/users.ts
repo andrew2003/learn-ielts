@@ -11,7 +11,7 @@ import { realMailDeps, waitForCode } from "./mail";
 import type { MailDeps } from "./mail";
 
 /** The gateway lets one address ask 20 codes per hour; a whole run may use at most this many. */
-export const CODE_BUDGET = 18;
+export const CODE_BUDGET = 19;
 
 export interface BudgetStore {
   read(): number;

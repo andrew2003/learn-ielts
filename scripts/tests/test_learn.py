@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from collections import namedtuple
+from unittest import mock
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -600,6 +601,27 @@ class E2eTest(unittest.TestCase):
         admin = learn.slot.service_env(2)["DATABASE_URL"]
         port_and_path = admin.split("@", 1)[1]
         self.assertEqual(env["CONTENT_DATABASE_URL"], f"postgres://content:content_dev@{port_and_path}")
+
+    def test_f07_r02_e2e_loads_the_samples_after_the_stack_is_ready(self):
+        h = self.prepare(ready_after_sleeps=2)
+        order = []
+
+        def samples(number, deps):
+            order.append(("samples", number, h.sleeps >= 2, len(h.steps)))
+            return 0
+
+        with mock.patch.object(learn, "load_samples", samples):
+            code, _, _ = h.run("e2e")
+        self.assertEqual(code, 0)
+        self.assertEqual(order, [("samples", 2, True, 0)])
+        self.assertEqual(len(h.steps), 1)
+
+        failing = self.prepare()
+        with mock.patch.object(learn, "load_samples", lambda number, deps: 1):
+            code, _, _ = failing.run("e2e")
+        self.assertEqual(code, 1)
+        self.assertEqual(failing.steps, [])
+        self.assertIn("terminate", failing.children[0].events)
 
     def test_e2e_stops_dev_when_the_tests_fail(self):
         h = self.prepare(step_codes={0: 1})
