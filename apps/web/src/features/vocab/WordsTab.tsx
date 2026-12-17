@@ -180,6 +180,9 @@ export function WordsTab() {
           }}
         />
       </div>
+      <Link className="vocab-tap" to="/vocabulary/words/import">
+        {t("import.button")}
+      </Link>
       {query.data === undefined ? (
         query.isError ? (
           <QueryError error={query.error} onRetry={retry} />

@@ -8,6 +8,9 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { MorePage, PracticePage } from "../features/coming-soon/ListPages";
 import { NotFoundPage } from "../features/coming-soon/NotFoundPage";
 import { SoonPage } from "../features/coming-soon/SoonPage";
+import { CollocationPage } from "../features/collocations/CollocationPage";
+import { PracticeRoute } from "../features/collocations/PracticePage";
+import { StudyPage } from "../features/collocations/StudyPage";
 import { DevComponentsPage } from "../features/dev-components/DevComponentsPage";
 import { ErrorBookRedirect, ErrorBookRoute } from "../features/errors/ErrorBookPage";
 import { PatternDetailPage } from "../features/errors/PatternDetailPage";
@@ -27,6 +30,7 @@ import { ImportPage } from "../features/import/ImportPage";
 import { ReviewPage } from "../features/import/review/ReviewPage";
 import { RoundPage } from "../features/games/RoundPage";
 import { CardPage } from "../features/vocab/CardPage";
+import { ImportListPage } from "../features/vocab/ImportListPage";
 import { SessionPage } from "../features/vocab/SessionPage";
 import { VocabularyRedirect, VocabularyRoute } from "../features/vocab/VocabularyPage";
 import { AppShell } from "./AppShell";
@@ -99,7 +103,11 @@ export const routes: RouteObject[] = [
           { path: "/vocabulary/:tab", element: <VocabularyRoute /> },
           { path: "/vocabulary/review", element: <SessionPage /> },
           { path: "/vocabulary/play/:kind", element: <RoundPage /> },
+          { path: "/vocabulary/words/import", element: <ImportListPage /> },
           { path: "/vocabulary/words/:cardId", element: <CardPage /> },
+          { path: "/vocabulary/collocations/study", element: <StudyPage /> },
+          { path: "/vocabulary/collocations/practice/:kind", element: <PracticeRoute /> },
+          { path: "/vocabulary/collocations/:collocationId", element: <CollocationPage /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

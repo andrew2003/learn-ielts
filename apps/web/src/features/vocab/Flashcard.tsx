@@ -153,7 +153,10 @@ export function Flashcard({ turn, side, onFlip, onRate }: FlashcardProps) {
       {meaning === null ? (
         <p className="vocab-row">
           <span>{t("noMeaning")}</span>
-          <Link className="vocab-tap" to={`/vocabulary/words/${cardId}`}>
+          <Link
+            className="vocab-tap"
+            to={`/vocabulary/${turn.item.kind === "collocation" ? "collocations" : "words"}/${cardId}`}
+          >
             {t("session.openCard")}
           </Link>
         </p>

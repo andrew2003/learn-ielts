@@ -1,6 +1,7 @@
 import type { IdentityComponents } from "@learn-ielts/api";
 
 import { FakeContent } from "./fake-content";
+import { FakeCollocations } from "./fake-collocations";
 import { FakeLearning } from "./fake-learning";
 import { FakePractice } from "./fake-practice";
 import { FakeVocabulary } from "./fake-vocabulary";
@@ -80,6 +81,7 @@ export class FakeGateway {
   readonly practice = new FakePractice();
   readonly learning = new FakeLearning();
   readonly vocabulary = new FakeVocabulary();
+  readonly collocations = new FakeCollocations();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -313,6 +315,14 @@ export class FakeGateway {
           const denied = this.authed();
           if (denied !== null) {
             return denied;
+          }
+          const collocationAnswer = this.collocations.handle(
+            endpoint.split(" ")[0] ?? "GET",
+            url,
+            body,
+          );
+          if (collocationAnswer !== null) {
+            return collocationAnswer;
           }
           const vocabularyAnswer = this.vocabulary.handle(
             endpoint.split(" ")[0] ?? "GET",

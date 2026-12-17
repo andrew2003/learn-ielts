@@ -7,6 +7,7 @@ export const vocabKeys = {
   queues: ["vocab", "queue"] as const,
   queue: (games: boolean) => ["vocab", "queue", games] as const,
   cards: ["vocab", "cards"] as const,
+  collocations: ["vocab", "collocations"] as const,
   card: (cardId: string) => ["vocab", "card", cardId] as const,
   clips: (cardId: string) => ["vocab", "clips", cardId] as const,
 };
@@ -42,9 +43,14 @@ export function onExamFound(listener: () => void): () => void {
 export async function lockVocab(queries: QueryClient): Promise<void> {
   announceExam();
   await queries.cancelQueries({ queryKey: vocabKeys.all });
-  queries.setQueriesData({ queryKey: vocabKeys.cards }, { pages: [LOCKED], pageParams: [null] });
+  // Paged lists keep their shape; every other entry is replaced whole.
+  const paged: readonly string[] = [vocabKeys.cards[1], vocabKeys.collocations[1]];
   queries.setQueriesData(
-    { queryKey: vocabKeys.all, predicate: (query) => query.queryKey[1] !== vocabKeys.cards[1] },
+    { queryKey: vocabKeys.all, predicate: (query) => paged.includes(String(query.queryKey[1])) },
+    { pages: [LOCKED], pageParams: [null] },
+  );
+  queries.setQueriesData(
+    { queryKey: vocabKeys.all, predicate: (query) => !paged.includes(String(query.queryKey[1])) },
     LOCKED,
   );
 }
