@@ -12,21 +12,38 @@ function storage(): Storage | null {
   }
 }
 
-export function readTranscriptAfter(): TranscriptAfter {
+function stored(): Record<string, unknown> {
   try {
     const text = storage()?.getItem(DIAGNOSIS_PREFS_KEY);
     const parsed: unknown = text === null || text === undefined ? null : JSON.parse(text);
-    const value = (parsed as { transcriptAfter?: unknown } | null)?.transcriptAfter;
-    return TRANSCRIPT_AFTER_OPTIONS.find((option) => option === value) ?? DEFAULT_TRANSCRIPT_AFTER;
+    return typeof parsed === "object" && parsed !== null ? { ...parsed } : {};
   } catch {
-    return DEFAULT_TRANSCRIPT_AFTER;
+    return {};
   }
 }
 
-export function writeTranscriptAfter(value: TranscriptAfter): void {
+function keep(change: Record<string, unknown>): void {
   try {
-    storage()?.setItem(DIAGNOSIS_PREFS_KEY, JSON.stringify({ transcriptAfter: value }));
+    storage()?.setItem(DIAGNOSIS_PREFS_KEY, JSON.stringify({ ...stored(), ...change }));
   } catch {
     // The choice then lasts for this page load only.
   }
+}
+
+export function readTranscriptAfter(): TranscriptAfter {
+  const value = stored()["transcriptAfter"];
+  return TRANSCRIPT_AFTER_OPTIONS.find((option) => option === value) ?? DEFAULT_TRANSCRIPT_AFTER;
+}
+
+export function writeTranscriptAfter(value: TranscriptAfter): void {
+  keep({ transcriptAfter: value });
+}
+
+/** Whether the words the learner does not know go to "My words"; on until switched off. */
+export function readAddUnknownWords(): boolean {
+  return stored()["addUnknownWords"] !== false;
+}
+
+export function writeAddUnknownWords(value: boolean): void {
+  keep({ addUnknownWords: value });
 }

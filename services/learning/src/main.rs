@@ -69,6 +69,12 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     match config.nats_url.clone() {
         Some(url) => {
             startup::spawn_event_relay(pool.clone(), url.clone(), clock.clone());
+            startup::spawn_error_word_consumer(
+                pool.clone(),
+                url.clone(),
+                clock.clone(),
+                ids.clone(),
+            );
             startup::spawn_graded_consumers(
                 pool.clone(),
                 url,
@@ -96,5 +102,9 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     let sweep = Duration::from_millis(config.apply_sweep_ms);
     learning::apply::spawn(state.clone(), sweep);
     learning::autofill::spawn(state.clone(), sweep);
+    learning::error_words::spawn(state.clone(), sweep);
+    learning::card_audio::spawn(state.clone(), sweep);
+    learning::suggestions::spawn(state.clone(), sweep);
+    learning::sentence_checks::spawn(state.clone(), sweep);
     Ok(router(state))
 }

@@ -10,6 +10,7 @@ use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::Duration as StdDuration;
 
+use ai_media::adapters::object_store::MemoryStore;
 use ai_media::app::{AppState, router};
 use ai_media::domain::codes::JobError;
 use ai_media::domain::output::{JobMeta, JobOutput};
@@ -209,6 +210,7 @@ impl Api {
             ids: ids.clone(),
             internal_key: internal_key.clone(),
             outbox: Arc::new(Outbox::with_sources(Service::AiMedia, clock.clone(), ids)),
+            store: Some(Arc::new(MemoryStore::new())),
             wake: wake.clone(),
         });
         let router = router(state.clone());

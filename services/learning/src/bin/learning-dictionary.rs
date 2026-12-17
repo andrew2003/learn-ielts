@@ -1,6 +1,7 @@
 //! `learning-dictionary`: loads one open dictionary file into the database of `learning`
-//! (`learning::importer`), or builds the system word lists from what was loaded
-//! (`learning::system_decks`). Nothing is downloaded, and only counts are printed.
+//! (`learning::importer`), builds the system word lists from what was loaded
+//! (`learning::system_decks`), or loads the list that suggested phrases are checked against
+//! (`learning::collocation_source`). Nothing is downloaded, and only counts are printed.
 
 use std::fs::File;
 use std::io::{self, BufRead, BufReader};
@@ -9,7 +10,7 @@ use std::process::ExitCode;
 use common::events::{Clock, SystemClock, UuidV7Generator};
 use learning::config::Config;
 use learning::importer::{self, Command, Summary};
-use learning::{startup, system_decks};
+use learning::{collocation_source, startup, system_decks};
 use sqlx::PgPool;
 
 #[tokio::main]
@@ -17,6 +18,11 @@ async fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args == ["decks"] {
         return build_decks().await;
+    }
+    if let [verb, path] = args.as_slice()
+        && verb == "collocation-source"
+    {
+        return load_collocation_source(path).await;
     }
     let Some(command) = importer::parse_args(&args) else {
         eprintln!("{}", importer::USAGE);
@@ -61,6 +67,27 @@ async fn build_decks() -> ExitCode {
         }
         Err(message) => {
             eprintln!("building the lists failed: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// `collocation-source`: loads the list that suggested phrases are checked against.
+async fn load_collocation_source(path: &str) -> ExitCode {
+    let loaded = async {
+        let file = File::open(path).map_err(|error| format!("cannot open the file: {error}"))?;
+        let pool = open().await?;
+        collocation_source::import(&pool, BufReader::new(file))
+            .await
+            .map_err(|error| error.to_string())
+    };
+    match loaded.await {
+        Ok(phrases) => {
+            println!("{}: {phrases} phrases", collocation_source::SOURCE);
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("import failed: {message}");
             ExitCode::FAILURE
         }
     }

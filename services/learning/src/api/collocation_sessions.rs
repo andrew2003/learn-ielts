@@ -26,12 +26,17 @@ use crate::dictionary::lookup::distance;
 use crate::store::cards::{self as card_store, NewContext};
 use crate::store::collocations::{self as store, Answer, Collocation};
 use crate::store::reviews::{self, Item, NewReview};
+use crate::store::sentence_checks::{self as checks, NewCheck};
 use crate::vocab::card::{self, MAX_CONTEXTS, Origin};
 use crate::vocab::collocation::{
     self, Asked, DEFAULT_SESSION, MAX_ANSWER_CHARS, MAX_SESSION, Step,
 };
 use crate::vocab::schedule::local_date;
 use crate::vocab::{Game, Memory, Rating};
+
+/// Sentences of one learner checked in a study day, and the longest text kept for a check.
+const CHECKS_PER_DAY: i64 = 20;
+const MAX_CHECKED_CHARS: usize = 500;
 
 /// The time of the manual or system clock, cut to what the database keeps.
 fn now_of(state: &AppState) -> OffsetDateTime {
@@ -422,6 +427,29 @@ async fn keep_sentence(
         .map_err(store_error)
 }
 
+/// Queues the check of the sentence; the step has passed whatever comes of it.
+async fn ask_check(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    card_id: Uuid,
+    given: &Given,
+    now: OffsetDateTime,
+) -> ApiResult<()> {
+    let Some(sentence) = card::clean(&given.value, true) else {
+        return Ok(());
+    };
+    let sentence: String = sentence.chars().take(MAX_CHECKED_CHARS).collect();
+    let check = NewCheck {
+        card_id,
+        op_id: given.op_id,
+        sentence: &sentence,
+        study_day: local_date(now),
+    };
+    checks::add(tx, user_id, &check, CHECKS_PER_DAY, now)
+        .await
+        .map_err(store_error)
+}
+
 /// One answer, recorded once. The session and the phrase stay locked until it is written.
 async fn record(
     state: &AppState,
@@ -479,6 +507,7 @@ async fn record(
     }
     if asked == Asked::Produce && judged.correct {
         keep_sentence(state, &mut tx, user_id, found.id, &given.value, now).await?;
+        ask_check(&mut tx, user_id, found.id, &given, now).await?;
     }
     if let Some(step) = judged.moves_to {
         store::set_step(&mut tx, user_id, found.id, step)

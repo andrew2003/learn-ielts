@@ -15,6 +15,7 @@ pub mod page_input;
 pub mod pages;
 pub mod profile;
 pub mod prompts;
+pub mod sentence_check;
 pub mod shape;
 pub mod tokens;
 pub mod transcript;

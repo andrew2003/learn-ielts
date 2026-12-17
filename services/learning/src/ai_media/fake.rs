@@ -1,7 +1,7 @@
 //! A scripted `ai-media` for tests: it answers the way the test says and remembers the jobs it
 //! was asked to make.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Mutex, MutexGuard};
 
 use futures_util::future::BoxFuture;
@@ -10,7 +10,8 @@ use uuid::Uuid;
 use serde_json::Value;
 
 use super::{
-    AiMedia, AiMediaError, ComposeJob, FillJob, FillState, Filled, JobState, LessonState,
+    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FillJob, FillState,
+    Filled, FoundPhrase, JobState, LessonState, PhraseState, SentenceCheckJob, Speech, SpeechJob,
     TranslateJob, Translated,
 };
 
@@ -64,7 +65,57 @@ pub enum FillBehaviour {
     Result(AiMediaError),
 }
 
+/// What the next collocation jobs do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PhraseBehaviour {
+    /// Never done.
+    Pending,
+    Failed,
+    /// Done with these items.
+    Done(Vec<FoundPhrase>),
+    /// The job cannot be made.
+    Create(AiMediaError),
+}
+
+/// What the next sentence checks do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckBehaviour {
+    /// Never done.
+    Pending,
+    Failed,
+    /// Done with this answer.
+    Done(Checked),
+    /// Done, but the model gave no usable answer.
+    Empty,
+    /// The job cannot be made.
+    Create(AiMediaError),
+}
+
+/// What the next requests for the sound of a word do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpeechBehaviour {
+    /// A job makes it; the same id is answered for the same text and accent.
+    Pending,
+    /// The sound exists, the same id for the same learner, text and accent.
+    Ready,
+    /// It exists, spoken by another voice.
+    Fallback,
+    Unusable,
+    Error(AiMediaError),
+}
+
 pub struct FakeAiMedia {
+    check_behaviour: Mutex<CheckBehaviour>,
+    check_jobs: Mutex<Vec<SentenceCheckJob>>,
+    check_ids: Mutex<BTreeMap<Uuid, usize>>,
+    phrase_behaviour: Mutex<PhraseBehaviour>,
+    collocation_jobs: Mutex<Vec<CollocationJob>>,
+    collocation_ids: Mutex<BTreeMap<Uuid, usize>>,
+    speech_behaviour: Mutex<SpeechBehaviour>,
+    speech_jobs: Mutex<Vec<SpeechJob>>,
+    speech_ids: Mutex<HashMap<(Uuid, String, &'static str), Uuid>>,
+    link_error: Mutex<Option<AiMediaError>>,
+    link_calls: Mutex<Vec<(Uuid, Vec<Uuid>)>>,
     fill_behaviour: Mutex<FillBehaviour>,
     fill_jobs: Mutex<Vec<FillJob>>,
     fill_ids: Mutex<BTreeMap<Uuid, usize>>,
@@ -92,6 +143,17 @@ impl Default for FakeAiMedia {
 impl FakeAiMedia {
     pub fn new() -> Self {
         Self {
+            check_behaviour: Mutex::new(CheckBehaviour::Pending),
+            check_jobs: Mutex::new(Vec::new()),
+            check_ids: Mutex::new(BTreeMap::new()),
+            phrase_behaviour: Mutex::new(PhraseBehaviour::Pending),
+            collocation_jobs: Mutex::new(Vec::new()),
+            collocation_ids: Mutex::new(BTreeMap::new()),
+            speech_behaviour: Mutex::new(SpeechBehaviour::Pending),
+            speech_jobs: Mutex::new(Vec::new()),
+            speech_ids: Mutex::new(HashMap::new()),
+            link_error: Mutex::new(None),
+            link_calls: Mutex::new(Vec::new()),
             fill_behaviour: Mutex::new(FillBehaviour::Pending),
             fill_jobs: Mutex::new(Vec::new()),
             fill_ids: Mutex::new(BTreeMap::new()),
@@ -103,6 +165,43 @@ impl FakeAiMedia {
             ids: Mutex::new(BTreeMap::new()),
             polls: Mutex::new(0),
         }
+    }
+
+    pub fn behave_phrases(&self, behaviour: PhraseBehaviour) {
+        *lock(&self.phrase_behaviour) = behaviour;
+    }
+
+    /// Every collocation job made so far.
+    pub fn collocation_jobs(&self) -> Vec<CollocationJob> {
+        lock(&self.collocation_jobs).clone()
+    }
+
+    pub fn behave_check(&self, behaviour: CheckBehaviour) {
+        *lock(&self.check_behaviour) = behaviour;
+    }
+
+    /// Every sentence check made so far.
+    pub fn check_jobs(&self) -> Vec<SentenceCheckJob> {
+        lock(&self.check_jobs).clone()
+    }
+
+    pub fn behave_speech(&self, behaviour: SpeechBehaviour) {
+        *lock(&self.speech_behaviour) = behaviour;
+    }
+
+    /// Every following request for links answers `error`; `None` answers them again.
+    pub fn fail_links(&self, error: Option<AiMediaError>) {
+        *lock(&self.link_error) = error;
+    }
+
+    /// Every request for the sound of a word so far.
+    pub fn speech_jobs(&self) -> Vec<SpeechJob> {
+        lock(&self.speech_jobs).clone()
+    }
+
+    /// `(user_id, audio_ids)` of every request for links so far.
+    pub fn link_calls(&self) -> Vec<(Uuid, Vec<Uuid>)> {
+        lock(&self.link_calls).clone()
     }
 
     pub fn behave(&self, behaviour: Behaviour) {
@@ -255,6 +354,116 @@ impl AiMedia for FakeAiMedia {
                 FillBehaviour::Empty => Ok(FillState::Done(None)),
                 FillBehaviour::Done(filled) => Ok(FillState::Done(Some(filled))),
                 FillBehaviour::Result(error) => Err(error),
+            }
+        })
+    }
+
+    fn create_collocations<'a>(
+        &'a self,
+        job: &'a CollocationJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        let behaviour = lock(&self.phrase_behaviour).clone();
+        Box::pin(async move {
+            if let PhraseBehaviour::Create(error) = behaviour {
+                return Err(error);
+            }
+            let mut jobs = lock(&self.collocation_jobs);
+            jobs.push(job.clone());
+            let id = Uuid::now_v7();
+            lock(&self.collocation_ids).insert(id, jobs.len() - 1);
+            Ok(id)
+        })
+    }
+
+    fn collocations_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<PhraseState, AiMediaError>> {
+        let behaviour = lock(&self.phrase_behaviour).clone();
+        *lock(&self.polls) += 1;
+        let known = lock(&self.collocation_ids).contains_key(&job_id);
+        Box::pin(async move {
+            if !known {
+                return Ok(PhraseState::Failed);
+            }
+            match behaviour {
+                PhraseBehaviour::Pending | PhraseBehaviour::Create(_) => Ok(PhraseState::Pending),
+                PhraseBehaviour::Failed => Ok(PhraseState::Failed),
+                PhraseBehaviour::Done(items) => Ok(PhraseState::Done(items)),
+            }
+        })
+    }
+
+    fn create_sentence_check<'a>(
+        &'a self,
+        job: &'a SentenceCheckJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        let behaviour = lock(&self.check_behaviour).clone();
+        Box::pin(async move {
+            if let CheckBehaviour::Create(error) = behaviour {
+                return Err(error);
+            }
+            let mut jobs = lock(&self.check_jobs);
+            jobs.push(job.clone());
+            let id = Uuid::now_v7();
+            lock(&self.check_ids).insert(id, jobs.len() - 1);
+            Ok(id)
+        })
+    }
+
+    fn sentence_check_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<CheckState, AiMediaError>> {
+        let behaviour = lock(&self.check_behaviour).clone();
+        *lock(&self.polls) += 1;
+        let known = lock(&self.check_ids).contains_key(&job_id);
+        Box::pin(async move {
+            if !known {
+                return Ok(CheckState::Failed);
+            }
+            match behaviour {
+                CheckBehaviour::Pending | CheckBehaviour::Create(_) => Ok(CheckState::Pending),
+                CheckBehaviour::Failed => Ok(CheckState::Failed),
+                CheckBehaviour::Done(said) => Ok(CheckState::Done(Some(said))),
+                CheckBehaviour::Empty => Ok(CheckState::Done(None)),
+            }
+        })
+    }
+
+    fn speak<'a>(&'a self, job: &'a SpeechJob) -> BoxFuture<'a, Result<Speech, AiMediaError>> {
+        let behaviour = *lock(&self.speech_behaviour);
+        lock(&self.speech_jobs).push(job.clone());
+        let id = *lock(&self.speech_ids)
+            .entry((job.user_id, job.text.clone(), job.accent.as_str()))
+            .or_insert_with(Uuid::now_v7);
+        Box::pin(async move {
+            match behaviour {
+                SpeechBehaviour::Pending => Ok(Speech::Pending { job_id: id }),
+                SpeechBehaviour::Ready | SpeechBehaviour::Fallback => Ok(Speech::Ready {
+                    audio_id: id,
+                    fallback: behaviour == SpeechBehaviour::Fallback,
+                }),
+                SpeechBehaviour::Unusable => Ok(Speech::Unusable),
+                SpeechBehaviour::Error(error) => Err(error),
+            }
+        })
+    }
+
+    fn audio_links<'a>(
+        &'a self,
+        user_id: Uuid,
+        audio_ids: &'a [Uuid],
+    ) -> BoxFuture<'a, Result<HashMap<Uuid, String>, AiMediaError>> {
+        lock(&self.link_calls).push((user_id, audio_ids.to_vec()));
+        let error = *lock(&self.link_error);
+        Box::pin(async move {
+            match error {
+                Some(error) => Err(error),
+                None => Ok(audio_ids
+                    .iter()
+                    .map(|id| (*id, format!("https://media.test/{id}")))
+                    .collect()),
             }
         })
     }

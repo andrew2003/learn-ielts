@@ -4,6 +4,7 @@
 //! text, so they are closed while an exam is open on the section (F02-R18). Answers and keys are
 //! never logged.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use axum::body::Body;
@@ -13,23 +14,30 @@ use axum::response::Response;
 use common::problem::{FieldError, Problem};
 use common::taxonomy::{Cause, Skill};
 use serde_json::{Map, Value, json};
+use sqlx::{Postgres, Transaction};
 use time::Duration;
 use uuid::Uuid;
 
 use super::body::{FieldReader, parse_id, parse_object, query_pairs, read_body};
 use super::caller::UserCaller;
+use super::cards::save_error;
 use super::error::{ApiError, ApiResult, problems};
 use super::errors::store_error;
 use super::idempotent::{self, Call};
 use super::reply::Reply;
 use crate::app::AppState;
+use crate::cards;
 use crate::diagnose_api::{self, Facts, build_queue, diagnosis_json, partner_of, suggestion_json};
-use crate::diagnosis::keywords::keywords;
+use crate::diagnosis::keywords::{candidates, keywords};
 use crate::diagnosis::{BlankAnswer, Diagnosis, KeywordCheck, diagnose};
-use crate::practice::{AttemptDetail, DetailError, DetailQuestion};
+use crate::error_words::context_of;
+use crate::practice::{AttemptDetail, DetailError, DetailQuestion, Evidence};
+use crate::store::cards as cards_store;
 use crate::store::diagnoses::{self, Instance, NewDiagnosis};
 use crate::store::patterns::{self, Move, PatternKey};
-use crate::store::{error_instances, graded_events};
+use crate::store::{error_instances, error_words, graded_events};
+use crate::vocab::headword_key;
+use crate::wordbook;
 
 const RETRY_AFTER_SECONDS: u64 = 5;
 const DEFAULT_LIMIT: usize = 5;
@@ -47,7 +55,7 @@ const FACT_FIELDS: [&str; 6] = [
     "blank_reason",
     "guessed",
 ];
-const SAVE_FIELDS: [&str; 11] = [
+const SAVE_FIELDS: [&str; 12] = [
     "user_answer",
     "replays",
     "speed",
@@ -59,6 +67,7 @@ const SAVE_FIELDS: [&str; 11] = [
     "final_cause",
     "fix",
     "duration_ms",
+    "add_unknown_words",
 ];
 const FIX_KINDS: [&str; 4] = ["dictation", "shadowing", "drill", "none"];
 const FIX_STATES: [&str; 3] = ["later", "now", "done"];
@@ -226,12 +235,17 @@ pub async fn get_prompt(
     let partner = partner_of(instance, &loaded.instances, &loaded.detail);
     let first = diagnose_api::build_input(instance, &loaded.detail, None, None)
         .map(|input| diagnose(&input));
-    let found = question
-        .evidence
-        .as_ref()
-        .map(|evidence| keywords(&evidence.text, &question.accepted))
-        .unwrap_or_default();
     let mut conn = state.pool.acquire().await?;
+    let found = match &question.evidence {
+        Some(evidence) => {
+            let all = candidates(&evidence.text, &question.accepted);
+            let held = cards_store::held_words(&mut conn, caller.user_id, &all)
+                .await
+                .map_err(store_error)?;
+            keywords(&evidence.text, &question.accepted, &held)
+        }
+        None => Vec::new(),
+    };
     let saved = diagnoses::latest_of_question(&mut conn, caller.user_id, attempt_id, question_id)
         .await
         .map_err(store_error)?;
@@ -427,6 +441,7 @@ struct Save {
     fix: Option<Value>,
     fix_state: Option<&'static str>,
     duration_ms: i32,
+    add_unknown_words: bool,
 }
 
 fn parse_fix(
@@ -502,6 +517,14 @@ fn parse_save(bytes: &[u8]) -> ApiResult<Save> {
         }
         converted
     });
+    let add_unknown_words = match map.get("add_unknown_words") {
+        None => true,
+        Some(Value::Bool(add)) => *add,
+        Some(_) => {
+            reader.invalid("add_unknown_words");
+            true
+        }
+    };
     reader.finish()?;
     match (parsed, op_id, final_cause, duration_ms) {
         (Some(parsed), Some(op_id), Some(final_cause), Some(duration_ms)) => Ok(Save {
@@ -512,6 +535,7 @@ fn parse_save(bytes: &[u8]) -> ApiResult<Save> {
             fix,
             fix_state,
             duration_ms,
+            add_unknown_words,
         }),
         _ => Err(ApiError::from(Problem::internal())),
     }
@@ -543,6 +567,44 @@ pub async fn save_diagnosis(
     .await
 }
 
+/// The words of the sentence the learner said they do not know become cards, due today.
+/// Anything that is not a word the keyword step could have asked about is left alone.
+async fn add_words(
+    state: &AppState,
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    detail: &AttemptDetail,
+    question: &DetailQuestion,
+    evidence: &Evidence,
+    save: &Save,
+) -> ApiResult<()> {
+    let asked = candidates(&evidence.text, &question.accepted);
+    let words: BTreeSet<String> = save
+        .parsed
+        .facts
+        .keyword_checks
+        .iter()
+        .filter(|check| check.known == Some(false))
+        .map(|check| headword_key(&check.word))
+        .filter(|word| asked.contains(word))
+        .collect();
+    let keys: Vec<String> = words.iter().cloned().collect();
+    let mut entries = wordbook::find(tx, &keys).await.map_err(store_error)?;
+    for word in words {
+        let context = context_of(
+            state.ids.next_id(),
+            detail.section_id,
+            detail.attempt_id,
+            evidence,
+        );
+        let found = entries.remove(&word).unwrap_or_default();
+        cards::learn_again(state, tx, user_id, &word, context, &found)
+            .await
+            .map_err(save_error)?;
+    }
+    Ok(())
+}
+
 async fn store_diagnosis(
     state: &AppState,
     user_id: Uuid,
@@ -551,7 +613,7 @@ async fn store_diagnosis(
     save: Save,
 ) -> ApiResult<Reply> {
     let loaded = load(state, user_id, attempt_id).await?;
-    let (_, instance) = wrong_question(&loaded, question_id)?;
+    let (question, instance) = wrong_question(&loaded, question_id)?;
     let partner = partner_of(instance, &loaded.instances, &loaded.detail);
     let partner_accepted = partner.map(|other| diagnose_api::accepted_of(other.correct.as_ref()));
     let system_cause = diagnose_api::build_input(
@@ -615,6 +677,19 @@ async fn store_diagnosis(
         return Ok(Reply::json(StatusCode::OK, diagnosis_json(&stored))
             .with_header(HeaderName::from_static("idempotent-replayed"), "true"));
     }
+    // A spelling slip makes a card of the answer; an unknown word does so only when the
+    // keyword step did not name the words that were unknown.
+    let named = save
+        .parsed
+        .facts
+        .keyword_checks
+        .iter()
+        .any(|check| check.known == Some(false));
+    let adds_answer = match save.final_cause {
+        Cause::Spelling => true,
+        Cause::UnknownWord => !named,
+        _ => false,
+    };
     for target in targets {
         if save.parsed.facts.guessed {
             error_instances::mark_guessed(&mut tx, user_id, target.id, system_cause, now)
@@ -662,6 +737,25 @@ async fn store_diagnosis(
         patterns::progress(&mut tx, user_id, "listening", &code, now)
             .await
             .map_err(store_error)?;
+        if adds_answer {
+            error_words::ask_again(&mut tx, user_id, target.id, now)
+                .await
+                .map_err(store_error)?;
+        }
+    }
+    if save.add_unknown_words
+        && let Some(evidence) = &question.evidence
+    {
+        add_words(
+            state,
+            &mut tx,
+            user_id,
+            &loaded.detail,
+            question,
+            evidence,
+            &save,
+        )
+        .await?;
     }
     tx.commit().await?;
     let mut conn = state.pool.acquire().await?;

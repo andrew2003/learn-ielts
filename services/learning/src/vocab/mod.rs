@@ -90,6 +90,8 @@ pub mod card;
 pub mod collocation;
 pub mod games;
 pub mod import;
+pub mod listed;
+pub mod progress;
 pub mod queue;
 pub mod xlsx;
 

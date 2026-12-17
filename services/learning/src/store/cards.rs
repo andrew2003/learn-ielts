@@ -1,7 +1,7 @@
 //! Cards, their memories, sentences and field history. Every query carries `user_id`. A card is a
 //! word or a collocation: the calls about one card or about the list of cards see words only.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde_json::Value;
 use sqlx::postgres::PgRow;
@@ -237,6 +237,62 @@ pub async fn lock(
     .fetch_optional(&mut **tx)
     .await?;
     row.as_ref().map(card_of).transpose()
+}
+
+/// The oldest live word card of the learner for this word, whatever its meaning, locked.
+pub async fn lock_word(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    word_key: &str,
+) -> Result<Option<CardRow>, StoreError> {
+    let row = sqlx::query(concat!(
+        "SELECT ",
+        card_columns!(),
+        " FROM cards c WHERE c.user_id = $1 AND c.headword_key = $2 AND c.kind = 'word' \
+         AND c.deleted_at IS NULL ORDER BY c.created_at, c.id LIMIT 1 FOR UPDATE"
+    ))
+    .bind(user_id)
+    .bind(word_key)
+    .fetch_optional(&mut **tx)
+    .await?;
+    row.as_ref().map(card_of).transpose()
+}
+
+/// Which of these word keys the learner has a live word card for.
+pub async fn held_words(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    word_keys: &[String],
+) -> Result<HashSet<String>, StoreError> {
+    let found: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT headword_key FROM cards WHERE user_id = $1 AND headword_key = ANY($2) \
+         AND kind = 'word' AND deleted_at IS NULL",
+    )
+    .bind(user_id)
+    .bind(word_keys)
+    .fetch_all(conn)
+    .await?;
+    Ok(found.into_iter().collect())
+}
+
+/// Puts the reviewed `read` and `listen` memories of the card in today's queue. No review is
+/// written: the next one plans the card again from the whole log.
+pub async fn make_due(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    card_id: Uuid,
+    now: OffsetDateTime,
+) -> Result<(), StoreError> {
+    sqlx::query(
+        "UPDATE card_memories SET due_at = $3 WHERE user_id = $1 AND card_id = $2 \
+         AND memory IN ('read', 'listen') AND reps > 0 AND due_at > $3",
+    )
+    .bind(user_id)
+    .bind(card_id)
+    .bind(now)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 #[derive(Debug, Default)]

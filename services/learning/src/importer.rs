@@ -19,7 +19,7 @@ const BATCH_SIZE: usize = 500;
 
 pub const USAGE: &str = "usage: learning-dictionary import --source \
     <enwiktionary|viwiktionary|cmudict|cefr-j|octanove> <file|->\n\
-    or: learning-dictionary decks";
+    or: learning-dictionary decks\n    or: learning-dictionary collocation-source <dante.xml>";
 
 /// What the command line asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]

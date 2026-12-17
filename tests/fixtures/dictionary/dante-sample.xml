@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented for tests, in the layout of the DANTE download. Not DANTE data. -->
+<Dictionary xmlns="urn:NEID">
+  <Entry>
+    <HeadwordBlock><HWD>progress</HWD></HeadwordBlock>
+    <Sense>
+      <SUPPV label="make"/>
+      <COLLOC>steady <Note>not part of the partner</Note></COLLOC>
+    </Sense>
+  </Entry>
+  <Entry>
+    <HeadwordBlock><HWD>decision</HWD></HeadwordBlock>
+    <Sense><SUPPV label="make"/><COLLOC>tough</COLLOC></Sense>
+  </Entry>
+  <Entry>
+    <HeadwordBlock><HWD>awareness</HWD></HeadwordBlock>
+    <Sense>
+      <COLLOC>raise</COLLOC>
+      <SUPPREP>of</SUPPREP>
+      <PHR>raise the awareness of</PHR>
+    </Sense>
+  </Entry>
+  <Entry>
+    <HeadwordBlock><HWD>rain</HWD></HeadwordBlock>
+    <Sense><STRSTAT>heavy</STRSTAT><CPD>acid rain</CPD></Sense>
+  </Entry>
+  <Entry>
+    <HeadwordBlock><HWD>account</HWD></HeadwordBlock>
+    <Sense><PHRV>take into account</PHRV><CHUNK>on no account</CHUNK><VAR>R&amp;D account</VAR></Sense>
+  </Entry>
+</Dictionary>

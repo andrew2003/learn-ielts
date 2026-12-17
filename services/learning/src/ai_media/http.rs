@@ -1,6 +1,7 @@
 //! The real client of `ai-media`: a signed service token, short timeouts, no redirects, no proxy and
 //! a limit on the size of an answer. Neither the sentences nor the translations are logged.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -14,7 +15,8 @@ use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
 use super::{
-    AiMedia, AiMediaError, ComposeJob, FillJob, FillState, Filled, JobState, LessonState,
+    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FillJob, FillState,
+    Filled, FoundPhrase, JobState, LessonState, PhraseState, SentenceCheckJob, Speech, SpeechJob,
     TranslateJob, Translated,
 };
 
@@ -82,6 +84,24 @@ impl HttpAiMedia {
 }
 
 #[derive(Deserialize)]
+struct SpeechBody {
+    audio_id: Uuid,
+    #[serde(default)]
+    fallback: bool,
+}
+
+#[derive(Deserialize)]
+struct LinksBody {
+    items: Vec<LinkBody>,
+}
+
+#[derive(Deserialize)]
+struct LinkBody {
+    audio_id: Uuid,
+    url: String,
+}
+
+#[derive(Deserialize)]
 struct Created {
     job_id: Uuid,
 }
@@ -124,23 +144,52 @@ struct FillOutput {
 }
 
 #[derive(Deserialize)]
+struct PhraseBody {
+    #[serde(default)]
+    output: Option<PhraseOutput>,
+}
+
+#[derive(Deserialize)]
+struct PhraseOutput {
+    #[serde(default)]
+    items: Vec<FoundPhrase>,
+}
+
+#[derive(Deserialize)]
+struct CheckBody {
+    #[serde(default)]
+    output: Option<Checked>,
+}
+
+#[derive(Deserialize)]
 struct NotReady {
     state: Option<String>,
 }
 
 impl HttpAiMedia {
     /// `POST /internal/v1/jobs`; the id of the job made or found.
-    async fn submit(&self, body: &Value, idempotency_key: Uuid) -> Result<Uuid, AiMediaError> {
+    async fn post(
+        &self,
+        path: &str,
+        body: &Value,
+        idempotency_key: Uuid,
+    ) -> Result<(StatusCode, Option<Duration>, Vec<u8>), AiMediaError> {
         let response = self
             .http
-            .post(format!("{}/internal/v1/jobs", self.base))
+            .post(format!("{}{path}", self.base))
             .header(INTERNAL_AUTH_HEADER, self.token()?)
             .header("Idempotency-Key", idempotency_key.to_string())
             .json(body)
             .send()
             .await
             .map_err(|_| AiMediaError::Unavailable)?;
-        let (status, retry_after, bytes) = Self::finish(response).await?;
+        Self::finish(response).await
+    }
+
+    async fn submit(&self, body: &Value, idempotency_key: Uuid) -> Result<Uuid, AiMediaError> {
+        let (status, retry_after, bytes) = self
+            .post("/internal/v1/jobs", body, idempotency_key)
+            .await?;
         match status {
             StatusCode::ACCEPTED | StatusCode::OK | StatusCode::CREATED => {
                 serde_json::from_slice::<Created>(&bytes)
@@ -338,6 +387,176 @@ impl AiMedia for HttpAiMedia {
                 StatusCode::NOT_FOUND => Ok(FillState::Failed),
                 _ => Err(AiMediaError::Unavailable),
             }
+        })
+    }
+
+    fn create_collocations<'a>(
+        &'a self,
+        job: &'a CollocationJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({
+                "kind": "vocab.collocations",
+                "priority": "minutes",
+                "dedupe_key": job.dedupe_key,
+                "resource": {"type": "section", "id": job.section_id},
+                "user_id": job.user_id,
+                "input": {
+                    "sentences": job.sentences.iter()
+                        .map(|sentence| json!({"id": sentence.id, "text": sentence.text}))
+                        .collect::<Vec<Value>>(),
+                },
+            });
+            self.submit(&body, job.idempotency_key).await
+        })
+    }
+
+    fn collocations_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<PhraseState, AiMediaError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{}/internal/v1/jobs/{job_id}/result", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, _, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::OK => {
+                    let body: PhraseBody =
+                        serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+                    Ok(PhraseState::Done(
+                        body.output.map(|output| output.items).unwrap_or_default(),
+                    ))
+                }
+                StatusCode::CONFLICT => {
+                    let state = serde_json::from_slice::<NotReady>(&bytes)
+                        .ok()
+                        .and_then(|body| body.state);
+                    match state.as_deref() {
+                        Some("queued" | "running") => Ok(PhraseState::Pending),
+                        Some("failed" | "cancelled") => Ok(PhraseState::Failed),
+                        _ => Err(AiMediaError::Unavailable),
+                    }
+                }
+                StatusCode::NOT_FOUND => Ok(PhraseState::Failed),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn create_sentence_check<'a>(
+        &'a self,
+        job: &'a SentenceCheckJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({
+                "kind": "vocab.sentence_check",
+                "priority": "minutes",
+                "dedupe_key": job.dedupe_key,
+                "resource": {"type": "card", "id": job.card_id},
+                "user_id": job.user_id,
+                "input": {"phrase": job.phrase, "sentence": job.sentence},
+            });
+            self.submit(&body, job.idempotency_key).await
+        })
+    }
+
+    fn sentence_check_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<CheckState, AiMediaError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{}/internal/v1/jobs/{job_id}/result", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, _, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::OK => {
+                    let body: CheckBody =
+                        serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+                    Ok(CheckState::Done(body.output))
+                }
+                StatusCode::CONFLICT => {
+                    let state = serde_json::from_slice::<NotReady>(&bytes)
+                        .ok()
+                        .and_then(|body| body.state);
+                    match state.as_deref() {
+                        Some("queued" | "running") => Ok(CheckState::Pending),
+                        Some("failed" | "cancelled") => Ok(CheckState::Failed),
+                        _ => Err(AiMediaError::Unavailable),
+                    }
+                }
+                StatusCode::NOT_FOUND => Ok(CheckState::Failed),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn speak<'a>(&'a self, job: &'a SpeechJob) -> BoxFuture<'a, Result<Speech, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({
+                "unit": job.unit,
+                "text": job.text,
+                "accent": job.accent.as_str(),
+                "owner": "user",
+                "user_id": job.user_id,
+                "priority": "minutes",
+            });
+            let (status, retry_after, bytes) = self
+                .post("/internal/v1/tts", &body, job.idempotency_key)
+                .await?;
+            let unreadable = |_| AiMediaError::Unavailable;
+            match status {
+                StatusCode::OK => {
+                    let body: SpeechBody = serde_json::from_slice(&bytes).map_err(unreadable)?;
+                    Ok(Speech::Ready {
+                        audio_id: body.audio_id,
+                        fallback: body.fallback,
+                    })
+                }
+                StatusCode::ACCEPTED => {
+                    let body: Created = serde_json::from_slice(&bytes).map_err(unreadable)?;
+                    Ok(Speech::Pending {
+                        job_id: body.job_id,
+                    })
+                }
+                StatusCode::UNPROCESSABLE_ENTITY => Ok(Speech::Unusable),
+                StatusCode::TOO_MANY_REQUESTS => Err(AiMediaError::QuotaExceeded {
+                    retry_after: retry_after.unwrap_or(DEFAULT_RETRY_AFTER),
+                }),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn audio_links<'a>(
+        &'a self,
+        user_id: Uuid,
+        audio_ids: &'a [Uuid],
+    ) -> BoxFuture<'a, Result<HashMap<Uuid, String>, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({"user_id": user_id, "audio_ids": audio_ids});
+            let (status, _, bytes) = self
+                .post("/internal/v1/tts/links", &body, Uuid::now_v7())
+                .await?;
+            if status != StatusCode::OK {
+                return Err(AiMediaError::Unavailable);
+            }
+            let body: LinksBody =
+                serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+            Ok(body
+                .items
+                .into_iter()
+                .map(|item| (item.audio_id, item.url))
+                .collect())
         })
     }
 }

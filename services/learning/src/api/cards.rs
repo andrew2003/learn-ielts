@@ -20,9 +20,11 @@ use super::errors::store_error;
 use super::idempotent::{self, Call};
 use super::reply::Reply;
 use crate::app::AppState;
+use crate::card_audio;
 use crate::cards::{self, SaveError, Saved, view};
 use crate::content::ContentError;
 use crate::patterns::InstanceCursor;
+use crate::store::card_audio as sounds;
 use crate::store::cards::{self as store, Added, CardRow, FieldRow, Filter, NewContext};
 use crate::vocab::card::{
     self, Draft, Field, FieldValue, MAX_CONTEXTS, MAX_MEANING_CHARS, MAX_SENTENCE_CHARS, Origin,
@@ -457,8 +459,20 @@ pub async fn get(
     words_open(&state, user_id).await?;
     let card_id = parse_id(&card_id)?;
     let mut conn = state.pool.acquire().await?;
-    let reply = card_reply(&mut conn, user_id, card_id, StatusCode::OK).await?;
-    Ok(reply.into_response())
+    let mut card = cards::read(&mut conn, user_id, card_id)
+        .await
+        .map_err(store_error)?
+        .ok_or_else(ApiError::not_found)?;
+    sounds::request(&mut conn, user_id, &[card_id], state.clock.now())
+        .await
+        .map_err(store_error)?;
+    let ready = sounds::ready(&mut conn, user_id, &[card_id])
+        .await
+        .map_err(store_error)?;
+    drop(conn);
+    let urls = card_audio::links(&state, user_id, &ready, &[card_id]).await;
+    card_audio::put(&mut card, urls.get(&card_id));
+    Ok(Reply::json(StatusCode::OK, card).into_response())
 }
 
 struct EditOp {

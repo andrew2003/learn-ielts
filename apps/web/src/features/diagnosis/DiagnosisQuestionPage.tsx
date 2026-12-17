@@ -10,7 +10,10 @@ import { Page } from "../../app/Page";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { dictationPath, shadowingPath } from "../listening/routes";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
+import { AddedWords } from "./AddedWords";
+import type { AddedWordsState } from "./AddedWords";
 import { initialFacts, reduceFacts, toFacts } from "./diagnosis-state";
+import { readAddUnknownWords, writeAddUnknownWords } from "./prefs";
 import { ProblemState, diagnosisProblem } from "./ProblemState";
 import type { FixChoice } from "./steps";
 import { CauseStep, KeywordsStep, ListenStep, LookStep, useCauseSuggestion } from "./steps";
@@ -39,6 +42,7 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
   const [step, setStep] = useState<StepName>("look");
   const [chosen, setChosen] = useState<string | null>(null);
   const [fix, setFix] = useState<FixChoice>({ kind: "none", state: "later" });
+  const [addWords, setAddWords] = useState(readAddUnknownWords);
   const stepTitle = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef(step);
   // The button that finished a step is gone: the title of the new step takes the focus.
@@ -93,6 +97,7 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
           final_cause: selected ?? "",
           fix,
           duration_ms: Math.round(performance.now() - startedAt.current),
+          add_unknown_words: addWords,
         },
         uuidv7(),
       ),
@@ -112,10 +117,14 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
       const next = queue.queue.find(
         (item) => item.state === "pending" && item.question_id !== questionId,
       );
+      const added: AddedWordsState = {
+        addedWords: addWords ? keywords.filter((word) => facts.known[word] === false) : [],
+      };
       void navigate(
         next === undefined
           ? `/attempts/${attemptId}/diagnosis`
           : `/attempts/${attemptId}/diagnosis/${next.question_id}`,
+        { state: added },
       );
     },
   });
@@ -179,6 +188,7 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
         ))}
       </ol>
       {!online ? <Notice kind="warning">{t("offline")}</Notice> : null}
+      <AddedWords />
       <h2 ref={stepTitle} tabIndex={-1} className="diagnosis-step__title">
         {t(`steps.${step}`)}
       </h2>
@@ -190,6 +200,11 @@ function QuestionScreen({ attemptId, questionId }: { attemptId: string; question
           words={keywords}
           facts={facts}
           dispatch={dispatch}
+          addWords={addWords}
+          onAddWords={(add) => {
+            setAddWords(add);
+            writeAddUnknownWords(add);
+          }}
           onDone={() => {
             go(1);
           }}

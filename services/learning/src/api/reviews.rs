@@ -22,6 +22,8 @@ use super::errors::store_error;
 use super::idempotent::{self, Call};
 use super::reply::Reply;
 use crate::app::AppState;
+use crate::card_audio;
+use crate::store::card_audio::{self as audio_store, Ready};
 use crate::store::cards::{self, CardRow, ContextRow};
 use crate::store::queue::{self as store, Reviewed};
 use crate::store::reviews::logs_of;
@@ -34,10 +36,6 @@ use crate::vocab::{Game, Memory};
 const MAX_MINUTES: u32 = 180;
 const DEFAULT_ROUND: usize = 8;
 const ROUND_SIZES: std::ops::RangeInclusive<u64> = 4..=20;
-/// No service gives a link to the recording of a word yet, so the games that need one fit no
-/// card.
-const HAS_AUDIO: bool = false;
-
 fn invalid(field: &str) -> ApiError {
     ApiError::from(Problem::validation(vec![FieldError::new(field, "INVALID")]))
 }
@@ -116,13 +114,13 @@ fn sentences_of(contexts: &HashMap<Uuid, Vec<ContextRow>>, card_id: Uuid) -> Vec
         .collect()
 }
 
-fn material<'a>(card: &'a CardRow, sentences: &'a [String]) -> Material<'a> {
+fn material<'a>(card: &'a CardRow, sentences: &'a [String], sounds: &Ready) -> Material<'a> {
     Material {
         headword: &card.headword,
         paraphrases: &card.content.paraphrases,
         collocations: &card.content.collocations,
         sentences,
-        has_audio: HAS_AUDIO,
+        has_audio: sounds.contains_key(&card.id),
     }
 }
 
@@ -179,6 +177,14 @@ pub async fn queue(
     let page = &plan.slots[..plan.slots.len().min(PAGE)];
 
     let ids: Vec<Uuid> = page.iter().map(|slot| slot.card_id).collect();
+    // Every card of today is asked its sound now, so that a later page has it.
+    let planned: Vec<Uuid> = plan.slots.iter().map(|slot| slot.card_id).collect();
+    audio_store::request(&mut conn, user_id, &planned, now)
+        .await
+        .map_err(store_error)?;
+    let sounds = audio_store::ready(&mut conn, user_id, &ids)
+        .await
+        .map_err(store_error)?;
     let rows = cards::by_ids(&mut conn, user_id, &ids)
         .await
         .map_err(store_error)?;
@@ -215,7 +221,7 @@ pub async fn queue(
         let mut options = vec![(Game::Flashcard, Exercise::default())];
         if play && !slot.is_new && phrase.is_none() {
             let seed = state.ids.next_id();
-            let material = material(card, &sentences);
+            let material = material(card, &sentences, &sounds);
             options.extend(games::games_of(slot.memory).iter().filter_map(|game| {
                 games::exercise(*game, material, &others, seed).map(|found| (*game, found))
             }));
@@ -242,7 +248,7 @@ pub async fn queue(
             let index = turn.checked_rem(sentences.len())?;
             sentences.get(index).map(String::as_str)
         });
-        items.push(json!({
+        let item = json!({
             "card_id": slot.card_id,
             "kind": if phrase.is_some() { "collocation" } else { "word" },
             "memory": slot.memory.as_str(),
@@ -268,8 +274,17 @@ pub async fn queue(
             },
             "choices": choices_json(&exercise),
             "synonyms": exercise.synonyms,
-        }));
+        });
+        items.push((slot.card_id, item));
     }
+    let urls = card_audio::links(&state, user_id, &sounds, &ids).await;
+    let items: Vec<Value> = items
+        .into_iter()
+        .map(|(card_id, mut item)| {
+            card_audio::put(&mut item["face"], urls.get(&card_id));
+            item
+        })
+        .collect();
     let body = json!({
         "items": items,
         "new_count": plan.new_count,
@@ -360,6 +375,12 @@ async fn round(state: &AppState, user_id: Uuid, game: Game, size: usize) -> ApiR
     let others = store::choice_pool(&mut conn, user_id)
         .await
         .map_err(store_error)?;
+    audio_store::request(&mut conn, user_id, &ids, now)
+        .await
+        .map_err(store_error)?;
+    let sounds = audio_store::ready(&mut conn, user_id, &ids)
+        .await
+        .map_err(store_error)?;
     drop(conn);
 
     let mut fitting = Vec::new();
@@ -370,8 +391,8 @@ async fn round(state: &AppState, user_id: Uuid, game: Game, size: usize) -> ApiR
         let memory = games::round_memory(game, use_enabled(candidate));
         let sentences = sentences_of(&contexts, card.id);
         let seed = state.ids.next_id();
-        let Some(exercise) = games::exercise(game, material(card, &sentences), &others, seed)
-        else {
+        let material = material(card, &sentences, &sounds);
+        let Some(exercise) = games::exercise(game, material, &others, seed) else {
             continue;
         };
         let due = candidate.memories.iter().any(|state| {
@@ -403,10 +424,15 @@ async fn round(state: &AppState, user_id: Uuid, game: Game, size: usize) -> ApiR
         .with_detail("The game needs at least 8 cards."));
     }
     fitting.sort_by_key(|(order, _)| *order);
-    let items: Vec<Value> = fitting
+    let chosen: Vec<_> = fitting.into_iter().take(size).collect();
+    let shown: Vec<Uuid> = chosen.iter().map(|((_, _, card_id), _)| *card_id).collect();
+    let urls = card_audio::links(state, user_id, &sounds, &shown).await;
+    let items: Vec<Value> = chosen
         .into_iter()
-        .take(size)
-        .map(|(_, item)| item)
+        .map(|((_, _, card_id), mut item)| {
+            card_audio::put(&mut item, urls.get(&card_id));
+            item
+        })
         .collect();
     Ok(Reply::json(StatusCode::OK, json!({"items": items})))
 }

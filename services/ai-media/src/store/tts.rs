@@ -104,3 +104,19 @@ pub async fn insert_or_get(pool: &PgPool, new: &NewAudio<'_>) -> Result<AudioRow
     .fetch_one(pool)
     .await
 }
+
+/// The object keys of these audio rows that `user_id` may hear: their own and the system's.
+pub async fn keys_for(
+    pool: &PgPool,
+    user_id: Uuid,
+    ids: &[Uuid],
+) -> Result<Vec<(Uuid, String)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT id, object_key FROM tts_audio WHERE id = ANY($1) \
+         AND (owner_user_id IS NULL OR owner_user_id = $2)",
+    )
+    .bind(ids)
+    .bind(user_id)
+    .fetch_all(pool)
+    .await
+}

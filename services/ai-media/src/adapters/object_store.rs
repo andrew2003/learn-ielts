@@ -8,12 +8,14 @@
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
+use std::time::Duration;
 
 use aws_sdk_s3::Client;
 use aws_sdk_s3::config::{
     BehaviorVersion, Credentials, Region, RequestChecksumCalculation, ResponseChecksumValidation,
 };
 use aws_sdk_s3::error::ProvideErrorMetadata;
+use aws_sdk_s3::presigning::PresigningConfig;
 use aws_sdk_s3::primitives::ByteStream;
 use futures_util::future::BoxFuture;
 use uuid::Uuid;
@@ -54,6 +56,13 @@ pub trait ObjectStore: Send + Sync {
         bytes: Vec<u8>,
         content_type: &'a str,
     ) -> BoxFuture<'a, ObjectResult<()>>;
+    /// A link that reads the object without any other credential for `ttl`. It is a secret:
+    /// never logged.
+    fn presign_get<'a>(
+        &'a self,
+        key: &'a str,
+        ttl: Duration,
+    ) -> BoxFuture<'a, ObjectResult<String>>;
 }
 
 /// Which keys a job of one user may touch.
@@ -224,6 +233,25 @@ impl ObjectStore for S3Store {
             Ok(())
         })
     }
+
+    fn presign_get<'a>(
+        &'a self,
+        key: &'a str,
+        ttl: Duration,
+    ) -> BoxFuture<'a, ObjectResult<String>> {
+        Box::pin(async move {
+            let config = PresigningConfig::expires_in(ttl).map_err(|_| ObjectError::Unavailable)?;
+            let request = self
+                .client
+                .get_object()
+                .bucket(&self.bucket)
+                .key(key)
+                .presigned(config)
+                .await
+                .map_err(|e| classify(&e))?;
+            Ok(request.uri().to_owned())
+        })
+    }
 }
 
 #[derive(Default)]
@@ -330,6 +358,14 @@ impl ObjectStore for MemoryStore {
             state.objects.insert(key.to_owned(), bytes);
             Ok(())
         })
+    }
+
+    fn presign_get<'a>(
+        &'a self,
+        key: &'a str,
+        ttl: Duration,
+    ) -> BoxFuture<'a, ObjectResult<String>> {
+        Box::pin(async move { Ok(format!("memory:///{key}?expires_in={}", ttl.as_secs())) })
     }
 }
 

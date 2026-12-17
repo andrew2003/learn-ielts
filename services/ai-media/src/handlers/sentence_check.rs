@@ -1,0 +1,82 @@
+//! `vocab.sentence_check`: one call about one sentence of a learner. The caller checks whose card
+//! it is; the sentence and the comments are never logged.
+
+use std::sync::Arc;
+
+use futures_util::future::BoxFuture;
+
+use crate::adapters::AdapterSet;
+use crate::adapters::llm::{LlmPart, LlmRequest};
+use crate::adapters::structured::call_structured;
+use crate::domain::codes::{JobCode, JobError};
+use crate::domain::output::{JobOutput, NEEDS_CHECK, Warning};
+use crate::domain::prompts::prompt_for;
+use crate::domain::sentence_check::{self, output_of, parse_input, reply_shape, user_text};
+use crate::worker::{JobContext, JobHandler};
+
+pub use crate::domain::sentence_check::{KIND, SCHEMA};
+const MAX_TOKENS: u32 = 1000;
+
+pub struct SentenceCheckHandler {
+    adapters: Arc<AdapterSet>,
+}
+
+impl SentenceCheckHandler {
+    pub fn new(adapters: Arc<AdapterSet>) -> Self {
+        Self { adapters }
+    }
+
+    async fn run_job(&self, context: &JobContext) -> Result<JobOutput, JobError> {
+        let input = parse_input(&context.input)?;
+        context.user_id.ok_or_else(sentence_check::invalid)?;
+        let profile = context
+            .profile
+            .clone()
+            .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
+        let client = self.adapters.llm_for(&profile)?;
+        let system = prompt_for(KIND, profile.prompt_version)
+            .ok_or_else(|| JobError::permanent(JobCode::Internal))?;
+
+        context.set_step("sentence_check").await;
+        let request = LlmRequest::new(
+            &profile.model,
+            &system,
+            vec![LlmPart::Text(user_text(&input))],
+            MAX_TOKENS,
+        );
+        let reply = call_structured(
+            client.as_ref(),
+            request,
+            &reply_shape(),
+            &profile,
+            context.attempt,
+        )
+        .await?;
+        let output = reply.output.as_ref().map(output_of);
+        let warnings = if output.is_none() {
+            vec![Warning {
+                path: String::new(),
+                code: NEEDS_CHECK.to_owned(),
+            }]
+        } else {
+            Vec::new()
+        };
+        tracing::info!(
+            job_id = %context.id,
+            answered = output.is_some(),
+            "the sentence was checked"
+        );
+        Ok(JobOutput {
+            schema: SCHEMA.to_owned(),
+            meta: reply.meta,
+            output,
+            warnings,
+        })
+    }
+}
+
+impl JobHandler for SentenceCheckHandler {
+    fn run<'a>(&'a self, context: &'a JobContext) -> BoxFuture<'a, Result<JobOutput, JobError>> {
+        Box::pin(self.run_job(context))
+    }
+}

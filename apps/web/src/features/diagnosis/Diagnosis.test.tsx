@@ -394,3 +394,74 @@ test("f13_r08_diagnosis_screens_pass_axe", async () => {
   await screen.findByText(en("cause.choose"));
   expect(await violationsIn(view.container)).toEqual([]);
 });
+
+async function answerKeywords() {
+  await looked();
+  await userEvent.click(screen.getByRole("button", { name: en("next") }));
+  return screen.getByRole("checkbox", { name: en("keywords.add") });
+}
+
+async function missFirstWordAndSave(heading: string) {
+  await userEvent.click(screen.getByRole("button", { name: en("keywords.no") }));
+  await userEvent.click(screen.getByRole("button", { name: en("keywords.yes") }));
+  await screen.findByRole("button", { name: new RegExp(`^${en("listen.play")}`) });
+  await userEvent.click(screen.getByRole("button", { name: en("next") }));
+  await userEvent.click(await screen.findByRole("radio", { name: en("cause.UNKNOWN_WORD") }));
+  await userEvent.click(screen.getByRole("button", { name: en("save") }));
+  await screen.findByRole("heading", { level: 1, name: heading });
+}
+
+const addedText = (words: string) => en("keywords.added", { words }).replace(/<\/?en>/g, "");
+
+async function expectAnnounced(words: string) {
+  const status = screen.getByTestId("added-words-status");
+  expect(status).toHaveAttribute("role", "status");
+  await waitFor(() => {
+    expect(status).toHaveTextContent(addedText(words));
+  });
+  expect(status.querySelector('[lang="en"]')).toHaveTextContent(words);
+  const notice = screen.getByText(
+    (_, element) => {
+      return element?.textContent === addedText(words) && !element.closest('[role="status"]');
+    },
+    { selector: ".ui-notice > div" },
+  );
+  expect(notice.querySelector('[lang="en"]')).toHaveTextContent(words);
+}
+
+test("f07_r01_keyword_step_offers_to_add_words", async () => {
+  const extra = { keywords: [{ word: "library" }, { word: "weekday" }] };
+  const gateway = setup([prompt(2, extra), prompt(4, extra), prompt(6, extra)]);
+  open(gateway, questionPath(2));
+  const box = await answerKeywords();
+  expect(box).toBeChecked();
+  expect(screen.getByTestId("added-words-status")).toBeEmptyDOMElement();
+  expect(await violationsIn(document.body)).toEqual([]);
+  await missFirstWordAndSave(en("question.heading", { numbers: "4" }));
+  expect(gateway.learning.savedDiagnoses[0]?.body).toMatchObject({ add_unknown_words: true });
+  await expectAnnounced("library");
+
+  const second = await answerKeywords();
+  second.focus();
+  await userEvent.keyboard(" ");
+  expect(second).not.toBeChecked();
+  await missFirstWordAndSave(en("question.heading", { numbers: "6" }));
+  expect(gateway.learning.savedDiagnoses[1]?.body).toMatchObject({ add_unknown_words: false });
+  expect(screen.getByTestId("added-words-status")).toBeEmptyDOMElement();
+  expect(screen.queryByText(addedText("library"))).not.toBeInTheDocument();
+
+  const third = await answerKeywords();
+  expect(third).not.toBeChecked();
+  await userEvent.click(third);
+  await missFirstWordAndSave(en("queue.title"));
+  expect(gateway.learning.savedDiagnoses[2]?.body).toMatchObject({ add_unknown_words: true });
+  await expectAnnounced("library");
+});
+
+test("f07_r01_added_words_are_marked_as_english", () => {
+  for (const language of ["en", "vi"]) {
+    const text = i18n.getFixedT(language, "diagnosis")("keywords.added", { words: "library" });
+    expect(text).toContain("<en>library</en>");
+    expect(text).not.toMatch(/today|hôm nay/i);
+  }
+});

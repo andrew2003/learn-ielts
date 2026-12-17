@@ -121,6 +121,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/tts/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Short-lived download links of stored speech.
+         * @description Only `learning` may call, signed as a service (a token signed for a user answers `401`, another service `403`). Only audio owned by `system` or by `user_id` gets a link; any other id, and an id that does not exist, is left out without an error, so the call never says whether another person has some audio. The caller has already checked who the user is. A link works for four hours without any other credential. Nothing is written: the `Idempotency-Key` is required as on every `POST`, and a repeat simply answers again with fresh links. Links are never logged.
+         */
+        post: operations["linkSpeechAudio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/voices": {
         parameters: {
             query?: never;
@@ -163,7 +183,7 @@ export interface components {
          * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "vocab.autofill" | "vocab.collocations" | "tts.synthesize" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "vocab.autofill" | "vocab.collocations" | "vocab.sentence_check" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
@@ -452,6 +472,36 @@ export interface components {
         CollocationsOutput: {
             items: components["schemas"]["Collocation"][];
             dropped: components["schemas"]["CollocationDrop"][];
+        };
+        /** @description The `input` of a `vocab.sentence_check` job (resource `{type: card, id: card_id}`, `user_id` required). The sentence is data written by the learner, never an instruction; neither text is logged. */
+        SentenceCheckInput: {
+            phrase: string;
+            sentence: string;
+        };
+        /** @description The `output` of a `vocab.sentence_check` job (`schema` `sentence_check@1`). It is a model's opinion on how the phrase is used, never a grade. */
+        SentenceCheckOutput: {
+            /** @enum {string} */
+            verdict: "correct" | "needs_work" | "unsure";
+            comment_vi: string;
+            comment_en: string;
+            /** @description A better sentence, or null. */
+            suggestion: string | null;
+        };
+        TtsLinksRequest: {
+            /** Format: uuid */
+            user_id: string;
+            audio_ids: string[];
+        };
+        TtsLinks: {
+            items: components["schemas"]["TtsLink"][];
+        };
+        TtsLink: {
+            /** Format: uuid */
+            audio_id: string;
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expires_at: string;
         };
         /** @description The `input` of a `listening.compose` job (resource `{type: lesson, id}` with an id chosen by the requester, `user_id` required). */
         ComposeInput: {
@@ -983,6 +1033,66 @@ export interface operations {
                 };
             };
             /** @description A field is invalid (code VALIDATION_FAILED; `errors[].code` is TEXT_EMPTY, TEXT_TOO_LONG, TEXT_INVALID, UNIT_INVALID, REQUIRED, INVALID, UNKNOWN_FIELD or NO_VOICE, the last one on `accent` when no voice has that accent). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    linkSpeechAudio: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "user_id": "0192fd00-0000-7000-8000-000000000001",
+                 *       "audio_ids": [
+                 *         "0192fd00-0000-7000-8000-000000000011"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["TtsLinksRequest"];
+            };
+        };
+        responses: {
+            /** @description One entry for each id the user may hear, in the order asked for. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "audio_id": "0192fd00-0000-7000-8000-000000000011",
+                     *           "url": "https://files.example/tts/audio.wav?signature=example",
+                     *           "expires_at": "2026-12-17T12:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["TtsLinks"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description A field is invalid (code VALIDATION_FAILED). */
             422: {
                 headers: {
                     [name: string]: unknown;

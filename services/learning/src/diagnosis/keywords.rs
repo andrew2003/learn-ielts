@@ -1,7 +1,10 @@
 //! The words of an evidence sentence the learner is asked about (F03-R10, F03-R18): at most
 //! three, in lower case and letters only, five letters or more, not a common word and not a word
-//! of an accepted answer. The longest come first (ties: the first seen); the chosen three are
-//! returned in the order of the sentence. Pure.
+//! of an accepted answer. Words the learner has no card for come first, then the longest (ties:
+//! the first seen); the chosen three are returned in the order of the sentence. Pure.
+
+use std::cmp::Reverse;
+use std::collections::HashSet;
 
 use super::MAX_KEYWORDS;
 
@@ -152,26 +155,34 @@ fn words_of(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The keywords of `sentence`, leaving out the words of `accepted` answers.
-pub fn keywords(sentence: &str, accepted: &[String]) -> Vec<String> {
+/// Every word of `sentence` the learner may be asked about, in the order of the sentence,
+/// leaving out the words of `accepted` answers.
+pub fn candidates(sentence: &str, accepted: &[String]) -> Vec<String> {
     let answer_words: Vec<String> = accepted.iter().flat_map(|text| words_of(text)).collect();
-    let mut seen: Vec<String> = Vec::new();
-    let mut candidates: Vec<(usize, usize, String)> = Vec::new();
+    let mut found: Vec<String> = Vec::new();
     for word in words_of(sentence) {
-        if word.chars().count() < MIN_LETTERS
-            || STOP_WORDS.contains(&word.as_str())
-            || answer_words.contains(&word)
-            || seen.contains(&word)
+        if word.chars().count() >= MIN_LETTERS
+            && !STOP_WORDS.contains(&word.as_str())
+            && !answer_words.contains(&word)
+            && !found.contains(&word)
         {
-            continue;
+            found.push(word);
         }
-        candidates.push((word.chars().count(), seen.len(), word.clone()));
-        seen.push(word);
     }
-    candidates.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
-    candidates.truncate(MAX_KEYWORDS);
-    candidates.sort_by_key(|candidate| candidate.1);
-    candidates.into_iter().map(|(_, _, word)| word).collect()
+    found
+}
+
+/// The words to ask about. `held` is the word keys of the learner's cards.
+pub fn keywords(sentence: &str, accepted: &[String], held: &HashSet<String>) -> Vec<String> {
+    let mut ranked: Vec<(usize, String)> = candidates(sentence, accepted)
+        .into_iter()
+        .enumerate()
+        .collect();
+    ranked
+        .sort_by_key(|(place, word)| (held.contains(word), Reverse(word.chars().count()), *place));
+    ranked.truncate(MAX_KEYWORDS);
+    ranked.sort_by_key(|(place, _)| *place);
+    ranked.into_iter().map(|(_, word)| word).collect()
 }
 
 #[cfg(test)]
@@ -180,6 +191,9 @@ mod tests {
 
     #[test]
     fn f03_r18_keywords_skip_the_answer_and_common_words_and_keep_sentence_order() {
+        let keywords = |sentence: &str, accepted: &[String]| {
+            super::keywords(sentence, accepted, &HashSet::new())
+        };
         let accepted = vec!["nine".to_owned()];
         let found = keywords("The library opens at nine on weekdays", &accepted);
         assert_eq!(found, ["library", "opens", "weekdays"]);

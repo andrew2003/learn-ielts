@@ -30,8 +30,10 @@ pub mod errors;
 pub mod idempotent;
 pub mod listening;
 pub mod patterns;
+pub mod progress;
 pub mod reply;
 pub mod reviews;
+pub mod suggestions;
 pub mod sync;
 pub mod transcript;
 pub mod translations;
@@ -41,11 +43,7 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// The paths of the contract that this service does not serve yet, each with the task that
 /// will. A test checks that every path of the contract is served or listed here, so a call
 /// cannot be forgotten and a served route cannot be left out of the contract.
-pub const NOT_YET_SERVED: [(&str, &str); 3] = [
-    ("/health", "common"),
-    ("/api/v1/collocations/suggestions", "T-3-10"),
-    ("/api/v1/progress/vocab", "T-3-12"),
-];
+pub const NOT_YET_SERVED: [(&str, &str); 1] = [("/health", "common")];
 
 /// The one list of routes.
 fn routes() -> Routes {
@@ -96,6 +94,7 @@ fn routes() -> Routes {
             "/api/v1/collocations",
             get(collocations::list).post(collocations::create),
         ),
+        ("/api/v1/collocations/suggestions", get(suggestions::list)),
         (
             "/api/v1/collocations/sessions",
             post(collocation_sessions::start),
@@ -115,6 +114,7 @@ fn routes() -> Routes {
             post(collocations::restore),
         ),
         ("/api/v1/progress/collocations", get(collocations::progress)),
+        ("/api/v1/progress/vocab", get(progress::vocab)),
         (
             "/api/v1/errors/{error_id}/dispute",
             post(errors::dispute).delete(errors::withdraw_dispute),

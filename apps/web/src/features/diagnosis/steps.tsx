@@ -102,11 +102,21 @@ export interface KeywordsStepProps {
   words: string[];
   facts: FactsState;
   dispatch: Dispatch;
+  addWords: boolean;
+  onAddWords: (add: boolean) => void;
   onDone: () => void;
   onBack: () => void;
 }
 
-export function KeywordsStep({ words, facts, dispatch, onDone, onBack }: KeywordsStepProps) {
+export function KeywordsStep({
+  words,
+  facts,
+  dispatch,
+  addWords,
+  onAddWords,
+  onDone,
+  onBack,
+}: KeywordsStepProps) {
   const { t } = useTranslation("diagnosis");
   const [index, setIndex] = useState(0);
   const word = words[index];
@@ -128,6 +138,13 @@ export function KeywordsStep({ words, facts, dispatch, onDone, onBack }: Keyword
         {t("keywords.ask")} <strong lang="en">{word}</strong>
       </p>
       {facts.known[word] === undefined ? null : <p>{t("keywords.answered")}</p>}
+      <CheckboxField
+        label={t("keywords.add")}
+        checked={addWords}
+        onChange={(event) => {
+          onAddWords(event.target.checked);
+        }}
+      />
       <div className="diagnosis-nav">
         <Button
           onClick={() => {
