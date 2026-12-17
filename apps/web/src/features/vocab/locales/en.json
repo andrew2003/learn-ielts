@@ -3,7 +3,8 @@
   "tabs": "Vocabulary sections",
   "tab": {
     "today": "Today",
-    "words": "My words"
+    "words": "My words",
+    "collocations": "Collocation"
   },
   "loading": "Loading your words",
   "retry": "Try again",
@@ -248,5 +249,52 @@
     "title": "Look up a word",
     "description": "Read the meaning and save the word if you like.",
     "offline": "You are offline. Looking up and saving need a connection."
+  },
+  "import": {
+    "button": "Import a list",
+    "title": "Import a word list",
+    "source": "Source",
+    "paste": "Paste text",
+    "file": "Choose a file",
+    "text": "Words, one per line",
+    "textHint": "Put the meaning after a tab, \" - \", \" = \" or \": \".",
+    "fileLabel": "File (.csv, .txt or .xlsx)",
+    "preview": "Preview",
+    "tooLarge": "The list is too large. Split it into smaller parts.",
+    "tooManyRows": "The list has too many rows. A list takes at most 1000.",
+    "badFile": "This file could not be read. Use CSV, text or XLSX.",
+    "empty": "There is no word in this list.",
+    "failed": "The list was not sent. Try again.",
+    "counts": "New: {{created}} · Already saved: {{dup}} · Problems: {{error}}",
+    "rows": "Rows",
+    "row": "Row {{n}}",
+    "word": "Word, row {{n}}",
+    "meaning": "Meaning, row {{n}}",
+    "include": "Include row {{n}}",
+    "status": {
+      "new": "New",
+      "dup": "Already saved",
+      "error": "Problem"
+    },
+    "reason": {
+      "ALREADY_SAVED": "You already have this word. Saving adds to it.",
+      "DUPLICATE_IN_LIST": "This word is in the list twice.",
+      "EMPTY_WORD": "The word is empty.",
+      "INVALID_CHARS": "There are characters that cannot be used.",
+      "WORD_TOO_LONG": "The word is too long.",
+      "MEANING_TOO_LONG": "The meaning is too long.",
+      "other": "This row cannot be saved as it is."
+    },
+    "leaveDup": "Leave out all already saved",
+    "includeAll": "Include all",
+    "onlyProblems": "Only rows with problems",
+    "more": "Show more",
+    "changed": "Rows changed. Check them again before saving.",
+    "check": "Check again",
+    "save": "Save {{count}} words",
+    "expired": "The preview is too old. Check again; your changes are kept.",
+    "committed": "This list is already saved.",
+    "done": "Saved. New: {{created}}, added to existing: {{merged}}, left out: {{skipped}}.",
+    "another": "Import another list"
   }
 }

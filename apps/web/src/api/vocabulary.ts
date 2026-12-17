@@ -36,6 +36,10 @@ export type SyncReviewsResult = Schemas["SyncReviewsResult"];
 export type CardClips = Schemas["CardClips"];
 export type WordClip = Schemas["WordClip"];
 export type CardContextInput = Schemas["CardContextInput"];
+export type CardImportRequest = Schemas["CardImportRequest"];
+export type CardImportPreview = Schemas["CardImportPreview"];
+export type CardImportRow = Schemas["CardImportRow"];
+export type CardImportResult = Schemas["CardImportResult"];
 
 export interface CardQuery {
   q?: string;
@@ -60,6 +64,12 @@ export interface VocabularyCalls {
   getReviewQueue: (games: boolean) => Promise<ReviewQueue>;
   syncReviews: (items: ReviewOp[], key: string) => Promise<SyncReviewsResult>;
   startGameRound: (kind: GameKind, size: number, key: string) => Promise<GameRound>;
+  previewCardImport: (body: CardImportRequest, key: string) => Promise<CardImportPreview>;
+  commitCardImport: (
+    importId: string,
+    skipRows: number[],
+    key: string,
+  ) => Promise<CardImportResult>;
 }
 
 export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls {
@@ -144,6 +154,15 @@ export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls 
         raw.POST("/api/v1/games/{kind}/rounds", {
           params: { path: { kind }, header: write(key) },
           body: { size },
+        }),
+      ),
+    previewCardImport: (body, key) =>
+      unwrap(raw.POST("/api/v1/cards/imports", { params: { header: write(key) }, body })),
+    commitCardImport: (importId, skipRows, key) =>
+      unwrap(
+        raw.POST("/api/v1/cards/imports/{import_id}/commit", {
+          params: { path: { import_id: importId }, header: write(key) },
+          body: { skip_rows: skipRows },
         }),
       ),
   };

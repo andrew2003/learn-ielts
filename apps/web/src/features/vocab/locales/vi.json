@@ -3,7 +3,8 @@
   "tabs": "Các mục từ vựng",
   "tab": {
     "today": "Hôm nay",
-    "words": "Từ của tôi"
+    "words": "Từ của tôi",
+    "collocations": "Collocation"
   },
   "loading": "Đang tải từ của bạn",
   "retry": "Thử lại",
@@ -248,5 +249,52 @@
     "title": "Tra một từ",
     "description": "Xem nghĩa và lưu từ nếu bạn muốn.",
     "offline": "Bạn đang ngoại tuyến. Tra từ và lưu từ cần có mạng."
+  },
+  "import": {
+    "button": "Nhập danh sách",
+    "title": "Nhập danh sách từ",
+    "source": "Nguồn",
+    "paste": "Dán chữ",
+    "file": "Chọn tệp",
+    "text": "Danh sách từ, mỗi dòng một từ",
+    "textHint": "Ghi nghĩa sau dấu tab, \" - \", \" = \" hoặc \": \".",
+    "fileLabel": "Tệp (.csv, .txt hoặc .xlsx)",
+    "preview": "Xem trước",
+    "tooLarge": "Danh sách quá lớn. Hãy chia thành phần nhỏ hơn.",
+    "tooManyRows": "Quá nhiều dòng. Mỗi lần tối đa 1000 dòng.",
+    "badFile": "Không đọc được tệp. Hãy dùng CSV, văn bản hoặc XLSX.",
+    "empty": "Danh sách không có từ nào.",
+    "failed": "Chưa gửi được danh sách. Hãy thử lại.",
+    "counts": "Mới: {{created}} · Đã có: {{dup}} · Lỗi: {{error}}",
+    "rows": "Các dòng",
+    "row": "Dòng {{n}}",
+    "word": "Từ, dòng {{n}}",
+    "meaning": "Nghĩa, dòng {{n}}",
+    "include": "Lấy dòng {{n}}",
+    "status": {
+      "new": "Mới",
+      "dup": "Đã có",
+      "error": "Lỗi"
+    },
+    "reason": {
+      "ALREADY_SAVED": "Bạn đã có từ này. Lưu sẽ gộp thêm vào.",
+      "DUPLICATE_IN_LIST": "Từ này bị lặp trong danh sách.",
+      "EMPTY_WORD": "Thiếu từ.",
+      "INVALID_CHARS": "Có ký tự không dùng được.",
+      "WORD_TOO_LONG": "Từ quá dài.",
+      "MEANING_TOO_LONG": "Nghĩa quá dài.",
+      "other": "Dòng này chưa lưu được."
+    },
+    "leaveDup": "Bỏ hết từ đã có",
+    "includeAll": "Lấy tất cả",
+    "onlyProblems": "Chỉ xem dòng lỗi",
+    "more": "Xem thêm",
+    "changed": "Bạn đã sửa. Hãy kiểm tra lại trước khi lưu.",
+    "check": "Kiểm tra lại",
+    "save": "Lưu {{count}} từ",
+    "expired": "Bản xem trước đã hết hạn. Hãy kiểm tra lại; chỗ bạn sửa vẫn còn.",
+    "committed": "Danh sách này đã được lưu.",
+    "done": "Đã lưu. Thêm mới: {{created}}, gộp vào từ có sẵn: {{merged}}, bỏ qua: {{skipped}}.",
+    "another": "Nhập danh sách khác"
   }
 }

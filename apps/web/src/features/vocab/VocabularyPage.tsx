@@ -5,12 +5,15 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 
 import { APP_NAME } from "../../app/app-name";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
+import { CollocationsTab } from "../collocations/CollocationsTab";
 import { TodayTab } from "./TodayTab";
 import { WordsTab } from "./WordsTab";
 import "./vocab.css";
 
-const TABS = ["today", "words"] as const;
+const TABS = ["today", "collocations", "words"] as const;
 type VocabTab = (typeof TABS)[number];
+
+const PANELS = { today: TodayTab, collocations: CollocationsTab, words: WordsTab };
 
 export const VocabularyRedirect = () => <Navigate to="/vocabulary/today" replace />;
 
@@ -22,6 +25,7 @@ export function VocabularyRoute() {
 
 /** The tabs are URLs; after a tab change the focus goes back to the tab list. */
 function VocabularyPage({ tab }: { tab: VocabTab }) {
+  const Panel = PANELS[tab];
   const { t } = useTranslation("vocab");
   const navigate = useNavigate();
   const location = useLocation();
@@ -46,18 +50,20 @@ function VocabularyPage({ tab }: { tab: VocabTab }) {
       <PageHeading ref={heading} focusable>
         {title}
       </PageHeading>
-      <Tabs
-        label={t("tabs")}
-        value={tab}
-        onChange={(next) => {
-          void navigate(`/vocabulary/${next}`, { state: { fromTab: true } });
-        }}
-        tabs={TABS.map((value) => ({
-          value,
-          label: t(`tab.${value}`),
-          panel: value !== tab ? null : value === "today" ? <TodayTab /> : <WordsTab />,
-        }))}
-      />
+      <div className="vocab-tabs">
+        <Tabs
+          label={t("tabs")}
+          value={tab}
+          onChange={(next) => {
+            void navigate(`/vocabulary/${next}`, { state: { fromTab: true } });
+          }}
+          tabs={TABS.map((value) => ({
+            value,
+            label: t(`tab.${value}`),
+            panel: value !== tab ? null : <Panel />,
+          }))}
+        />
+      </div>
     </>
   );
 }

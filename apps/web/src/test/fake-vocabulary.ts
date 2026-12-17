@@ -186,6 +186,11 @@ export class FakeVocabulary {
   mergeInto: string | null = null;
   clips: FakeClip[] = [];
   youglishAllowed = true;
+  /** Previews asked for, as sent. */
+  readonly imports: Schemas["CardImportRequest"][] = [];
+  readonly commits: { importId: string; body: Record<string, unknown> }[] = [];
+  /** The rows of the next previews, one list per call; the last one stays. */
+  previews: Schemas["CardImportRow"][][] = [];
   readonly savedContexts: { body: Record<string, unknown>; cardId: string }[] = [];
   readonly created: Record<string, unknown>[] = [];
   readonly edits: Record<string, unknown>[][] = [];
@@ -246,6 +251,24 @@ export class FakeVocabulary {
         200,
         this.lookups.get(q) ?? { query: q, entries: [], suggestions: [], attribution: [] },
       );
+    }
+    if (path === "/cards/imports") {
+      this.imports.push(input as unknown as Schemas["CardImportRequest"]);
+      const rows = (this.previews.length > 1 ? this.previews.shift() : this.previews[0]) ?? [];
+      const count = (status: string) => rows.filter((row) => row.status === status).length;
+      return reply(201, {
+        import_id: `${ID}6b7a9c5a${String(this.imports.length).padStart(4, "0")}`,
+        expires_at: "2099-01-01T00:00:00Z",
+        new_count: count("new"),
+        dup_count: count("dup"),
+        error_count: count("error"),
+        rows,
+      });
+    }
+    const commit = /^\/cards\/imports\/([^/]+)\/commit$/.exec(path);
+    if (commit !== null) {
+      this.commits.push({ importId: commit[1] ?? "", body: input });
+      return reply(200, { created: 2, merged: 1, skipped: 1 });
     }
     if (path === "/cards") {
       return method === "GET" ? this.list(url) : this.create(input);
