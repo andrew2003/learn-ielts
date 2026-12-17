@@ -8,6 +8,8 @@ import { renderApp } from "./render-app";
 
 export const en = (key: string, values: Record<string, string | number> = {}) =>
   i18n.getFixedT("en", "vocab")(key, values);
+export const col = (key: string, values: Record<string, string | number> = {}) =>
+  i18n.getFixedT("en", "collocations")(key, values);
 export const game = (key: string, values: Record<string, string | number> = {}) =>
   i18n.getFixedT("en", "games")(key, values);
 
