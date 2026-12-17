@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::support::cards::{CARDS, api, deck, key, make, post, refused, word};
+use crate::support::collocations::{add, verb_noun};
 use crate::support::xlsx::{base64, inline, workbook, workbook_without_sheets, zip};
 use crate::support::{Api, Reply};
 
@@ -164,6 +165,19 @@ async fn f07_r01_import_reads_paste_csv_xlsx() {
             new_row("last", "-"),
         ]
     );
+}
+
+#[tokio::test]
+async fn f07_r01_a_saved_collocation_is_not_a_saved_word() {
+    let api = api().await;
+    let user = Uuid::now_v7();
+    let phrase = add(&api, user, verb_noun("make progress")).await;
+    let meaning = phrase["meaning"]["vi"].as_str().unwrap().to_owned();
+
+    let same = pasted(&api, user, &format!("make progress - {meaning}")).await;
+    assert_eq!(rows(&same), [new_row("make progress", &meaning)]);
+    let bare = pasted(&api, user, "Make Progress").await;
+    assert_eq!(rows(&bare), [new_row("Make Progress", "-")]);
 }
 
 #[tokio::test]

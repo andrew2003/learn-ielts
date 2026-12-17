@@ -28,6 +28,10 @@ mod t3_05_measure;
 mod t3_06_card_import;
 mod t3_07_reviews;
 mod t3_08_queue;
+mod t3_09_sync;
+mod t3_11_decks;
+mod t3_27_collocations;
+mod t3_27_sessions;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

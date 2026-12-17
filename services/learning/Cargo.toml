@@ -62,6 +62,10 @@ name = "t3_05_logs"
 path = "tests/t3_05_logs.rs"
 
 [[test]]
+name = "t3_09_logs"
+path = "tests/t3_09_logs.rs"
+
+[[test]]
 name = "t3_03_logs"
 path = "tests/t3_03_logs.rs"
 

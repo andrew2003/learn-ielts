@@ -1,4 +1,5 @@
-//! Cards, their memories, sentences and field history. Every query carries `user_id`.
+//! Cards, their memories, sentences and field history. Every query carries `user_id`. A card is a
+//! word or a collocation: the calls about one card or about the list of cards see words only.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -50,13 +51,23 @@ pub async fn insert_card(
     card: &NewCard,
     now: OffsetDateTime,
 ) -> Result<Inserted, StoreError> {
-    let word = headword_key(&card.headword);
     let meaning = meaning_key(
         card.sense_id,
         card.pos.as_deref(),
         card.meaning_en.as_deref(),
         card.meaning_vi.as_deref(),
     );
+    insert_with_key(tx, card, &meaning, now).await
+}
+
+/// The same for a card whose meaning key is already known: the one of a list item.
+pub async fn insert_with_key(
+    tx: &mut Transaction<'_, Postgres>,
+    card: &NewCard,
+    meaning: &str,
+    now: OffsetDateTime,
+) -> Result<Inserted, StoreError> {
+    let word = headword_key(&card.headword);
     // The unique index makes a second call wait for the first and then insert nothing.
     let created: Option<Uuid> = sqlx::query_scalar(
         "INSERT INTO cards (id, user_id, headword, headword_key, meaning_key, sense_id, pos, \
@@ -71,7 +82,7 @@ pub async fn insert_card(
     .bind(card.user_id)
     .bind(card.headword.trim())
     .bind(&word)
-    .bind(&meaning)
+    .bind(meaning)
     .bind(card.sense_id)
     .bind(&card.pos)
     .bind(&card.ipa_uk)
@@ -95,7 +106,7 @@ pub async fn insert_card(
         )
         .bind(card.user_id)
         .bind(&word)
-        .bind(&meaning)
+        .bind(meaning)
         .fetch_one(&mut **tx)
         .await?;
         return Ok(Inserted::Exists(existing));
@@ -172,7 +183,7 @@ fn card_of(row: &PgRow) -> Result<CardRow, StoreError> {
     })
 }
 
-/// The learner's card, deleted or not.
+/// The learner's word card, deleted or not.
 pub async fn find(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -181,7 +192,7 @@ pub async fn find(
     let row = sqlx::query(concat!(
         "SELECT ",
         card_columns!(),
-        " FROM cards c WHERE c.user_id = $1 AND c.id = $2"
+        " FROM cards c WHERE c.user_id = $1 AND c.id = $2 AND c.kind = 'word'"
     ))
     .bind(user_id)
     .bind(card_id)
@@ -219,7 +230,7 @@ pub async fn lock(
     let row = sqlx::query(concat!(
         "SELECT ",
         card_columns!(),
-        " FROM cards c WHERE c.user_id = $1 AND c.id = $2 FOR UPDATE"
+        " FROM cards c WHERE c.user_id = $1 AND c.id = $2 AND c.kind = 'word' FOR UPDATE"
     ))
     .bind(user_id)
     .bind(card_id)
@@ -239,7 +250,7 @@ pub struct Filter {
     pub after: Option<(OffsetDateTime, Uuid)>,
 }
 
-/// Live cards, newest first.
+/// Live word cards, newest first.
 pub async fn list(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -257,7 +268,7 @@ pub async fn list(
         "SELECT ",
         card_columns!(),
         " FROM cards c WHERE c.user_id = $1 AND c.deleted_at IS NULL \
-         AND ($2::text IS NULL OR c.headword_key LIKE $2) \
+         AND c.kind = 'word' AND ($2::text IS NULL OR c.headword_key LIKE $2) \
          AND ($3::text IS NULL OR c.state = $3) \
          AND ($4::boolean IS NULL OR c.needs_check = $4) \
          AND ($5::uuid IS NULL OR EXISTS (SELECT 1 FROM deck_items i \

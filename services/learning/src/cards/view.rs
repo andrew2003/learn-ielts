@@ -1,4 +1,4 @@
-//! The contract `Card` and `CardSummary` as JSON.
+//! The contract `Card`, `CardSummary`, `Collocation` and `CollocationSummary` as JSON.
 
 use std::collections::BTreeMap;
 
@@ -7,7 +7,9 @@ use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use crate::store::cards::{CardRow, ContextRow, FieldRow, MemoryRow};
+use crate::store::collocations::Collocation;
 use crate::vocab::card::{Field, stage};
+use crate::vocab::collocation::Register;
 
 fn time_of(at: OffsetDateTime) -> String {
     at.format(&Rfc3339).unwrap_or_default()
@@ -24,17 +26,13 @@ fn memory_json(memory: &MemoryRow) -> Value {
 }
 
 pub fn summary_json(card: &CardRow, memories: &[MemoryRow]) -> Value {
-    let stages: Vec<_> = memories
-        .iter()
-        .map(|memory| (memory.reps, memory.stability, memory.enabled))
-        .collect();
     json!({
         "id": card.id,
         "headword": card.headword,
         "pos": card.content.pos,
         "meaning": {"vi": card.content.meaning_vi, "en": card.content.meaning_en},
         "state": card.state,
-        "stage": stage(&stages),
+        "stage": stage_of(memories),
         "needs_check": card.needs_check,
         "memories": memories.iter().map(memory_json).collect::<Vec<_>>(),
     })
@@ -54,6 +52,58 @@ fn context_json(context: &ContextRow) -> Value {
     {
         map.insert("start_ms".to_owned(), json!(start));
         map.insert("end_ms".to_owned(), json!(end));
+    }
+    out
+}
+
+fn stage_of(memories: &[MemoryRow]) -> &'static str {
+    let stages: Vec<_> = memories
+        .iter()
+        .map(|memory| (memory.reps, memory.stability, memory.enabled))
+        .collect();
+    stage(&stages)
+}
+
+pub fn collocation_summary_json(found: &Collocation, memories: &[MemoryRow]) -> Value {
+    json!({
+        "id": found.id,
+        "phrase": found.phrase,
+        "pattern": found.pattern.as_str(),
+        "meaning": {"vi": found.meaning_vi, "en": found.meaning_en},
+        "topic": found.topic,
+        "register": found.register.map(Register::as_str),
+        "l1_match": found.l1_match.as_str(),
+        "state": found.state,
+        "stage": stage_of(memories),
+        "step": found.step.as_str(),
+        "source": found.source,
+        "memories": memories.iter().map(memory_json).collect::<Vec<_>>(),
+    })
+}
+
+pub fn collocation_json(
+    found: &Collocation,
+    memories: &[MemoryRow],
+    contexts: &[ContextRow],
+) -> Value {
+    let mut out = collocation_summary_json(found, memories);
+    let fields: Vec<Value> = found
+        .revisions
+        .iter()
+        .map(|(field, revision)| json!({"field": field, "revision": revision}))
+        .collect();
+    let rest = json!({
+        "wrong_pairing": found.wrong_pairing,
+        "variants": found.variants,
+        "note": found.note,
+        "contexts": contexts.iter().map(context_json).collect::<Vec<_>>(),
+        "fields": fields,
+        "revision": found.revision,
+        "created_at": time_of(found.created_at),
+        "updated_at": time_of(found.updated_at),
+    });
+    if let (Value::Object(map), Value::Object(rest)) = (&mut out, rest) {
+        map.extend(rest);
     }
     out
 }

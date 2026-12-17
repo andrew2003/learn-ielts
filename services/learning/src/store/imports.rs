@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::StoreError;
 use crate::vocab::import;
 
-/// The word and Vietnamese meaning of the learner's live cards among these words.
+/// The word and Vietnamese meaning of the learner's live word cards among these words.
 pub async fn saved_words(
     pool: &PgPool,
     user_id: Uuid,
@@ -17,7 +17,8 @@ pub async fn saved_words(
 ) -> Result<Vec<(String, Option<String>)>, StoreError> {
     Ok(sqlx::query_as(
         "SELECT headword_key, meaning_vi FROM cards \
-         WHERE user_id = $1 AND deleted_at IS NULL AND headword_key = ANY($2)",
+         WHERE user_id = $1 AND deleted_at IS NULL AND kind = 'word' \
+         AND headword_key = ANY($2)",
     )
     .bind(user_id)
     .bind(keys)

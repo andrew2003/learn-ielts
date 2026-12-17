@@ -25,9 +25,10 @@ use crate::app::AppState;
 use crate::store::cards::{self, CardRow, ContextRow};
 use crate::store::queue::{self as store, Reviewed};
 use crate::store::reviews::logs_of;
+use crate::vocab::collocation::L1Match;
 use crate::vocab::games::{self, Exercise, Material, Others};
 use crate::vocab::queue::{self, Candidate, Done, PAGE};
-use crate::vocab::schedule::{local_date, next_due};
+use crate::vocab::schedule::{Retention, local_date, next_due};
 use crate::vocab::{Game, Memory};
 
 const MAX_MINUTES: u32 = 180;
@@ -137,6 +138,17 @@ fn time_of(at: OffsetDateTime) -> String {
     at.format(&Rfc3339).unwrap_or_default()
 }
 
+/// How often this memory was scheduled.
+fn reps_of(cards: &[Candidate], card_id: Uuid, memory: Memory) -> usize {
+    cards
+        .iter()
+        .filter(|card| card.card_id == card_id)
+        .flat_map(|card| &card.memories)
+        .find(|state| state.memory == memory)
+        .and_then(|state| usize::try_from(state.reps).ok())
+        .unwrap_or(0)
+}
+
 /// `GET /api/v1/reviews/queue`.
 pub async fn queue(
     State(state): State<Arc<AppState>>,
@@ -150,7 +162,10 @@ pub async fn queue(
     let today = local_date(now);
 
     let mut conn = state.pool.acquire().await?;
-    let mut candidates = store::active_cards(&mut conn, user_id)
+    let store::Active {
+        cards: mut candidates,
+        phrases,
+    } = store::active_cards(&mut conn, user_id)
         .await
         .map_err(store_error)?;
     let history = store::history(&mut conn, user_id, today)
@@ -176,7 +191,10 @@ pub async fn queue(
     let ai_fields = store::ai_fields(&mut conn, user_id, &ids)
         .await
         .map_err(store_error)?;
-    let play = query.games && candidates.len() >= games::MIN_CARDS;
+    let words = candidates
+        .iter()
+        .filter(|card| !phrases.contains_key(&card.card_id));
+    let play = query.games && words.count() >= games::MIN_CARDS;
     let others = if play {
         store::choice_pool(&mut conn, user_id)
             .await
@@ -193,8 +211,9 @@ pub async fn queue(
             continue;
         };
         let sentences = sentences_of(&contexts, slot.card_id);
+        let phrase = phrases.get(&slot.card_id).copied();
         let mut options = vec![(Game::Flashcard, Exercise::default())];
-        if play && !slot.is_new {
+        if play && !slot.is_new && phrase.is_none() {
             let seed = state.ids.next_id();
             let material = material(card, &sentences);
             options.extend(games::games_of(slot.memory).iter().filter_map(|game| {
@@ -205,14 +224,27 @@ pub async fn queue(
         let chosen = position % options.len();
         let (game, exercise) = options.swap_remove(chosen);
         let log = logs.get(&(slot.card_id, slot.memory));
+        let retention = if phrase == Some(L1Match::Different) {
+            Retention::Higher
+        } else {
+            Retention::Usual
+        };
+        let log = log.map(Vec::as_slice).unwrap_or_default();
         let [again, hard, good, easy] =
-            next_due(log.map(Vec::as_slice).unwrap_or_default(), game, now)
-                .map_err(|_| ApiError::from(Problem::internal()))?;
-        let sentence = exercise
-            .sentence
-            .or_else(|| sentences.first().map(String::as_str));
+            next_due(log, game, now, retention).map_err(|_| ApiError::from(Problem::internal()))?;
+        // A phrase is met in another of its sentences each time.
+        let turn = if phrase.is_some() {
+            reps_of(&candidates, slot.card_id, slot.memory)
+        } else {
+            0
+        };
+        let sentence = exercise.sentence.or_else(|| {
+            let index = turn.checked_rem(sentences.len())?;
+            sentences.get(index).map(String::as_str)
+        });
         items.push(json!({
             "card_id": slot.card_id,
+            "kind": if phrase.is_some() { "collocation" } else { "word" },
             "memory": slot.memory.as_str(),
             "is_new": slot.is_new,
             "game": game.as_str(),
@@ -298,7 +330,10 @@ fn use_enabled(card: &Candidate) -> bool {
 async fn round(state: &AppState, user_id: Uuid, game: Game, size: usize) -> ApiResult<Reply> {
     let now = now_of(state);
     let mut conn = state.pool.acquire().await?;
-    let candidates = store::active_cards(&mut conn, user_id)
+    let store::Active {
+        cards: candidates,
+        phrases,
+    } = store::active_cards(&mut conn, user_id)
         .await
         .map_err(store_error)?;
     let history = store::history(&mut conn, user_id, local_date(now))
@@ -312,6 +347,8 @@ async fn round(state: &AppState, user_id: Uuid, game: Game, size: usize) -> ApiR
     let started: Vec<&Candidate> = candidates
         .iter()
         .filter(|card| first_days.contains_key(&card.card_id))
+        // Games are played with words only.
+        .filter(|card| !phrases.contains_key(&card.card_id))
         .collect();
     let ids: Vec<Uuid> = started.iter().map(|card| card.card_id).collect();
     let rows = cards::by_ids(&mut conn, user_id, &ids)

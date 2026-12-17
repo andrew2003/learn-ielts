@@ -12,9 +12,11 @@ use super::{Game, Rating};
 /// A study day is the calendar day at UTC+07:00 (Vietnam has no summer time).
 pub const STUDY_UTC_OFFSET_MINUTES: i64 = 420;
 /// The version of the parameters a state was computed with. The parameters of version 1 are the
-/// FSRS-6 defaults with the retention below and no fuzz.
+/// FSRS-6 defaults with the retentions below and no fuzz.
 pub const PARAMS_VERSION: i32 = 1;
 const DESIRED_RETENTION: f32 = 0.90;
+/// For what Vietnamese puts differently (F07-R24): it is asked again sooner.
+const HIGHER_RETENTION: f32 = 0.93;
 /// No card is put further away than this.
 const MAX_INTERVAL_DAYS: i64 = 36_500;
 
@@ -77,12 +79,34 @@ pub struct State {
     pub params_version: i32,
 }
 
+/// How sure the learner should be to still know a card when it comes back.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Retention {
+    #[default]
+    Usual,
+    Higher,
+}
+
+impl Retention {
+    fn value(self) -> f32 {
+        match self {
+            Self::Usual => DESIRED_RETENTION,
+            Self::Higher => HIGHER_RETENTION,
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 #[error("the schedule cannot be computed")]
 pub struct ScheduleError;
 
 /// The state after the whole log, in any input order. `None` when no review is left.
 pub fn replay(log: &[LogEntry]) -> Result<Option<State>, ScheduleError> {
+    replay_with(log, Retention::Usual)
+}
+
+/// The same for a card with a retention of its own.
+pub fn replay_with(log: &[LogEntry], retention: Retention) -> Result<Option<State>, ScheduleError> {
     let undone: HashSet<Uuid> = log
         .iter()
         .filter_map(|entry| match entry.op {
@@ -103,7 +127,7 @@ pub fn replay(log: &[LogEntry]) -> Result<Option<State>, ScheduleError> {
     let model = FSRS::new(&FSRS6_DEFAULT_PARAMETERS).map_err(|_| ScheduleError)?;
     let mut state = None;
     for (entry, rating) in reviews {
-        state = Some(apply(&model, state, entry, rating)?);
+        state = Some(apply(&model, state, entry, rating, retention)?);
     }
     Ok(state)
 }
@@ -114,6 +138,7 @@ pub fn next_due(
     log: &[LogEntry],
     game: Game,
     at: OffsetDateTime,
+    retention: Retention,
 ) -> Result<[OffsetDateTime; 4], ScheduleError> {
     let mut log = log.to_vec();
     let mut due = [at; 4];
@@ -125,7 +150,7 @@ pub fn next_due(
             local_date: local_date(at),
             op: Op::Review { game, rating },
         });
-        if let Some(state) = replay(&log)? {
+        if let Some(state) = replay_with(&log, retention)? {
             *due = state.due_at;
         }
         log.pop();
@@ -139,6 +164,7 @@ fn apply(
     state: Option<State>,
     entry: &LogEntry,
     rating: Rating,
+    retention: Retention,
 ) -> Result<State, ScheduleError> {
     let day = entry.local_date;
     let forgot = rating == Rating::Again;
@@ -165,7 +191,7 @@ fn apply(
     let next = model
         .next_states(
             memory,
-            DESIRED_RETENTION,
+            retention.value(),
             u32::try_from(elapsed).unwrap_or(u32::MAX),
         )
         .map_err(|_| ScheduleError)?;
@@ -295,6 +321,15 @@ mod tests {
         for rating in [Rating::Again, Rating::Hard, Rating::Good] {
             assert_eq!(effective_rating(Game::CatchSound, rating), rating);
         }
+    }
+
+    #[test]
+    fn f07_r24_a_higher_retention_brings_a_card_back_sooner() {
+        let good = review(1, at(10, 1, 0), Rating::Good);
+        let usual = state(&[good]);
+        let higher = replay_with(&[good], Retention::Higher).unwrap().unwrap();
+        assert!(higher.due_at < usual.due_at);
+        assert_eq!(higher.stability, usual.stability);
     }
 
     #[test]

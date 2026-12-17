@@ -3423,6 +3423,906 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations:
+    get:
+      operationId: listCollocations
+      summary: List the learner's collocations, newest first.
+      description: "F07-R20, F07-R21. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+        - name: q
+          in: query
+          required: false
+          description: Only phrases that hold this text.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: state
+          in: query
+          required: false
+          description: Only this state.
+          schema:
+            $ref: "#/components/schemas/CardState"
+        - name: pattern
+          in: query
+          required: false
+          description: Only this pattern.
+          schema:
+            $ref: "#/components/schemas/CollocationPattern"
+        - name: l1_match
+          in: query
+          required: false
+          description: Only phrases that match Vietnamese this way.
+          schema:
+            $ref: "#/components/schemas/L1Match"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationPage"
+              example:
+                {
+                  "items":
+                    [
+                      {
+                        "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                        "phrase": "make progress",
+                        "pattern": "verb_noun",
+                        "meaning": { "vi": "tiến lên", "en": null },
+                        "topic": "education",
+                        "register": "neutral",
+                        "l1_match": "different",
+                        "state": "active",
+                        "stage": "new",
+                        "step": "notice",
+                        "source": "manual",
+                        "memories":
+                          [
+                            {
+                              "memory": "read",
+                              "enabled": true,
+                              "due_at": null,
+                              "reps": 0,
+                              "lapses": 0,
+                            },
+                            {
+                              "memory": "listen",
+                              "enabled": false,
+                              "due_at": null,
+                              "reps": 0,
+                              "lapses": 0,
+                            },
+                            {
+                              "memory": "use",
+                              "enabled": true,
+                              "due_at": null,
+                              "reps": 0,
+                              "lapses": 0,
+                            },
+                          ],
+                      },
+                    ],
+                  "next_cursor": null,
+                  "has_more": false,
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createCollocation
+      summary: Add a collocation.
+      description: "F07-R20, F07-R26. One card per phrase: when the phrase exists, the example is added to it and the answer is 200. An example without the phrase is 422 at `example`, code PHRASE_NOT_IN_SENTENCE. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCollocationRequest"
+            example:
+              {
+                "phrase": "make progress",
+                "pattern": "verb_noun",
+                "meaning_vi": "tiến lên",
+                "example": "We made good progress today.",
+                "l1_match": "different",
+                "wrong_pairing": "do progress",
+              }
+      responses:
+        "200":
+          description: The phrase already had a card; the example was added to it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationMerged"
+              example:
+                {
+                  "collocation":
+                    {
+                      "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                      "phrase": "make progress",
+                      "pattern": "verb_noun",
+                      "meaning": { "vi": "tiến lên", "en": null },
+                      "topic": "education",
+                      "register": "neutral",
+                      "l1_match": "different",
+                      "state": "active",
+                      "stage": "new",
+                      "step": "notice",
+                      "source": "manual",
+                      "memories":
+                        [
+                          {
+                            "memory": "read",
+                            "enabled": true,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                          {
+                            "memory": "listen",
+                            "enabled": false,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                          {
+                            "memory": "use",
+                            "enabled": true,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                        ],
+                      "wrong_pairing": "do progress",
+                      "variants": [],
+                      "note": null,
+                      "contexts":
+                        [
+                          {
+                            "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                            "sentence": "We made good progress today.",
+                            "source_kind": "manual",
+                            "section_id": null,
+                            "attempt_id": null,
+                            "created_at": "2026-12-17T01:10:00Z",
+                          },
+                        ],
+                      "fields": [{ "field": "meaning_vi", "revision": 0 }],
+                      "revision": 1,
+                      "created_at": "2026-12-17T01:10:00Z",
+                      "updated_at": "2026-12-17T01:10:00Z",
+                    },
+                  "merged_into": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                }
+        "201":
+          description: The collocation was added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Collocation"
+              example:
+                {
+                  "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                  "phrase": "make progress",
+                  "pattern": "verb_noun",
+                  "meaning": { "vi": "tiến lên", "en": null },
+                  "topic": "education",
+                  "register": "neutral",
+                  "l1_match": "different",
+                  "state": "active",
+                  "stage": "new",
+                  "step": "notice",
+                  "source": "manual",
+                  "memories":
+                    [
+                      { "memory": "read", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                      {
+                        "memory": "listen",
+                        "enabled": false,
+                        "due_at": null,
+                        "reps": 0,
+                        "lapses": 0,
+                      },
+                      { "memory": "use", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                    ],
+                  "wrong_pairing": "do progress",
+                  "variants": [],
+                  "note": null,
+                  "contexts":
+                    [
+                      {
+                        "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                        "sentence": "We made good progress today.",
+                        "source_kind": "manual",
+                        "section_id": null,
+                        "attempt_id": null,
+                        "created_at": "2026-12-17T01:10:00Z",
+                      },
+                    ],
+                  "fields": [{ "field": "meaning_vi", "revision": 0 }],
+                  "revision": 1,
+                  "created_at": "2026-12-17T01:10:00Z",
+                  "updated_at": "2026-12-17T01:10:00Z",
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations/suggestions:
+    get:
+      operationId: listCollocationSuggestions
+      summary: Phrases suggested from the learner's lessons and errors.
+      description: "F07-R22. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationSuggestions"
+              example:
+                {
+                  "items":
+                    [
+                      {
+                        "phrase": "raise awareness",
+                        "pattern": "verb_noun",
+                        "meaning_vi": "gây chú ý",
+                        "l1_match": "same",
+                        "evidence": "The campaign aims to raise awareness.",
+                        "source_ref":
+                          {
+                            "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e04",
+                            "sentence_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e05",
+                          },
+                        "flags": [],
+                      },
+                    ],
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations/sessions:
+    post:
+      operationId: startCollocationSession
+      summary: Start or resume today's collocation session.
+      description: "F07-R23, F07-R25. An open session of the same study day with items left is returned again. With nothing to study `id` is null and `items` is empty. No two phrases of one session share a verb or a topic. While the learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartCollocationSessionRequest"
+            example: { "limit": 10 }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationSession"
+              example:
+                {
+                  "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e02",
+                  "items":
+                    [
+                      {
+                        "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                        "step": "recall",
+                        "is_new": true,
+                        "pattern": "verb_noun",
+                        "l1_match": "different",
+                        "meaning": { "vi": "tiến lên", "en": null },
+                        "phrase": null,
+                        "sentence": "We ____ good ____ today.",
+                        "choices": [],
+                      },
+                    ],
+                  "new_count": 1,
+                  "revisit_count": 0,
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations/sessions/{session_id}/answers:
+    post:
+      operationId: answerCollocationStep
+      summary: Answer the current step of one phrase.
+      description: "F07-R23, F07-R24. The whole phrase is asked, never one word of it. A repeated `op_id` answers the stored result. A step that is not the current one is 409 WRONG_STEP. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CollocationSessionId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollocationAnswerRequest"
+            example:
+              {
+                "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e06",
+                "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                "step": "recall",
+                "value": "make progress",
+                "elapsed_ms": 4200,
+              }
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationAnswerResult"
+              example:
+                {
+                  "correct": true,
+                  "accepted": ["make progress"],
+                  "feedback": null,
+                  "next":
+                    {
+                      "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                      "step": "produce",
+                      "is_new": true,
+                      "pattern": "verb_noun",
+                      "l1_match": "different",
+                      "meaning": { "vi": "tiến lên", "en": null },
+                      "phrase": "make progress",
+                      "sentence": null,
+                      "choices": [],
+                    },
+                  "session_done": false,
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS, WRONG_STEP).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+                WRONG_STEP:
+                  value:
+                    type: about:blank
+                    title: Wrong step
+                    status: 409
+                    code: WRONG_STEP
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The phrase is at another step; read the session again.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations/{collocation_id}:
+    get:
+      operationId: getCollocation
+      summary: Get one collocation.
+      description: "F07-R20. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CollocationId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Collocation"
+              example:
+                {
+                  "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                  "phrase": "make progress",
+                  "pattern": "verb_noun",
+                  "meaning": { "vi": "tiến lên", "en": null },
+                  "topic": "education",
+                  "register": "neutral",
+                  "l1_match": "different",
+                  "state": "active",
+                  "stage": "new",
+                  "step": "notice",
+                  "source": "manual",
+                  "memories":
+                    [
+                      { "memory": "read", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                      {
+                        "memory": "listen",
+                        "enabled": false,
+                        "due_at": null,
+                        "reps": 0,
+                        "lapses": 0,
+                      },
+                      { "memory": "use", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                    ],
+                  "wrong_pairing": "do progress",
+                  "variants": [],
+                  "note": null,
+                  "contexts":
+                    [
+                      {
+                        "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                        "sentence": "We made good progress today.",
+                        "source_kind": "manual",
+                        "section_id": null,
+                        "attempt_id": null,
+                        "created_at": "2026-12-17T01:10:00Z",
+                      },
+                    ],
+                  "fields": [{ "field": "meaning_vi", "revision": 0 }],
+                  "revision": 1,
+                  "created_at": "2026-12-17T01:10:00Z",
+                  "updated_at": "2026-12-17T01:10:00Z",
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateCollocation
+      summary: Edit fields of a collocation.
+      description: "F07-R20, F13-R01. Each edit carries the revision of its field: a stale one is listed in `conflicts` and the others are applied. The phrase and its pattern cannot be edited. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CollocationId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCollocationRequest"
+            example:
+              { "ops": [{ "field": "note", "base_revision": 0, "value": "From a podcast." }] }
+      responses:
+        "200":
+          description: The edits that are not in `conflicts` were applied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationUpdateResult"
+              example:
+                {
+                  "collocation":
+                    {
+                      "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                      "phrase": "make progress",
+                      "pattern": "verb_noun",
+                      "meaning": { "vi": "tiến lên", "en": null },
+                      "topic": "education",
+                      "register": "neutral",
+                      "l1_match": "different",
+                      "state": "active",
+                      "stage": "new",
+                      "step": "notice",
+                      "source": "manual",
+                      "memories":
+                        [
+                          {
+                            "memory": "read",
+                            "enabled": true,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                          {
+                            "memory": "listen",
+                            "enabled": false,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                          {
+                            "memory": "use",
+                            "enabled": true,
+                            "due_at": null,
+                            "reps": 0,
+                            "lapses": 0,
+                          },
+                        ],
+                      "wrong_pairing": "do progress",
+                      "variants": [],
+                      "note": null,
+                      "contexts":
+                        [
+                          {
+                            "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                            "sentence": "We made good progress today.",
+                            "source_kind": "manual",
+                            "section_id": null,
+                            "attempt_id": null,
+                            "created_at": "2026-12-17T01:10:00Z",
+                          },
+                        ],
+                      "fields": [{ "field": "meaning_vi", "revision": 0 }],
+                      "revision": 1,
+                      "created_at": "2026-12-17T01:10:00Z",
+                      "updated_at": "2026-12-17T01:10:00Z",
+                    },
+                  "conflicts": [{ "field": "note", "current_revision": 2 }],
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS, DELETED_BUT_EDITED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+                DELETED_BUT_EDITED:
+                  value:
+                    type: about:blank
+                    title: Changed or deleted elsewhere
+                    status: 409
+                    code: DELETED_BUT_EDITED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The phrase was deleted or changed after this revision.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteCollocation
+      summary: Delete a collocation (it can be restored).
+      description: "F13-R01. A collocation changed after `revision` is not deleted. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CollocationId"
+        - name: revision
+          in: query
+          required: true
+          description: The revision the learner saw.
+          schema:
+            type: integer
+            minimum: 0
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "204":
+          description: Deleted.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes DELETED_BUT_EDITED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                DELETED_BUT_EDITED:
+                  value:
+                    type: about:blank
+                    title: Changed or deleted elsewhere
+                    status: 409
+                    code: DELETED_BUT_EDITED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The phrase was deleted or changed after this revision.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/collocations/{collocation_id}/restore:
+    post:
+      operationId: restoreCollocation
+      summary: Bring a deleted collocation back.
+      description: "F13-R01. 422 DUPLICATE when another card has the phrase meanwhile. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CollocationId"
+        - $ref: "#/components/parameters/WebRequest"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Collocation"
+              example:
+                {
+                  "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                  "phrase": "make progress",
+                  "pattern": "verb_noun",
+                  "meaning": { "vi": "tiến lên", "en": null },
+                  "topic": "education",
+                  "register": "neutral",
+                  "l1_match": "different",
+                  "state": "active",
+                  "stage": "new",
+                  "step": "notice",
+                  "source": "manual",
+                  "memories":
+                    [
+                      { "memory": "read", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                      {
+                        "memory": "listen",
+                        "enabled": false,
+                        "due_at": null,
+                        "reps": 0,
+                        "lapses": 0,
+                      },
+                      { "memory": "use", "enabled": true, "due_at": null, "reps": 0, "lapses": 0 },
+                    ],
+                  "wrong_pairing": "do progress",
+                  "variants": [],
+                  "note": null,
+                  "contexts":
+                    [
+                      {
+                        "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                        "sentence": "We made good progress today.",
+                        "source_kind": "manual",
+                        "section_id": null,
+                        "attempt_id": null,
+                        "created_at": "2026-12-17T01:10:00Z",
+                      },
+                    ],
+                  "fields": [{ "field": "meaning_vi", "revision": 0 }],
+                  "revision": 1,
+                  "created_at": "2026-12-17T01:10:00Z",
+                  "updated_at": "2026-12-17T01:10:00Z",
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/collocations:
+    get:
+      operationId: getCollocationProgress
+      summary: Numbers about the learner's collocations.
+      description: "F07-R29."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollocationProgress"
+              example:
+                {
+                  "learning": 4,
+                  "remembered": 2,
+                  "used_in_writing": 0,
+                  "wrong_pairs":
+                    [
+                      {
+                        "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                        "phrase": "make progress",
+                        "typed": "do progress",
+                        "count": 3,
+                      },
+                    ],
+                }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -3591,6 +4491,22 @@ components:
       description: The game.
       schema:
         $ref: "#/components/schemas/GameKind"
+    CollocationId:
+      name: collocation_id
+      in: path
+      required: true
+      description: The collocation.
+      schema:
+        type: string
+        format: uuid
+    CollocationSessionId:
+      name: session_id
+      in: path
+      required: true
+      description: The collocation session.
+      schema:
+        type: string
+        format: uuid
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST).
@@ -5768,6 +6684,9 @@ components:
         - choices
         - synonyms
       properties:
+        kind:
+          $ref: "#/components/schemas/CardKind"
+          description: Absent means `word`.
         card_id:
           type: string
           format: uuid
@@ -6400,3 +7319,559 @@ components:
         updated_at:
           type: string
           format: date-time
+    CardKind:
+      type: string
+      enum:
+        - word
+        - collocation
+    CollocationPattern:
+      type: string
+      enum:
+        - verb_noun
+        - adj_noun
+        - noun_noun
+        - adv_adj
+        - verb_prep
+        - adj_or_noun_prep
+    L1Match:
+      type: string
+      enum:
+        - same
+        - different
+        - unknown
+    CollocationRegister:
+      type: string
+      enum:
+        - formal
+        - neutral
+        - informal
+    CollocationStep:
+      type: string
+      enum:
+        - notice
+        - contrast
+        - recall
+        - produce
+        - done
+    SessionStep:
+      type: string
+      enum:
+        - notice
+        - contrast
+        - recall
+        - produce
+        - revisit
+    CollocationSource:
+      type: string
+      enum:
+        - manual
+        - lesson
+        - error
+        - system
+    CollocationField:
+      type: string
+      enum:
+        - meaning_vi
+        - meaning_en
+        - topic
+        - register
+        - l1_match
+        - wrong_pairing
+        - variants
+        - note
+        - state
+        - listen
+    CollocationSummary:
+      type: object
+      required:
+        - id
+        - phrase
+        - pattern
+        - meaning
+        - topic
+        - register
+        - l1_match
+        - state
+        - stage
+        - step
+        - source
+        - memories
+      properties:
+        id:
+          type: string
+          format: uuid
+        phrase:
+          type: string
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        topic:
+          type:
+            - string
+            - "null"
+        register:
+          oneOf:
+            - $ref: "#/components/schemas/CollocationRegister"
+            - type: "null"
+        l1_match:
+          $ref: "#/components/schemas/L1Match"
+        state:
+          $ref: "#/components/schemas/CardState"
+        stage:
+          $ref: "#/components/schemas/CardStage"
+        step:
+          $ref: "#/components/schemas/CollocationStep"
+        source:
+          $ref: "#/components/schemas/CollocationSource"
+        memories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardMemory"
+    Collocation:
+      type: object
+      required:
+        - id
+        - phrase
+        - pattern
+        - meaning
+        - topic
+        - register
+        - l1_match
+        - state
+        - stage
+        - step
+        - source
+        - memories
+        - wrong_pairing
+        - variants
+        - note
+        - contexts
+        - fields
+        - revision
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        phrase:
+          type: string
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        topic:
+          type:
+            - string
+            - "null"
+        register:
+          oneOf:
+            - $ref: "#/components/schemas/CollocationRegister"
+            - type: "null"
+        l1_match:
+          $ref: "#/components/schemas/L1Match"
+        state:
+          $ref: "#/components/schemas/CardState"
+        stage:
+          $ref: "#/components/schemas/CardStage"
+        step:
+          $ref: "#/components/schemas/CollocationStep"
+        source:
+          $ref: "#/components/schemas/CollocationSource"
+        memories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardMemory"
+        wrong_pairing:
+          type:
+            - string
+            - "null"
+        variants:
+          type: array
+          items:
+            type: string
+        note:
+          type:
+            - string
+            - "null"
+        contexts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardContext"
+        fields:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - revision
+            properties:
+              field:
+                $ref: "#/components/schemas/CollocationField"
+              revision:
+                type: integer
+                minimum: 0
+        revision:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CollocationPage:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollocationSummary"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    CreateCollocationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - phrase
+        - pattern
+        - meaning_vi
+      properties:
+        phrase:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: "Two to six words."
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        meaning_vi:
+          type: string
+          minLength: 1
+          maxLength: 500
+        meaning_en:
+          type: string
+          minLength: 1
+          maxLength: 500
+        example:
+          type: string
+          minLength: 1
+          maxLength: 500
+        source_kind:
+          type: string
+          enum:
+            - manual
+            - listening
+            - reading
+            - error
+          description: "Absent means `manual`."
+        section_id:
+          type: string
+          format: uuid
+        topic:
+          type: string
+          description: "A topic code of the taxonomy."
+        register:
+          $ref: "#/components/schemas/CollocationRegister"
+        l1_match:
+          $ref: "#/components/schemas/L1Match"
+          description: "Absent means `unknown`."
+        wrong_pairing:
+          type: string
+          minLength: 1
+          maxLength: 100
+        variants:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          maxItems: 5
+    CollocationMerged:
+      type: object
+      required:
+        - collocation
+        - merged_into
+      properties:
+        collocation:
+          $ref: "#/components/schemas/Collocation"
+        merged_into:
+          type: string
+          format: uuid
+    CollocationEditOp:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - base_revision
+        - value
+      properties:
+        field:
+          $ref: "#/components/schemas/CollocationField"
+        base_revision:
+          type: integer
+          minimum: 0
+        value:
+          oneOf:
+            - type: string
+              maxLength: 2000
+            - type: array
+              items:
+                type: string
+                minLength: 1
+                maxLength: 100
+              maxItems: 5
+            - type: boolean
+            - type: "null"
+          description: "`variants` takes a list, `listen` a boolean, the others text; null empties an optional field."
+    UpdateCollocationRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - ops
+      properties:
+        ops:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollocationEditOp"
+          minItems: 1
+          maxItems: 20
+    CollocationUpdateResult:
+      type: object
+      required:
+        - collocation
+        - conflicts
+      properties:
+        collocation:
+          $ref: "#/components/schemas/Collocation"
+        conflicts:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - current_revision
+            properties:
+              field:
+                $ref: "#/components/schemas/CollocationField"
+              current_revision:
+                type: integer
+                minimum: 0
+    CollocationSuggestion:
+      type: object
+      required:
+        - phrase
+        - pattern
+        - meaning_vi
+        - l1_match
+        - evidence
+        - source_ref
+        - flags
+      properties:
+        phrase:
+          type: string
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        meaning_vi:
+          type: string
+        l1_match:
+          $ref: "#/components/schemas/L1Match"
+        evidence:
+          type: string
+        source_ref:
+          type: object
+          required:
+            - section_id
+            - sentence_id
+          properties:
+            section_id:
+              type: string
+              format: uuid
+            sentence_id:
+              type: string
+              format: uuid
+        flags:
+          type: array
+          items:
+            type: string
+    CollocationSuggestions:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollocationSuggestion"
+    StartCollocationSessionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 20
+          description: "Absent means 10."
+    CollocationSessionItem:
+      type: object
+      required:
+        - collocation_id
+        - step
+        - is_new
+        - pattern
+        - l1_match
+        - meaning
+        - phrase
+        - sentence
+        - choices
+      properties:
+        collocation_id:
+          type: string
+          format: uuid
+        step:
+          $ref: "#/components/schemas/SessionStep"
+        is_new:
+          type: boolean
+        pattern:
+          $ref: "#/components/schemas/CollocationPattern"
+        l1_match:
+          $ref: "#/components/schemas/L1Match"
+        meaning:
+          $ref: "#/components/schemas/LocalizedText"
+        phrase:
+          type:
+            - string
+            - "null"
+          description: "Given only at `notice` and `produce`."
+        sentence:
+          type:
+            - string
+            - "null"
+          description: "At `recall` and `revisit` the phrase is blanked as `____`."
+        choices:
+          type: array
+          items:
+            $ref: "#/components/schemas/GameChoice"
+          description: "Only at `contrast`, and only when a wrong pairing is known."
+    CollocationSession:
+      type: object
+      required:
+        - id
+        - items
+        - new_count
+        - revisit_count
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollocationSessionItem"
+          maxItems: 20
+        new_count:
+          type: integer
+          minimum: 0
+        revisit_count:
+          type: integer
+          minimum: 0
+    CollocationAnswerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - op_id
+        - collocation_id
+        - step
+        - value
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        collocation_id:
+          type: string
+          format: uuid
+        step:
+          $ref: "#/components/schemas/SessionStep"
+        value:
+          type: string
+          maxLength: 500
+          description: "Empty for a step with nothing to type."
+        elapsed_ms:
+          type: integer
+          minimum: 0
+    CollocationAnswerResult:
+      type: object
+      required:
+        - correct
+        - accepted
+        - feedback
+        - next
+        - session_done
+      properties:
+        correct:
+          type: boolean
+        accepted:
+          type: array
+          items:
+            type: string
+        feedback:
+          oneOf:
+            - type: string
+              enum:
+                - CLOSE_SPELLING
+                - PHRASE_MISSING
+            - type: "null"
+        next:
+          oneOf:
+            - $ref: "#/components/schemas/CollocationSessionItem"
+            - type: "null"
+        session_done:
+          type: boolean
+    CollocationProgress:
+      type: object
+      required:
+        - learning
+        - remembered
+        - used_in_writing
+        - wrong_pairs
+      properties:
+        learning:
+          type: integer
+          minimum: 0
+        remembered:
+          type: integer
+          minimum: 0
+        used_in_writing:
+          type: integer
+          minimum: 0
+        wrong_pairs:
+          type: array
+          items:
+            type: object
+            required:
+              - collocation_id
+              - phrase
+              - typed
+              - count
+            properties:
+              collocation_id:
+                type: string
+                format: uuid
+              phrase:
+                type: string
+              typed:
+                type: string
+              count:
+                type: integer
+                minimum: 0
+          maxItems: 10

@@ -1629,6 +1629,16 @@ const LEARNING_OPERATION_IDS = [
   "addDeckCards",
   "startGameRound",
   "getVocabProgress",
+  "listCollocations",
+  "createCollocation",
+  "getCollocation",
+  "updateCollocation",
+  "deleteCollocation",
+  "restoreCollocation",
+  "listCollocationSuggestions",
+  "startCollocationSession",
+  "answerCollocationStep",
+  "getCollocationProgress",
 ];
 
 const LEARNING_PROBLEM_CODES = [
@@ -1642,6 +1652,8 @@ const LEARNING_PROBLEM_CODES = [
   "INVALID_STATUS_CHANGE",
   "IDEMPOTENCY_MISMATCH",
   "UNKNOWN_SENTENCE",
+  "PHRASE_NOT_IN_SENTENCE",
+  "WRONG_STEP",
 ];
 
 function isJson(value: unknown): value is Json {

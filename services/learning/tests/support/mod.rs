@@ -3,6 +3,7 @@
 #![cfg(test)]
 
 pub mod cards;
+pub mod collocations;
 pub mod dictionary;
 pub mod vocab;
 pub mod xlsx;

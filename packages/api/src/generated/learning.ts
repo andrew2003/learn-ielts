@@ -733,6 +733,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/collocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the learner's collocations, newest first.
+         * @description F07-R20, F07-R21. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        get: operations["listCollocations"];
+        put?: never;
+        /**
+         * Add a collocation.
+         * @description F07-R20, F07-R26. One card per phrase: when the phrase exists, the example is added to it and the answer is 200. An example without the phrase is 422 at `example`, code PHRASE_NOT_IN_SENTENCE. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        post: operations["createCollocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collocations/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Phrases suggested from the learner's lessons and errors.
+         * @description F07-R22. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        get: operations["listCollocationSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collocations/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start or resume today's collocation session.
+         * @description F07-R23, F07-R25. An open session of the same study day with items left is returned again. With nothing to study `id` is null and `items` is empty. No two phrases of one session share a verb or a topic. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        post: operations["startCollocationSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collocations/sessions/{session_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer the current step of one phrase.
+         * @description F07-R23, F07-R24. The whole phrase is asked, never one word of it. A repeated `op_id` answers the stored result. A step that is not the current one is 409 WRONG_STEP. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["answerCollocationStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/collocations/{collocation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one collocation.
+         * @description F07-R20. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getCollocation"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a collocation (it can be restored).
+         * @description F13-R01. A collocation changed after `revision` is not deleted. A record that is not the caller's answers 404, never 403.
+         */
+        delete: operations["deleteCollocation"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit fields of a collocation.
+         * @description F07-R20, F13-R01. Each edit carries the revision of its field: a stale one is listed in `conflicts` and the others are applied. The phrase and its pattern cannot be edited. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        patch: operations["updateCollocation"];
+        trace?: never;
+    };
+    "/api/v1/collocations/{collocation_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring a deleted collocation back.
+         * @description F13-R01. 422 DUPLICATE when another card has the phrase meanwhile. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["restoreCollocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/collocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Numbers about the learner's collocations.
+         * @description F07-R29.
+         */
+        get: operations["getCollocationProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1446,6 +1598,8 @@ export interface components {
             easy: string;
         };
         ReviewItem: {
+            /** @description Absent means `word`. */
+            kind?: components["schemas"]["CardKind"];
             /** Format: uuid */
             card_id: string;
             memory: components["schemas"]["MemoryKind"];
@@ -1654,6 +1808,185 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** @enum {string} */
+        CardKind: "word" | "collocation";
+        /** @enum {string} */
+        CollocationPattern: "verb_noun" | "adj_noun" | "noun_noun" | "adv_adj" | "verb_prep" | "adj_or_noun_prep";
+        /** @enum {string} */
+        L1Match: "same" | "different" | "unknown";
+        /** @enum {string} */
+        CollocationRegister: "formal" | "neutral" | "informal";
+        /** @enum {string} */
+        CollocationStep: "notice" | "contrast" | "recall" | "produce" | "done";
+        /** @enum {string} */
+        SessionStep: "notice" | "contrast" | "recall" | "produce" | "revisit";
+        /** @enum {string} */
+        CollocationSource: "manual" | "lesson" | "error" | "system";
+        /** @enum {string} */
+        CollocationField: "meaning_vi" | "meaning_en" | "topic" | "register" | "l1_match" | "wrong_pairing" | "variants" | "note" | "state" | "listen";
+        CollocationSummary: {
+            /** Format: uuid */
+            id: string;
+            phrase: string;
+            pattern: components["schemas"]["CollocationPattern"];
+            meaning: components["schemas"]["LocalizedText"];
+            topic: string | null;
+            register: components["schemas"]["CollocationRegister"] | null;
+            l1_match: components["schemas"]["L1Match"];
+            state: components["schemas"]["CardState"];
+            stage: components["schemas"]["CardStage"];
+            step: components["schemas"]["CollocationStep"];
+            source: components["schemas"]["CollocationSource"];
+            memories: components["schemas"]["CardMemory"][];
+        };
+        Collocation: {
+            /** Format: uuid */
+            id: string;
+            phrase: string;
+            pattern: components["schemas"]["CollocationPattern"];
+            meaning: components["schemas"]["LocalizedText"];
+            topic: string | null;
+            register: components["schemas"]["CollocationRegister"] | null;
+            l1_match: components["schemas"]["L1Match"];
+            state: components["schemas"]["CardState"];
+            stage: components["schemas"]["CardStage"];
+            step: components["schemas"]["CollocationStep"];
+            source: components["schemas"]["CollocationSource"];
+            memories: components["schemas"]["CardMemory"][];
+            wrong_pairing: string | null;
+            variants: string[];
+            note: string | null;
+            contexts: components["schemas"]["CardContext"][];
+            fields: {
+                field: components["schemas"]["CollocationField"];
+                revision: number;
+            }[];
+            revision: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CollocationPage: {
+            items: components["schemas"]["CollocationSummary"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        CreateCollocationRequest: {
+            /** @description Two to six words. */
+            phrase: string;
+            pattern: components["schemas"]["CollocationPattern"];
+            meaning_vi: string;
+            meaning_en?: string;
+            example?: string;
+            /**
+             * @description Absent means `manual`.
+             * @enum {string}
+             */
+            source_kind?: "manual" | "listening" | "reading" | "error";
+            /** Format: uuid */
+            section_id?: string;
+            /** @description A topic code of the taxonomy. */
+            topic?: string;
+            register?: components["schemas"]["CollocationRegister"];
+            /** @description Absent means `unknown`. */
+            l1_match?: components["schemas"]["L1Match"];
+            wrong_pairing?: string;
+            variants?: string[];
+        };
+        CollocationMerged: {
+            collocation: components["schemas"]["Collocation"];
+            /** Format: uuid */
+            merged_into: string;
+        };
+        CollocationEditOp: {
+            field: components["schemas"]["CollocationField"];
+            base_revision: number;
+            /** @description `variants` takes a list, `listen` a boolean, the others text; null empties an optional field. */
+            value: string | string[] | boolean | null;
+        };
+        UpdateCollocationRequest: {
+            ops: components["schemas"]["CollocationEditOp"][];
+        };
+        CollocationUpdateResult: {
+            collocation: components["schemas"]["Collocation"];
+            conflicts: {
+                field: components["schemas"]["CollocationField"];
+                current_revision: number;
+            }[];
+        };
+        CollocationSuggestion: {
+            phrase: string;
+            pattern: components["schemas"]["CollocationPattern"];
+            meaning_vi: string;
+            l1_match: components["schemas"]["L1Match"];
+            evidence: string;
+            source_ref: {
+                /** Format: uuid */
+                section_id: string;
+                /** Format: uuid */
+                sentence_id: string;
+            };
+            flags: string[];
+        };
+        CollocationSuggestions: {
+            items: components["schemas"]["CollocationSuggestion"][];
+        };
+        StartCollocationSessionRequest: {
+            /** @description Absent means 10. */
+            limit?: number;
+        };
+        CollocationSessionItem: {
+            /** Format: uuid */
+            collocation_id: string;
+            step: components["schemas"]["SessionStep"];
+            is_new: boolean;
+            pattern: components["schemas"]["CollocationPattern"];
+            l1_match: components["schemas"]["L1Match"];
+            meaning: components["schemas"]["LocalizedText"];
+            /** @description Given only at `notice` and `produce`. */
+            phrase: string | null;
+            /** @description At `recall` and `revisit` the phrase is blanked as `____`. */
+            sentence: string | null;
+            /** @description Only at `contrast`, and only when a wrong pairing is known. */
+            choices: components["schemas"]["GameChoice"][];
+        };
+        CollocationSession: {
+            /** Format: uuid */
+            id: string | null;
+            items: components["schemas"]["CollocationSessionItem"][];
+            new_count: number;
+            revisit_count: number;
+        };
+        CollocationAnswerRequest: {
+            /** Format: uuid */
+            op_id: string;
+            /** Format: uuid */
+            collocation_id: string;
+            step: components["schemas"]["SessionStep"];
+            /** @description Empty for a step with nothing to type. */
+            value: string;
+            elapsed_ms?: number;
+        };
+        CollocationAnswerResult: {
+            correct: boolean;
+            accepted: string[];
+            feedback: ("CLOSE_SPELLING" | "PHRASE_MISSING") | null;
+            next: components["schemas"]["CollocationSessionItem"] | null;
+            session_done: boolean;
+        };
+        CollocationProgress: {
+            learning: number;
+            remembered: number;
+            used_in_writing: number;
+            wrong_pairs: {
+                /** Format: uuid */
+                collocation_id: string;
+                phrase: string;
+                typed: string;
+                count: number;
+            }[];
+        };
     };
     responses: {
         /** @description The request is malformed (code BAD_REQUEST). */
@@ -1757,6 +2090,10 @@ export interface components {
         DeckId: string;
         /** @description The game. */
         GameKindPath: components["schemas"]["GameKind"];
+        /** @description The collocation. */
+        CollocationId: string;
+        /** @description The collocation session. */
+        CollocationSessionId: string;
     };
     requestBodies: never;
     headers: never;
@@ -5321,6 +5658,922 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["VocabProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listCollocations: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Only phrases that hold this text. */
+                q?: string;
+                /** @description Only this state. */
+                state?: components["schemas"]["CardState"];
+                /** @description Only this pattern. */
+                pattern?: components["schemas"]["CollocationPattern"];
+                /** @description Only phrases that match Vietnamese this way. */
+                l1_match?: components["schemas"]["L1Match"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *           "phrase": "make progress",
+                     *           "pattern": "verb_noun",
+                     *           "meaning": {
+                     *             "vi": "tiến lên",
+                     *             "en": null
+                     *           },
+                     *           "topic": "education",
+                     *           "register": "neutral",
+                     *           "l1_match": "different",
+                     *           "state": "active",
+                     *           "stage": "new",
+                     *           "step": "notice",
+                     *           "source": "manual",
+                     *           "memories": [
+                     *             {
+                     *               "memory": "read",
+                     *               "enabled": true,
+                     *               "due_at": null,
+                     *               "reps": 0,
+                     *               "lapses": 0
+                     *             },
+                     *             {
+                     *               "memory": "listen",
+                     *               "enabled": false,
+                     *               "due_at": null,
+                     *               "reps": 0,
+                     *               "lapses": 0
+                     *             },
+                     *             {
+                     *               "memory": "use",
+                     *               "enabled": true,
+                     *               "due_at": null,
+                     *               "reps": 0,
+                     *               "lapses": 0
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createCollocation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "phrase": "make progress",
+                 *       "pattern": "verb_noun",
+                 *       "meaning_vi": "tiến lên",
+                 *       "example": "We made good progress today.",
+                 *       "l1_match": "different",
+                 *       "wrong_pairing": "do progress"
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateCollocationRequest"];
+            };
+        };
+        responses: {
+            /** @description The phrase already had a card; the example was added to it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "collocation": {
+                     *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *         "phrase": "make progress",
+                     *         "pattern": "verb_noun",
+                     *         "meaning": {
+                     *           "vi": "tiến lên",
+                     *           "en": null
+                     *         },
+                     *         "topic": "education",
+                     *         "register": "neutral",
+                     *         "l1_match": "different",
+                     *         "state": "active",
+                     *         "stage": "new",
+                     *         "step": "notice",
+                     *         "source": "manual",
+                     *         "memories": [
+                     *           {
+                     *             "memory": "read",
+                     *             "enabled": true,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "listen",
+                     *             "enabled": false,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "use",
+                     *             "enabled": true,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           }
+                     *         ],
+                     *         "wrong_pairing": "do progress",
+                     *         "variants": [],
+                     *         "note": null,
+                     *         "contexts": [
+                     *           {
+                     *             "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *             "sentence": "We made good progress today.",
+                     *             "source_kind": "manual",
+                     *             "section_id": null,
+                     *             "attempt_id": null,
+                     *             "created_at": "2026-12-17T01:10:00Z"
+                     *           }
+                     *         ],
+                     *         "fields": [
+                     *           {
+                     *             "field": "meaning_vi",
+                     *             "revision": 0
+                     *           }
+                     *         ],
+                     *         "revision": 1,
+                     *         "created_at": "2026-12-17T01:10:00Z",
+                     *         "updated_at": "2026-12-17T01:10:00Z"
+                     *       },
+                     *       "merged_into": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationMerged"];
+                };
+            };
+            /** @description The collocation was added. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *       "phrase": "make progress",
+                     *       "pattern": "verb_noun",
+                     *       "meaning": {
+                     *         "vi": "tiến lên",
+                     *         "en": null
+                     *       },
+                     *       "topic": "education",
+                     *       "register": "neutral",
+                     *       "l1_match": "different",
+                     *       "state": "active",
+                     *       "stage": "new",
+                     *       "step": "notice",
+                     *       "source": "manual",
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "wrong_pairing": "do progress",
+                     *       "variants": [],
+                     *       "note": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *           "sentence": "We made good progress today.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-17T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "revision": 0
+                     *         }
+                     *       ],
+                     *       "revision": 1,
+                     *       "created_at": "2026-12-17T01:10:00Z",
+                     *       "updated_at": "2026-12-17T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Collocation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listCollocationSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "phrase": "raise awareness",
+                     *           "pattern": "verb_noun",
+                     *           "meaning_vi": "gây chú ý",
+                     *           "l1_match": "same",
+                     *           "evidence": "The campaign aims to raise awareness.",
+                     *           "source_ref": {
+                     *             "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e04",
+                     *             "sentence_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e05"
+                     *           },
+                     *           "flags": []
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationSuggestions"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    startCollocationSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "limit": 10
+                 *     }
+                 */
+                "application/json": components["schemas"]["StartCollocationSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e02",
+                     *       "items": [
+                     *         {
+                     *           "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *           "step": "recall",
+                     *           "is_new": true,
+                     *           "pattern": "verb_noun",
+                     *           "l1_match": "different",
+                     *           "meaning": {
+                     *             "vi": "tiến lên",
+                     *             "en": null
+                     *           },
+                     *           "phrase": null,
+                     *           "sentence": "We ____ good ____ today.",
+                     *           "choices": []
+                     *         }
+                     *       ],
+                     *       "new_count": 1,
+                     *       "revisit_count": 0
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    answerCollocationStep: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The collocation session. */
+                session_id: components["parameters"]["CollocationSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e06",
+                 *       "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                 *       "step": "recall",
+                 *       "value": "make progress",
+                 *       "elapsed_ms": 4200
+                 *     }
+                 */
+                "application/json": components["schemas"]["CollocationAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "correct": true,
+                     *       "accepted": [
+                     *         "make progress"
+                     *       ],
+                     *       "feedback": null,
+                     *       "next": {
+                     *         "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *         "step": "produce",
+                     *         "is_new": true,
+                     *         "pattern": "verb_noun",
+                     *         "l1_match": "different",
+                     *         "meaning": {
+                     *           "vi": "tiến lên",
+                     *           "en": null
+                     *         },
+                     *         "phrase": "make progress",
+                     *         "sentence": null,
+                     *         "choices": []
+                     *       },
+                     *       "session_done": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationAnswerResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS, WRONG_STEP). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getCollocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The collocation. */
+                collocation_id: components["parameters"]["CollocationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *       "phrase": "make progress",
+                     *       "pattern": "verb_noun",
+                     *       "meaning": {
+                     *         "vi": "tiến lên",
+                     *         "en": null
+                     *       },
+                     *       "topic": "education",
+                     *       "register": "neutral",
+                     *       "l1_match": "different",
+                     *       "state": "active",
+                     *       "stage": "new",
+                     *       "step": "notice",
+                     *       "source": "manual",
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "wrong_pairing": "do progress",
+                     *       "variants": [],
+                     *       "note": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *           "sentence": "We made good progress today.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-17T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "revision": 0
+                     *         }
+                     *       ],
+                     *       "revision": 1,
+                     *       "created_at": "2026-12-17T01:10:00Z",
+                     *       "updated_at": "2026-12-17T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Collocation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    deleteCollocation: {
+        parameters: {
+            query: {
+                /** @description The revision the learner saw. */
+                revision: number;
+            };
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The collocation. */
+                collocation_id: components["parameters"]["CollocationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes DELETED_BUT_EDITED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateCollocation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The collocation. */
+                collocation_id: components["parameters"]["CollocationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "field": "note",
+                 *           "base_revision": 0,
+                 *           "value": "From a podcast."
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateCollocationRequest"];
+            };
+        };
+        responses: {
+            /** @description The edits that are not in `conflicts` were applied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "collocation": {
+                     *         "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *         "phrase": "make progress",
+                     *         "pattern": "verb_noun",
+                     *         "meaning": {
+                     *           "vi": "tiến lên",
+                     *           "en": null
+                     *         },
+                     *         "topic": "education",
+                     *         "register": "neutral",
+                     *         "l1_match": "different",
+                     *         "state": "active",
+                     *         "stage": "new",
+                     *         "step": "notice",
+                     *         "source": "manual",
+                     *         "memories": [
+                     *           {
+                     *             "memory": "read",
+                     *             "enabled": true,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "listen",
+                     *             "enabled": false,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           },
+                     *           {
+                     *             "memory": "use",
+                     *             "enabled": true,
+                     *             "due_at": null,
+                     *             "reps": 0,
+                     *             "lapses": 0
+                     *           }
+                     *         ],
+                     *         "wrong_pairing": "do progress",
+                     *         "variants": [],
+                     *         "note": null,
+                     *         "contexts": [
+                     *           {
+                     *             "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *             "sentence": "We made good progress today.",
+                     *             "source_kind": "manual",
+                     *             "section_id": null,
+                     *             "attempt_id": null,
+                     *             "created_at": "2026-12-17T01:10:00Z"
+                     *           }
+                     *         ],
+                     *         "fields": [
+                     *           {
+                     *             "field": "meaning_vi",
+                     *             "revision": 0
+                     *           }
+                     *         ],
+                     *         "revision": 1,
+                     *         "created_at": "2026-12-17T01:10:00Z",
+                     *         "updated_at": "2026-12-17T01:10:00Z"
+                     *       },
+                     *       "conflicts": [
+                     *         {
+                     *           "field": "note",
+                     *           "current_revision": 2
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationUpdateResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS, DELETED_BUT_EDITED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    restoreCollocation: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /** @description The collocation. */
+                collocation_id: components["parameters"]["CollocationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *       "phrase": "make progress",
+                     *       "pattern": "verb_noun",
+                     *       "meaning": {
+                     *         "vi": "tiến lên",
+                     *         "en": null
+                     *       },
+                     *       "topic": "education",
+                     *       "register": "neutral",
+                     *       "l1_match": "different",
+                     *       "state": "active",
+                     *       "stage": "new",
+                     *       "step": "notice",
+                     *       "source": "manual",
+                     *       "memories": [
+                     *         {
+                     *           "memory": "read",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "listen",
+                     *           "enabled": false,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         },
+                     *         {
+                     *           "memory": "use",
+                     *           "enabled": true,
+                     *           "due_at": null,
+                     *           "reps": 0,
+                     *           "lapses": 0
+                     *         }
+                     *       ],
+                     *       "wrong_pairing": "do progress",
+                     *       "variants": [],
+                     *       "note": null,
+                     *       "contexts": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e03",
+                     *           "sentence": "We made good progress today.",
+                     *           "source_kind": "manual",
+                     *           "section_id": null,
+                     *           "attempt_id": null,
+                     *           "created_at": "2026-12-17T01:10:00Z"
+                     *         }
+                     *       ],
+                     *       "fields": [
+                     *         {
+                     *           "field": "meaning_vi",
+                     *           "revision": 0
+                     *         }
+                     *       ],
+                     *       "revision": 1,
+                     *       "created_at": "2026-12-17T01:10:00Z",
+                     *       "updated_at": "2026-12-17T01:10:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Collocation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getCollocationProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "learning": 4,
+                     *       "remembered": 2,
+                     *       "used_in_writing": 0,
+                     *       "wrong_pairs": [
+                     *         {
+                     *           "collocation_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0e01",
+                     *           "phrase": "make progress",
+                     *           "typed": "do progress",
+                     *           "count": 3
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["CollocationProgress"];
                 };
             };
             400: components["responses"]["BadRequest"];

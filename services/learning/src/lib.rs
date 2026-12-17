@@ -28,6 +28,7 @@ pub mod startup;
 pub mod stats;
 pub mod store;
 pub mod suggest;
+pub mod system_decks;
 pub mod vocab;
 pub mod wordbook;
 
