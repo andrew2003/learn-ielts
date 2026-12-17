@@ -11,6 +11,7 @@ import { Page } from "../../app/Page";
 import { QueryError } from "../../app/QueryError";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { ResultRows } from "./ResultRows";
+import { WordList } from "./WordList";
 import { isGrading, useAttemptOpen, useResult } from "./use-result";
 import "./result.css";
 
@@ -203,14 +204,7 @@ export function ResultPage() {
     <Page title={t("title")}>
       <Summary result={data} />
       {data.highlighted_words === undefined || data.highlighted_words.length === 0 ? null : (
-        <section aria-labelledby="result-words">
-          <h2 id="result-words">{t("words")}</h2>
-          <ul className="result-words">
-            {data.highlighted_words.map((word) => (
-              <li key={word}>{word}</li>
-            ))}
-          </ul>
-        </section>
+        <WordList result={data} words={data.highlighted_words} />
       )}
       {data.questions.length === 0 ? (
         <EmptyState message={t("empty")} />

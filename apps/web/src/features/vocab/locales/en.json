@@ -208,5 +208,45 @@
     "skipped": "Skipped because the sound could not be played: {{count}}",
     "noSound": "The sounds could not be played. Check your connection, then start a new round.",
     "newRound": "New round"
+  },
+  "heard": {
+    "title": "Heard in real life",
+    "load": "Listen in real audio",
+    "loading": "Looking in your audio",
+    "none": "This word is not in your audio yet.",
+    "offline": "You are offline. Real audio needs a connection.",
+    "play": "Play the sentence",
+    "another": "Another clip",
+    "slow": "Slow",
+    "repeat": "Repeat",
+    "accents": "Accent",
+    "save": "Save this sentence",
+    "saved": "Saved.",
+    "saveFailed": "The sentence was not saved. Try again.",
+    "tooLong": "This sentence is too long to save (more than 500 characters).",
+    "full": "This card has as many sentences as it can.",
+    "audioFailed": "The audio could not be played.",
+    "accent": {
+      "all": "All",
+      "british": "British",
+      "american": "American",
+      "australian": "Australian"
+    }
+  },
+  "youglish": {
+    "title": "YouGlish videos",
+    "show": "Show YouGlish",
+    "notice": "YouGlish is a third-party service. It sets cookies, your word is sent to it, and it may show advertising. Videos and captions are copyrighted and may not be reused.",
+    "youtube": "YouTube Terms of Service",
+    "privacy": "Google Privacy Policy",
+    "powered": "Powered by YouGlish.com",
+    "loading": "Loading YouGlish",
+    "typed": "Type the sentence you heard",
+    "save": "Save the typed sentence"
+  },
+  "lookup": {
+    "title": "Look up a word",
+    "description": "Read the meaning and save the word if you like.",
+    "offline": "You are offline. Looking up and saving need a connection."
   }
 }

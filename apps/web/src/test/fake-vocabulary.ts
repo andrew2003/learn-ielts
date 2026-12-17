@@ -7,6 +7,7 @@ export type FakeCard = Schemas["Card"];
 export type FakeReviewItem = Schemas["ReviewItem"];
 export type FakeGameItem = Schemas["GameItem"];
 export type FakeLookup = Schemas["DictionaryLookup"];
+export type FakeClip = Schemas["WordClip"];
 export type FakeSync = Schemas["SyncReviewsResult"];
 type Op = Schemas["ReviewInput"] | Schemas["ReviewUndoInput"];
 
@@ -145,6 +146,22 @@ export const EXAMPLE_LOOKUP: FakeLookup = {
   ],
 };
 
+export function makeClip(n: number, overrides: Partial<FakeClip> = {}): FakeClip {
+  return {
+    section_id: `${ID}6b7a9c3a${String(n).padStart(4, "0")}`,
+    version_id: `${ID}6b7a9c3b${String(n).padStart(4, "0")}`,
+    sentence_id: `${ID}6b7a9c3c${String(n).padStart(4, "0")}`,
+    test_title: `Test ${String(n)}`,
+    text: `Sentence ${String(n)} says word1 clearly.`,
+    accent: "british",
+    audio_url: `https://media.example.test/part${String(n)}.mp3`,
+    expires_at: "2099-01-01T00:00:00Z",
+    start_ms: n * 10_000,
+    end_ms: n * 10_000 + 3000,
+    ...overrides,
+  };
+}
+
 function reply(status: number, body: unknown): Response {
   return status === 204
     ? new Response(null, { status })
@@ -167,6 +184,9 @@ export class FakeVocabulary {
   cards: FakeCard[] = [];
   /** The next `createCard` answers that the meaning already had this card. */
   mergeInto: string | null = null;
+  clips: FakeClip[] = [];
+  youglishAllowed = true;
+  readonly savedContexts: { body: Record<string, unknown>; cardId: string }[] = [];
   readonly created: Record<string, unknown>[] = [];
   readonly edits: Record<string, unknown>[][] = [];
   readonly stateCalls: Record<string, unknown>[] = [];
@@ -288,6 +308,21 @@ export class FakeVocabulary {
     const card = this.cards.find((item) => item.id === id);
     if (card === undefined) {
       return problem(404, "NOT_FOUND");
+    }
+    if (action === "clips") {
+      return reply(200, { items: this.clips, youglish_allowed: this.youglishAllowed });
+    }
+    if (action === "contexts") {
+      this.savedContexts.push({ body: input, cardId: id });
+      card.contexts.push({
+        id: `${ID}6b7a9c3d${String(card.contexts.length).padStart(4, "0")}`,
+        sentence: String(input["sentence"]),
+        source_kind: input["source_kind"] as FakeCard["contexts"][number]["source_kind"],
+        section_id: (input["section_id"] as string | undefined) ?? null,
+        attempt_id: (input["attempt_id"] as string | undefined) ?? null,
+        created_at: "2026-12-17T02:00:00Z",
+      });
+      return reply(201, card);
     }
     if (action === "autofill") {
       card.autofill = "pending";

@@ -208,5 +208,45 @@
     "skipped": "Bỏ qua vì không phát được âm thanh: {{count}}",
     "noSound": "Không phát được âm thanh. Hãy kiểm tra mạng rồi chơi lượt mới.",
     "newRound": "Lượt mới"
+  },
+  "heard": {
+    "title": "Nghe trong thực tế",
+    "load": "Nghe trong audio thật",
+    "loading": "Đang tìm trong audio của bạn",
+    "none": "Từ này chưa có trong audio của bạn.",
+    "offline": "Bạn đang ngoại tuyến. Nghe audio thật cần có mạng.",
+    "play": "Phát câu",
+    "another": "Đoạn khác",
+    "slow": "Chậm",
+    "repeat": "Lặp",
+    "accents": "Giọng",
+    "save": "Lưu câu này",
+    "saved": "Đã lưu.",
+    "saveFailed": "Chưa lưu được câu. Hãy thử lại.",
+    "tooLong": "Câu này quá dài để lưu (hơn 500 ký tự).",
+    "full": "Thẻ này đã đủ số câu tối đa.",
+    "audioFailed": "Không phát được audio.",
+    "accent": {
+      "all": "Tất cả",
+      "british": "Anh",
+      "american": "Mỹ",
+      "australian": "Úc"
+    }
+  },
+  "youglish": {
+    "title": "Video YouGlish",
+    "show": "Hiện YouGlish",
+    "notice": "YouGlish là dịch vụ của bên thứ ba. Dịch vụ này đặt cookie, nhận từ bạn đang xem và có thể hiện quảng cáo. Video và phụ đề có bản quyền, không được dùng lại.",
+    "youtube": "Điều khoản dịch vụ của YouTube",
+    "privacy": "Chính sách quyền riêng tư của Google",
+    "powered": "Powered by YouGlish.com",
+    "loading": "Đang tải YouGlish",
+    "typed": "Gõ câu bạn nghe được",
+    "save": "Lưu câu đã gõ"
+  },
+  "lookup": {
+    "title": "Tra một từ",
+    "description": "Xem nghĩa và lưu từ nếu bạn muốn.",
+    "offline": "Bạn đang ngoại tuyến. Tra từ và lưu từ cần có mạng."
   }
 }

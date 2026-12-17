@@ -47,7 +47,9 @@ function DeletedNotice({ deleted }: { deleted: DeletedCard }) {
       setOutcome(isLocked(restored) ? null : "restored");
       await queries.invalidateQueries({ queryKey: vocabKeys.all });
     } catch (error) {
-      setOutcome(error instanceof ApiError && error.code === "DUPLICATE" ? "duplicate" : "failed");
+      const duplicate =
+        error instanceof ApiError && error.errors.some((item) => item.code === "DUPLICATE");
+      setOutcome(duplicate ? "duplicate" : "failed");
     }
   };
   if (outcome === "restored") {

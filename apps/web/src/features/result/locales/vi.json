@@ -40,5 +40,6 @@
   "backToPractice": "Về phần luyện",
   "diagnose": "Mổ lỗi của tôi ({{count}})",
   "diagnoseRetry": "Chưa tải được các lỗi cần mổ. Thử lại",
-  "groupSelection": "Đây chỉ là một phần của bài nghe nên không có band."
+  "groupSelection": "Đây chỉ là một phần của bài nghe nên không có band.",
+  "addWord": "Thêm {{word}}"
 }

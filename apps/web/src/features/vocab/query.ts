@@ -8,6 +8,7 @@ export const vocabKeys = {
   queue: (games: boolean) => ["vocab", "queue", games] as const,
   cards: ["vocab", "cards"] as const,
   card: (cardId: string) => ["vocab", "card", cardId] as const,
+  clips: (cardId: string) => ["vocab", "clips", cardId] as const,
 };
 
 /** What a read answers while an exam is open: it replaces any word that was held before. */

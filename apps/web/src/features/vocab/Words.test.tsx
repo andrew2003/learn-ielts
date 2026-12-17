@@ -158,7 +158,11 @@ describe("add", () => {
       attribution: [],
     });
     gateway.vocabulary.lookups.set("curator", EXAMPLE_LOOKUP);
-    gateway.script(CREATE, { status: 422, code: "UNKNOWN_SENSE" });
+    gateway.script(CREATE, {
+      status: 422,
+      code: "VALIDATION_FAILED",
+      errors: [{ field: "sense_id", code: "UNKNOWN_SENSE" }],
+    });
     open("/vocabulary/words", gateway);
     const dialog = await addDialog(user);
     const word = within(dialog).getByRole("textbox", { name: en("add.word") });
@@ -383,6 +387,21 @@ describe("card page", () => {
     await user.click(screen.getByRole("button", { name: en("list.undo") }));
     expect(await screen.findByText(en("list.restored"))).toBeVisible();
     expect(await screen.findByRole("link", { name: /word1/ })).toBeVisible();
+  });
+
+  test("f07_r01_field_errors_are_read_from_errors", async () => {
+    const user = userEvent.setup();
+    const gateway = withCards(makeCard(1));
+    gateway.script(`POST /api/v1/cards/${cardId(1)}/restore`, {
+      status: 422,
+      code: "VALIDATION_FAILED",
+      errors: [{ field: "card_id", code: "DUPLICATE" }],
+    });
+    open(path(1), gateway);
+    await user.click(await screen.findByRole("button", { name: en("card.delete") }));
+    await user.click(screen.getByRole("button", { name: en("card.deleteConfirm") }));
+    await user.click(await screen.findByRole("button", { name: en("list.undo") }));
+    expect(await screen.findByText(en("list.restoreDuplicate"))).toBeVisible();
   });
 
   test("f07_r01_a_slow_read_still_shows_the_filled_card", async () => {
