@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import learn_accept  # noqa: E402
 import learn_backup  # noqa: E402
+import learn_samples  # noqa: E402
 import learn_suggestions  # noqa: E402
 from learn_slot import slot  # noqa: E402
 
@@ -123,6 +124,7 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   backup-schedule-hint    [--slot N]
   suggestions             [--slot N] [--email ADDRESS] [--include-test-accounts]
                           how often the suggested cause of a mistake was accepted
+  samples                 [--slot N] load the sample dictionary into the sources that have no import
 The slot comes from LEARN_IELTS_SLOT (default 0)."""
 
 
@@ -441,6 +443,29 @@ def e2e_environment(number: int, deps: Deps) -> dict[str, str]:
     return env
 
 
+def load_samples(number: int, deps: Deps) -> int:
+    """The sample dictionary of a running slot, loaded as the `learning` service's own account."""
+    env = service_environment(number, deps.environ)
+    env.update(service_database_environment("learning", env))
+    try:
+        learn_samples.load(
+            deps.backup_deps(),
+            number,
+            deps.runner,
+            binary_path("learning-dictionary", deps),
+            env,
+            deps.root / "tests" / "fixtures" / "dictionary",
+        )
+    except Failure as problem:
+        print(str(problem), file=deps.err)
+        return 1
+    return 0
+
+
+def cmd_samples(arguments: list[str], deps: Deps) -> int:
+    return load_samples(learn_samples.slot_of(arguments, deps.backup_deps()), deps)
+
+
 def cmd_e2e(arguments: list[str], deps: Deps) -> int:
     number = slot_from_environment(deps, DEV_SLOTS)
     log_dir = deps.log_dir or Path(tempfile.mkdtemp(prefix=f"learn-ielts-e2e-s{number}-"))
@@ -450,6 +475,9 @@ def cmd_e2e(arguments: list[str], deps: Deps) -> int:
     child = deps.spawn([sys.executable, str(deps.root / "scripts" / "learn.py"), "dev"], dev_env, deps.root, log_path)
     try:
         wait_for_ready_line(child, log_path, deps)
+        loaded = load_samples(number, deps)
+        if loaded != 0:
+            return loaded
         command = ["pnpm", "--filter", "@learn-ielts/e2e", "e2e", *arguments]
         print(f"Running: {' '.join(command)}", file=deps.out)
         try:
@@ -583,6 +611,8 @@ def dispatch(argv: list[str], deps: Deps) -> int:
         return cmd_check(rest, deps)
     if command == "e2e":
         return cmd_e2e(rest, deps)
+    if command in learn_samples.COMMANDS:
+        return cmd_samples(rest, deps)
     if command in learn_accept.COMMANDS:
         return learn_accept.main(argv, deps.accept_deps())
     if command in learn_backup.COMMANDS:
