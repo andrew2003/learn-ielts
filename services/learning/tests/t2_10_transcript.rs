@@ -274,15 +274,10 @@ fn contract_paths() -> BTreeSet<String> {
 }
 
 /// In the contract but not served yet; a route served while still listed here fails the test below.
-const GRAMMAR_AND_SESSIONS_NOT_SERVED: [&str; 17] = [
+const GRAMMAR_AND_SESSIONS_NOT_SERVED: [&str; 12] = [
     "/api/v1/grammar/today",
     "/api/v1/grammar/topics",
     "/api/v1/grammar/order",
-    "/api/v1/grammar/topics/{topic_code}/lesson",
-    "/api/v1/grammar/sessions",
-    "/api/v1/grammar/sessions/{session_id}",
-    "/api/v1/grammar/sessions/{session_id}/answers",
-    "/api/v1/grammar/answers/{answer_id}/dispute",
     "/api/v1/grammar/exercises/{exercise_id}/report",
     "/api/v1/grammar/placement",
     "/api/v1/grammar/search",

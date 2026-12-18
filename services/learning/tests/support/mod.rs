@@ -6,6 +6,7 @@ pub mod cards;
 pub mod collocations;
 pub mod dictionary;
 pub mod grammar_files;
+pub mod grammar_sessions;
 pub mod vocab;
 pub mod xlsx;
 
@@ -134,6 +135,11 @@ impl ManualClock {
     pub fn advance(&self, seconds: i64) {
         let mut now = self.0.lock().unwrap();
         *now += Duration::seconds(seconds);
+    }
+
+    /// Puts the clock at this instant.
+    pub fn set(&self, at: OffsetDateTime) {
+        *self.0.lock().unwrap() = at;
     }
 }
 

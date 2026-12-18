@@ -74,5 +74,9 @@ path = "tests/t3_03_logs.rs"
 name = "t3_10_logs"
 path = "tests/t3_10_logs.rs"
 
+[[test]]
+name = "t4_04_logs"
+path = "tests/t4_04_logs.rs"
+
 [lints]
 workspace = true

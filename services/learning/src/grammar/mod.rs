@@ -1,9 +1,13 @@
 //! The plain words of the grammar store: states, kinds and mastery levels. No SQL, no clock.
 
 pub mod exercise_hash;
+pub mod feedback;
+pub mod grade;
 pub mod lesson_file;
 pub mod line_map;
 pub mod loader;
+pub mod mastery;
+pub mod pick;
 
 macro_rules! text_enum {
     ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
@@ -99,9 +103,77 @@ text_enum! {
     }
 }
 
+text_enum! {
+    /// The kinds of session this service serves. The game modes are not served yet.
+    SessionMode {
+        Lesson => "lesson",
+        Review => "review",
+    }
+}
+
+text_enum! {
+    LessonStep {
+        Examples => "examples",
+        Rule => "rule",
+        Practice => "practice",
+        Use => "use",
+        WrapUp => "wrap_up",
+    }
+}
+
+impl SessionMode {
+    /// The steps of the mode, in order.
+    pub fn steps(self) -> &'static [LessonStep] {
+        match self {
+            Self::Lesson => &[
+                LessonStep::Examples,
+                LessonStep::Rule,
+                LessonStep::Practice,
+                LessonStep::Use,
+                LessonStep::WrapUp,
+            ],
+            Self::Review => &[LessonStep::Practice, LessonStep::WrapUp],
+        }
+    }
+
+    pub fn first_step(self) -> LessonStep {
+        self.steps()[0]
+    }
+
+    /// Steps move forward one at a time and back to any earlier one. A step the mode does not
+    /// have is never a place to move to.
+    pub fn can_move(self, from: LessonStep, to: LessonStep) -> bool {
+        let steps = self.steps();
+        let (Some(here), Some(there)) = (
+            steps.iter().position(|step| *step == from),
+            steps.iter().position(|step| *step == to),
+        ) else {
+            return false;
+        };
+        there <= here + 1
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f08_r01_steps_move_one_forward_or_any_back() {
+        use LessonStep::*;
+        let lesson = SessionMode::Lesson;
+        assert!(lesson.can_move(Examples, Rule));
+        assert!(lesson.can_move(Rule, Rule));
+        assert!(lesson.can_move(WrapUp, Examples));
+        assert!(!lesson.can_move(Examples, Practice));
+        assert!(!lesson.can_move(Rule, WrapUp));
+        let review = SessionMode::Review;
+        assert_eq!(review.first_step(), Practice);
+        assert!(review.can_move(Practice, WrapUp));
+        assert!(review.can_move(WrapUp, Practice));
+        assert!(!review.can_move(Practice, Use));
+        assert!(!review.can_move(Practice, Examples));
+    }
 
     #[test]
     fn lesson_states_only_move_forward() {

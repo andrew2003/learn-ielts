@@ -27,6 +27,8 @@ pub mod dictation;
 pub mod dictionary;
 pub mod error;
 pub mod errors;
+pub mod grammar;
+pub mod grammar_sessions;
 pub mod idempotent;
 pub mod listening;
 pub mod patterns;
@@ -142,6 +144,23 @@ fn routes() -> Routes {
             post(patterns::set_status),
         ),
         ("/api/v1/errors/{error_id}", patch(patterns::update_error)),
+        (
+            "/api/v1/grammar/topics/{topic_code}/lesson",
+            get(grammar::get_lesson),
+        ),
+        ("/api/v1/grammar/sessions", post(grammar_sessions::start)),
+        (
+            "/api/v1/grammar/sessions/{session_id}",
+            get(grammar_sessions::get).patch(grammar_sessions::patch),
+        ),
+        (
+            "/api/v1/grammar/sessions/{session_id}/answers",
+            post(grammar_sessions::answer),
+        ),
+        (
+            "/api/v1/grammar/answers/{answer_id}/dispute",
+            post(grammar_sessions::dispute).delete(grammar_sessions::withdraw),
+        ),
         ("/ready", get(ready)),
     ]
 }
