@@ -4,7 +4,9 @@
 use common::events::EnqueueError;
 
 pub mod events;
+pub mod grammar_pool;
 pub mod jobs;
+pub mod night_window;
 pub mod profiles;
 pub mod queue;
 pub mod tts;

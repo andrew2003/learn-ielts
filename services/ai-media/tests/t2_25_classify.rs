@@ -619,6 +619,8 @@ async fn f01_r10_classify_has_no_handler_without_content_url() {
     assert_eq!(
         kinds,
         vec![
+            "grammar.exercises".to_owned(),
+            "grammar.feedback".to_owned(),
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),

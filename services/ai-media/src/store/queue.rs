@@ -40,11 +40,29 @@ struct ClaimRow {
     user_id: Option<Uuid>,
 }
 
-const CLAIM: &str = "WITH picked AS ( \
+/// A job of priority `night` is only picked while the local time of `$2` in the zone of the night
+/// window is inside `[start, end)`; the window may wrap midnight, `start = end` is an empty
+/// window and a disabled one never opens. With no row the window is 01:00 to 05:00 in
+/// Asia/Ho_Chi_Minh. The gate is on picking a job (also one whose lease ran out), so a job that
+/// is already running when the window closes finishes.
+const CLAIM: &str = "WITH win AS ( \
+        SELECT COALESCE(w.enabled, true) AS enabled, \
+            COALESCE(w.start_minute, 60)::int AS s, COALESCE(w.end_minute, 300)::int AS e, \
+            COALESCE(w.tz, 'Asia/Ho_Chi_Minh') AS tz \
+        FROM (SELECT 1) AS one LEFT JOIN ai_night_window w ON w.id = 1), \
+    local_time AS ( \
+        SELECT win.enabled, win.s, win.e, \
+            (EXTRACT(HOUR FROM ($2::timestamptz AT TIME ZONE win.tz))::int * 60 \
+             + EXTRACT(MINUTE FROM ($2::timestamptz AT TIME ZONE win.tz))::int) AS m FROM win), \
+    gate AS ( \
+        SELECT enabled AND CASE WHEN s < e THEN m >= s AND m < e \
+            WHEN s > e THEN m >= s OR m < e ELSE false END AS night_open FROM local_time), \
+    picked AS ( \
         SELECT id FROM jobs \
         WHERE kind = ANY($1) AND ( \
             (state = 'queued' AND run_after <= $2) \
             OR (state = 'running' AND lease_until < $2 AND attempts < max_attempts)) \
+            AND (priority <> 'night' OR (SELECT night_open FROM gate)) \
         ORDER BY CASE priority WHEN 'now' THEN 0 WHEN 'minutes' THEN 1 ELSE 2 END, run_after, id \
         LIMIT 1 FOR UPDATE SKIP LOCKED) \
     UPDATE jobs SET state = 'running', attempts = jobs.attempts + 1, locked_by = $3, \

@@ -3,6 +3,7 @@
 #![cfg(test)]
 
 pub mod files;
+pub mod grammar;
 pub mod listening;
 pub mod pdf;
 
@@ -79,6 +80,10 @@ impl ManualClock {
 
     pub fn advance(&self, seconds: i64) {
         *self.0.lock().unwrap() += Duration::seconds(seconds);
+    }
+
+    pub fn set(&self, at: OffsetDateTime) {
+        *self.0.lock().unwrap() = at;
     }
 }
 
@@ -319,6 +324,13 @@ impl Api {
         Uuid::parse_str(reply.json()["job_id"].as_str().unwrap()).unwrap()
     }
 
+    /// `createJob` as `content` with this body; the job must be accepted.
+    pub async fn create_ok_with(&self, body: &Value) -> Uuid {
+        let reply = self.create("content", body).await;
+        assert_eq!(reply.status, 202, "{}", reply.text());
+        Uuid::parse_str(reply.json()["job_id"].as_str().unwrap()).unwrap()
+    }
+
     pub async fn get_job(&self, caller: Caller, id: Uuid) -> Reply {
         self.send(self.as_user(get(&format!("/api/v1/jobs/{id}")), caller))
             .await
@@ -413,6 +425,16 @@ impl Api {
         }
         ran
     }
+}
+
+/// A UTC moment that is `hour:minute:second` of 16 January 2027 in Ho Chi Minh City (UTC+7,
+/// no summer time), the zone of the default night window.
+pub fn saigon(hour: u8, minute: u8, second: u8) -> OffsetDateTime {
+    let midnight = OffsetDateTime::from_unix_timestamp(1_800_032_400).unwrap();
+    midnight
+        + Duration::hours(i64::from(hour))
+        + Duration::minutes(i64::from(minute))
+        + Duration::seconds(i64::from(second))
 }
 
 pub fn job_body(kind: &str, user: Option<Uuid>) -> Value {

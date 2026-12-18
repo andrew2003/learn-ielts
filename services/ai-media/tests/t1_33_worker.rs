@@ -9,7 +9,7 @@ use std::time::Duration;
 use ai_media::domain::codes::{JobCode, JobError};
 use ai_media::worker::{Registry, WorkerSettings};
 use serde_json::{Value, json};
-use support::{Api, Caller, Counter, FnHandler, job_body, output, registry_of};
+use support::{Api, Caller, Counter, FnHandler, job_body, output, registry_of, saigon};
 use tokio::sync::Notify;
 use uuid::Uuid;
 
@@ -520,6 +520,7 @@ async fn f14_r02_kind_without_handler_stays_queued() {
 #[tokio::test]
 async fn f14_r02_priority_now_runs_before_minutes_and_night() {
     let api = Api::new().await;
+    api.clock.set(saigon(2, 30, 0));
     let mut order = Vec::new();
     for priority in ["night", "minutes", "now"] {
         let mut body = job_body(KIND, None);

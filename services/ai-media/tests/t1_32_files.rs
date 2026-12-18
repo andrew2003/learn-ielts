@@ -354,6 +354,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
     assert_eq!(
         general,
         vec![
+            "grammar.exercises".to_owned(),
+            "grammar.feedback".to_owned(),
             "import.align".to_owned(),
             detect_tests::KIND.to_owned(),
             "import.ocr".to_owned(),
@@ -390,6 +392,8 @@ async fn f01_r29_scan_required_without_clamd_stops_the_file_lane() {
     assert_eq!(
         kinds,
         vec![
+            "grammar.exercises".to_owned(),
+            "grammar.feedback".to_owned(),
             "listening.compose".to_owned(),
             "translate.sentences".to_owned(),
             "vocab.autofill".to_owned(),

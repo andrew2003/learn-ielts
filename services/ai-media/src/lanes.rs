@@ -19,6 +19,8 @@ use crate::handlers::classify::{self, ClassifyHandler};
 use crate::handlers::collocations::{self, CollocationsHandler};
 use crate::handlers::compose::{self, ComposeHandler};
 use crate::handlers::detect_tests::{self, DetectTestsHandler};
+use crate::handlers::grammar_exercises::{self, GrammarExercisesHandler};
+use crate::handlers::grammar_feedback::{self, GrammarFeedbackHandler};
 use crate::handlers::page_roles::{self, PageRolesHandler};
 use crate::handlers::page_split::{self, PageSplitHandler, PageSplitSettings};
 use crate::handlers::recognize::{self, RecognizeHandler};
@@ -139,6 +141,14 @@ pub fn build(
         .with(
             sentence_check::KIND,
             Arc::new(SentenceCheckHandler::new(adapters.clone())),
+        )
+        .with(
+            grammar_exercises::KIND,
+            Arc::new(GrammarExercisesHandler::new(adapters.clone())),
+        )
+        .with(
+            grammar_feedback::KIND,
+            Arc::new(GrammarFeedbackHandler::new(adapters.clone())),
         );
     match material {
         Some(source) => {

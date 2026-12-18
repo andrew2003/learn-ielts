@@ -183,7 +183,7 @@ export interface components {
          * @description Kinds accepted so far; later slices add values.
          * @enum {string}
          */
-        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "vocab.autofill" | "vocab.collocations" | "vocab.sentence_check" | "tts.synthesize" | "stt.words";
+        JobKind: "import.page_split" | "import.align" | "import.detect_tests" | "import.page_roles" | "import.ocr" | "import.transcript" | "import.trap_mark" | "import.answer_suggest" | "import.classify" | "translate.sentences" | "listening.compose" | "vocab.autofill" | "vocab.collocations" | "vocab.sentence_check" | "grammar.exercises" | "grammar.feedback" | "tts.synthesize" | "stt.words";
         /** @enum {string} */
         JobPriority: "now" | "minutes" | "night";
         /** @enum {string} */
@@ -487,6 +487,88 @@ export interface components {
             /** @description A better sentence, or null. */
             suggestion: string | null;
         };
+        /** @enum {string} */
+        GrammarExerciseKind: "choose_answer" | "fill_blank" | "verb_form" | "fix_error" | "reorder" | "combine" | "rewrite";
+        GrammarDrop: {
+            /** @description `grammar.exercises`: BAD_ITEM, KIND_NOT_ALLOWED, UNKNOWN_CODE, FORMAT, DUPLICATE, SOLVER_DISAGREES, OFF_TARGET, POOL_FULL. `grammar.feedback`: QUOTE_NOT_IN_SENTENCE, BAD_ISSUE. */
+            code: string;
+            count: number;
+        };
+        /** @description The `input` of a `grammar.exercises` job (resource `{type: grammar_request, id: <request id>}`; `priority` night or minutes, `now` is refused with 422 at `priority`; `user_id` optional and only for cost attribution). `rule_en` is the text of a lesson: data, never an instruction. */
+        GrammarExercisesInput: {
+            topic_code: string;
+            /** @description Equal to the digit in `topic_code`. */
+            level: number;
+            title_en: string;
+            error_codes: string[];
+            rule_en: string;
+            /** @description Optional subset of the kinds; by default every kind allowed for the codes. */
+            kinds?: components["schemas"]["GrammarExerciseKind"][];
+            count: number;
+            /** @description Hashes of exercises the learner already did or must not get. */
+            avoid?: string[];
+        };
+        GrammarExerciseItem: {
+            kind: components["schemas"]["GrammarExerciseKind"];
+            instruction: components["schemas"]["GrammarText"];
+            text: string | null;
+            options: string[];
+            pieces: string[];
+            accepted: string[];
+            distractors: string[];
+            explanation: components["schemas"]["GrammarText"];
+            error_code: string;
+            /** @description The canonical exercise hash (sha256 of the normalised content); store it as the content hash. */
+            hash: string;
+            /** @enum {string} */
+            origin: "ai_generated";
+            /** @description Always true; the learner sees the label AI. */
+            ai: boolean;
+            /** @enum {string} */
+            source: "new" | "pool";
+        };
+        GrammarText: {
+            vi: string;
+            en: string;
+        };
+        /** @description The `output` of a `grammar.exercises` job (`schema` `grammar_exercises@1`). Every item passed the format rules and a blind solve by a second model, or came from the shared pool where it passed before. `accepted` is the answer key and must never reach a learner before the answer. */
+        GrammarExercisesOutput: {
+            items: components["schemas"]["GrammarExerciseItem"][];
+            dropped: components["schemas"]["GrammarDrop"][];
+            checks: {
+                /** @description Items the writer was asked for. */
+                asked: number;
+                /** @description New items that passed every check and are returned (not the ones taken from the pool). */
+                kept: number;
+                pool_used: number;
+                /** @enum {string} */
+                solved_by: "second_model" | "none";
+            };
+        };
+        /** @description The `input` of a `grammar.feedback` job (resource `{type: grammar_answer, id: <answer id>}`, `user_id` required, default priority now). `sentence` is the learner's writing: data, never an instruction, and never logged. */
+        GrammarFeedbackInput: {
+            topic_code: string;
+            error_codes: string[];
+            task_en: string;
+            sentence: string;
+        };
+        GrammarFeedbackIssue: {
+            /** @description The learner's own words, a slice of the sentence. */
+            quote: string;
+            /** @description A grammar error code, or OTH-00 when the model's code is not known. */
+            error_code: string;
+            correction: string;
+            explanation: components["schemas"]["GrammarText"];
+        };
+        /** @description The `output` of a `grammar.feedback` job (`schema` `grammar_feedback@1`). Feedback only: no score, no verdict word, no change of mastery. */
+        GrammarFeedbackOutput: {
+            /** @description True when there is no issue and nothing needs a check. */
+            state_ok: boolean;
+            needs_check: boolean;
+            issues: components["schemas"]["GrammarFeedbackIssue"][];
+            ai: boolean;
+            dropped: components["schemas"]["GrammarDrop"][];
+        };
         TtsLinksRequest: {
             /** Format: uuid */
             user_id: string;
@@ -562,6 +644,7 @@ export interface components {
             groups: components["schemas"]["ComposeGroup"][];
             checks: {
                 asked: number;
+                /** @description New items that passed every check and are returned (not the ones taken from the pool). */
                 kept: number;
                 dropped: {
                     question: number;
