@@ -43,6 +43,7 @@ async fn f10_r02_logs_hold_no_profile_value_error_code_or_position() {
     let subscriber = tracing_subscriber::fmt()
         .with_writer(buffer.clone())
         .with_max_level(tracing::Level::DEBUG)
+        .without_time()
         .finish();
     tracing::subscriber::set_global_default(subscriber).unwrap();
 
@@ -101,9 +102,22 @@ async fn f10_r02_logs_hold_no_profile_value_error_code_or_position() {
         "gr-2-04",
         "ho_chi_minh",
     ] {
-        assert!(!log.contains(marker), "the log holds {marker}:\n{log}");
+        assert!(!holds(&log, marker), "the log holds {marker}:\n{log}");
     }
     for id in [unknown, york, other] {
         assert!(!log.contains(&id.to_string()), "the log holds a user id");
     }
+}
+
+/// A marker counts only as a whole token: the digits of a query timing such as
+/// `elapsed=1.42421ms` are not the position 4242.
+fn holds(log: &str, marker: &str) -> bool {
+    log.match_indices(marker).any(|(at, _)| {
+        let before = log[..at].chars().next_back();
+        let after = log[at + marker.len()..].chars().next();
+        ![before, after]
+            .into_iter()
+            .flatten()
+            .any(|c| c.is_ascii_digit() || c == '.')
+    })
 }
