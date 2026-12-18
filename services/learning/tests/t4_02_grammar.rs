@@ -29,7 +29,7 @@ async fn topic(pool: &PgPool, code: &str, position: i32) -> Result<(), GrammarEr
             code,
             level,
             position,
-            title_vi: "Tiêu đề",
+            title_vi: "Title vi",
             title_en: "Title",
             error_codes: &codes,
             prerequisites: &[],
@@ -531,7 +531,7 @@ async fn f08_r01_the_session_view_has_no_answer_key() {
     lesson(&db.pool, "GR-1-01", 1).await;
     publish(&db.pool, "GR-1-01", 1).await;
     let content = json!({
-        "instruction": {"vi": "Chọn", "en": "Choose"},
+        "instruction": {"vi": "Choose vi", "en": "Choose"},
         "text": "She ___ home.",
         "options": ["go", "goes"],
         "accepted": ["goes"],
