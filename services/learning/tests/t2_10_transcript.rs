@@ -273,6 +273,27 @@ fn contract_paths() -> BTreeSet<String> {
     paths
 }
 
+/// In the contract but not served yet; a route served while still listed here fails the test below.
+const GRAMMAR_AND_SESSIONS_NOT_SERVED: [&str; 17] = [
+    "/api/v1/grammar/today",
+    "/api/v1/grammar/topics",
+    "/api/v1/grammar/order",
+    "/api/v1/grammar/topics/{topic_code}/lesson",
+    "/api/v1/grammar/sessions",
+    "/api/v1/grammar/sessions/{session_id}",
+    "/api/v1/grammar/sessions/{session_id}/answers",
+    "/api/v1/grammar/answers/{answer_id}/dispute",
+    "/api/v1/grammar/exercises/{exercise_id}/report",
+    "/api/v1/grammar/placement",
+    "/api/v1/grammar/search",
+    "/api/v1/daily-session",
+    "/api/v1/daily-session/items/{item_id}/progress",
+    "/api/v1/daily-session/rebuild",
+    "/api/v1/study-plan",
+    "/api/v1/guided-sessions",
+    "/api/v1/guided-sessions/{session_id}",
+];
+
 #[test]
 fn f09_r01_every_contract_path_is_served_or_listed_with_its_task() {
     let contract = contract_paths();
@@ -281,9 +302,14 @@ fn f09_r01_every_contract_path_is_served_or_listed_with_its_task() {
         .filter(|path| *path != "/ready")
         .map(str::to_owned)
         .collect();
+    for path in GRAMMAR_AND_SESSIONS_NOT_SERVED {
+        assert!(contract.contains(path), "{path} is not in the contract");
+    }
     let waiting: BTreeSet<String> = learning::api::NOT_YET_SERVED
         .iter()
-        .map(|(path, _)| (*path).to_owned())
+        .map(|(path, _)| *path)
+        .chain(GRAMMAR_AND_SESSIONS_NOT_SERVED)
+        .map(str::to_owned)
         .collect();
     for path in &served {
         assert!(

@@ -885,6 +885,370 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/grammar/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What to study in grammar today, with the reason for each item.
+         * @description F08-R03. At most one new lesson, the reviews that are due and the errors made 3 times or more in 7 days. `resume` is the session left in the middle, if any.
+         */
+        get: operations["getGrammarToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The topic map with the learner's mastery.
+         * @description F08-R02, F08-R03. The whole map (about 60 topics), so there is no cursor. The order of `items` is the order chosen with `setGrammarOrder`. A topic without an approved lesson has `available: false`.
+         */
+        get: operations["listGrammarTopics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the order of the topics.
+         * @description F08-R02. `map` follows the levels, `errors_first` moves repeated errors to the front, `custom` uses `topic_codes`.
+         */
+        put: operations["setGrammarOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/topics/{topic_code}/lesson": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The approved lesson of one topic.
+         * @description F08-R01, F08-R02, F08-R06. A topic without an approved version answers 404. The exercises come with a session.
+         */
+        get: operations["getGrammarLesson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start or resume a lesson or a review.
+         * @description F08-R01. An open session of the same topic and mode is answered again with 200. A topic that is not available answers 404. Accepted answers are never part of the session before the learner answers.
+         */
+        post: operations["startGrammarSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a grammar session.
+         * @description F08-R01. Also used to wait for the AI feedback of an own sentence. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getGrammarSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save the step of a session or finish it.
+         * @description F08-R01. Leaving in the middle resumes at the saved step.
+         */
+        patch: operations["updateGrammarSession"];
+        trace?: never;
+    };
+    "/api/v1/grammar/sessions/{session_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer one exercise.
+         * @description F08-R01, F08-R07, F08-R08. The server grades. An exercise with fixed answers is graded by rules (200). An own sentence is commented by AI later (202, `feedback.state: pending`); read the session until it is done. The same `op_id` again answers the stored answer. An exercise that is not part of the session is 422 with the field error NOT_IN_SESSION.
+         */
+        post: operations["answerGrammarExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/answers/{answer_id}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disagree with the AI comment on an own sentence.
+         * @description F08. The errors of a disputed answer are not counted. An answer without AI feedback is 409 NO_FEEDBACK.
+         */
+        post: operations["disputeGrammarFeedback"];
+        /**
+         * Take back the disagreement.
+         * @description F08. The errors of the answer count again.
+         */
+        delete: operations["withdrawGrammarDispute"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/exercises/{exercise_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a wrong exercise.
+         * @description F08-R02. The exercise leaves the learner's statistics and goes to review.
+         */
+        post: operations["reportGrammarExercise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The grammar level check and its questions.
+         * @description F08-R05. `level` is null until the check is done; a skipped check keeps level null.
+         */
+        get: operations["getGrammarPlacement"];
+        put?: never;
+        /**
+         * Answer or skip the level check.
+         * @description F08-R05. Send `skip: true` or the answers.
+         */
+        post: operations["placeGrammarLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/grammar/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look a topic up by keyword or error code.
+         * @description F08-R02. Topics that are not ready are found too, with `available: false`.
+         */
+        get: operations["searchGrammar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Today's study session.
+         * @description F10-R02, F10-R05. Built by rules for the learner's local day; every item has a reason code.
+         */
+        get: operations["getDailySession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Remove, defer, replace, add or move items of today's session.
+         * @description F10-R02. The ops are applied in order, all or none. `If-Match` is required (missing is 400); a session that changed since the ETag is 412. Every call that answers a `DailySession` gives its current `ETag`.
+         */
+        patch: operations["updateDailySession"];
+        trace?: never;
+    };
+    "/api/v1/daily-session/items/{item_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save that an item was started, paused or finished.
+         * @description F10-R07. A paused item resumes at `position`. A record that is not the caller's answers 404, never 403.
+         */
+        post: operations["saveDailyItemProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/daily-session/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose today's session again.
+         * @description F10-R02. `minutes` replaces the planned length for today only.
+         */
+        post: operations["rebuildDailySession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The study plan, chosen or suggested.
+         * @description F10-R12. A plan saved with `saveStudyPlan` wins; else the minutes and days of the profile when the learner chose them (not listed in `defaults_used`); else a suggestion from the declared bands, with its reasons. The plan never promises a band.
+         */
+        get: operations["getStudyPlan"];
+        /**
+         * Save the learner's own study plan.
+         * @description F10-R12. From now on this plan wins over the profile and the suggestion.
+         */
+        put: operations["saveStudyPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guided-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start or resume the 20-minute listening session.
+         * @description F03-R01, F03-R23. An open session is answered again with 200. With no lesson that fits: 404 NO_CONTENT (being prepared). It shows word meanings, so while the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        post: operations["startGuidedSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/guided-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a listening session.
+         * @description F03-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is not the caller's answers 404, never 403.
+         */
+        get: operations["getGuidedSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save the step and position of a listening session.
+         * @description F03-R01, F03-R23. The clock is soft. The client starts the attempt in `practice` mode and reports `attempt_id`. `If-Match` is required (missing is 400); a stale one is 412. While the learner has an exam open: 409 EXAM_IN_PROGRESS.
+         */
+        patch: operations["updateGuidedSession"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2009,6 +2373,369 @@ export interface components {
                 count: number;
             }[];
         };
+        /** @description A grammar topic such as `GR-2-04` (level and number). */
+        TopicCode: string;
+        /** @enum {string} */
+        ExerciseKind: "choose_answer" | "fill_blank" | "verb_form" | "fix_error" | "reorder" | "combine" | "rewrite" | "own_sentence";
+        /** @enum {string} */
+        LessonStep: "examples" | "rule" | "practice" | "use" | "wrap_up";
+        /** @enum {string} */
+        GrammarSessionMode: "lesson" | "review";
+        /**
+         * @description `usable` cannot be reached before Writing and Speaking exist; the screen says so.
+         * @enum {string}
+         */
+        MasteryLevel: "not_started" | "learning" | "good_at_exercises" | "usable";
+        /** @enum {string} */
+        TopicOrderMode: "map" | "errors_first" | "custom";
+        /**
+         * @description `ai_checked` is written by AI and checked automatically. The screen shows the label.
+         * @enum {string}
+         */
+        ContentOrigin: "ai_checked" | "ai_generated" | "teacher_reviewed";
+        /** @description Why something is proposed. The client writes the text; the server sends no sentences. */
+        PlanReason: {
+            /** @description Open string. Known: REVIEW_DUE, REPEATED_ERROR, NEXT_TOPIC, WEAK_SKILL, SKILL_NOT_SEEN, LIGHT_AFTER_BREAK, EXAM_SOON, ADDED_BY_YOU, GAP_TO_TARGET, BELOW_BAND_4, TARGET_FAR. */
+            code: string;
+            params: {
+                count?: number;
+                days?: number;
+                error_code?: components["schemas"]["ErrorCode"];
+                skill?: components["schemas"]["Skill"];
+                topic_code?: components["schemas"]["TopicCode"];
+            };
+        };
+        GrammarTodayItem: {
+            /** @enum {string} */
+            kind: "new_lesson" | "review" | "repeated_error";
+            topic_code: components["schemas"]["TopicCode"];
+            title: components["schemas"]["LocalizedText"];
+            mastery: components["schemas"]["MasteryLevel"];
+            minutes: number;
+            reason: components["schemas"]["PlanReason"];
+        };
+        GrammarToday: {
+            items: components["schemas"]["GrammarTodayItem"][];
+            resume: {
+                /** Format: uuid */
+                session_id: string;
+                topic_code: components["schemas"]["TopicCode"];
+                step: components["schemas"]["LessonStep"];
+            } | null;
+        };
+        GrammarTopicSummary: {
+            code: components["schemas"]["TopicCode"];
+            level: number;
+            title: components["schemas"]["LocalizedText"];
+            error_codes: components["schemas"]["ErrorCode"][];
+            prerequisites: components["schemas"]["TopicCode"][];
+            /** @description False means "in preparation". */
+            available: boolean;
+            mastery: components["schemas"]["MasteryLevel"];
+            /** Format: date-time */
+            next_review_at: string | null;
+        };
+        SetGrammarOrderRequest: {
+            mode: components["schemas"]["TopicOrderMode"];
+            topic_codes?: components["schemas"]["TopicCode"][];
+        };
+        GrammarLesson: {
+            topic_code: components["schemas"]["TopicCode"];
+            version: number;
+            level: number;
+            title: components["schemas"]["LocalizedText"];
+            origin: components["schemas"]["ContentOrigin"];
+            examples: {
+                sentence: string;
+                translation_vi: string | null;
+                from_your_work: boolean;
+            }[];
+            rule: components["schemas"]["LocalizedText"];
+            common_mistakes: {
+                wrong: string;
+                right: string;
+                note: components["schemas"]["LocalizedText"];
+            }[];
+            use_task: components["schemas"]["LocalizedText"];
+            sources: {
+                title: string;
+                /** Format: uri */
+                url: string;
+            }[];
+        };
+        /** @description One exercise as the learner sees it before answering. */
+        GrammarExercise: {
+            /** Format: uuid */
+            exercise_id: string;
+            kind: components["schemas"]["ExerciseKind"];
+            instruction: components["schemas"]["LocalizedText"];
+            text: string | null;
+            /** @description Only for `choose_answer`, else empty. */
+            options: string[];
+            /** @description Only for `reorder`, else empty. */
+            pieces: string[];
+            origin: components["schemas"]["ContentOrigin"];
+        };
+        /** @description Feedback only: no score, and no change of mastery for now. */
+        SentenceFeedback: {
+            /** @enum {string} */
+            state: "pending" | "done" | "failed";
+            /** @description The AI is not sure; the screen says to check. */
+            needs_check: boolean;
+            issues: {
+                /** @description Copied from the learner's sentence. */
+                quote: string;
+                error_code: components["schemas"]["ErrorCode"];
+                correction: string;
+                explanation: components["schemas"]["LocalizedText"];
+            }[];
+            /** @constant */
+            ai: true;
+        };
+        /** @description A text, or the pieces in order. */
+        GrammarAnswerValue: string | string[];
+        GrammarAnswer: {
+            /** Format: uuid */
+            answer_id: string;
+            /** Format: uuid */
+            exercise_id: string;
+            value: components["schemas"]["GrammarAnswerValue"];
+            correct: boolean | null;
+            accepted: string[];
+            explanation: components["schemas"]["LocalizedText"] | null;
+            error_code: components["schemas"]["ErrorCode"] | null;
+            feedback: components["schemas"]["SentenceFeedback"] | null;
+            disputed: boolean;
+        };
+        StartGrammarSessionRequest: {
+            topic_code: components["schemas"]["TopicCode"];
+            mode: components["schemas"]["GrammarSessionMode"];
+        };
+        UpdateGrammarSessionRequest: {
+            step?: components["schemas"]["LessonStep"];
+            finished?: boolean;
+        };
+        AnswerGrammarExerciseRequest: {
+            /** Format: uuid */
+            op_id: string;
+            /** Format: uuid */
+            exercise_id: string;
+            value: components["schemas"]["GrammarAnswerValue"];
+        };
+        GrammarSession: {
+            /** Format: uuid */
+            session_id: string;
+            topic_code: components["schemas"]["TopicCode"];
+            mode: components["schemas"]["GrammarSessionMode"];
+            lesson_version: number;
+            step: components["schemas"]["LessonStep"];
+            /** @enum {string} */
+            state: "open" | "finished";
+            exercises: components["schemas"]["GrammarExercise"][];
+            answers: components["schemas"]["GrammarAnswer"][];
+            summary: {
+                answered: number;
+                correct: number;
+                mastery_before: components["schemas"]["MasteryLevel"];
+                mastery_after: components["schemas"]["MasteryLevel"];
+                /** Format: date-time */
+                next_review_at: string | null;
+            } | null;
+        };
+        ReportGrammarExerciseRequest: {
+            /** @enum {string} */
+            reason: "two_correct_answers" | "wrong_answer" | "typo" | "unclear" | "other";
+            note?: string;
+        };
+        GrammarPlacement: {
+            /** @enum {string} */
+            state: "not_done" | "done" | "skipped";
+            level: number | null;
+            questions: components["schemas"]["GrammarExercise"][];
+        };
+        PlaceGrammarLevelRequest: {
+            /** @constant */
+            skip: true;
+        } | {
+            answers: {
+                /** Format: uuid */
+                exercise_id: string;
+                value: components["schemas"]["GrammarAnswerValue"];
+            }[];
+        };
+        GrammarPlacementResult: {
+            /** @enum {string} */
+            state: "not_done" | "done" | "skipped";
+            level: number | null;
+        };
+        GrammarSearchResult: {
+            items: {
+                topic_code: components["schemas"]["TopicCode"];
+                title: components["schemas"]["LocalizedText"];
+                level: number;
+                available: boolean;
+                /** @enum {string} */
+                matched: "error_code" | "keyword";
+            }[];
+        };
+        /** @enum {string} */
+        DailyItemKind: "vocab_review" | "grammar_lesson" | "grammar_review" | "error_fix" | "listening_guided" | "listening_exercise";
+        /** @description Where a paused item continues. */
+        ResumePosition: {
+            step: string | null;
+            index: number | null;
+            /** Format: uuid */
+            ref_id: string | null;
+        };
+        ResumePositionInput: {
+            step?: string | null;
+            index?: number | null;
+            /** Format: uuid */
+            ref_id?: string | null;
+        };
+        DailyItem: {
+            /** Format: uuid */
+            item_id: string;
+            kind: components["schemas"]["DailyItemKind"];
+            title: components["schemas"]["LocalizedText"] | null;
+            minutes: number;
+            reason: components["schemas"]["PlanReason"];
+            /** @enum {string} */
+            state: "pending" | "in_progress" | "paused" | "done";
+            position: components["schemas"]["ResumePosition"] | null;
+            target: {
+                topic_code: components["schemas"]["TopicCode"] | null;
+                /** Format: uuid */
+                section_id: string | null;
+                /** Format: uuid */
+                pattern_id: string | null;
+            };
+        };
+        DailySession: {
+            /**
+             * Format: date
+             * @description The learner's local day.
+             */
+            date: string;
+            /** @enum {string} */
+            state: "planned" | "in_progress" | "done";
+            minutes_planned: number;
+            /** @description A light session after a break. */
+            light: boolean;
+            items: components["schemas"]["DailyItem"][];
+            minutes_this_week: number;
+            due_words: number;
+            exam_in_days: number | null;
+        };
+        DailyOp: {
+            /** @constant */
+            op: "remove";
+            /** Format: uuid */
+            item_id: string;
+        } | {
+            /** @constant */
+            op: "defer";
+            /** Format: uuid */
+            item_id: string;
+        } | {
+            /** @constant */
+            op: "replace";
+            /** Format: uuid */
+            item_id: string;
+            kind: components["schemas"]["DailyItemKind"];
+        } | {
+            /** @constant */
+            op: "add";
+            kind: components["schemas"]["DailyItemKind"];
+            minutes?: number;
+        } | {
+            /** @constant */
+            op: "move";
+            /** Format: uuid */
+            item_id: string;
+            to_index: number;
+        };
+        UpdateDailySessionRequest: {
+            ops: components["schemas"]["DailyOp"][];
+        };
+        SaveDailyItemProgressRequest: {
+            /** @enum {string} */
+            state: "in_progress" | "paused" | "done";
+            position?: components["schemas"]["ResumePositionInput"];
+        };
+        RebuildDailySessionRequest: {
+            minutes?: number;
+        };
+        /** @description `user` is the plan saved by the learner, or their profile choice; `suggested` comes from the declared bands. It never promises a band. */
+        StudyPlan: {
+            sessions_per_week: number;
+            minutes: number;
+            /** Format: date */
+            target_date: string | null;
+            /** @enum {string} */
+            source: "user" | "suggested";
+            reasons: components["schemas"]["PlanReason"][];
+            warnings: components["schemas"]["PlanReason"][];
+        };
+        SaveStudyPlanRequest: {
+            sessions_per_week: number;
+            minutes: number;
+            /** Format: date */
+            target_date?: string | null;
+        };
+        /**
+         * @description Planned minutes 3, 4, 6, 5 and 2. The clock is soft.
+         * @enum {string}
+         */
+        GuidedStep: "keywords" | "listen" | "diagnose" | "fix" | "wrap_up";
+        /** @description The client starts the attempt in `practice` mode and reports `attempt_id`. */
+        GuidedSession: {
+            /** Format: uuid */
+            session_id: string;
+            /** @enum {string} */
+            state: "open" | "finished";
+            step: components["schemas"]["GuidedStep"];
+            position_ms: number;
+            steps: {
+                step: components["schemas"]["GuidedStep"];
+                minutes: number;
+            }[];
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            version_id: string;
+            /** Format: uuid */
+            section_id: string;
+            part: number;
+            /** Format: uuid */
+            attempt_id: string | null;
+            keywords: {
+                headword: string;
+                meaning: components["schemas"]["LocalizedText"];
+                /** Format: uuid */
+                card_id: string | null;
+            }[];
+            previous: {
+                correct: number;
+                total: number;
+            } | null;
+            result: {
+                correct: number;
+                total: number;
+            } | null;
+            reason: components["schemas"]["PlanReason"];
+        };
+        StartGuidedSessionRequest: {
+            /** @enum {string} */
+            skill: "listening";
+        };
+        UpdateGuidedSessionRequest: {
+            step?: components["schemas"]["GuidedStep"];
+            position_ms?: number;
+            /** Format: uuid */
+            attempt_id?: string;
+            finished?: boolean;
+        };
     };
     responses: {
         /** @description The request is malformed (code BAD_REQUEST). */
@@ -2116,6 +2843,18 @@ export interface components {
         CollocationId: string;
         /** @description The collocation session. */
         CollocationSessionId: string;
+        /** @description The grammar topic. */
+        TopicCodePath: components["schemas"]["TopicCode"];
+        /** @description The grammar session. */
+        GrammarSessionId: string;
+        /** @description The grammar answer. */
+        GrammarAnswerId: string;
+        /** @description The exercise. */
+        ExerciseId: string;
+        /** @description The item of today's session. */
+        DailyItemId: string;
+        /** @description The listening session. */
+        GuidedSessionId: string;
     };
     requestBodies: never;
     headers: never;
@@ -6602,6 +7341,1766 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGrammarToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "kind": "repeated_error",
+                     *           "topic_code": "GR-2-04",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "mastery": "learning",
+                     *           "minutes": 10,
+                     *           "reason": {
+                     *             "code": "REPEATED_ERROR",
+                     *             "params": {
+                     *               "count": 3,
+                     *               "days": 7,
+                     *               "error_code": "ART-01"
+                     *             }
+                     *           }
+                     *         }
+                     *       ],
+                     *       "resume": {
+                     *         "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001",
+                     *         "topic_code": "GR-2-04",
+                     *         "step": "practice"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarToday"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listGrammarTopics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "order_mode": "map",
+                     *       "items": [
+                     *         {
+                     *           "code": "GR-2-04",
+                     *           "level": 2,
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "error_codes": [
+                     *             "ART-01"
+                     *           ],
+                     *           "prerequisites": [
+                     *             "GR-1-01"
+                     *           ],
+                     *           "available": true,
+                     *           "mastery": "learning",
+                     *           "next_review_at": "2026-12-19T02:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        order_mode: components["schemas"]["TopicOrderMode"];
+                        items: components["schemas"]["GrammarTopicSummary"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    setGrammarOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "mode": "errors_first"
+                 *     }
+                 */
+                "application/json": components["schemas"]["SetGrammarOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description The order now in use. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "mode": "errors_first",
+                     *       "topic_codes": [
+                     *         "GR-2-04",
+                     *         "GR-1-01"
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        mode: components["schemas"]["TopicOrderMode"];
+                        topic_codes: components["schemas"]["TopicCode"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGrammarLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The grammar topic. */
+                topic_code: components["parameters"]["TopicCodePath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "topic_code": "GR-2-04",
+                     *       "version": 1,
+                     *       "level": 2,
+                     *       "title": {
+                     *         "vi": "Mạo từ a, an, the",
+                     *         "en": "Articles: a, an, the"
+                     *       },
+                     *       "origin": "ai_checked",
+                     *       "examples": [
+                     *         {
+                     *           "sentence": "My sister bought a bicycle, and the bicycle is green.",
+                     *           "translation_vi": "Chị tôi mua một chiếc xe đạp, và chiếc xe đó màu xanh lá.",
+                     *           "from_your_work": false
+                     *         }
+                     *       ],
+                     *       "rule": {
+                     *         "vi": "Dùng a/an khi nhắc lần đầu; dùng the khi người nghe biết đó là cái nào.",
+                     *         "en": "Use a or an the first time; use the when the listener knows which one."
+                     *       },
+                     *       "common_mistakes": [
+                     *         {
+                     *           "wrong": "I have cat.",
+                     *           "right": "I have a cat.",
+                     *           "note": {
+                     *             "vi": "Thiếu mạo từ trước danh từ đếm được số ít.",
+                     *             "en": "A singular countable noun needs an article."
+                     *           }
+                     *         }
+                     *       ],
+                     *       "use_task": {
+                     *         "vi": "Viết 2 câu về đồ vật trong phòng bạn.",
+                     *         "en": "Write 2 sentences about things in your room."
+                     *       },
+                     *       "sources": [
+                     *         {
+                     *           "title": "English Grammar (Wikibooks)",
+                     *           "url": "https://en.wikibooks.org/wiki/English_Grammar"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarLesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    startGrammarSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "topic_code": "GR-2-04",
+                 *       "mode": "lesson"
+                 *     }
+                 */
+                "application/json": components["schemas"]["StartGrammarSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The open session. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001",
+                     *       "topic_code": "GR-2-04",
+                     *       "mode": "lesson",
+                     *       "lesson_version": 1,
+                     *       "step": "practice",
+                     *       "state": "open",
+                     *       "exercises": [
+                     *         {
+                     *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *           "kind": "choose_answer",
+                     *           "instruction": {
+                     *             "vi": "Chọn đáp án đúng.",
+                     *             "en": "Choose the right answer."
+                     *           },
+                     *           "text": "She is ___ engineer.",
+                     *           "options": [
+                     *             "a",
+                     *             "an",
+                     *             "the"
+                     *           ],
+                     *           "pieces": [],
+                     *           "origin": "ai_checked"
+                     *         }
+                     *       ],
+                     *       "answers": [],
+                     *       "summary": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarSession"];
+                };
+            };
+            /** @description A new session. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001",
+                     *       "topic_code": "GR-2-04",
+                     *       "mode": "lesson",
+                     *       "lesson_version": 1,
+                     *       "step": "examples",
+                     *       "state": "open",
+                     *       "exercises": [
+                     *         {
+                     *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *           "kind": "choose_answer",
+                     *           "instruction": {
+                     *             "vi": "Chọn đáp án đúng.",
+                     *             "en": "Choose the right answer."
+                     *           },
+                     *           "text": "She is ___ engineer.",
+                     *           "options": [
+                     *             "a",
+                     *             "an",
+                     *             "the"
+                     *           ],
+                     *           "pieces": [],
+                     *           "origin": "ai_checked"
+                     *         }
+                     *       ],
+                     *       "answers": [],
+                     *       "summary": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGrammarSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The grammar session. */
+                session_id: components["parameters"]["GrammarSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001",
+                     *       "topic_code": "GR-2-04",
+                     *       "mode": "lesson",
+                     *       "lesson_version": 1,
+                     *       "step": "practice",
+                     *       "state": "open",
+                     *       "exercises": [
+                     *         {
+                     *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *           "kind": "choose_answer",
+                     *           "instruction": {
+                     *             "vi": "Chọn đáp án đúng.",
+                     *             "en": "Choose the right answer."
+                     *           },
+                     *           "text": "She is ___ engineer.",
+                     *           "options": [
+                     *             "a",
+                     *             "an",
+                     *             "the"
+                     *           ],
+                     *           "pieces": [],
+                     *           "origin": "ai_checked"
+                     *         }
+                     *       ],
+                     *       "answers": [],
+                     *       "summary": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateGrammarSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The grammar session. */
+                session_id: components["parameters"]["GrammarSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "step": "use"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateGrammarSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The session. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001",
+                     *       "topic_code": "GR-2-04",
+                     *       "mode": "lesson",
+                     *       "lesson_version": 1,
+                     *       "step": "use",
+                     *       "state": "open",
+                     *       "exercises": [
+                     *         {
+                     *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *           "kind": "choose_answer",
+                     *           "instruction": {
+                     *             "vi": "Chọn đáp án đúng.",
+                     *             "en": "Choose the right answer."
+                     *           },
+                     *           "text": "She is ___ engineer.",
+                     *           "options": [
+                     *             "a",
+                     *             "an",
+                     *             "the"
+                     *           ],
+                     *           "pieces": [],
+                     *           "origin": "ai_checked"
+                     *         }
+                     *       ],
+                     *       "answers": [],
+                     *       "summary": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes SESSION_FINISHED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    answerGrammarExercise: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The grammar session. */
+                session_id: components["parameters"]["GrammarSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4009",
+                 *       "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                 *       "value": "an"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AnswerGrammarExerciseRequest"];
+            };
+        };
+        responses: {
+            /** @description Graded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "answer_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4010",
+                     *       "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *       "value": "an",
+                     *       "correct": true,
+                     *       "accepted": [
+                     *         "an"
+                     *       ],
+                     *       "explanation": {
+                     *         "vi": "Trước nguyên âm dùng an.",
+                     *         "en": "Use an before a vowel sound."
+                     *       },
+                     *       "error_code": "ART-01",
+                     *       "feedback": null,
+                     *       "disputed": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarAnswer"];
+                };
+            };
+            /** @description Saved; the AI comment comes later. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "answer_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4011",
+                     *       "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *       "value": "I adopted a cat last year.",
+                     *       "correct": null,
+                     *       "accepted": [],
+                     *       "explanation": null,
+                     *       "error_code": null,
+                     *       "feedback": {
+                     *         "state": "pending",
+                     *         "needs_check": false,
+                     *         "issues": [],
+                     *         "ai": true
+                     *       },
+                     *       "disputed": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarAnswer"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes SESSION_FINISHED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (code VALIDATION_FAILED). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    disputeGrammarFeedback: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The grammar answer. */
+                answer_id: components["parameters"]["GrammarAnswerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marked as disputed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes NO_FEEDBACK). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    withdrawGrammarDispute: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The grammar answer. */
+                answer_id: components["parameters"]["GrammarAnswerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The dispute is withdrawn. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    reportGrammarExercise: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The exercise. */
+                exercise_id: components["parameters"]["ExerciseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "two_correct_answers"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReportGrammarExerciseRequest"];
+            };
+        };
+        responses: {
+            /** @description Report saved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGrammarPlacement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "state": "not_done",
+                     *       "level": null,
+                     *       "questions": [
+                     *         {
+                     *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
+                     *           "kind": "choose_answer",
+                     *           "instruction": {
+                     *             "vi": "Chọn đáp án đúng.",
+                     *             "en": "Choose the right answer."
+                     *           },
+                     *           "text": "She is ___ engineer.",
+                     *           "options": [
+                     *             "a",
+                     *             "an",
+                     *             "the"
+                     *           ],
+                     *           "pieces": [],
+                     *           "origin": "ai_checked"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarPlacement"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    placeGrammarLevel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "skip": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["PlaceGrammarLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description The result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "state": "done",
+                     *       "level": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarPlacementResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    searchGrammar: {
+        parameters: {
+            query: {
+                /** @description Keyword or error code. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "topic_code": "GR-2-04",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "level": 2,
+                     *           "available": true,
+                     *           "matched": "keyword"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarSearchResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getDailySession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "date": "2026-12-18",
+                     *       "state": "planned",
+                     *       "minutes_planned": 30,
+                     *       "light": false,
+                     *       "items": [
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003",
+                     *           "kind": "vocab_review",
+                     *           "title": null,
+                     *           "minutes": 5,
+                     *           "reason": {
+                     *             "code": "REVIEW_DUE",
+                     *             "params": {
+                     *               "count": 12
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": null,
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         },
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
+                     *           "kind": "grammar_lesson",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "minutes": 10,
+                     *           "reason": {
+                     *             "code": "REPEATED_ERROR",
+                     *             "params": {
+                     *               "count": 3,
+                     *               "days": 7,
+                     *               "error_code": "ART-01"
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": "GR-2-04",
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         }
+                     *       ],
+                     *       "minutes_this_week": 45,
+                     *       "due_words": 12,
+                     *       "exam_in_days": 64
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DailySession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateDailySession: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "op": "remove",
+                 *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003"
+                 *         },
+                 *         {
+                 *           "op": "add",
+                 *           "kind": "listening_exercise",
+                 *           "minutes": 15
+                 *         },
+                 *         {
+                 *           "op": "move",
+                 *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
+                 *           "to_index": 0
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateDailySessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The session. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "date": "2026-12-18",
+                     *       "state": "planned",
+                     *       "minutes_planned": 30,
+                     *       "light": false,
+                     *       "items": [
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003",
+                     *           "kind": "vocab_review",
+                     *           "title": null,
+                     *           "minutes": 5,
+                     *           "reason": {
+                     *             "code": "REVIEW_DUE",
+                     *             "params": {
+                     *               "count": 12
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": null,
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         },
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
+                     *           "kind": "grammar_lesson",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "minutes": 10,
+                     *           "reason": {
+                     *             "code": "REPEATED_ERROR",
+                     *             "params": {
+                     *               "count": 3,
+                     *               "days": 7,
+                     *               "error_code": "ART-01"
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": "GR-2-04",
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         }
+                     *       ],
+                     *       "minutes_this_week": 45,
+                     *       "due_words": 12,
+                     *       "exam_in_days": 64
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DailySession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The session changed since the ETag. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The session changed since the ETag.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0af7651916cd43dd8448eb211c80319c"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    saveDailyItemProgress: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The item of today's session. */
+                item_id: components["parameters"]["DailyItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "state": "paused",
+                 *       "position": {
+                 *         "step": "practice",
+                 *         "index": 3
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["SaveDailyItemProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description The session. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "date": "2026-12-18",
+                     *       "state": "in_progress",
+                     *       "minutes_planned": 30,
+                     *       "light": false,
+                     *       "items": [
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003",
+                     *           "kind": "vocab_review",
+                     *           "title": null,
+                     *           "minutes": 5,
+                     *           "reason": {
+                     *             "code": "REVIEW_DUE",
+                     *             "params": {
+                     *               "count": 12
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": null,
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         },
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
+                     *           "kind": "grammar_lesson",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "minutes": 10,
+                     *           "reason": {
+                     *             "code": "REPEATED_ERROR",
+                     *             "params": {
+                     *               "count": 3,
+                     *               "days": 7,
+                     *               "error_code": "ART-01"
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": "GR-2-04",
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         }
+                     *       ],
+                     *       "minutes_this_week": 45,
+                     *       "due_words": 12,
+                     *       "exam_in_days": 64
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DailySession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    rebuildDailySession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "minutes": 20
+                 *     }
+                 */
+                "application/json": components["schemas"]["RebuildDailySessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The new session. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "date": "2026-12-18",
+                     *       "state": "planned",
+                     *       "minutes_planned": 20,
+                     *       "light": false,
+                     *       "items": [
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003",
+                     *           "kind": "vocab_review",
+                     *           "title": null,
+                     *           "minutes": 5,
+                     *           "reason": {
+                     *             "code": "REVIEW_DUE",
+                     *             "params": {
+                     *               "count": 12
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": null,
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         },
+                     *         {
+                     *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
+                     *           "kind": "grammar_lesson",
+                     *           "title": {
+                     *             "vi": "Mạo từ a, an, the",
+                     *             "en": "Articles: a, an, the"
+                     *           },
+                     *           "minutes": 10,
+                     *           "reason": {
+                     *             "code": "REPEATED_ERROR",
+                     *             "params": {
+                     *               "count": 3,
+                     *               "days": 7,
+                     *               "error_code": "ART-01"
+                     *             }
+                     *           },
+                     *           "state": "pending",
+                     *           "position": null,
+                     *           "target": {
+                     *             "topic_code": "GR-2-04",
+                     *             "section_id": null,
+                     *             "pattern_id": null
+                     *           }
+                     *         }
+                     *       ],
+                     *       "minutes_this_week": 45,
+                     *       "due_words": 12,
+                     *       "exam_in_days": 64
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DailySession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getStudyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "sessions_per_week": 5,
+                     *       "minutes": 30,
+                     *       "target_date": "2027-03-20",
+                     *       "source": "suggested",
+                     *       "reasons": [
+                     *         {
+                     *           "code": "GAP_TO_TARGET",
+                     *           "params": {
+                     *             "skill": "listening"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "warnings": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["StudyPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    saveStudyPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "sessions_per_week": 5,
+                 *       "minutes": 30
+                 *     }
+                 */
+                "application/json": components["schemas"]["SaveStudyPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description The plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "sessions_per_week": 5,
+                     *       "minutes": 30,
+                     *       "target_date": "2027-03-20",
+                     *       "source": "user",
+                     *       "reasons": [],
+                     *       "warnings": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["StudyPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    startGuidedSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "skill": "listening"
+                 *     }
+                 */
+                "application/json": components["schemas"]["StartGuidedSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The open session. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005",
+                     *       "state": "open",
+                     *       "step": "keywords",
+                     *       "position_ms": 0,
+                     *       "steps": [
+                     *         {
+                     *           "step": "keywords",
+                     *           "minutes": 3
+                     *         },
+                     *         {
+                     *           "step": "listen",
+                     *           "minutes": 4
+                     *         },
+                     *         {
+                     *           "step": "diagnose",
+                     *           "minutes": 6
+                     *         },
+                     *         {
+                     *           "step": "fix",
+                     *           "minutes": 5
+                     *         },
+                     *         {
+                     *           "step": "wrap_up",
+                     *           "minutes": 2
+                     *         }
+                     *       ],
+                     *       "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007",
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008",
+                     *       "part": 1,
+                     *       "attempt_id": null,
+                     *       "keywords": [
+                     *         {
+                     *           "headword": "deposit",
+                     *           "meaning": {
+                     *             "vi": "tiền đặt cọc",
+                     *             "en": "money paid in advance"
+                     *           },
+                     *           "card_id": null
+                     *         }
+                     *       ],
+                     *       "previous": {
+                     *         "correct": 6,
+                     *         "total": 10
+                     *       },
+                     *       "result": null,
+                     *       "reason": {
+                     *         "code": "WEAK_SKILL",
+                     *         "params": {
+                     *           "skill": "listening"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GuidedSession"];
+                };
+            };
+            /** @description A new session. */
+            201: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005",
+                     *       "state": "open",
+                     *       "step": "keywords",
+                     *       "position_ms": 0,
+                     *       "steps": [
+                     *         {
+                     *           "step": "keywords",
+                     *           "minutes": 3
+                     *         },
+                     *         {
+                     *           "step": "listen",
+                     *           "minutes": 4
+                     *         },
+                     *         {
+                     *           "step": "diagnose",
+                     *           "minutes": 6
+                     *         },
+                     *         {
+                     *           "step": "fix",
+                     *           "minutes": 5
+                     *         },
+                     *         {
+                     *           "step": "wrap_up",
+                     *           "minutes": 2
+                     *         }
+                     *       ],
+                     *       "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007",
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008",
+                     *       "part": 1,
+                     *       "attempt_id": null,
+                     *       "keywords": [
+                     *         {
+                     *           "headword": "deposit",
+                     *           "meaning": {
+                     *             "vi": "tiền đặt cọc",
+                     *             "en": "money paid in advance"
+                     *           },
+                     *           "card_id": null
+                     *         }
+                     *       ],
+                     *       "previous": {
+                     *         "correct": 6,
+                     *         "total": 10
+                     *       },
+                     *       "result": null,
+                     *       "reason": {
+                     *         "code": "WEAK_SKILL",
+                     *         "params": {
+                     *           "skill": "listening"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GuidedSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description No lesson to use yet (code NO_CONTENT). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGuidedSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The listening session. */
+                session_id: components["parameters"]["GuidedSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005",
+                     *       "state": "open",
+                     *       "step": "keywords",
+                     *       "position_ms": 0,
+                     *       "steps": [
+                     *         {
+                     *           "step": "keywords",
+                     *           "minutes": 3
+                     *         },
+                     *         {
+                     *           "step": "listen",
+                     *           "minutes": 4
+                     *         },
+                     *         {
+                     *           "step": "diagnose",
+                     *           "minutes": 6
+                     *         },
+                     *         {
+                     *           "step": "fix",
+                     *           "minutes": 5
+                     *         },
+                     *         {
+                     *           "step": "wrap_up",
+                     *           "minutes": 2
+                     *         }
+                     *       ],
+                     *       "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007",
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008",
+                     *       "part": 1,
+                     *       "attempt_id": null,
+                     *       "keywords": [
+                     *         {
+                     *           "headword": "deposit",
+                     *           "meaning": {
+                     *             "vi": "tiền đặt cọc",
+                     *             "en": "money paid in advance"
+                     *           },
+                     *           "card_id": null
+                     *         }
+                     *       ],
+                     *       "previous": {
+                     *         "correct": 6,
+                     *         "total": 10
+                     *       },
+                     *       "result": null,
+                     *       "reason": {
+                     *         "code": "WEAK_SKILL",
+                     *         "params": {
+                     *           "skill": "listening"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GuidedSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateGuidedSession: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The listening session. */
+                session_id: components["parameters"]["GuidedSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "step": "listen",
+                 *       "position_ms": 0
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateGuidedSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description The session. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "session_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005",
+                     *       "state": "open",
+                     *       "step": "listen",
+                     *       "position_ms": 0,
+                     *       "steps": [
+                     *         {
+                     *           "step": "keywords",
+                     *           "minutes": 3
+                     *         },
+                     *         {
+                     *           "step": "listen",
+                     *           "minutes": 4
+                     *         },
+                     *         {
+                     *           "step": "diagnose",
+                     *           "minutes": 6
+                     *         },
+                     *         {
+                     *           "step": "fix",
+                     *           "minutes": 5
+                     *         },
+                     *         {
+                     *           "step": "wrap_up",
+                     *           "minutes": 2
+                     *         }
+                     *       ],
+                     *       "test_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006",
+                     *       "version_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007",
+                     *       "section_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008",
+                     *       "part": 1,
+                     *       "attempt_id": null,
+                     *       "keywords": [
+                     *         {
+                     *           "headword": "deposit",
+                     *           "meaning": {
+                     *             "vi": "tiền đặt cọc",
+                     *             "en": "money paid in advance"
+                     *           },
+                     *           "card_id": null
+                     *         }
+                     *       ],
+                     *       "previous": {
+                     *         "correct": 6,
+                     *         "total": 10
+                     *       },
+                     *       "result": null,
+                     *       "reason": {
+                     *         "code": "WEAK_SKILL",
+                     *         "params": {
+                     *           "skill": "listening"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GuidedSession"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The session changed since the ETag. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The session changed since the ETag.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0af7651916cd43dd8448eb211c80319c"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
