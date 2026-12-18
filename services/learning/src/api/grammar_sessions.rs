@@ -30,6 +30,7 @@ use crate::grammar::mastery::{self, Input, Kind, Round, Standing};
 use crate::grammar::pick::{self, Candidate};
 use crate::grammar::{ExerciseKind, LessonStep, Mastery, SessionMode, feedback, grade};
 use crate::store::grammar::{self, GrammarError, NewResult};
+use crate::store::grammar_reports as reports;
 use crate::store::grammar_sessions::{
     self as store, AnswerRow, NewAnswer, NewSession, OwnSentenceRows, Pending, SessionExercise,
     SessionRow,
@@ -50,13 +51,13 @@ const FEEDBACK_PATIENCE_SECONDS: i64 = 120;
 const MAX_TASK_CHARS: usize = 300;
 
 /// The time of the clock, cut to what the database keeps.
-fn now_of(state: &AppState) -> OffsetDateTime {
+pub(super) fn now_of(state: &AppState) -> OffsetDateTime {
     let now = state.clock.now();
     let micros = now.nanosecond() / 1000 * 1000;
     now.replace_nanosecond(micros).unwrap_or(now)
 }
 
-fn internal() -> ApiError {
+pub(super) fn internal() -> ApiError {
     ApiError::from(Problem::internal())
 }
 
@@ -127,7 +128,7 @@ fn texts_of(content: &Value, key: &str) -> ApiResult<Vec<String>> {
 
 /// An exercise as the contract shows it before an answer: built from an allow-list, so no key
 /// (`accepted`, `distractors`, `explanation`, `error_code`, the hash) can reach the screen.
-fn exercise_json(session_id: Uuid, exercise: &SessionExercise) -> ApiResult<Value> {
+pub(super) fn exercise_json(session_id: Uuid, exercise: &SessionExercise) -> ApiResult<Value> {
     let content = &exercise.content;
     let seed = pick::seed(session_id, exercise.exercise_id);
     let options = if exercise.kind == ExerciseKind::ChooseAnswer {
@@ -351,7 +352,11 @@ async fn try_open(
         if own.len() != 2 {
             return Err(corrupt("own sentence rows"));
         }
-        exercise_ids.extend(own);
+        exercise_ids.extend(
+            reports::askable(&mut tx, user_id, &own)
+                .await
+                .map_err(store_error)?,
+        );
     }
     let created = NewSession {
         session_id,
@@ -877,7 +882,10 @@ async fn record(
             let correct = grade::is_correct(graded, &exercise.pieces, &exercise.accepted);
             let first = !store::has_counted(&mut tx, user_id, session_id, exercise.exercise_id)
                 .await
-                .map_err(store_error)?;
+                .map_err(store_error)?
+                && !reports::is_reported(&mut tx, user_id, exercise.exercise_id)
+                    .await
+                    .map_err(store_error)?;
             (
                 given.value.clone(),
                 Some(correct),

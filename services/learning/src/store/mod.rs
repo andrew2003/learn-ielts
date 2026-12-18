@@ -16,6 +16,8 @@ pub mod error_instances;
 pub mod error_words;
 pub mod graded_events;
 pub mod grammar;
+pub mod grammar_placement;
+pub mod grammar_reports;
 pub mod grammar_sessions;
 pub mod idempotency;
 pub mod imports;

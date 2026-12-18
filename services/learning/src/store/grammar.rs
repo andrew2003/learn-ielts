@@ -11,6 +11,7 @@ use time::{Date, OffsetDateTime};
 use uuid::Uuid;
 
 use super::StoreError;
+use super::grammar_reports::not_reported;
 use crate::grammar::{ExerciseKind, ExerciseState, LessonState, Mastery, Origin};
 
 /// What can go wrong in a grammar store call.
@@ -380,13 +381,22 @@ pub struct ExerciseRow {
     pub content_hash: String,
 }
 
-macro_rules! active_filter {
+/// SQL: the exercise `e` is active and belongs to the published version of its topic's lesson
+/// (or came later).
+macro_rules! published_filter {
     () => {
-        "e.topic_code = $1 AND e.state = 'active' \
+        "e.state = 'active' \
     AND EXISTS (SELECT 1 FROM grammar_lessons p \
         WHERE p.topic_code = e.topic_code AND p.state = 'published') \
     AND (e.lesson_version IS NULL OR e.lesson_version = (SELECT p.version \
         FROM grammar_lessons p WHERE p.topic_code = e.topic_code AND p.state = 'published'))"
+    };
+}
+pub(crate) use published_filter;
+
+macro_rules! active_filter {
+    () => {
+        concat!("e.topic_code = $1 AND ", published_filter!())
     };
 }
 
@@ -706,11 +716,15 @@ pub async fn practice_pool(
         "SELECT e.exercise_id, e.kind, l.last_answered \
          FROM grammar_exercises e \
          LEFT JOIN (SELECT exercise_id, max(created_at) AS last_answered \
-             FROM grammar_answers WHERE user_id = $2 AND counted GROUP BY exercise_id) l \
+             FROM grammar_answers a WHERE a.user_id = $2 AND a.counted AND ",
+        not_reported!(),
+        " GROUP BY exercise_id) l \
              ON l.exercise_id = e.exercise_id \
          WHERE ",
         active_filter!(),
-        " AND e.kind <> 'own_sentence' AND ($3::text IS NULL OR e.kind = $3) \
+        " AND NOT EXISTS (SELECT 1 FROM grammar_exercise_reports r \
+             WHERE r.user_id = $2 AND r.exercise_id = e.exercise_id) \
+         AND e.kind <> 'own_sentence' AND ($3::text IS NULL OR e.kind = $3) \
          ORDER BY e.created_at, e.exercise_id"
     );
     let rows = sqlx::query(sql)
