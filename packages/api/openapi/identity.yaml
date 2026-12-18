@@ -506,6 +506,243 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/me/profile:
+    get:
+      operationId: getProfile
+      summary: The study profile (onboarding answers).
+      description: F10-R01. A value the learner never gave is null, or the default with its name in `defaults_used`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The profile.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+              example:
+                current_band:
+                  overall: null
+                  listening: 5.5
+                  reading: null
+                  writing: null
+                  speaking: null
+                target_band:
+                  overall: 6.5
+                  listening: null
+                  reading: null
+                  writing: null
+                  speaking: null
+                exam_date: "2027-03-20"
+                weakest_skill: listening
+                minutes_per_day: 30
+                days_per_week: 5
+                onboarding_done: true
+                defaults_used: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: saveProfile
+      summary: Replace the study profile.
+      description:
+        "F10-R01, F10-R04. Every answer can be skipped. PUT replaces: an absent or null field
+        is not set. `If-Match` is optional; the last write wins without it."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: The profile.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "412":
+          description: The profile changed since the ETag.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The profile changed since the ETag.
+                status: 412
+                code: PRECONDITION_FAILED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/me/settings:
+    get:
+      operationId: getSettings
+      summary: The settings of every feature.
+      description: F10-R08, F10-R11, F10-R13. The app language is `locale` of `getMe`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The settings.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateSettings
+      summary: Change some settings.
+      description:
+        F10-R08. Only the sent fields change. If-Match is optional; the last write per field
+        wins without it.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: The settings.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "412":
+          description: The settings changed since the ETag.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The settings changed since the ETag.
+                status: 412
+                code: PRECONDITION_FAILED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/users/{user_id}/profile:
+    get:
+      operationId: getUserProfile
+      summary: Profile and settings of a user, for another service.
+      description: Used when a service has no copy yet or the profile just changed. An unknown user is 404.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -707,3 +944,326 @@ components:
                 type: string
               code:
                 type: string
+    BandSet:
+      type: object
+      description: Declared bands; null is not given.
+      required:
+        - overall
+        - listening
+        - reading
+        - writing
+        - speaking
+      properties:
+        overall:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        listening:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        reading:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        writing:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        speaking:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+    BandSetInput:
+      type: object
+      additionalProperties: false
+      properties:
+        overall:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        listening:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        reading:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        writing:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        speaking:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+    Profile:
+      type: object
+      required:
+        - current_band
+        - target_band
+        - exam_date
+        - weakest_skill
+        - minutes_per_day
+        - days_per_week
+        - onboarding_done
+        - defaults_used
+      properties:
+        current_band:
+          $ref: "#/components/schemas/BandSet"
+        target_band:
+          $ref: "#/components/schemas/BandSet"
+        exam_date:
+          type:
+            - string
+            - "null"
+          format: date
+        weakest_skill:
+          type:
+            - string
+            - "null"
+          enum:
+            - listening
+            - reading
+            - writing
+            - speaking
+            - null
+        minutes_per_day:
+          type: integer
+          minimum: 5
+          maximum: 240
+          description: Default 20 already applied.
+        days_per_week:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: Default already applied.
+        onboarding_done:
+          type: boolean
+        defaults_used:
+          type: array
+          description: Names of the fields the learner did not choose.
+          items:
+            type: string
+    ProfileInput:
+      type: object
+      description: PUT replaces the profile; an absent or null field is not set.
+      additionalProperties: false
+      properties:
+        current_band:
+          oneOf:
+            - $ref: "#/components/schemas/BandSetInput"
+            - type: "null"
+        target_band:
+          oneOf:
+            - $ref: "#/components/schemas/BandSetInput"
+            - type: "null"
+        exam_date:
+          type:
+            - string
+            - "null"
+          format: date
+        weakest_skill:
+          type:
+            - string
+            - "null"
+          enum:
+            - listening
+            - reading
+            - writing
+            - speaking
+            - null
+        minutes_per_day:
+          type:
+            - integer
+            - "null"
+          minimum: 5
+          maximum: 240
+        days_per_week:
+          type:
+            - integer
+            - "null"
+          minimum: 1
+          maximum: 7
+        onboarding_done:
+          type:
+            - boolean
+            - "null"
+    Settings:
+      type: object
+      required:
+        - explain_lang
+        - reminder_time
+        - theme
+        - font_scale
+        - shortcuts
+        - diagnose_limit
+        - transcript_after_replays
+        - dictation_level
+        - voice_id
+      properties:
+        explain_lang:
+          type: string
+          enum:
+            - vi
+            - en
+            - both
+          description: Language of explanations. Server default `vi`.
+        reminder_time:
+          type:
+            - string
+            - "null"
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local time `HH:MM`. Server default null (no reminder).
+        theme:
+          type: string
+          enum:
+            - light
+            - dark
+            - system
+          description: Server default `system`.
+        font_scale:
+          type: integer
+          enum:
+            - 90
+            - 100
+            - 115
+            - 130
+          description: Percent. Server default 100.
+        shortcuts:
+          type: boolean
+          description: Keyboard shortcuts. Server default true.
+        diagnose_limit:
+          type: integer
+          minimum: 1
+          maximum: 40
+          description: Wrong questions to diagnose. Server default 5.
+        transcript_after_replays:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: Server default 2.
+        dictation_level:
+          type: string
+          enum:
+            - auto
+            - words
+            - half
+            - full
+          description: Server default `auto`.
+        voice_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+          description: AI voice. Server default null.
+    SettingsInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        explain_lang:
+          type: string
+          enum:
+            - vi
+            - en
+            - both
+        reminder_time:
+          type:
+            - string
+            - "null"
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        theme:
+          type: string
+          enum:
+            - light
+            - dark
+            - system
+        font_scale:
+          type: integer
+          enum:
+            - 90
+            - 100
+            - 115
+            - 130
+        shortcuts:
+          type: boolean
+        diagnose_limit:
+          type: integer
+          minimum: 1
+          maximum: 40
+        transcript_after_replays:
+          type: integer
+          minimum: 0
+          maximum: 5
+        dictation_level:
+          type: string
+          enum:
+            - auto
+            - words
+            - half
+            - full
+        voice_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+    UserProfile:
+      type: object
+      required:
+        - user_id
+        - version
+        - tz
+        - locale
+        - profile
+        - settings
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 0
+        tz:
+          type: string
+          description: IANA time zone name.
+        locale:
+          type: string
+          enum:
+            - vi
+            - en
+        profile:
+          $ref: "#/components/schemas/Profile"
+        settings:
+          $ref: "#/components/schemas/Settings"

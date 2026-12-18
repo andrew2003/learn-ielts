@@ -4328,6 +4328,1581 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/today:
+    get:
+      operationId: getGrammarToday
+      summary: What to study in grammar today, with the reason for each item.
+      description:
+        F08-R03. At most one new lesson, the reviews that are due and the errors made 3 times
+        or more in 7 days. `resume` is the session left in the middle, if any.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarToday"
+              example:
+                items:
+                  - kind: repeated_error
+                    topic_code: GR-2-04
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    mastery: learning
+                    minutes: 10
+                    reason:
+                      code: REPEATED_ERROR
+                      params:
+                        count: 3
+                        days: 7
+                        error_code: ART-01
+                resume:
+                  session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001
+                  topic_code: GR-2-04
+                  step: practice
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/topics:
+    get:
+      operationId: listGrammarTopics
+      summary: The topic map with the learner's mastery.
+      description:
+        "F08-R02, F08-R03. The whole map (about 60 topics), so there is no cursor. The order
+        of `items` is the order chosen with `setGrammarOrder`. A topic without an approved lesson has `available:
+        false`."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - order_mode
+                  - items
+                properties:
+                  order_mode:
+                    $ref: "#/components/schemas/TopicOrderMode"
+                  items:
+                    type: array
+                    maxItems: 200
+                    items:
+                      $ref: "#/components/schemas/GrammarTopicSummary"
+              example:
+                order_mode: map
+                items:
+                  - code: GR-2-04
+                    level: 2
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    error_codes:
+                      - ART-01
+                    prerequisites:
+                      - GR-1-01
+                    available: true
+                    mastery: learning
+                    next_review_at: "2026-12-19T02:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/order:
+    put:
+      operationId: setGrammarOrder
+      summary: Change the order of the topics.
+      description:
+        F08-R02. `map` follows the levels, `errors_first` moves repeated errors to the front,
+        `custom` uses `topic_codes`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetGrammarOrderRequest"
+            example:
+              mode: errors_first
+      responses:
+        "200":
+          description: The order now in use.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - mode
+                  - topic_codes
+                properties:
+                  mode:
+                    $ref: "#/components/schemas/TopicOrderMode"
+                  topic_codes:
+                    type: array
+                    maxItems: 200
+                    items:
+                      $ref: "#/components/schemas/TopicCode"
+              example:
+                mode: errors_first
+                topic_codes:
+                  - GR-2-04
+                  - GR-1-01
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/topics/{topic_code}/lesson:
+    get:
+      operationId: getGrammarLesson
+      summary: The approved lesson of one topic.
+      description:
+        F08-R01, F08-R02, F08-R06. A topic without an approved version answers 404. The exercises
+        come with a session.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/TopicCodePath"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarLesson"
+              example:
+                topic_code: GR-2-04
+                version: 1
+                level: 2
+                title:
+                  vi: "(the topic title in Vietnamese)"
+                  en: "Articles: a, an, the"
+                origin: ai_checked
+                examples:
+                  - sentence: My sister bought a bicycle, and the bicycle is green.
+                    translation_vi: "(a Vietnamese translation of the sentence)"
+                    from_your_work: false
+                rule:
+                  vi: "(the rule in Vietnamese)"
+                  en: Use a or an the first time; use the when the listener knows which one.
+                common_mistakes:
+                  - wrong: I have cat.
+                    right: I have a cat.
+                    note:
+                      vi: "(the note in Vietnamese)"
+                      en: A singular countable noun needs an article.
+                use_task:
+                  vi: "(the task in Vietnamese)"
+                  en: Write 2 sentences about things in your room.
+                sources:
+                  - title: English Grammar (Wikibooks)
+                    url: https://en.wikibooks.org/wiki/English_Grammar
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/sessions:
+    post:
+      operationId: startGrammarSession
+      summary: Start or resume a lesson or a review.
+      description:
+        F08-R01. An open session of the same topic and mode is answered again with 200. A topic
+        that is not available answers 404. Accepted answers are never part of the session before the learner
+        answers.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGrammarSessionRequest"
+            example:
+              topic_code: GR-2-04
+              mode: lesson
+      responses:
+        "200":
+          description: The open session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001
+                topic_code: GR-2-04
+                mode: lesson
+                lesson_version: 1
+                step: practice
+                state: open
+                exercises:
+                  - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                    kind: choose_answer
+                    instruction:
+                      vi: "(the instruction in Vietnamese)"
+                      en: Choose the right answer.
+                    text: She is ___ engineer.
+                    options:
+                      - a
+                      - an
+                      - the
+                    pieces: []
+                    origin: ai_checked
+                answers: []
+                summary: null
+        "201":
+          description: A new session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001
+                topic_code: GR-2-04
+                mode: lesson
+                lesson_version: 1
+                step: examples
+                state: open
+                exercises:
+                  - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                    kind: choose_answer
+                    instruction:
+                      vi: "(the instruction in Vietnamese)"
+                      en: Choose the right answer.
+                    text: She is ___ engineer.
+                    options:
+                      - a
+                      - an
+                      - the
+                    pieces: []
+                    origin: ai_checked
+                answers: []
+                summary: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/sessions/{session_id}:
+    get:
+      operationId: getGrammarSession
+      summary: Read a grammar session.
+      description:
+        F08-R01. Also used to wait for the AI feedback of an own sentence. A record that is not
+        the caller's answers 404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GrammarSessionId"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001
+                topic_code: GR-2-04
+                mode: lesson
+                lesson_version: 1
+                step: practice
+                state: open
+                exercises:
+                  - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                    kind: choose_answer
+                    instruction:
+                      vi: "(the instruction in Vietnamese)"
+                      en: Choose the right answer.
+                    text: She is ___ engineer.
+                    options:
+                      - a
+                      - an
+                      - the
+                    pieces: []
+                    origin: ai_checked
+                answers: []
+                summary: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateGrammarSession
+      summary: Save the step of a session or finish it.
+      description: F08-R01. Leaving in the middle resumes at the saved step.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GrammarSessionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGrammarSessionRequest"
+            example:
+              step: use
+      responses:
+        "200":
+          description: The session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001
+                topic_code: GR-2-04
+                mode: lesson
+                lesson_version: 1
+                step: use
+                state: open
+                exercises:
+                  - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                    kind: choose_answer
+                    instruction:
+                      vi: "(the instruction in Vietnamese)"
+                      en: Choose the right answer.
+                    text: She is ___ engineer.
+                    options:
+                      - a
+                      - an
+                      - the
+                    pieces: []
+                    origin: ai_checked
+                answers: []
+                summary: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes SESSION_FINISHED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                SESSION_FINISHED:
+                  value:
+                    type: about:blank
+                    title: Session finished
+                    status: 409
+                    code: SESSION_FINISHED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The session is finished; start a new one.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/sessions/{session_id}/answers:
+    post:
+      operationId: answerGrammarExercise
+      summary: Answer one exercise.
+      description:
+        "F08-R01, F08-R07, F08-R08. The server grades. An exercise with fixed answers is graded
+        by rules (200). An own sentence is commented by AI later (202, `feedback.state: pending`); read
+        the session until it is done. The same `op_id` again answers the stored answer. An exercise that
+        is not part of the session is 422 with the field error NOT_IN_SESSION."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GrammarSessionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerGrammarExerciseRequest"
+            example:
+              op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4009
+              exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+              value: an
+      responses:
+        "200":
+          description: Graded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarAnswer"
+              example:
+                answer_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4010
+                exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                value: an
+                correct: true
+                accepted:
+                  - an
+                explanation:
+                  vi: "(the explanation in Vietnamese)"
+                  en: Use an before a vowel sound.
+                error_code: ART-01
+                feedback: null
+                disputed: false
+        "202":
+          description: Saved; the AI comment comes later.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarAnswer"
+              example:
+                answer_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4011
+                exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                value: I adopted a cat last year.
+                correct: null
+                accepted: []
+                explanation: null
+                error_code: null
+                feedback:
+                  state: pending
+                  needs_check: false
+                  issues: []
+                  ai: true
+                disputed: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes SESSION_FINISHED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                SESSION_FINISHED:
+                  value:
+                    type: about:blank
+                    title: Session finished
+                    status: 409
+                    code: SESSION_FINISHED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: The session is finished; start a new one.
+        "422":
+          description: A field is invalid (code VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NOT_IN_SESSION:
+                  value:
+                    type: about:blank
+                    title: Validation failed
+                    status: 422
+                    code: VALIDATION_FAILED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    errors:
+                      - field: exercise_id
+                        code: NOT_IN_SESSION
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/answers/{answer_id}/dispute:
+    post:
+      operationId: disputeGrammarFeedback
+      summary: Disagree with the AI comment on an own sentence.
+      description:
+        F08. The errors of a disputed answer are not counted. An answer without AI feedback is
+        409 NO_FEEDBACK.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GrammarAnswerId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Marked as disputed.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes NO_FEEDBACK).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NO_FEEDBACK:
+                  value:
+                    type: about:blank
+                    title: No feedback
+                    status: 409
+                    code: NO_FEEDBACK
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: This answer has no AI feedback to disagree with.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: withdrawGrammarDispute
+      summary: Take back the disagreement.
+      description: F08. The errors of the answer count again.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GrammarAnswerId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: The dispute is withdrawn.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/exercises/{exercise_id}/report:
+    post:
+      operationId: reportGrammarExercise
+      summary: Report a wrong exercise.
+      description: F08-R02. The exercise leaves the learner's statistics and goes to review.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ExerciseId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportGrammarExerciseRequest"
+            example:
+              reason: two_correct_answers
+      responses:
+        "204":
+          description: Report saved.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/placement:
+    get:
+      operationId: getGrammarPlacement
+      summary: The grammar level check and its questions.
+      description: F08-R05. `level` is null until the check is done; a skipped check keeps level null.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarPlacement"
+              example:
+                state: not_done
+                level: null
+                questions:
+                  - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002
+                    kind: choose_answer
+                    instruction:
+                      vi: "(the instruction in Vietnamese)"
+                      en: Choose the right answer.
+                    text: She is ___ engineer.
+                    options:
+                      - a
+                      - an
+                      - the
+                    pieces: []
+                    origin: ai_checked
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: placeGrammarLevel
+      summary: Answer or skip the level check.
+      description: "F08-R05. Send `skip: true` or the answers."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceGrammarLevelRequest"
+            example:
+              skip: true
+      responses:
+        "200":
+          description: The result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarPlacementResult"
+              example:
+                state: done
+                level: 2
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/grammar/search:
+    get:
+      operationId: searchGrammar
+      summary: Look a topic up by keyword or error code.
+      description: "F08-R02. Topics that are not ready are found too, with `available: false`."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Keyword or error code.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 60
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarSearchResult"
+              example:
+                items:
+                  - topic_code: GR-2-04
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    level: 2
+                    available: true
+                    matched: keyword
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/daily-session:
+    get:
+      operationId: getDailySession
+      summary: Today's study session.
+      description:
+        F10-R02, F10-R05. Built by rules for the learner's local day; every item has a reason
+        code.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySession"
+              example:
+                date: "2026-12-18"
+                state: planned
+                minutes_planned: 30
+                light: false
+                items:
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003
+                    kind: vocab_review
+                    title: null
+                    minutes: 5
+                    reason:
+                      code: REVIEW_DUE
+                      params:
+                        count: 12
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: null
+                      section_id: null
+                      pattern_id: null
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004
+                    kind: grammar_lesson
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    minutes: 10
+                    reason:
+                      code: REPEATED_ERROR
+                      params:
+                        count: 3
+                        days: 7
+                        error_code: ART-01
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: GR-2-04
+                      section_id: null
+                      pattern_id: null
+                minutes_this_week: 45
+                due_words: 12
+                exam_in_days: 64
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateDailySession
+      summary: Remove, defer, replace, add or move items of today's session.
+      description:
+        F10-R02. The ops are applied in order, all or none. `If-Match` is required (missing is
+        400); a session that changed since the ETag is 412. Every call that answers a
+        `DailySession` gives its current `ETag`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDailySessionRequest"
+            example:
+              ops:
+                - op: remove
+                  item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003
+                - op: add
+                  kind: listening_exercise
+                  minutes: 15
+                - op: move
+                  item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004
+                  to_index: 0
+      responses:
+        "200":
+          description: The session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySession"
+              example:
+                date: "2026-12-18"
+                state: planned
+                minutes_planned: 30
+                light: false
+                items:
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003
+                    kind: vocab_review
+                    title: null
+                    minutes: 5
+                    reason:
+                      code: REVIEW_DUE
+                      params:
+                        count: 12
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: null
+                      section_id: null
+                      pattern_id: null
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004
+                    kind: grammar_lesson
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    minutes: 10
+                    reason:
+                      code: REPEATED_ERROR
+                      params:
+                        count: 3
+                        days: 7
+                        error_code: ART-01
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: GR-2-04
+                      section_id: null
+                      pattern_id: null
+                minutes_this_week: 45
+                due_words: 12
+                exam_in_days: 64
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "412":
+          description: The session changed since the ETag.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The session changed since the ETag.
+                status: 412
+                code: PRECONDITION_FAILED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/daily-session/items/{item_id}/progress:
+    post:
+      operationId: saveDailyItemProgress
+      summary: Save that an item was started, paused or finished.
+      description:
+        F10-R07. A paused item resumes at `position`. A record that is not the caller's answers
+        404, never 403.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/DailyItemId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDailyItemProgressRequest"
+            example:
+              state: paused
+              position:
+                step: practice
+                index: 3
+      responses:
+        "200":
+          description: The session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySession"
+              example:
+                date: "2026-12-18"
+                state: in_progress
+                minutes_planned: 30
+                light: false
+                items:
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003
+                    kind: vocab_review
+                    title: null
+                    minutes: 5
+                    reason:
+                      code: REVIEW_DUE
+                      params:
+                        count: 12
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: null
+                      section_id: null
+                      pattern_id: null
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004
+                    kind: grammar_lesson
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    minutes: 10
+                    reason:
+                      code: REPEATED_ERROR
+                      params:
+                        count: 3
+                        days: 7
+                        error_code: ART-01
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: GR-2-04
+                      section_id: null
+                      pattern_id: null
+                minutes_this_week: 45
+                due_words: 12
+                exam_in_days: 64
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/daily-session/rebuild:
+    post:
+      operationId: rebuildDailySession
+      summary: Propose today's session again.
+      description: F10-R02. `minutes` replaces the planned length for today only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RebuildDailySessionRequest"
+            example:
+              minutes: 20
+      responses:
+        "200":
+          description: The new session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailySession"
+              example:
+                date: "2026-12-18"
+                state: planned
+                minutes_planned: 20
+                light: false
+                items:
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4003
+                    kind: vocab_review
+                    title: null
+                    minutes: 5
+                    reason:
+                      code: REVIEW_DUE
+                      params:
+                        count: 12
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: null
+                      section_id: null
+                      pattern_id: null
+                  - item_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004
+                    kind: grammar_lesson
+                    title:
+                      vi: "(the topic title in Vietnamese)"
+                      en: "Articles: a, an, the"
+                    minutes: 10
+                    reason:
+                      code: REPEATED_ERROR
+                      params:
+                        count: 3
+                        days: 7
+                        error_code: ART-01
+                    state: pending
+                    position: null
+                    target:
+                      topic_code: GR-2-04
+                      section_id: null
+                      pattern_id: null
+                minutes_this_week: 45
+                due_words: 12
+                exam_in_days: 64
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/study-plan:
+    get:
+      operationId: getStudyPlan
+      summary: The study plan, chosen or suggested.
+      description:
+        F10-R12. A plan saved with `saveStudyPlan` wins; else the minutes and days of the profile
+        when the learner chose them (not listed in `defaults_used`); else a suggestion from the declared
+        bands, with its reasons. The plan never promises a band.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyPlan"
+              example:
+                sessions_per_week: 5
+                minutes: 30
+                target_date: "2027-03-20"
+                source: suggested
+                reasons:
+                  - code: GAP_TO_TARGET
+                    params:
+                      skill: listening
+                warnings: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: saveStudyPlan
+      summary: Save the learner's own study plan.
+      description: F10-R12. From now on this plan wins over the profile and the suggestion.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveStudyPlanRequest"
+            example:
+              sessions_per_week: 5
+              minutes: 30
+      responses:
+        "200":
+          description: The plan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyPlan"
+              example:
+                sessions_per_week: 5
+                minutes: 30
+                target_date: "2027-03-20"
+                source: user
+                reasons: []
+                warnings: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/guided-sessions:
+    post:
+      operationId: startGuidedSession
+      summary: Start or resume the 20-minute listening session.
+      description:
+        "F03-R01, F03-R23. An open session is answered again with 200. With no lesson that fits:
+        404 NO_CONTENT (being prepared). It shows word meanings, so while the learner has an exam open:
+        409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGuidedSessionRequest"
+            example:
+              skill: listening
+      responses:
+        "200":
+          description: The open session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidedSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005
+                state: open
+                step: keywords
+                position_ms: 0
+                steps:
+                  - step: keywords
+                    minutes: 3
+                  - step: listen
+                    minutes: 4
+                  - step: diagnose
+                    minutes: 6
+                  - step: fix
+                    minutes: 5
+                  - step: wrap_up
+                    minutes: 2
+                test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008
+                part: 1
+                attempt_id: null
+                keywords:
+                  - headword: deposit
+                    meaning:
+                      vi: "(the meaning in Vietnamese)"
+                      en: money paid in advance
+                    card_id: null
+                previous:
+                  correct: 6
+                  total: 10
+                result: null
+                reason:
+                  code: WEAK_SKILL
+                  params:
+                    skill: listening
+        "201":
+          description: A new session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidedSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005
+                state: open
+                step: keywords
+                position_ms: 0
+                steps:
+                  - step: keywords
+                    minutes: 3
+                  - step: listen
+                    minutes: 4
+                  - step: diagnose
+                    minutes: 6
+                  - step: fix
+                    minutes: 5
+                  - step: wrap_up
+                    minutes: 2
+                test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008
+                part: 1
+                attempt_id: null
+                keywords:
+                  - headword: deposit
+                    meaning:
+                      vi: "(the meaning in Vietnamese)"
+                      en: money paid in advance
+                    card_id: null
+                previous:
+                  correct: 6
+                  total: 10
+                result: null
+                reason:
+                  code: WEAK_SKILL
+                  params:
+                    skill: listening
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: No lesson to use yet (code NO_CONTENT).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NO_CONTENT:
+                  value:
+                    type: about:blank
+                    title: No content
+                    status: 404
+                    code: NO_CONTENT
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: A lesson is being prepared.
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/guided-sessions/{session_id}:
+    get:
+      operationId: getGuidedSession
+      summary: Read a listening session.
+      description:
+        "F03-R01. While the learner has an exam open: 409 EXAM_IN_PROGRESS. A record that is
+        not the caller's answers 404, never 403."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GuidedSessionId"
+      responses:
+        "200":
+          description: Success.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidedSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005
+                state: open
+                step: keywords
+                position_ms: 0
+                steps:
+                  - step: keywords
+                    minutes: 3
+                  - step: listen
+                    minutes: 4
+                  - step: diagnose
+                    minutes: 6
+                  - step: fix
+                    minutes: 5
+                  - step: wrap_up
+                    minutes: 2
+                test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008
+                part: 1
+                attempt_id: null
+                keywords:
+                  - headword: deposit
+                    meaning:
+                      vi: "(the meaning in Vietnamese)"
+                      en: money paid in advance
+                    card_id: null
+                previous:
+                  correct: 6
+                  total: 10
+                result: null
+                reason:
+                  code: WEAK_SKILL
+                  params:
+                    skill: listening
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateGuidedSession
+      summary: Save the step and position of a listening session.
+      description:
+        "F03-R01, F03-R23. The clock is soft. The client starts the attempt in `practice` mode
+        and reports `attempt_id`. `If-Match` is required (missing is 400); a stale one is 412. While the
+        learner has an exam open: 409 EXAM_IN_PROGRESS."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GuidedSessionId"
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGuidedSessionRequest"
+            example:
+              step: listen
+              position_ms: 0
+      responses:
+        "200":
+          description: The session.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuidedSession"
+              example:
+                session_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4005
+                state: open
+                step: listen
+                position_ms: 0
+                steps:
+                  - step: keywords
+                    minutes: 3
+                  - step: listen
+                    minutes: 4
+                  - step: diagnose
+                    minutes: 6
+                  - step: fix
+                    minutes: 5
+                  - step: wrap_up
+                    minutes: 2
+                test_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4006
+                version_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4007
+                section_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d4008
+                part: 1
+                attempt_id: null
+                keywords:
+                  - headword: deposit
+                    meaning:
+                      vi: "(the meaning in Vietnamese)"
+                      en: money paid in advance
+                    card_id: null
+                previous:
+                  correct: 6
+                  total: 10
+                result: null
+                reason:
+                  code: WEAK_SKILL
+                  params:
+                    skill: listening
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+                    detail: An exam is open; word meanings are locked until it is submitted.
+        "412":
+          description: The session changed since the ETag.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              example:
+                type: about:blank
+                title: The session changed since the ETag.
+                status: 412
+                code: PRECONDITION_FAILED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -4509,6 +6084,53 @@ components:
       in: path
       required: true
       description: The collocation session.
+      schema:
+        type: string
+        format: uuid
+    TopicCodePath:
+      name: topic_code
+      in: path
+      required: true
+      description: The grammar topic.
+      schema:
+        $ref: "#/components/schemas/TopicCode"
+    GrammarSessionId:
+      name: session_id
+      in: path
+      required: true
+      description: The grammar session.
+      schema:
+        type: string
+        format: uuid
+    GrammarAnswerId:
+      name: answer_id
+      in: path
+      required: true
+      description: The grammar answer.
+      schema:
+        type: string
+        format: uuid
+    ExerciseId:
+      name: exercise_id
+      in: path
+      required: true
+      description: The exercise.
+      schema:
+        type: string
+        format: uuid
+    DailyItemId:
+      name: item_id
+      in: path
+      required: true
+      description: The item of today's session.
+      schema:
+        type: string
+        format: uuid
+    GuidedSessionId:
+      name: session_id
+      in: path
+      required: true
+      description: The listening session.
       schema:
         type: string
         format: uuid
@@ -7937,3 +9559,1079 @@ components:
                 type: integer
                 minimum: 0
           maxItems: 10
+    TopicCode:
+      type: string
+      pattern: ^GR-[1-4]-[0-9]{2}$
+      description: A grammar topic such as `GR-2-04` (level and number).
+    ExerciseKind:
+      type: string
+      enum:
+        - choose_answer
+        - fill_blank
+        - verb_form
+        - fix_error
+        - reorder
+        - combine
+        - rewrite
+        - own_sentence
+    LessonStep:
+      type: string
+      enum:
+        - examples
+        - rule
+        - practice
+        - use
+        - wrap_up
+    GrammarSessionMode:
+      type: string
+      enum:
+        - lesson
+        - review
+    MasteryLevel:
+      type: string
+      enum:
+        - not_started
+        - learning
+        - good_at_exercises
+        - usable
+      description: "`usable` cannot be reached before Writing and Speaking exist; the screen says so."
+    TopicOrderMode:
+      type: string
+      enum:
+        - map
+        - errors_first
+        - custom
+    ContentOrigin:
+      type: string
+      enum:
+        - ai_checked
+        - ai_generated
+        - teacher_reviewed
+      description: "`ai_checked` is written by AI and checked automatically. The screen shows the label."
+    PlanReason:
+      type: object
+      description: Why something is proposed. The client writes the text; the server sends no sentences.
+      required:
+        - code
+        - params
+      properties:
+        code:
+          type: string
+          description:
+            "Open string. Known: REVIEW_DUE, REPEATED_ERROR, NEXT_TOPIC, WEAK_SKILL, SKILL_NOT_SEEN,
+            LIGHT_AFTER_BREAK, EXAM_SOON, ADDED_BY_YOU, GAP_TO_TARGET, BELOW_BAND_4, TARGET_FAR."
+        params:
+          type: object
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            days:
+              type: integer
+              minimum: 0
+            error_code:
+              $ref: "#/components/schemas/ErrorCode"
+            skill:
+              $ref: "#/components/schemas/Skill"
+            topic_code:
+              $ref: "#/components/schemas/TopicCode"
+    GrammarTodayItem:
+      type: object
+      required:
+        - kind
+        - topic_code
+        - title
+        - mastery
+        - minutes
+        - reason
+      properties:
+        kind:
+          type: string
+          enum:
+            - new_lesson
+            - review
+            - repeated_error
+        topic_code:
+          $ref: "#/components/schemas/TopicCode"
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        mastery:
+          $ref: "#/components/schemas/MasteryLevel"
+        minutes:
+          type: integer
+          minimum: 1
+        reason:
+          $ref: "#/components/schemas/PlanReason"
+    GrammarToday:
+      type: object
+      required:
+        - items
+        - resume
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/GrammarTodayItem"
+        resume:
+          oneOf:
+            - type: object
+              required:
+                - session_id
+                - topic_code
+                - step
+              properties:
+                session_id:
+                  type: string
+                  format: uuid
+                topic_code:
+                  $ref: "#/components/schemas/TopicCode"
+                step:
+                  $ref: "#/components/schemas/LessonStep"
+            - type: "null"
+    GrammarTopicSummary:
+      type: object
+      required:
+        - code
+        - level
+        - title
+        - error_codes
+        - prerequisites
+        - available
+        - mastery
+        - next_review_at
+      properties:
+        code:
+          $ref: "#/components/schemas/TopicCode"
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        error_codes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorCode"
+        prerequisites:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicCode"
+        available:
+          type: boolean
+          description: False means "in preparation".
+        mastery:
+          $ref: "#/components/schemas/MasteryLevel"
+        next_review_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    SetGrammarOrderRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - mode
+      properties:
+        mode:
+          $ref: "#/components/schemas/TopicOrderMode"
+        topic_codes:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/TopicCode"
+    GrammarLesson:
+      type: object
+      required:
+        - topic_code
+        - version
+        - level
+        - title
+        - origin
+        - examples
+        - rule
+        - common_mistakes
+        - use_task
+        - sources
+      properties:
+        topic_code:
+          $ref: "#/components/schemas/TopicCode"
+        version:
+          type: integer
+          minimum: 1
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+        title:
+          $ref: "#/components/schemas/LocalizedText"
+        origin:
+          $ref: "#/components/schemas/ContentOrigin"
+        examples:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required:
+              - sentence
+              - translation_vi
+              - from_your_work
+            properties:
+              sentence:
+                type: string
+              translation_vi:
+                type:
+                  - string
+                  - "null"
+              from_your_work:
+                type: boolean
+        rule:
+          $ref: "#/components/schemas/LocalizedText"
+        common_mistakes:
+          type: array
+          items:
+            type: object
+            required:
+              - wrong
+              - right
+              - note
+            properties:
+              wrong:
+                type: string
+              right:
+                type: string
+              note:
+                $ref: "#/components/schemas/LocalizedText"
+        use_task:
+          $ref: "#/components/schemas/LocalizedText"
+        sources:
+          type: array
+          items:
+            type: object
+            required:
+              - title
+              - url
+            properties:
+              title:
+                type: string
+              url:
+                type: string
+                format: uri
+    GrammarExercise:
+      type: object
+      description: One exercise as the learner sees it before answering.
+      additionalProperties: false
+      required:
+        - exercise_id
+        - kind
+        - instruction
+        - text
+        - options
+        - pieces
+        - origin
+      properties:
+        exercise_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/ExerciseKind"
+        instruction:
+          $ref: "#/components/schemas/LocalizedText"
+        text:
+          type:
+            - string
+            - "null"
+        options:
+          type: array
+          description: Only for `choose_answer`, else empty.
+          items:
+            type: string
+        pieces:
+          type: array
+          description: Only for `reorder`, else empty.
+          items:
+            type: string
+        origin:
+          $ref: "#/components/schemas/ContentOrigin"
+    SentenceFeedback:
+      type: object
+      description: "Feedback only: no score, and no change of mastery for now."
+      required:
+        - state
+        - needs_check
+        - issues
+        - ai
+      properties:
+        state:
+          type: string
+          enum:
+            - pending
+            - done
+            - failed
+        needs_check:
+          type: boolean
+          description: The AI is not sure; the screen says to check.
+        issues:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required:
+              - quote
+              - error_code
+              - correction
+              - explanation
+            properties:
+              quote:
+                type: string
+                description: Copied from the learner's sentence.
+              error_code:
+                $ref: "#/components/schemas/ErrorCode"
+              correction:
+                type: string
+              explanation:
+                $ref: "#/components/schemas/LocalizedText"
+        ai:
+          type: boolean
+          const: true
+    GrammarAnswerValue:
+      oneOf:
+        - type: string
+          maxLength: 1000
+        - type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 200
+      description: A text, or the pieces in order.
+    GrammarAnswer:
+      type: object
+      required:
+        - answer_id
+        - exercise_id
+        - value
+        - correct
+        - accepted
+        - explanation
+        - error_code
+        - feedback
+        - disputed
+      properties:
+        answer_id:
+          type: string
+          format: uuid
+        exercise_id:
+          type: string
+          format: uuid
+        value:
+          $ref: "#/components/schemas/GrammarAnswerValue"
+        correct:
+          type:
+            - boolean
+            - "null"
+        accepted:
+          type: array
+          items:
+            type: string
+        explanation:
+          oneOf:
+            - $ref: "#/components/schemas/LocalizedText"
+            - type: "null"
+        error_code:
+          oneOf:
+            - $ref: "#/components/schemas/ErrorCode"
+            - type: "null"
+        feedback:
+          oneOf:
+            - $ref: "#/components/schemas/SentenceFeedback"
+            - type: "null"
+        disputed:
+          type: boolean
+    StartGrammarSessionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - topic_code
+        - mode
+      properties:
+        topic_code:
+          $ref: "#/components/schemas/TopicCode"
+        mode:
+          $ref: "#/components/schemas/GrammarSessionMode"
+    UpdateGrammarSessionRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        step:
+          $ref: "#/components/schemas/LessonStep"
+        finished:
+          type: boolean
+    AnswerGrammarExerciseRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - op_id
+        - exercise_id
+        - value
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        exercise_id:
+          type: string
+          format: uuid
+        value:
+          $ref: "#/components/schemas/GrammarAnswerValue"
+    GrammarSession:
+      type: object
+      required:
+        - session_id
+        - topic_code
+        - mode
+        - lesson_version
+        - step
+        - state
+        - exercises
+        - answers
+        - summary
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        topic_code:
+          $ref: "#/components/schemas/TopicCode"
+        mode:
+          $ref: "#/components/schemas/GrammarSessionMode"
+        lesson_version:
+          type: integer
+          minimum: 1
+        step:
+          $ref: "#/components/schemas/LessonStep"
+        state:
+          type: string
+          enum:
+            - open
+            - finished
+        exercises:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/GrammarExercise"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarAnswer"
+        summary:
+          oneOf:
+            - type: object
+              required:
+                - answered
+                - correct
+                - mastery_before
+                - mastery_after
+                - next_review_at
+              properties:
+                answered:
+                  type: integer
+                  minimum: 0
+                correct:
+                  type: integer
+                  minimum: 0
+                mastery_before:
+                  $ref: "#/components/schemas/MasteryLevel"
+                mastery_after:
+                  $ref: "#/components/schemas/MasteryLevel"
+                next_review_at:
+                  type:
+                    - string
+                    - "null"
+                  format: date-time
+            - type: "null"
+    ReportGrammarExerciseRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          enum:
+            - two_correct_answers
+            - wrong_answer
+            - typo
+            - unclear
+            - other
+        note:
+          type: string
+          maxLength: 500
+    GrammarPlacement:
+      type: object
+      required:
+        - state
+        - level
+        - questions
+      properties:
+        state:
+          type: string
+          enum:
+            - not_done
+            - done
+            - skipped
+        level:
+          type:
+            - integer
+            - "null"
+          minimum: 1
+          maximum: 4
+        questions:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/GrammarExercise"
+    PlaceGrammarLevelRequest:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - skip
+          properties:
+            skip:
+              type: boolean
+              const: true
+        - type: object
+          additionalProperties: false
+          required:
+            - answers
+          properties:
+            answers:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - exercise_id
+                  - value
+                properties:
+                  exercise_id:
+                    type: string
+                    format: uuid
+                  value:
+                    $ref: "#/components/schemas/GrammarAnswerValue"
+    GrammarPlacementResult:
+      type: object
+      required:
+        - state
+        - level
+      properties:
+        state:
+          type: string
+          enum:
+            - not_done
+            - done
+            - skipped
+        level:
+          type:
+            - integer
+            - "null"
+          minimum: 1
+          maximum: 4
+    GrammarSearchResult:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - topic_code
+              - title
+              - level
+              - available
+              - matched
+            properties:
+              topic_code:
+                $ref: "#/components/schemas/TopicCode"
+              title:
+                $ref: "#/components/schemas/LocalizedText"
+              level:
+                type: integer
+                minimum: 1
+                maximum: 4
+              available:
+                type: boolean
+              matched:
+                type: string
+                enum:
+                  - error_code
+                  - keyword
+    DailyItemKind:
+      type: string
+      enum:
+        - vocab_review
+        - grammar_lesson
+        - grammar_review
+        - error_fix
+        - listening_guided
+        - listening_exercise
+    ResumePosition:
+      type: object
+      description: Where a paused item continues.
+      required:
+        - step
+        - index
+        - ref_id
+      properties:
+        step:
+          type:
+            - string
+            - "null"
+        index:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        ref_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+    ResumePositionInput:
+      type: object
+      additionalProperties: false
+      properties:
+        step:
+          type:
+            - string
+            - "null"
+        index:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        ref_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+    DailyItem:
+      type: object
+      required:
+        - item_id
+        - kind
+        - title
+        - minutes
+        - reason
+        - state
+        - position
+        - target
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/DailyItemKind"
+        title:
+          oneOf:
+            - $ref: "#/components/schemas/LocalizedText"
+            - type: "null"
+        minutes:
+          type: integer
+          minimum: 0
+        reason:
+          $ref: "#/components/schemas/PlanReason"
+        state:
+          type: string
+          enum:
+            - pending
+            - in_progress
+            - paused
+            - done
+        position:
+          oneOf:
+            - $ref: "#/components/schemas/ResumePosition"
+            - type: "null"
+        target:
+          type: object
+          required:
+            - topic_code
+            - section_id
+            - pattern_id
+          properties:
+            topic_code:
+              oneOf:
+                - $ref: "#/components/schemas/TopicCode"
+                - type: "null"
+            section_id:
+              type:
+                - string
+                - "null"
+              format: uuid
+            pattern_id:
+              type:
+                - string
+                - "null"
+              format: uuid
+    DailySession:
+      type: object
+      required:
+        - date
+        - state
+        - minutes_planned
+        - light
+        - items
+        - minutes_this_week
+        - due_words
+        - exam_in_days
+      properties:
+        date:
+          type: string
+          format: date
+          description: The learner's local day.
+        state:
+          type: string
+          enum:
+            - planned
+            - in_progress
+            - done
+        minutes_planned:
+          type: integer
+          minimum: 0
+        light:
+          type: boolean
+          description: A light session after a break.
+        items:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/DailyItem"
+        minutes_this_week:
+          type: integer
+          minimum: 0
+        due_words:
+          type: integer
+          minimum: 0
+        exam_in_days:
+          type:
+            - integer
+            - "null"
+    DailyOp:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - op
+            - item_id
+          properties:
+            op:
+              type: string
+              const: remove
+            item_id:
+              type: string
+              format: uuid
+        - type: object
+          additionalProperties: false
+          required:
+            - op
+            - item_id
+          properties:
+            op:
+              type: string
+              const: defer
+            item_id:
+              type: string
+              format: uuid
+          description: To tomorrow.
+        - type: object
+          additionalProperties: false
+          required:
+            - op
+            - item_id
+            - kind
+          properties:
+            op:
+              type: string
+              const: replace
+            item_id:
+              type: string
+              format: uuid
+            kind:
+              $ref: "#/components/schemas/DailyItemKind"
+        - type: object
+          additionalProperties: false
+          required:
+            - op
+            - kind
+          properties:
+            op:
+              type: string
+              const: add
+            kind:
+              $ref: "#/components/schemas/DailyItemKind"
+            minutes:
+              type: integer
+              minimum: 1
+              maximum: 240
+        - type: object
+          additionalProperties: false
+          required:
+            - op
+            - item_id
+            - to_index
+          properties:
+            op:
+              type: string
+              const: move
+            item_id:
+              type: string
+              format: uuid
+            to_index:
+              type: integer
+              minimum: 0
+    UpdateDailySessionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - ops
+      properties:
+        ops:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/DailyOp"
+    SaveDailyItemProgressRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum:
+            - in_progress
+            - paused
+            - done
+        position:
+          $ref: "#/components/schemas/ResumePositionInput"
+    RebuildDailySessionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+    StudyPlan:
+      type: object
+      description:
+        "`user` is the plan saved by the learner, or their profile choice; `suggested` comes from
+        the declared bands. It never promises a band."
+      required:
+        - sessions_per_week
+        - minutes
+        - target_date
+        - source
+        - reasons
+        - warnings
+      properties:
+        sessions_per_week:
+          type: integer
+          minimum: 1
+          maximum: 14
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+        target_date:
+          type:
+            - string
+            - "null"
+          format: date
+        source:
+          type: string
+          enum:
+            - user
+            - suggested
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanReason"
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlanReason"
+    SaveStudyPlanRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - sessions_per_week
+        - minutes
+      properties:
+        sessions_per_week:
+          type: integer
+          minimum: 1
+          maximum: 14
+        minutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+        target_date:
+          type:
+            - string
+            - "null"
+          format: date
+    GuidedStep:
+      type: string
+      enum:
+        - keywords
+        - listen
+        - diagnose
+        - fix
+        - wrap_up
+      description: Planned minutes 3, 4, 6, 5 and 2. The clock is soft.
+    GuidedSession:
+      type: object
+      description: The client starts the attempt in `practice` mode and reports `attempt_id`.
+      required:
+        - session_id
+        - state
+        - step
+        - position_ms
+        - steps
+        - test_id
+        - version_id
+        - section_id
+        - part
+        - attempt_id
+        - keywords
+        - previous
+        - result
+        - reason
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+            - open
+            - finished
+        step:
+          $ref: "#/components/schemas/GuidedStep"
+        position_ms:
+          type: integer
+          minimum: 0
+        steps:
+          type: array
+          items:
+            type: object
+            required:
+              - step
+              - minutes
+            properties:
+              step:
+                $ref: "#/components/schemas/GuidedStep"
+              minutes:
+                type: integer
+                minimum: 1
+        test_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        section_id:
+          type: string
+          format: uuid
+        part:
+          type: integer
+          minimum: 1
+          maximum: 4
+        attempt_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        keywords:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required:
+              - headword
+              - meaning
+              - card_id
+            properties:
+              headword:
+                type: string
+              meaning:
+                $ref: "#/components/schemas/LocalizedText"
+              card_id:
+                type:
+                  - string
+                  - "null"
+                format: uuid
+        previous:
+          oneOf:
+            - type: object
+              required:
+                - correct
+                - total
+              properties:
+                correct:
+                  type: integer
+                  minimum: 0
+                total:
+                  type: integer
+                  minimum: 0
+            - type: "null"
+        result:
+          oneOf:
+            - type: object
+              required:
+                - correct
+                - total
+              properties:
+                correct:
+                  type: integer
+                  minimum: 0
+                total:
+                  type: integer
+                  minimum: 0
+            - type: "null"
+        reason:
+          $ref: "#/components/schemas/PlanReason"
+    StartGuidedSessionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - skill
+      properties:
+        skill:
+          type: string
+          enum:
+            - listening
+    UpdateGuidedSessionRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        step:
+          $ref: "#/components/schemas/GuidedStep"
+        position_ms:
+          type: integer
+          minimum: 0
+        attempt_id:
+          type: string
+          format: uuid
+        finished:
+          type: boolean

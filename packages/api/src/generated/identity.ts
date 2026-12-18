@@ -193,6 +193,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The study profile (onboarding answers).
+         * @description F10-R01. A value the learner never gave is null, or the default with its name in `defaults_used`.
+         */
+        get: operations["getProfile"];
+        /**
+         * Replace the study profile.
+         * @description F10-R01, F10-R04. Every answer can be skipped. PUT replaces: an absent or null field is not set. `If-Match` is optional; the last write wins without it.
+         */
+        put: operations["saveProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The settings of every feature.
+         * @description F10-R08, F10-R11, F10-R13. The app language is `locale` of `getMe`.
+         */
+        get: operations["getSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change some settings.
+         * @description F10-R08. Only the sent fields change. If-Match is optional; the last write per field wins without it.
+         */
+        patch: operations["updateSettings"];
+        trace?: never;
+    };
+    "/internal/v1/users/{user_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profile and settings of a user, for another service.
+         * @description Used when a service has no copy yet or the profile just changed. An unknown user is 404.
+         */
+        get: operations["getUserProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -258,6 +326,110 @@ export interface components {
                 field: string;
                 code: string;
             }[];
+        };
+        /** @description Declared bands; null is not given. */
+        BandSet: {
+            overall: number | null;
+            listening: number | null;
+            reading: number | null;
+            writing: number | null;
+            speaking: number | null;
+        };
+        BandSetInput: {
+            overall?: number | null;
+            listening?: number | null;
+            reading?: number | null;
+            writing?: number | null;
+            speaking?: number | null;
+        };
+        Profile: {
+            current_band: components["schemas"]["BandSet"];
+            target_band: components["schemas"]["BandSet"];
+            /** Format: date */
+            exam_date: string | null;
+            /** @enum {string|null} */
+            weakest_skill: "listening" | "reading" | "writing" | "speaking" | null;
+            /** @description Default 20 already applied. */
+            minutes_per_day: number;
+            /** @description Default already applied. */
+            days_per_week: number;
+            onboarding_done: boolean;
+            /** @description Names of the fields the learner did not choose. */
+            defaults_used: string[];
+        };
+        /** @description PUT replaces the profile; an absent or null field is not set. */
+        ProfileInput: {
+            current_band?: components["schemas"]["BandSetInput"] | null;
+            target_band?: components["schemas"]["BandSetInput"] | null;
+            /** Format: date */
+            exam_date?: string | null;
+            /** @enum {string|null} */
+            weakest_skill?: "listening" | "reading" | "writing" | "speaking" | null;
+            minutes_per_day?: number | null;
+            days_per_week?: number | null;
+            onboarding_done?: boolean | null;
+        };
+        Settings: {
+            /**
+             * @description Language of explanations. Server default `vi`.
+             * @enum {string}
+             */
+            explain_lang: "vi" | "en" | "both";
+            /** @description Local time `HH:MM`. Server default null (no reminder). */
+            reminder_time: string | null;
+            /**
+             * @description Server default `system`.
+             * @enum {string}
+             */
+            theme: "light" | "dark" | "system";
+            /**
+             * @description Percent. Server default 100.
+             * @enum {integer}
+             */
+            font_scale: 90 | 100 | 115 | 130;
+            /** @description Keyboard shortcuts. Server default true. */
+            shortcuts: boolean;
+            /** @description Wrong questions to diagnose. Server default 5. */
+            diagnose_limit: number;
+            /** @description Server default 2. */
+            transcript_after_replays: number;
+            /**
+             * @description Server default `auto`.
+             * @enum {string}
+             */
+            dictation_level: "auto" | "words" | "half" | "full";
+            /**
+             * Format: uuid
+             * @description AI voice. Server default null.
+             */
+            voice_id: string | null;
+        };
+        SettingsInput: {
+            /** @enum {string} */
+            explain_lang?: "vi" | "en" | "both";
+            reminder_time?: string | null;
+            /** @enum {string} */
+            theme?: "light" | "dark" | "system";
+            /** @enum {integer} */
+            font_scale?: 90 | 100 | 115 | 130;
+            shortcuts?: boolean;
+            diagnose_limit?: number;
+            transcript_after_replays?: number;
+            /** @enum {string} */
+            dictation_level?: "auto" | "words" | "half" | "full";
+            /** Format: uuid */
+            voice_id?: string | null;
+        };
+        UserProfile: {
+            /** Format: uuid */
+            user_id: string;
+            version: number;
+            /** @description IANA time zone name. */
+            tz: string;
+            /** @enum {string} */
+            locale: "vi" | "en";
+            profile: components["schemas"]["Profile"];
+            settings: components["schemas"]["Settings"];
         };
     };
     responses: {
@@ -832,6 +1004,226 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The profile. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "current_band": {
+                     *         "overall": null,
+                     *         "listening": 5.5,
+                     *         "reading": null,
+                     *         "writing": null,
+                     *         "speaking": null
+                     *       },
+                     *       "target_band": {
+                     *         "overall": 6.5,
+                     *         "listening": null,
+                     *         "reading": null,
+                     *         "writing": null,
+                     *         "speaking": null
+                     *       },
+                     *       "exam_date": "2027-03-20",
+                     *       "weakest_skill": "listening",
+                     *       "minutes_per_day": 30,
+                     *       "days_per_week": 5,
+                     *       "onboarding_done": true,
+                     *       "defaults_used": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    saveProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match"?: string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileInput"];
+            };
+        };
+        responses: {
+            /** @description The profile. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The profile changed since the ETag. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The profile changed since the ETag.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0af7651916cd43dd8448eb211c80319c"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match"?: string;
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsInput"];
+            };
+        };
+        responses: {
+            /** @description The settings. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Settings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description The settings changed since the ETag. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "The settings changed since the ETag.",
+                     *       "status": 412,
+                     *       "code": "PRECONDITION_FAILED",
+                     *       "trace_id": "0af7651916cd43dd8448eb211c80319c"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getUserProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user. */
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };
