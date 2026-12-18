@@ -1,5 +1,10 @@
 //! The plain words of the grammar store: states, kinds and mastery levels. No SQL, no clock.
 
+pub mod exercise_hash;
+pub mod lesson_file;
+pub mod line_map;
+pub mod loader;
+
 macro_rules! text_enum {
     ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
         $(#[$meta])*
