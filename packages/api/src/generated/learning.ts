@@ -7368,7 +7368,7 @@ export interface operations {
                      *           "kind": "repeated_error",
                      *           "topic_code": "GR-2-04",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "mastery": "learning",
@@ -7423,7 +7423,7 @@ export interface operations {
                      *           "code": "GR-2-04",
                      *           "level": 2,
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "error_codes": [
@@ -7528,19 +7528,19 @@ export interface operations {
                      *       "version": 1,
                      *       "level": 2,
                      *       "title": {
-                     *         "vi": "Mạo từ a, an, the",
+                     *         "vi": "(the topic title in Vietnamese)",
                      *         "en": "Articles: a, an, the"
                      *       },
                      *       "origin": "ai_checked",
                      *       "examples": [
                      *         {
                      *           "sentence": "My sister bought a bicycle, and the bicycle is green.",
-                     *           "translation_vi": "Chị tôi mua một chiếc xe đạp, và chiếc xe đó màu xanh lá.",
+                     *           "translation_vi": "(a Vietnamese translation of the sentence)",
                      *           "from_your_work": false
                      *         }
                      *       ],
                      *       "rule": {
-                     *         "vi": "Dùng a/an khi nhắc lần đầu; dùng the khi người nghe biết đó là cái nào.",
+                     *         "vi": "(the rule in Vietnamese)",
                      *         "en": "Use a or an the first time; use the when the listener knows which one."
                      *       },
                      *       "common_mistakes": [
@@ -7548,13 +7548,13 @@ export interface operations {
                      *           "wrong": "I have cat.",
                      *           "right": "I have a cat.",
                      *           "note": {
-                     *             "vi": "Thiếu mạo từ trước danh từ đếm được số ít.",
+                     *             "vi": "(the note in Vietnamese)",
                      *             "en": "A singular countable noun needs an article."
                      *           }
                      *         }
                      *       ],
                      *       "use_task": {
-                     *         "vi": "Viết 2 câu về đồ vật trong phòng bạn.",
+                     *         "vi": "(the task in Vietnamese)",
                      *         "en": "Write 2 sentences about things in your room."
                      *       },
                      *       "sources": [
@@ -7619,7 +7619,7 @@ export interface operations {
                      *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
                      *           "kind": "choose_answer",
                      *           "instruction": {
-                     *             "vi": "Chọn đáp án đúng.",
+                     *             "vi": "(the instruction in Vietnamese)",
                      *             "en": "Choose the right answer."
                      *           },
                      *           "text": "She is ___ engineer.",
@@ -7658,7 +7658,7 @@ export interface operations {
                      *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
                      *           "kind": "choose_answer",
                      *           "instruction": {
-                     *             "vi": "Chọn đáp án đúng.",
+                     *             "vi": "(the instruction in Vietnamese)",
                      *             "en": "Choose the right answer."
                      *           },
                      *           "text": "She is ___ engineer.",
@@ -7718,7 +7718,7 @@ export interface operations {
                      *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
                      *           "kind": "choose_answer",
                      *           "instruction": {
-                     *             "vi": "Chọn đáp án đúng.",
+                     *             "vi": "(the instruction in Vietnamese)",
                      *             "en": "Choose the right answer."
                      *           },
                      *           "text": "She is ___ engineer.",
@@ -7791,7 +7791,7 @@ export interface operations {
                      *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
                      *           "kind": "choose_answer",
                      *           "instruction": {
-                     *             "vi": "Chọn đáp án đúng.",
+                     *             "vi": "(the instruction in Vietnamese)",
                      *             "en": "Choose the right answer."
                      *           },
                      *           "text": "She is ___ engineer.",
@@ -7873,7 +7873,7 @@ export interface operations {
                      *         "an"
                      *       ],
                      *       "explanation": {
-                     *         "vi": "Trước nguyên âm dùng an.",
+                     *         "vi": "(the explanation in Vietnamese)",
                      *         "en": "Use an before a vowel sound."
                      *       },
                      *       "error_code": "ART-01",
@@ -8076,7 +8076,7 @@ export interface operations {
                      *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4002",
                      *           "kind": "choose_answer",
                      *           "instruction": {
-                     *             "vi": "Chọn đáp án đúng.",
+                     *             "vi": "(the instruction in Vietnamese)",
                      *             "en": "Choose the right answer."
                      *           },
                      *           "text": "She is ___ engineer.",
@@ -8171,7 +8171,7 @@ export interface operations {
                      *         {
                      *           "topic_code": "GR-2-04",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "level": 2,
@@ -8238,7 +8238,7 @@ export interface operations {
                      *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
                      *           "kind": "grammar_lesson",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "minutes": 10,
@@ -8350,7 +8350,7 @@ export interface operations {
                      *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
                      *           "kind": "grammar_lesson",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "minutes": 10,
@@ -8472,7 +8472,7 @@ export interface operations {
                      *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
                      *           "kind": "grammar_lesson",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "minutes": 10,
@@ -8570,7 +8570,7 @@ export interface operations {
                      *           "item_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d4004",
                      *           "kind": "grammar_lesson",
                      *           "title": {
-                     *             "vi": "Mạo từ a, an, the",
+                     *             "vi": "(the topic title in Vietnamese)",
                      *             "en": "Articles: a, an, the"
                      *           },
                      *           "minutes": 10,
@@ -8767,7 +8767,7 @@ export interface operations {
                      *         {
                      *           "headword": "deposit",
                      *           "meaning": {
-                     *             "vi": "tiền đặt cọc",
+                     *             "vi": "(the meaning in Vietnamese)",
                      *             "en": "money paid in advance"
                      *           },
                      *           "card_id": null
@@ -8833,7 +8833,7 @@ export interface operations {
                      *         {
                      *           "headword": "deposit",
                      *           "meaning": {
-                     *             "vi": "tiền đặt cọc",
+                     *             "vi": "(the meaning in Vietnamese)",
                      *             "en": "money paid in advance"
                      *           },
                      *           "card_id": null
@@ -8937,7 +8937,7 @@ export interface operations {
                      *         {
                      *           "headword": "deposit",
                      *           "meaning": {
-                     *             "vi": "tiền đặt cọc",
+                     *             "vi": "(the meaning in Vietnamese)",
                      *             "en": "money paid in advance"
                      *           },
                      *           "card_id": null
@@ -9048,7 +9048,7 @@ export interface operations {
                      *         {
                      *           "headword": "deposit",
                      *           "meaning": {
-                     *             "vi": "tiền đặt cọc",
+                     *             "vi": "(the meaning in Vietnamese)",
                      *             "en": "money paid in advance"
                      *           },
                      *           "card_id": null
