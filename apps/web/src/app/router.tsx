@@ -31,6 +31,11 @@ import { ReviewPage } from "../features/import/review/ReviewPage";
 import { RoundPage } from "../features/games/RoundPage";
 import { GrammarRedirect, GrammarRoute } from "../features/grammar/GrammarPage";
 import { LessonRoute, ReviewRoute } from "../features/grammar/LessonPage";
+import { OnboardingPage } from "../features/onboarding/OnboardingPage";
+import { GrammarGamePage } from "../features/grammar/games/GrammarGamePage";
+import { PlacementPage } from "../features/grammar/PlacementPage";
+import { PrivacyPage } from "../features/settings/PrivacyPage";
+import { SettingsPage } from "../features/settings/SettingsPage";
 import { CardPage } from "../features/vocab/CardPage";
 import { DeckPage } from "../features/vocab/DeckPage";
 import { ImportListPage } from "../features/vocab/ImportListPage";
@@ -103,6 +108,9 @@ export const routes: RouteObject[] = [
           { path: "/error-book/patterns/:patternId", element: <PatternDetailPage /> },
           { path: "/error-book/:tab", element: <ErrorBookRoute /> },
           { path: "/grammar", element: <GrammarRedirect /> },
+          { path: "/welcome", element: <OnboardingPage /> },
+          { path: "/grammar/placement", element: <PlacementPage /> },
+          { path: "/grammar/play/:game/:topicCode", element: <GrammarGamePage /> },
           { path: "/grammar/:tab", element: <GrammarRoute /> },
           { path: "/grammar/lesson/:topicCode", element: <LessonRoute /> },
           { path: "/grammar/review/:topicCode", element: <ReviewRoute /> },
@@ -116,6 +124,8 @@ export const routes: RouteObject[] = [
           { path: "/vocabulary/collocations/study", element: <StudyPage /> },
           { path: "/vocabulary/collocations/practice/:kind", element: <PracticeRoute /> },
           { path: "/vocabulary/collocations/:collocationId", element: <CollocationPage /> },
+          { path: "/settings", element: <SettingsPage /> },
+          { path: "/settings/privacy", element: <PrivacyPage /> },
           { path: "/account", element: <AccountPage /> },
           { path: "/account/devices", element: <DevicesPage /> },
           ...SOON_ROUTES.map((entry) => ({

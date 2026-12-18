@@ -1,0 +1,90 @@
+{
+  "title": "Cài đặt",
+  "loading": "Đang tải cài đặt của bạn",
+  "retry": "Thử lại",
+  "saved": "Đã lưu",
+  "failed": "Chưa lưu được: {{setting}}. Giá trị cũ đã được giữ lại.",
+  "saveFailed": "Chưa lưu được {{setting}}. Hãy thử lại.",
+  "offline": "Bạn đang ngoại tuyến. Bạn xem được cài đặt nhưng chưa đổi được.",
+  "fields": {
+    "explain_lang": "Ngôn ngữ giải thích",
+    "minutes_per_day": "Số phút học mỗi ngày",
+    "days_per_week": "Số ngày học mỗi tuần",
+    "diagnose_limit": "Số câu sai cần mổ lỗi",
+    "transcript_after_replays": "Hiện transcript sau",
+    "dictation_level": "Mức chép chính tả",
+    "language": "Ngôn ngữ ứng dụng",
+    "theme": "Giao diện",
+    "font_scale": "Cỡ chữ",
+    "shortcuts": "Phím tắt",
+    "reminder_time": "Giờ nhắc"
+  },
+  "study": {
+    "title": "Học tập"
+  },
+  "display": {
+    "title": "Hiển thị"
+  },
+  "reminders": {
+    "title": "Nhắc học",
+    "clear": "Không nhắc"
+  },
+  "account": {
+    "title": "Tài khoản",
+    "devices": "Thiết bị đã đăng nhập",
+    "privacy": "Riêng tư: những gì rời khỏi máy bạn"
+  },
+  "explain": {
+    "vi": "Tiếng Việt",
+    "en": "Tiếng Anh",
+    "both": "Cả hai"
+  },
+  "minutesOption": "{{count}} phút",
+  "daysOption": "{{count}} ngày",
+  "replaysOption": "{{count}} lần nghe lại",
+  "diagnoseHint": "Số câu sai nhiều nhất được liệt kê để mổ lỗi sau bài thi.",
+  "transcriptHint": "Số lần bạn nghe lại một câu trước khi transcript hiện ra.",
+  "transcriptNever": "Trên máy này transcript không tự hiện ra. Lựa chọn này chỉ nằm trên máy này.",
+  "useAccountValue": "Dùng giá trị của tài khoản",
+  "dictation": {
+    "auto": "Tự động",
+    "words": "Từng từ",
+    "half": "Một nửa",
+    "full": "Cả câu"
+  },
+  "grammarCheck": "Kiểm tra bậc ngữ pháp",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
+  "themeSystem": "Theo máy",
+  "sample": "Đây là dòng mẫu với cỡ chữ bạn chọn.",
+  "shortcutsHint": "Phím tắt một phím của thanh âm thanh.",
+  "timeZone": {
+    "current": "Múi giờ: {{zone}}",
+    "useDevice": "Dùng múi giờ của máy này ({{zone}})"
+  },
+  "privacy": {
+    "title": "Riêng tư",
+    "privateTitle": "Mặc định là riêng tư",
+    "private": {
+      "files": "Tệp của bạn là riêng tư.",
+      "recordings": "Bản ghi âm của bạn là riêng tư.",
+      "vocabulary": "Từ vựng của bạn là riêng tư.",
+      "essays": "Bài viết của bạn luôn riêng tư."
+    },
+    "adminTitle": "Khi nào quản trị viên xem được bài của bạn",
+    "admin": "Quản trị viên chỉ xem một phần bài làm của bạn khi bạn nhờ giúp và đồng ý. Họ chỉ xem đúng phần đó, trong một thời gian giới hạn, và mỗi lần xem đều được ghi lại.",
+    "aiTitle": "Những gì được gửi cho AI",
+    "ai": "Các tính năng dùng AI gửi đoạn văn bạn viết, hoặc câu bạn hỏi, qua máy chủ của chúng tôi tới một nhà cung cấp AI do quản trị viên chọn. Bạn được báo trước khi nhà cung cấp đổi. Các tính năng đó là:",
+    "aiFeature": {
+      "grammarCheck": "Kiểm tra câu ngữ pháp",
+      "wordFill": "Tự điền từ",
+      "transcriptTranslation": "Dịch các câu trong transcript",
+      "lessonWriting": "Viết bài học và bài tập"
+    },
+    "deleteTitle": "Xóa và xuất dữ liệu",
+    "delete": "Xóa tài khoản sẽ khóa tài khoản ngay, chờ 7 ngày, rồi xóa dữ liệu ở mọi dịch vụ. Bản sao lưu giữ lâu hơn một chút.",
+    "export": "Tính năng xuất dữ liệu sắp có.",
+    "email": "Chúng tôi không theo dõi việc bạn có mở email hay không.",
+    "back": "Quay lại Cài đặt"
+  }
+}

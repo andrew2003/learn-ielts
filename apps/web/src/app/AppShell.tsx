@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import type { MouseEvent } from "react";
 
 import { AddWordButton } from "../features/vocab/AddWordButton";
+import { AccountSettingsSync } from "./AccountSettingsSync";
 import { APP_NAME } from "./app-name";
 import { DESKTOP_MENU, PHONE_BAR } from "./nav-config";
 import type { NavItem } from "./nav-config";
@@ -36,6 +37,7 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      <AccountSettingsSync />
       <a className="shell__skip" href="#main" onClick={skip}>
         {t("skip")}
       </a>

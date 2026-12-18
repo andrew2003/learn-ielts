@@ -91,6 +91,18 @@ export function WrapUpStep({ session, cache }: { session: GrammarSession; cache:
           <Link className="ui-button ui-button--secondary" to="/grammar/today">
             {t("wrap.back")}
           </Link>
+          <Link
+            className="ui-button ui-button--secondary"
+            to={`/grammar/play/fix-error/${session.topic_code}`}
+          >
+            {t("game.fixError")}
+          </Link>
+          <Link
+            className="ui-button ui-button--secondary"
+            to={`/grammar/play/build-sentence/${session.topic_code}`}
+          >
+            {t("game.buildSentence")}
+          </Link>
           {next === undefined ? null : (
             <Link
               className="ui-button ui-button--primary"

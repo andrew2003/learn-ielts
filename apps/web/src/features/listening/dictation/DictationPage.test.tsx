@@ -292,4 +292,33 @@ describe("practice", () => {
     expect(stored).not.toContain("library");
     expect(stored).not.toContain("media.test");
   });
+
+  test("f10_r08_dictation_level_follows_the_account_both_ways", async () => {
+    const gateway = gatewayWithTranscript();
+    gateway.identity.served = true;
+    gateway.identity.settings = { ...gateway.identity.settings, dictation_level: "full" };
+    open(`${page}${sentenceOne}`, gateway);
+    const user = userEvent.setup();
+    expect(await screen.findByRole("radio", { name: en("dictation.levelFull") })).toBeChecked();
+    expect(JSON.parse(localStorage.getItem(levelKey(DEFAULT_ME.id)) ?? "{}")).toMatchObject({
+      choice: "full",
+    });
+    await user.click(screen.getByRole("radio", { name: en("dictation.levelHalf") }));
+    await waitFor(() => {
+      expect(gateway.identity.settingsWrites).toEqual([{ dictation_level: "half" }]);
+    });
+
+    const automatic = gatewayWithTranscript();
+    automatic.identity.served = true;
+    localStorage.setItem(
+      levelKey(DEFAULT_ME.id),
+      JSON.stringify({ next: "words", choice: "half" }),
+    );
+    open(`${page}${sentenceOne}`, automatic);
+    await waitFor(() => {
+      expect(JSON.parse(localStorage.getItem(levelKey(DEFAULT_ME.id)) ?? "{}")).toMatchObject({
+        choice: null,
+      });
+    });
+  });
 });

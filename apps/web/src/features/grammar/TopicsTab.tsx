@@ -176,6 +176,27 @@ export function TopicsTab() {
                           <span className="ui-visually-hidden"> {title}</span>
                         </Link>
                       ) : null}
+                      {topic.available ? (
+                        <>
+                          <Link
+                            className="ui-button ui-button--secondary"
+                            to={`/grammar/play/fix-error/${topic.code}`}
+                            aria-label={t("game.linkLabel", { game: t("game.fixError"), title })}
+                          >
+                            {t("game.fixError")}
+                          </Link>
+                          <Link
+                            className="ui-button ui-button--secondary"
+                            to={`/grammar/play/build-sentence/${topic.code}`}
+                            aria-label={t("game.linkLabel", {
+                              game: t("game.buildSentence"),
+                              title,
+                            })}
+                          >
+                            {t("game.buildSentence")}
+                          </Link>
+                        </>
+                      ) : null}
                       {editing ? (
                         <>
                           <Button

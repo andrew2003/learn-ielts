@@ -465,3 +465,45 @@ test("f07_r01_added_words_are_marked_as_english", () => {
     expect(text).not.toMatch(/today|hôm nay/i);
   }
 });
+
+test("f10_r08_diagnosis_uses_limit_and_replays_from_the_account", async () => {
+  const gateway = setup([prompt(2), prompt(4)]);
+  gateway.identity.served = true;
+  gateway.identity.settings = {
+    ...gateway.identity.settings,
+    diagnose_limit: 8,
+    transcript_after_replays: 1,
+  };
+  open(gateway, queuePath);
+  await screen.findByRole("heading", { level: 1, name: en("queue.title") });
+  await waitFor(() => {
+    expect(
+      gateway.calls.find((call) => call.path === `/api/v1/attempts/${ATTEMPT_ID}/diagnoses`)?.query,
+    ).toBe("?limit=8");
+  });
+
+  await toListen(gateway);
+  expect(screen.queryByText("The library opens at nine.")).not.toBeInTheDocument();
+  await play(1);
+  expect(await screen.findByText("The library opens at nine.")).toBeInTheDocument();
+});
+
+test("f10_r08_the_device_only_never_wins_over_the_account_value", async () => {
+  localStorage.setItem(DIAGNOSIS_PREFS_KEY, JSON.stringify({ transcriptAfter: "never" }));
+  const gateway = setup([prompt(2)]);
+  gateway.identity.served = true;
+  gateway.identity.settings = { ...gateway.identity.settings, transcript_after_replays: 1 };
+  await toListen(gateway);
+  await play(3);
+  expect(screen.queryByText("The library opens at nine.")).not.toBeInTheDocument();
+});
+
+test("f10_r08_choosing_a_replay_count_on_the_page_saves_it_to_the_account", async () => {
+  const gateway = setup([prompt(2)]);
+  gateway.identity.served = true;
+  await toListen(gateway);
+  await userEvent.selectOptions(screen.getByLabelText(en("listen.transcriptAfter")), "4");
+  await waitFor(() => {
+    expect(gateway.identity.settingsWrites).toEqual([{ transcript_after_replays: 4 }]);
+  });
+});

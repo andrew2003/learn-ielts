@@ -8,6 +8,8 @@ import type { GrammarCalls } from "./grammar";
 import { learningCalls } from "./learning";
 import type { LearningCalls } from "./learning";
 import { practiceCalls } from "./practice";
+import { profileCalls } from "./profile";
+import type { ProfileCalls } from "./profile";
 import type { PracticeCalls } from "./practice";
 import { uuidv7 } from "./uuid";
 import { unwrap } from "./unwrap";
@@ -50,14 +52,15 @@ export interface ApiClient
     LearningCalls,
     VocabularyCalls,
     CollocationCalls,
-    GrammarCalls {
+    GrammarCalls,
+    ProfileCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
     key: string,
   ) => Promise<Session>;
   getMe: () => Promise<Me>;
-  updateMe: (body: { locale: "vi" | "en" }, key: string) => Promise<Me>;
+  updateMe: (body: { locale?: "vi" | "en"; tz?: string }, key: string) => Promise<Me>;
   logout: (key: string) => Promise<void>;
   listDevices: (cursor: string | null) => Promise<DevicePage>;
   revokeDevice: (deviceId: string, key: string) => Promise<void>;
@@ -122,6 +125,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ...vocabularyCalls(raw, write),
     ...collocationCalls(raw, write),
     ...grammarCalls(raw, write),
+    ...profileCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {

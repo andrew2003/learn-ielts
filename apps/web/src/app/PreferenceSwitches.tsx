@@ -2,6 +2,7 @@ import { SegmentedControl } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
 import { useMatches } from "react-router";
 
+import { useCachedMe, useSaveSettings } from "../features/settings/queries";
 import { LANGUAGES, LANGUAGE_CODES } from "../i18n/setup";
 import { THEMES, useSettings } from "./settings";
 import type { Theme } from "./settings";
@@ -27,6 +28,8 @@ export function useSwitchesHidden(): boolean {
 export function PreferenceSwitches() {
   const { t } = useTranslation("app");
   const { language, setLanguage, theme, setTheme } = useSettings();
+  const signedIn = useCachedMe() !== null;
+  const save = useSaveSettings();
   if (useSwitchesHidden()) {
     return null;
   }
@@ -50,7 +53,11 @@ export function PreferenceSwitches() {
         label={t("preferences.theme")}
         value={theme}
         onChange={(next) => {
-          setTheme(next);
+          if (signedIn) {
+            void save({ theme: next }, { rollback: false });
+          } else {
+            setTheme(next);
+          }
         }}
         options={THEMES.map((code) => ({
           value: code,

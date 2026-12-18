@@ -195,5 +195,39 @@
   "review": {
     "showRule": "Xem quy tắc",
     "ruleDescription": "Quy tắc của chủ điểm đang ôn."
+  },
+  "placement": {
+    "title": "Kiểm tra bậc ngữ pháp",
+    "lead": "Trả lời những gì bạn làm được. Bạn bỏ qua được từng câu hoặc cả bài. Dù kết quả thế nào, mọi chủ đề vẫn mở.",
+    "loading": "Đang tải bài kiểm tra",
+    "retry": "Thử lại",
+    "question": "Câu hỏi",
+    "skipQuestion": "Bỏ qua câu này",
+    "skipAll": "Bỏ qua cả bài",
+    "unavailable": "Hiện chưa làm được bài kiểm tra này.",
+    "later": "Để sau",
+    "result": "Bậc xuất phát của bạn: {{level}}. Mọi chủ đề vẫn mở.",
+    "skippedResult": "Bạn đã bỏ qua bài kiểm tra. Mọi chủ đề vẫn mở.",
+    "everyTopicOpen": "Bạn có thể làm lại từ trang Cài đặt.",
+    "back": "Về các chủ đề"
+  },
+  "game": {
+    "fixError": "Vá lỗi",
+    "buildSentence": "Xây câu",
+    "other": {
+      "fixError": "Chơi Vá lỗi",
+      "buildSentence": "Chơi Xây câu"
+    },
+    "progress": "Câu {{current}} trên {{total}}",
+    "result": "Xem kết quả",
+    "end": "Hết lượt chơi",
+    "score": "Số câu đúng: {{right}} trên {{total}}",
+    "again": "Chơi lại",
+    "backToTopics": "Về các chủ đề",
+    "toLesson": "Đến bài học",
+    "notEnough": "Chủ đề này chưa đủ bài tập cho trò chơi này.",
+    "offline": "Bạn đang ngoại tuyến. Trò chơi cần có mạng.",
+    "play": "Trò chơi",
+    "linkLabel": "{{game}}: {{title}}"
   }
 }
