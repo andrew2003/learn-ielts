@@ -1,0 +1,199 @@
+{
+  "title": "Ngữ pháp",
+  "tabs": "Các phần của Ngữ pháp",
+  "tab": {
+    "today": "Hôm nay",
+    "topics": "Bản đồ chủ điểm",
+    "mine": "Lỗi của tôi",
+    "lookup": "Tra cứu"
+  },
+  "loading": "Đang tải…",
+  "retry": "Thử lại",
+  "offline": "Bạn đang ngoại tuyến. Nội dung đã tải vẫn xem được, nhưng chưa làm bài được.",
+  "close": "Đóng",
+  "reason": {
+    "REVIEW_DUE": "Đến lúc ôn lại chủ điểm này.",
+    "REPEATED_ERROR": "Bạn mắc lỗi {{error_code}} {{count}} lần trong {{days}} ngày.",
+    "NEXT_TOPIC": "Chủ điểm tiếp theo trên bản đồ.",
+    "WEAK_SKILL": "Kỹ năng này của bạn còn yếu.",
+    "SKILL_NOT_SEEN": "Bạn chưa luyện kỹ năng này.",
+    "LIGHT_AFTER_BREAK": "Bài nhẹ để quay lại sau thời gian nghỉ.",
+    "EXAM_SOON": "Ngày thi đã gần.",
+    "ADDED_BY_YOU": "Bạn đã tự thêm chủ điểm này.",
+    "GAP_TO_TARGET": "Giúp bạn tiến gần mục tiêu hơn.",
+    "BELOW_BAND_4": "Nền tảng cần vững trước.",
+    "TARGET_FAR": "Mục tiêu còn xa, nên học từ nền tảng.",
+    "UNKNOWN": "Gợi ý cho bạn."
+  },
+  "mastery": {
+    "not_started": "Chưa học",
+    "learning": "Đang học",
+    "good_at_exercises": "Làm bài tập tốt",
+    "usable": "Dùng được",
+    "usableNote": "“Dùng được” cần bạn dùng đúng chủ điểm khi viết và nói. Phần Viết và Nói chưa có trong ứng dụng nên chưa chủ điểm nào đạt mức này."
+  },
+  "origin": {
+    "ai_checked": "AI soạn, đã kiểm tự động",
+    "ai_generated": "AI"
+  },
+  "today": {
+    "resume": "Học tiếp: {{title}}, bước {{step}} trên {{total}}",
+    "continue": "Học tiếp",
+    "empty": "Hôm nay chưa có gì cần học.",
+    "toMap": "Mở bản đồ chủ điểm",
+    "kind": {
+      "new_lesson": "Bài mới",
+      "review": "Ôn lại",
+      "repeated_error": "Lỗi lặp lại"
+    },
+    "action": {
+      "new_lesson": "Bắt đầu",
+      "review": "Ôn lại",
+      "repeated_error": "Học chủ điểm này"
+    },
+    "minutes": "{{count}} phút"
+  },
+  "mine": {
+    "empty": "Lỗi ngữ pháp từ bài Viết và Nói sẽ hiện ở đây khi các phần đó có trong ứng dụng.",
+    "times": "{{count}} lần trong {{days}} ngày",
+    "study": "Học: {{title}}",
+    "errorBook": "Mở Sổ lỗi"
+  },
+  "lookup": {
+    "hint": "Gõ mã lỗi (ví dụ ART-01) hoặc một từ khóa.",
+    "empty": "Không có chủ điểm nào khớp. Thử một mã lỗi như ART-01.",
+    "level": "Bậc {{level}}",
+    "errorCode": "Mã lỗi {{code}}",
+    "keyword": "Từ khóa",
+    "label": "Tra cứu chủ điểm",
+    "help": "Mã lỗi hoặc từ khóa, tối đa 60 ký tự."
+  },
+  "topics": {
+    "preparing": "Đang soạn",
+    "ready": "{{ready}} trên {{total}} chủ điểm đã sẵn sàng",
+    "order": "Thứ tự chủ điểm",
+    "mode": {
+      "map": "Theo bản đồ",
+      "errors_first": "Lỗi lên trước",
+      "custom": "Tự sắp xếp"
+    },
+    "save": "Lưu thứ tự",
+    "level": {
+      "1": "Bậc 1: Nền tảng",
+      "2": "Bậc 2: Câu cơ bản",
+      "3": "Bậc 3: Câu phức",
+      "4": "Bậc 4: IELTS"
+    },
+    "nextReview": "Ôn lại vào {{date}}",
+    "review": "Ôn lại",
+    "up": "Đưa {{title}} lên",
+    "down": "Đưa {{title}} xuống",
+    "upShort": "Lên",
+    "downShort": "Xuống",
+    "empty": "Chưa có chủ điểm nào.",
+    "toToday": "Về Hôm nay"
+  },
+  "lesson": {
+    "title": "Chủ điểm {{code}}",
+    "preparing": "Chủ điểm này đang được soạn.",
+    "toMap": "Về bản đồ chủ điểm",
+    "stepOf": "Bước {{current}} trên {{total}}: {{name}}",
+    "progress": "Tiến độ bài học",
+    "steps": "Các bước của bài",
+    "next": "Tiếp",
+    "back": "Quay lại"
+  },
+  "step": {
+    "examples": "Ví dụ",
+    "rule": "Quy tắc",
+    "practice": "Luyện tập",
+    "use": "Dùng thật",
+    "wrap_up": "Kết bài"
+  },
+  "examples": {
+    "fromYourWork": "Từ bài của bạn"
+  },
+  "rule": {
+    "mistakes": "Người Việt hay sai",
+    "wrong": "Hay viết",
+    "right": "Viết",
+    "sources": "Nguồn"
+  },
+  "practice": {
+    "counter": "Bài {{current}} trên {{total}}",
+    "none": "Bước này chưa có bài tập."
+  },
+  "exercise": {
+    "region": "Bài tập",
+    "check": "Kiểm tra",
+    "options": "Các lựa chọn",
+    "gap": "Chỗ trống",
+    "fixLabel": "Câu đã sửa",
+    "combineLabel": "Câu ghép của bạn",
+    "rewriteLabel": "Câu viết lại của bạn",
+    "reset": "Đặt lại",
+    "answerLine": "Câu của bạn",
+    "emptyLine": "Chọn các mảnh bên dưới",
+    "remove": "Bỏ “{{piece}}”",
+    "clear": "Xóa hết",
+    "ownLabel": "Câu của bạn",
+    "counter": "{{count}} trên {{max}} ký tự",
+    "checkOwn": "Kiểm tra câu của tôi",
+    "correct": "Đúng",
+    "notQuite": "Chưa đúng",
+    "accepted": "Đáp án: {{answers}}"
+  },
+  "report": {
+    "open": "Báo bài tập sai",
+    "title": "Báo bài tập sai",
+    "description": "Cho chúng tôi biết bài tập này có vấn đề gì.",
+    "send": "Gửi",
+    "reason": "Lý do",
+    "note": "Ghi chú (không bắt buộc)",
+    "sent": "Đã gửi báo cáo. Cảm ơn bạn.",
+    "reasons": {
+      "two_correct_answers": "Có hai đáp án đúng",
+      "wrong_answer": "Đáp án sai",
+      "typo": "Lỗi chính tả",
+      "unclear": "Đề không rõ",
+      "other": "Lý do khác"
+    }
+  },
+  "use": {
+    "skip": "Bỏ qua bước này"
+  },
+  "feedback": {
+    "ai": "AI",
+    "mayBeWrong": "AI có thể sai.",
+    "pending": "Đang kiểm tra câu của bạn…",
+    "slow": "Vẫn đang kiểm tra, hãy thử lại sau.",
+    "retry": "Kiểm tra lại",
+    "failed": "Lần này chưa kiểm tra được.",
+    "needsCheck": "Cần kiểm tra",
+    "noIssues": "AI không thấy lỗi nào.",
+    "correction": "Sửa thành: {{text}}",
+    "withdraw": "Rút lại ý kiến",
+    "disagree": "Tôi không đồng ý",
+    "noFeedback": "Câu này chưa có nhận xét của AI để phản hồi."
+  },
+  "wrap": {
+    "retry": "Thử lưu lại",
+    "saving": "Đang lưu kết quả…",
+    "answered": "Đã làm: {{count}} bài",
+    "correct": "Đúng: {{count}} bài",
+    "mastery": "Mức thành thạo:",
+    "noReview": "Chưa có lịch ôn lại.",
+    "nextReview": "Ôn lại vào {{date}}",
+    "back": "Về Hôm nay",
+    "next": "Chủ điểm tiếp theo",
+    "notSaved": "Chưa lưu được kết quả."
+  },
+  "error": {
+    "finished": "Bài học này đã kết thúc.",
+    "notInSession": "Bài tập này không còn trong phiên học, đã tải lại."
+  },
+  "review": {
+    "showRule": "Xem quy tắc",
+    "ruleDescription": "Quy tắc của chủ điểm đang ôn."
+  }
+}
