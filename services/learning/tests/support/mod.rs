@@ -5,6 +5,7 @@
 pub mod cards;
 pub mod collocations;
 pub mod dictionary;
+pub mod grammar_files;
 pub mod vocab;
 pub mod xlsx;
 

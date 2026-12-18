@@ -40,6 +40,8 @@ mod t3_11_decks;
 mod t3_27_collocations;
 mod t3_27_sessions;
 mod t4_02_grammar;
+mod t4_03_grammar_cli;
+mod t4_03_grammar_load;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.
