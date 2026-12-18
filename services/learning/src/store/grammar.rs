@@ -263,6 +263,7 @@ pub struct MapEntry {
     /// A lesson is published. Without one the topic is "in preparation".
     pub available: bool,
     pub mastery: Option<Mastery>,
+    pub next_review_at: Option<OffsetDateTime>,
 }
 
 /// Every topic in map order with whether it is available and this learner's level: one query.
@@ -272,7 +273,7 @@ pub async fn topic_map(
 ) -> Result<Vec<MapEntry>, StoreError> {
     let rows = sqlx::query(
         "SELECT t.code, t.level, t.position, t.title_vi, t.title_en, t.error_codes, \
-         t.prerequisites, m.level AS mastery, EXISTS (\
+         t.prerequisites, m.level AS mastery, m.next_review_at, EXISTS (\
              SELECT 1 FROM grammar_lessons l \
              WHERE l.topic_code = t.code AND l.state = 'published') AS available \
          FROM grammar_topics t \
@@ -297,6 +298,7 @@ pub async fn topic_map(
                 mastery: mastery
                     .map(|text| Mastery::parse(&text).ok_or(StoreError::Corrupt))
                     .transpose()?,
+                next_review_at: row.try_get("next_review_at")?,
             })
         })
         .collect()

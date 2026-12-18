@@ -10,6 +10,7 @@ use sqlx::PgPool;
 
 use crate::ai_media::AiMedia;
 use crate::content::Content;
+use crate::identity::Identity;
 use crate::lock::ExamLock;
 use crate::practice::Practice;
 use crate::speller::Speller;
@@ -24,6 +25,7 @@ pub struct AppState {
     pub content: Arc<dyn Content>,
     pub lock: Arc<ExamLock>,
     pub ai_media: Arc<dyn AiMedia>,
+    pub identity: Arc<dyn Identity>,
     /// The words spelling suggestions are made from.
     pub speller: Speller,
     /// How long a translation call waits for its job.

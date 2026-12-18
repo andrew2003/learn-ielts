@@ -11,6 +11,7 @@ pub const NATS_URL_VAR: &str = "NATS_URL";
 pub const PRACTICE_URL_VAR: &str = "PRACTICE_URL";
 pub const CONTENT_URL_VAR: &str = "CONTENT_URL";
 pub const AI_MEDIA_URL_VAR: &str = "AI_MEDIA_URL";
+pub const IDENTITY_URL_VAR: &str = "IDENTITY_URL";
 pub const TRANSLATE_WAIT_VAR: &str = "TRANSLATE_WAIT_SECONDS";
 pub const APPLY_SWEEP_VAR: &str = "APPLY_SWEEP_MS";
 pub const YOUGLISH_VAR: &str = "YOUGLISH_ALLOWED";
@@ -43,6 +44,8 @@ pub struct Config {
     pub content_url: Option<String>,
     /// Where `ai-media` is. Without it a translation that is not stored cannot be made.
     pub ai_media_url: Option<String>,
+    /// Where `identity` is. Without it every learner has the default zone and plan.
+    pub identity_url: Option<String>,
     /// Seconds a translation call waits for its job before it answers `202`.
     pub translate_wait_seconds: u64,
     /// Milliseconds between two sweeps that turn grading events into error rows.
@@ -78,6 +81,7 @@ impl Config {
             practice_url: service_url(get, PRACTICE_URL_VAR)?,
             content_url: service_url(get, CONTENT_URL_VAR)?,
             ai_media_url: service_url(get, AI_MEDIA_URL_VAR)?,
+            identity_url: service_url(get, IDENTITY_URL_VAR)?,
             youglish_allowed: match present(get(YOUGLISH_VAR)).as_deref().map(str::trim) {
                 None | Some("true") => true,
                 Some("false") => false,
@@ -247,6 +251,15 @@ mod tests {
         }
         let error = config(&[URL, (AI_MEDIA_URL_VAR, "http://u:p@host")]).err();
         assert_eq!(error, Some(ConfigError::Invalid(AI_MEDIA_URL_VAR)));
+    }
+
+    #[test]
+    fn f10_r02_identity_url_is_optional_and_checked_without_echoing_it() {
+        assert_eq!(config(&[URL]).unwrap().identity_url, None);
+        let set = config(&[URL, (IDENTITY_URL_VAR, "http://127.0.0.1:8181/")]).unwrap();
+        assert_eq!(set.identity_url.as_deref(), Some("http://127.0.0.1:8181"));
+        let error = config(&[URL, (IDENTITY_URL_VAR, "http://u:p@host")]).err();
+        assert_eq!(error, Some(ConfigError::Invalid(IDENTITY_URL_VAR)));
     }
 
     #[test]

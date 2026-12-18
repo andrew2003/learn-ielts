@@ -30,6 +30,7 @@ use crate::grammar::mastery::{self, Input, Kind, Round, Standing};
 use crate::grammar::pick::{self, Candidate};
 use crate::grammar::{ExerciseKind, LessonStep, Mastery, SessionMode, feedback, grade};
 use crate::store::grammar::{self, GrammarError, NewResult};
+use crate::store::grammar_errors;
 use crate::store::grammar_reports as reports;
 use crate::store::grammar_sessions::{
     self as store, AnswerRow, NewAnswer, NewSession, OwnSentenceRows, Pending, SessionExercise,
@@ -620,12 +621,34 @@ fn update_request(bytes: &[u8]) -> ApiResult<Change> {
     Ok(Change { step, finish })
 }
 
+/// Whether the learner made an error code of the topic often enough since the level last
+/// changed, inside the last study days.
+async fn repeated_since(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    topic: &str,
+    tz: &str,
+    level_changed_at: OffsetDateTime,
+    now: OffsetDateTime,
+) -> Result<bool, crate::store::StoreError> {
+    let Some(row) = grammar::topic(conn, topic).await? else {
+        return Ok(false);
+    };
+    let window = grammar_errors::window_start(conn, tz, now, grammar_errors::REPEAT_DAYS).await?;
+    let counts =
+        grammar_errors::counts_between(conn, user_id, window.max(level_changed_at), now).await?;
+    Ok(grammar_errors::repeated(&counts)
+        .iter()
+        .any(|found| row.error_codes.contains(&found.code)))
+}
+
 /// What finishing does to the topic, and the session's summary. One transaction with the
 /// caller's: the session row is already locked.
 async fn finish_session(
     conn: &mut PgConnection,
     user_id: Uuid,
     session: &SessionRow,
+    tz: &str,
     now: OffsetDateTime,
 ) -> ApiResult<()> {
     let topic = session.topic_code.as_str();
@@ -684,7 +707,7 @@ async fn finish_session(
         now,
         day_start,
     });
-    let (after, next_review_at) = match put {
+    let (mut after, mut next_review_at) = match put {
         Some(put) => {
             let row = grammar::put_mastery(
                 conn,
@@ -706,6 +729,35 @@ async fn finish_session(
             current.as_ref().and_then(|row| row.next_review_at),
         ),
     };
+    if after == Some(Mastery::GoodAtExercises) {
+        let standing = grammar::mastery(conn, user_id, topic)
+            .await
+            .map_err(store_error)?;
+        if let Some(row) = standing {
+            let repeated = repeated_since(conn, user_id, topic, tz, row.level_changed_at, now)
+                .await
+                .map_err(store_error)?;
+            let back =
+                mastery::step_back(row.level, repeated, today, row.next_review_at, day_start);
+            if let Some(back) = back {
+                let row = grammar::put_mastery(
+                    conn,
+                    user_id,
+                    &grammar::PutMastery {
+                        topic_code: topic,
+                        level: back.level,
+                        review_stage: back.stage,
+                        next_review_at: back.next_review_at,
+                    },
+                    now,
+                )
+                .await
+                .map_err(grammar_error)?;
+                after = Some(row.level);
+                next_review_at = row.next_review_at;
+            }
+        }
+    }
     let level_text = |level: Option<Mastery>| level.map_or("not_started", Mastery::as_str);
     let before = level_text(current.as_ref().map(|row| row.level));
     let summary = json!({
@@ -731,6 +783,14 @@ async fn update(
 ) -> ApiResult<Reply> {
     let change = update_request(bytes)?;
     let now = now_of(state);
+    // The zone is asked before the transaction: no call to another service holds a row.
+    let tz = if change.finish {
+        crate::identity::profile::for_user(state, user_id, now)
+            .await
+            .tz
+    } else {
+        String::new()
+    };
     let mut tx = state.pool.begin().await?;
     let session = store::lock_session(&mut tx, user_id, session_id)
         .await
@@ -755,7 +815,7 @@ async fn update(
         if step != LessonStep::WrapUp {
             return Err(refused("finished", "STEP_NOT_REACHED"));
         }
-        finish_session(&mut tx, user_id, &session, now).await?;
+        finish_session(&mut tx, user_id, &session, &tz, now).await?;
     }
     let row = store::session(&mut tx, user_id, session_id)
         .await

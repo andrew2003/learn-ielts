@@ -4,6 +4,7 @@
 
 pub mod cards;
 pub mod collocations;
+pub mod daily;
 pub mod dictionary;
 pub mod grammar_files;
 pub mod grammar_sessions;
@@ -26,6 +27,7 @@ use learning::ai_media::fake::FakeAiMedia;
 use learning::app::{AppState, router};
 use learning::content::fake::FakeContent;
 use learning::events::graded::GradedHandler;
+use learning::identity::fake::FakeIdentity;
 use learning::lock::ExamLock;
 use learning::practice::fake::FakePractice;
 use serde_json::{Value, json};
@@ -183,6 +185,7 @@ pub struct Api {
     pub practice: Arc<FakePractice>,
     pub content: Arc<FakeContent>,
     pub ai_media: Arc<FakeAiMedia>,
+    pub identity: Arc<FakeIdentity>,
     pub lock: Arc<ExamLock>,
     pub internal_key: InternalKey,
     pub state: Arc<AppState>,
@@ -211,6 +214,7 @@ impl Api {
         let practice = Arc::new(FakePractice::new());
         let content = Arc::new(FakeContent::new());
         let ai_media = Arc::new(FakeAiMedia::new());
+        let identity = Arc::new(FakeIdentity::new());
         let lock = Arc::new(ExamLock::new(clock.clone(), practice.clone()));
         let internal_key = InternalKey::development();
         let state = Arc::new(AppState {
@@ -227,6 +231,7 @@ impl Api {
             } else {
                 ai_media.clone()
             },
+            identity: identity.clone(),
             speller: Default::default(),
             translate_wait: std::time::Duration::from_secs(1),
             youglish_allowed,
@@ -237,6 +242,7 @@ impl Api {
             practice,
             content,
             ai_media,
+            identity,
             lock,
             internal_key,
             router: router(state.clone()),

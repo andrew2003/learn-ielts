@@ -8,6 +8,7 @@ pub mod cards;
 pub mod collocations;
 pub mod correct_answers;
 pub mod counted;
+pub mod daily;
 pub mod decks;
 pub mod diagnoses;
 pub mod dictation;
@@ -16,6 +17,8 @@ pub mod error_instances;
 pub mod error_words;
 pub mod graded_events;
 pub mod grammar;
+pub mod grammar_errors;
+pub mod grammar_order;
 pub mod grammar_placement;
 pub mod grammar_reports;
 pub mod grammar_sessions;
@@ -23,6 +26,7 @@ pub mod idempotency;
 pub mod imports;
 pub mod listening;
 pub mod patterns;
+pub mod profiles;
 pub mod progress;
 pub mod queue;
 pub mod reviews;
@@ -30,6 +34,7 @@ pub mod sentence_checks;
 pub mod stats;
 pub mod suggestions;
 pub mod translations;
+pub mod zone;
 
 /// What can go wrong in a store function.
 #[derive(Debug, thiserror::Error)]

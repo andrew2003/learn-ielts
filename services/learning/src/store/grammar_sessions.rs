@@ -760,3 +760,31 @@ pub async fn set_disputed(
     };
     Ok(done.rows_affected() == 1)
 }
+
+/// The lesson or review the learner left in the middle, the one touched last. A game is not one.
+#[derive(Debug, Clone)]
+pub struct Resume {
+    pub session_id: Uuid,
+    pub topic_code: String,
+    pub step: LessonStep,
+}
+
+pub async fn resume(conn: &mut PgConnection, user_id: Uuid) -> Result<Option<Resume>, StoreError> {
+    let row = sqlx::query(
+        "SELECT session_id, topic_code, step FROM grammar_sessions \
+         WHERE user_id = $1 AND state = 'open' AND mode IN ('lesson', 'review') \
+         ORDER BY updated_at DESC, session_id DESC LIMIT 1",
+    )
+    .bind(user_id)
+    .fetch_optional(conn)
+    .await?;
+    row.map(|row| {
+        let step: String = row.try_get("step")?;
+        Ok(Resume {
+            session_id: row.try_get("session_id")?,
+            topic_code: row.try_get("topic_code")?,
+            step: LessonStep::parse(&step).ok_or(StoreError::Corrupt)?,
+        })
+    })
+    .transpose()
+}
