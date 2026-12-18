@@ -335,6 +335,66 @@ async fn f08_r02_the_solver_accepts_contractions_and_dotted_abbreviations() {
 }
 
 #[tokio::test]
+async fn f08_r02_commas_count_in_punctuation_items() {
+    let api = Api::with_profiles(profiles()).await;
+    let mut input = exercises_input(4);
+    input["error_codes"] = json!(["PUN-01", "TEN-02"]);
+    let comma_only_fix = item(
+        "fix_error",
+        "PUN-01",
+        Some("one However I left early."),
+        &["one However, I left early."],
+    );
+    let solver_drops_the_comma = item(
+        "fix_error",
+        "PUN-01",
+        Some("two Yes I am here."),
+        &["two Yes, I am here."],
+    );
+    let tense_with_a_comma = item(
+        "fix_error",
+        "TEN-02",
+        Some("three Yesterday, I go home."),
+        &["three Yesterday, I went home."],
+    );
+    let mut comma_options = item(
+        "choose_answer",
+        "PUN-01",
+        Some("four ___ early."),
+        &["However, I left"],
+    );
+    comma_options["options"] = json!(["However, I left", "However I left", "However; I left"]);
+    comma_options["distractors"] = json!(["However I left", "However; I left"]);
+    let written = vec![
+        comma_only_fix,
+        solver_drops_the_comma,
+        tense_with_a_comma,
+        comma_options,
+    ];
+    let verdict = json!({"answers": [
+        {"id": "1", "answers": ["one However, I left early."], "tests_code": true},
+        {"id": "2", "answers": ["two Yes I am here."], "tests_code": true},
+        {"id": "3", "answers": ["three Yesterday I went home"], "tests_code": true},
+        {"id": "4", "answers": ["However, I left"], "tests_code": true},
+    ]});
+    let (job, _) = run_exercises(&api, input, vec![writer(&written), verdict.to_string()]).await;
+    let result = result_of(&api, job).await;
+    let texts: Vec<String> = items_of(&result)
+        .iter()
+        .map(|item| item["text"].as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(
+        texts,
+        [
+            "one However I left early.",
+            "three Yesterday, I go home.",
+            "four ___ early."
+        ]
+    );
+    assert_eq!(dropped(&result), [("SOLVER_DISAGREES".to_owned(), 1)]);
+}
+
+#[tokio::test]
 async fn f08_r02_a_duplicate_is_not_stored_twice() {
     let api = Api::with_profiles(profiles()).await;
     let first = fill("one");

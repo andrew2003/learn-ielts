@@ -633,6 +633,18 @@ struct SolverEntry {
     tests_code: bool,
 }
 
+/// A missing or extra comma is not a disagreement, except in a punctuation item where the
+/// comma is what is tested.
+fn solver_agrees(given: &[String], item: &Item) -> bool {
+    if item.error_code.group() == ErrorCodeGroup::Punctuation {
+        return same_answers(given, &item.accepted);
+    }
+    let without = |list: &[String]| -> Vec<String> {
+        list.iter().map(|answer| answer.replace(',', " ")).collect()
+    };
+    same_answers(&without(given), &without(&item.accepted))
+}
+
 /// The solver's verdict on each item, by position: `Ok` when it agrees with the key and says the
 /// item tests its code.
 pub fn judge(items: &[Item], reply: &Value) -> Vec<Result<(), DropCode>> {
@@ -659,7 +671,7 @@ pub fn judge(items: &[Item], reply: &Value) -> Vec<Result<(), DropCode>> {
                 .map(|answer| answer.trim().to_owned())
                 .filter(|answer| !answer.is_empty())
                 .collect();
-            if !same_answers(&given, &item.accepted) {
+            if !solver_agrees(&given, item) {
                 Err(DropCode::SolverDisagrees)
             } else if !entry.tests_code {
                 Err(DropCode::OffTarget)

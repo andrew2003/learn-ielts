@@ -5,7 +5,9 @@
 //! `won't` equals `will not`), `'m`, `'re`, `'ve`, `'ll`, `let's`, `'s` after `it`, `he`, `she`,
 //! `that`, `there`, `here`, `what`, `who`, `where` and `how`, and abbreviations written with
 //! single letters and dots (`a.m.`, `p.m.`, `e.g.`, `i.e.`). `'d` and every other `'s` stay as
-//! they are because they can mean two things. Commas are ignored.
+//! they are because they can mean two things. Case, quote shape, white space and one final `.`,
+//! `!` or `?` are ignored. Every other mark counts: `However I left` is not `However, I left`, so
+//! punctuation exercises keep their key. A space before a mark does not count.
 
 use super::exercise_hash::normalise;
 
@@ -36,12 +38,21 @@ const IS_BASES: [&str; 10] = [
     "it", "he", "she", "that", "there", "here", "what", "who", "where", "how",
 ];
 
+fn is_mark(c: char) -> bool {
+    matches!(c, ',' | ';' | ':' | '.' | '!' | '?')
+}
+
+/// The long form of one word, with the marks that followed it kept after it.
 fn expand_token(token: &str) -> String {
-    let token = token.trim_matches(|c: char| c == ',' || c == ';' || c == ':');
-    if let Some(done) = dotted_abbreviation(token) {
-        return done;
+    let core = token.trim_end_matches(is_mark);
+    let tail = &token[core.len()..];
+    match dotted_abbreviation(core) {
+        Some(short) => format!("{short}{}", tail.strip_prefix('.').unwrap_or(tail)),
+        None => format!("{}{tail}", expand_word(core)),
     }
-    let token = token.trim_end_matches('.');
+}
+
+fn expand_word(token: &str) -> String {
     for (short, long) in FORMS.iter() {
         if token == *short {
             return (*long).to_owned();
@@ -85,11 +96,14 @@ pub fn canonical(text: &str) -> String {
         .collect();
     let mut out: Vec<String> = Vec::with_capacity(words.len());
     for word in words {
-        if word == "not" && out.last().is_some_and(|last| last == "can") {
-            out.pop();
-            out.push("cannot".to_owned());
-        } else {
-            out.push(word);
+        let marks_only = word.chars().all(is_mark);
+        let after_can = word
+            .strip_prefix("not")
+            .filter(|rest| rest.chars().all(is_mark));
+        match (out.last_mut(), after_can) {
+            (Some(last), _) if marks_only => last.push_str(&word),
+            (Some(last), Some(rest)) if last == "can" => *last = format!("cannot{rest}"),
+            _ => out.push(word),
         }
     }
     out.join(" ")
@@ -159,10 +173,27 @@ mod tests {
     }
 
     #[test]
-    fn f08_r02_commas_and_a_final_mark_are_ignored() {
-        assert!(matches("Yes, I am.", &list(&["yes i am"])));
+    fn f08_r02_a_final_mark_is_ignored_but_commas_count() {
+        assert!(matches("Yes, I am.", &list(&["yes, i am"])));
+        assert!(!matches("Yes I am.", &list(&["Yes, I am."])));
+        assert!(!matches("However I left", &list(&["However, I left"])));
+        assert!(!matches("I left; he stayed", &list(&["I left he stayed"])));
+        assert!(!matches(
+            "I went home then I slept",
+            &list(&["I went home. Then I slept"])
+        ));
+        assert!(matches("However , I left", &list(&["However, I left"])));
         assert!(same_answers(&list(&["I'm"]), &list(&["I am"])));
         assert!(!same_answers(&list(&["a"]), &list(&["a", "b"])));
         assert!(!same_answers(&[], &list(&["a"])));
+    }
+
+    #[test]
+    fn f08_r02_contractions_and_abbreviations_fold_next_to_punctuation() {
+        assert!(matches("Yes, I'm, sure", &list(&["Yes, I am, sure"])));
+        assert!(matches("I can't, sorry", &list(&["I can not, sorry"])));
+        assert!(matches("I can't. Sorry", &list(&["I cannot. Sorry"])));
+        assert!(matches("At 8 a.m., we met", &list(&["At 8 am, we met"])));
+        assert!(!matches("At 8 a.m. we met", &list(&["At 8 am, we met"])));
     }
 }
