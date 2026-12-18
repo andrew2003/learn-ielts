@@ -55,8 +55,13 @@ unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
 
-# Third-party crates carry no debug info in debug and test builds: the test
-# binaries shrink enough to fit the disk of a hosted CI runner. Our own crates
-# keep full debug info.
+# Third-party crates carry no debug info in debug and test builds, and test
+# builds of our own crates keep only line tables (backtraces still show file
+# and line): each test binary is linked separately, and with full debug info
+# the workspace test build no longer fits the disk of a hosted CI runner.
+# `cargo build` and `cargo run` keep full debug info for our own crates.
 [profile.dev.package."*"]
 debug = false
+
+[profile.test]
+debug = "line-tables-only"
