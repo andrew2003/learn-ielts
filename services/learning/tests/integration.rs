@@ -45,6 +45,8 @@ mod t4_03_grammar_load;
 mod t4_04_grammar_sessions;
 mod t4_05_grammar_answers;
 mod t4_08_grammar_mastery;
+mod t4_10_placement;
+mod t4_15_reports;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

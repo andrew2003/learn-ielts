@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 use super::StoreError;
 use super::grammar::GrammarError;
+use super::grammar_reports::not_reported;
 use crate::grammar::{ExerciseKind, LessonStep, Origin, SessionMode};
 
 /// The source references of the two own-sentence rows of a lesson version.
@@ -323,19 +324,21 @@ pub async fn keyed_exercise(
     .bind(exercise_id)
     .fetch_optional(conn)
     .await?;
-    let Some(row) = row else {
-        return Ok(None);
-    };
+    row.as_ref().map(keyed_from).transpose()
+}
+
+/// A `KeyedExercise` from a row of `exercise_id, kind, error_code, content`.
+pub(super) fn keyed_from(row: &PgRow) -> Result<KeyedExercise, StoreError> {
     let kind: String = row.try_get("kind")?;
     let content: Json<Value> = row.try_get("content")?;
-    Ok(Some(KeyedExercise {
+    Ok(KeyedExercise {
         exercise_id: row.try_get("exercise_id")?,
         kind: ExerciseKind::parse(&kind).ok_or(StoreError::Corrupt)?,
         error_code: row.try_get("error_code")?,
         pieces: strings_of(&content.0, "pieces")?,
         accepted: strings_of(&content.0, "accepted")?,
         explanation: content.0.get("explanation").cloned().unwrap_or(Value::Null),
-    }))
+    })
 }
 
 /// One answer as stored, with the keys of its exercise (shown together with the answer).
@@ -464,10 +467,12 @@ pub async fn has_counted(
     session_id: Uuid,
     exercise_id: Uuid,
 ) -> Result<bool, StoreError> {
-    Ok(sqlx::query_scalar(
-        "SELECT EXISTS (SELECT 1 FROM grammar_answers \
-         WHERE user_id = $1 AND session_id = $2 AND exercise_id = $3 AND counted)",
-    )
+    Ok(sqlx::query_scalar(concat!(
+        "SELECT EXISTS (SELECT 1 FROM grammar_answers a \
+         WHERE a.user_id = $1 AND a.session_id = $2 AND a.exercise_id = $3 AND a.counted AND ",
+        not_reported!(),
+        ")"
+    ))
     .bind(user_id)
     .bind(session_id)
     .bind(exercise_id)
@@ -585,11 +590,12 @@ pub async fn counted_totals(
     user_id: Uuid,
     session_id: Uuid,
 ) -> Result<(i64, i64), StoreError> {
-    let row = sqlx::query(
-        "SELECT count(*) AS answered, count(*) FILTER (WHERE correct) AS right \
-         FROM grammar_answers \
-         WHERE user_id = $1 AND session_id = $2 AND counted AND correct IS NOT NULL",
-    )
+    let row = sqlx::query(concat!(
+        "SELECT count(*) AS answered, count(*) FILTER (WHERE a.correct) AS right \
+         FROM grammar_answers a \
+         WHERE a.user_id = $1 AND a.session_id = $2 AND a.counted AND a.correct IS NOT NULL AND ",
+        not_reported!()
+    ))
     .bind(user_id)
     .bind(session_id)
     .fetch_one(conn)

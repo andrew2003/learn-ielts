@@ -28,6 +28,8 @@ pub mod dictionary;
 pub mod error;
 pub mod errors;
 pub mod grammar;
+pub mod grammar_placement;
+pub mod grammar_reports;
 pub mod grammar_sessions;
 pub mod idempotent;
 pub mod listening;
@@ -147,6 +149,14 @@ fn routes() -> Routes {
         (
             "/api/v1/grammar/topics/{topic_code}/lesson",
             get(grammar::get_lesson),
+        ),
+        (
+            "/api/v1/grammar/placement",
+            get(grammar_placement::get).post(grammar_placement::post),
+        ),
+        (
+            "/api/v1/grammar/exercises/{exercise_id}/report",
+            post(grammar_reports::report),
         ),
         ("/api/v1/grammar/sessions", post(grammar_sessions::start)),
         (
