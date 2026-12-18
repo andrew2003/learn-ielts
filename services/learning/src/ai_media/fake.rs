@@ -2,18 +2,21 @@
 //! was asked to make.
 
 use std::collections::{BTreeMap, HashMap};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use futures_util::future::BoxFuture;
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 use serde_json::Value;
 
 use super::{
-    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FillJob, FillState,
-    Filled, FoundPhrase, JobState, LessonState, PhraseState, SentenceCheckJob, Speech, SpeechJob,
-    TranslateJob, Translated,
+    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FeedbackState, FillJob,
+    FillState, Filled, FoundPhrase, GrammarFeedbackJob, JobState, LessonState, PhraseState,
+    SentenceCheckJob, Speech, SpeechJob, TranslateJob, Translated,
 };
+use crate::grammar::feedback::Output as FeedbackOutput;
 
 /// What the next jobs do.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,6 +94,22 @@ pub enum CheckBehaviour {
     Create(AiMediaError),
 }
 
+/// What the next grammar feedback jobs do.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FeedbackBehaviour {
+    /// Never done.
+    Pending,
+    Failed,
+    /// Done with this output.
+    Done(FeedbackOutput),
+    /// Done, but the model gave no usable answer.
+    Empty,
+    /// The job cannot be made.
+    Create(AiMediaError),
+    /// The job is made but its result cannot be read.
+    Result(AiMediaError),
+}
+
 /// What the next requests for the sound of a word do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpeechBehaviour {
@@ -105,6 +124,11 @@ pub enum SpeechBehaviour {
 }
 
 pub struct FakeAiMedia {
+    feedback_behaviour: Mutex<FeedbackBehaviour>,
+    feedback_gate: Mutex<Option<Arc<Semaphore>>>,
+    feedback_waiting: AtomicUsize,
+    feedback_jobs: Mutex<Vec<GrammarFeedbackJob>>,
+    feedback_ids: Mutex<BTreeMap<Uuid, usize>>,
     check_behaviour: Mutex<CheckBehaviour>,
     check_jobs: Mutex<Vec<SentenceCheckJob>>,
     check_ids: Mutex<BTreeMap<Uuid, usize>>,
@@ -143,6 +167,11 @@ impl Default for FakeAiMedia {
 impl FakeAiMedia {
     pub fn new() -> Self {
         Self {
+            feedback_behaviour: Mutex::new(FeedbackBehaviour::Pending),
+            feedback_gate: Mutex::new(None),
+            feedback_waiting: AtomicUsize::new(0),
+            feedback_jobs: Mutex::new(Vec::new()),
+            feedback_ids: Mutex::new(BTreeMap::new()),
             check_behaviour: Mutex::new(CheckBehaviour::Pending),
             check_jobs: Mutex::new(Vec::new()),
             check_ids: Mutex::new(BTreeMap::new()),
@@ -165,6 +194,42 @@ impl FakeAiMedia {
             ids: Mutex::new(BTreeMap::new()),
             polls: Mutex::new(0),
         }
+    }
+
+    pub fn behave_feedback(&self, behaviour: FeedbackBehaviour) {
+        *lock(&self.feedback_behaviour) = behaviour;
+    }
+
+    /// From now on every grammar feedback call waits (like an `ai-media` that does not answer)
+    /// until [`Self::release_feedback`].
+    pub fn hold_feedback(&self) {
+        *lock(&self.feedback_gate) = Some(Arc::new(Semaphore::new(0)));
+    }
+
+    /// Lets every waiting and later grammar feedback call answer.
+    pub fn release_feedback(&self) {
+        if let Some(gate) = lock(&self.feedback_gate).take() {
+            gate.close();
+        }
+    }
+
+    /// How many grammar feedback calls have started waiting at the gate so far.
+    pub fn feedback_waiting(&self) -> usize {
+        self.feedback_waiting.load(Ordering::SeqCst)
+    }
+
+    async fn feedback_gate(&self) {
+        let gate = lock(&self.feedback_gate).clone();
+        if let Some(gate) = gate {
+            self.feedback_waiting.fetch_add(1, Ordering::SeqCst);
+            // A closed gate is the release; the error carries nothing else.
+            let _released = gate.acquire().await;
+        }
+    }
+
+    /// Every grammar feedback job made so far.
+    pub fn feedback_jobs(&self) -> Vec<GrammarFeedbackJob> {
+        lock(&self.feedback_jobs).clone()
     }
 
     pub fn behave_phrases(&self, behaviour: PhraseBehaviour) {
@@ -427,6 +492,48 @@ impl AiMedia for FakeAiMedia {
                 CheckBehaviour::Failed => Ok(CheckState::Failed),
                 CheckBehaviour::Done(said) => Ok(CheckState::Done(Some(said))),
                 CheckBehaviour::Empty => Ok(CheckState::Done(None)),
+            }
+        })
+    }
+
+    fn create_grammar_feedback<'a>(
+        &'a self,
+        job: &'a GrammarFeedbackJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            self.feedback_gate().await;
+            let behaviour = lock(&self.feedback_behaviour).clone();
+            if let FeedbackBehaviour::Create(error) = behaviour {
+                return Err(error);
+            }
+            let mut jobs = lock(&self.feedback_jobs);
+            jobs.push(job.clone());
+            let id = Uuid::now_v7();
+            lock(&self.feedback_ids).insert(id, jobs.len() - 1);
+            Ok(id)
+        })
+    }
+
+    fn grammar_feedback_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<FeedbackState, AiMediaError>> {
+        *lock(&self.polls) += 1;
+        Box::pin(async move {
+            self.feedback_gate().await;
+            let behaviour = lock(&self.feedback_behaviour).clone();
+            let known = lock(&self.feedback_ids).contains_key(&job_id);
+            if !known {
+                return Ok(FeedbackState::Failed);
+            }
+            match behaviour {
+                FeedbackBehaviour::Pending | FeedbackBehaviour::Create(_) => {
+                    Ok(FeedbackState::Pending)
+                }
+                FeedbackBehaviour::Failed => Ok(FeedbackState::Failed),
+                FeedbackBehaviour::Empty => Ok(FeedbackState::Done(None)),
+                FeedbackBehaviour::Done(output) => Ok(FeedbackState::Done(Some(output))),
+                FeedbackBehaviour::Result(error) => Err(error),
             }
         })
     }

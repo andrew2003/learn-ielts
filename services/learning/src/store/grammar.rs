@@ -664,6 +664,73 @@ pub async fn recent_results(
         .collect()
 }
 
+/// What a session needs of a topic: its level and its error codes.
+#[derive(Debug, Clone)]
+pub struct TopicRow {
+    pub level: i16,
+    pub error_codes: Vec<String>,
+}
+
+pub async fn topic(conn: &mut PgConnection, code: &str) -> Result<Option<TopicRow>, StoreError> {
+    let row = sqlx::query("SELECT level, error_codes FROM grammar_topics WHERE code = $1")
+        .bind(code)
+        .fetch_optional(conn)
+        .await?;
+    row.map(|row| {
+        Ok(TopicRow {
+            level: row.try_get("level")?,
+            error_codes: row.try_get("error_codes")?,
+        })
+    })
+    .transpose()
+}
+
+/// An exercise a session may ask, with when the learner last answered it.
+#[derive(Debug, Clone, Copy)]
+pub struct PoolEntry {
+    pub exercise_id: Uuid,
+    pub kind: ExerciseKind,
+    pub last_answered: Option<OffsetDateTime>,
+}
+
+/// The exercises a practice round of the topic may ask: the active ones of the published
+/// version and the ones made later, without the own-sentence rows, each with the time of the
+/// learner's latest counted answer to it. `only` keeps one kind.
+pub async fn practice_pool(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    topic_code: &str,
+    only: Option<ExerciseKind>,
+) -> Result<Vec<PoolEntry>, StoreError> {
+    let sql = concat!(
+        "SELECT e.exercise_id, e.kind, l.last_answered \
+         FROM grammar_exercises e \
+         LEFT JOIN (SELECT exercise_id, max(created_at) AS last_answered \
+             FROM grammar_answers WHERE user_id = $2 AND counted GROUP BY exercise_id) l \
+             ON l.exercise_id = e.exercise_id \
+         WHERE ",
+        active_filter!(),
+        " AND e.kind <> 'own_sentence' AND ($3::text IS NULL OR e.kind = $3) \
+         ORDER BY e.created_at, e.exercise_id"
+    );
+    let rows = sqlx::query(sql)
+        .bind(topic_code)
+        .bind(user_id)
+        .bind(only.map(ExerciseKind::as_str))
+        .fetch_all(conn)
+        .await?;
+    rows.iter()
+        .map(|row| {
+            let kind: String = row.try_get("kind")?;
+            Ok(PoolEntry {
+                exercise_id: row.try_get("exercise_id")?,
+                kind: ExerciseKind::parse(&kind).ok_or(StoreError::Corrupt)?,
+                last_answered: row.try_get("last_answered")?,
+            })
+        })
+        .collect()
+}
+
 /// One stored version of a lesson, in any state.
 pub async fn lesson_version(
     conn: &mut PgConnection,
@@ -702,6 +769,7 @@ pub async fn version_exercises(
         "SELECT source_ref, kind, origin, error_code, content, content_hash \
          FROM grammar_exercises \
          WHERE topic_code = $1 AND lesson_version = $2 AND source_ref IS NOT NULL \
+         AND kind <> 'own_sentence' \
          ORDER BY source_ref",
     )
     .bind(topic_code)
@@ -738,7 +806,8 @@ pub async fn lesson_overview(conn: &mut PgConnection) -> Result<Vec<LessonOvervi
     let rows = sqlx::query(
         "SELECT l.topic_code, l.version, l.state, l.batch, \
          (SELECT count(*) FROM grammar_exercises e \
-          WHERE e.topic_code = l.topic_code AND e.lesson_version = l.version) AS exercises \
+          WHERE e.topic_code = l.topic_code AND e.lesson_version = l.version \
+          AND e.kind <> 'own_sentence') AS exercises \
          FROM grammar_lessons l JOIN grammar_topics t ON t.code = l.topic_code \
          ORDER BY t.position, l.version",
     )

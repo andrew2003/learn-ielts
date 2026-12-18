@@ -15,10 +15,11 @@ use serde_json::{Map, Value, json};
 use uuid::Uuid;
 
 use super::{
-    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FillJob, FillState,
-    Filled, FoundPhrase, JobState, LessonState, PhraseState, SentenceCheckJob, Speech, SpeechJob,
-    TranslateJob, Translated,
+    AiMedia, AiMediaError, CheckState, Checked, CollocationJob, ComposeJob, FeedbackState, FillJob,
+    FillState, Filled, FoundPhrase, GrammarFeedbackJob, JobState, LessonState, PhraseState,
+    SentenceCheckJob, Speech, SpeechJob, TranslateJob, Translated,
 };
+use crate::grammar::feedback::Output as FeedbackOutput;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -159,6 +160,20 @@ struct PhraseOutput {
 struct CheckBody {
     #[serde(default)]
     output: Option<Checked>,
+}
+
+#[derive(Deserialize)]
+struct FeedbackBody {
+    #[serde(default)]
+    output: Option<FeedbackOut>,
+}
+
+#[derive(Deserialize)]
+struct FeedbackOut {
+    #[serde(default)]
+    needs_check: bool,
+    #[serde(default)]
+    issues: Vec<Value>,
 }
 
 #[derive(Deserialize)]
@@ -495,6 +510,68 @@ impl AiMedia for HttpAiMedia {
                     }
                 }
                 StatusCode::NOT_FOUND => Ok(CheckState::Failed),
+                _ => Err(AiMediaError::Unavailable),
+            }
+        })
+    }
+
+    fn create_grammar_feedback<'a>(
+        &'a self,
+        job: &'a GrammarFeedbackJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async move {
+            let body = json!({
+                "kind": "grammar.feedback",
+                "priority": "now",
+                "dedupe_key": format!("grammar-feedback:{}", job.answer_id),
+                "resource": {"type": "grammar_answer", "id": job.answer_id},
+                "user_id": job.user_id,
+                "input": {
+                    "topic_code": job.topic_code,
+                    "error_codes": job.error_codes,
+                    "task_en": job.task_en,
+                    "sentence": job.sentence,
+                },
+            });
+            self.submit(&body, job.answer_id).await
+        })
+    }
+
+    fn grammar_feedback_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<FeedbackState, AiMediaError>> {
+        Box::pin(async move {
+            let response = self
+                .http
+                .get(format!("{}/internal/v1/jobs/{job_id}/result", self.base))
+                .header(INTERNAL_AUTH_HEADER, self.token()?)
+                .send()
+                .await
+                .map_err(|_| AiMediaError::Unavailable)?;
+            let (status, _, bytes) = Self::finish(response).await?;
+            match status {
+                StatusCode::OK => {
+                    let body: FeedbackBody =
+                        serde_json::from_slice(&bytes).map_err(|_| AiMediaError::Unavailable)?;
+                    Ok(FeedbackState::Done(body.output.map(|output| {
+                        FeedbackOutput {
+                            needs_check: output.needs_check,
+                            issues: output.issues,
+                        }
+                    })))
+                }
+                StatusCode::CONFLICT => {
+                    let state = serde_json::from_slice::<NotReady>(&bytes)
+                        .ok()
+                        .and_then(|body| body.state);
+                    match state.as_deref() {
+                        Some("queued" | "running") => Ok(FeedbackState::Pending),
+                        Some("failed" | "cancelled") => Ok(FeedbackState::Failed),
+                        _ => Err(AiMediaError::Unavailable),
+                    }
+                }
+                StatusCode::NOT_FOUND => Ok(FeedbackState::Failed),
                 _ => Err(AiMediaError::Unavailable),
             }
         })

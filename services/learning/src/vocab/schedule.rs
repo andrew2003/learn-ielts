@@ -32,7 +32,7 @@ pub fn local_date(at: OffsetDateTime) -> Date {
 }
 
 /// The instant a study day starts, in UTC.
-fn day_start(day: Date) -> OffsetDateTime {
+pub(crate) fn day_start(day: Date) -> OffsetDateTime {
     day.midnight().assume_utc().saturating_sub(study_offset())
 }
 

@@ -211,6 +211,28 @@ pub enum CheckState {
     Done(Option<Checked>),
 }
 
+/// A `grammar.feedback` job to make: the comment on one sentence the learner wrote for a lesson.
+/// The sentence is the learner's text: never logged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GrammarFeedbackJob {
+    pub user_id: Uuid,
+    /// The answer that holds the sentence: the resource, the dedupe key and the idempotency key.
+    pub answer_id: Uuid,
+    pub topic_code: String,
+    pub error_codes: Vec<String>,
+    pub task_en: String,
+    pub sentence: String,
+}
+
+/// Where a feedback job is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum FeedbackState {
+    Pending,
+    Failed,
+    /// Succeeded. `None`: the model gave no usable answer.
+    Done(Option<crate::grammar::feedback::Output>),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Accent {
     British,
@@ -301,6 +323,16 @@ pub trait AiMedia: Send + Sync {
         job_id: Uuid,
     ) -> BoxFuture<'a, Result<CheckState, AiMediaError>>;
 
+    fn create_grammar_feedback<'a>(
+        &'a self,
+        job: &'a GrammarFeedbackJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>>;
+
+    fn grammar_feedback_result<'a>(
+        &'a self,
+        job_id: Uuid,
+    ) -> BoxFuture<'a, Result<FeedbackState, AiMediaError>>;
+
     fn speak<'a>(&'a self, job: &'a SpeechJob) -> BoxFuture<'a, Result<Speech, AiMediaError>>;
 
     /// A short-lived link for each of these sounds the learner may hear; at most 100 ids.
@@ -370,6 +402,20 @@ impl AiMedia for Unconfigured {
         &'a self,
         _job_id: Uuid,
     ) -> BoxFuture<'a, Result<CheckState, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn create_grammar_feedback<'a>(
+        &'a self,
+        _job: &'a GrammarFeedbackJob,
+    ) -> BoxFuture<'a, Result<Uuid, AiMediaError>> {
+        Box::pin(async { Err(AiMediaError::Unavailable) })
+    }
+
+    fn grammar_feedback_result<'a>(
+        &'a self,
+        _job_id: Uuid,
+    ) -> BoxFuture<'a, Result<FeedbackState, AiMediaError>> {
         Box::pin(async { Err(AiMediaError::Unavailable) })
     }
 
