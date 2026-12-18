@@ -15,7 +15,7 @@ use uuid::Uuid;
 use super::caller::{ServiceCaller, UserCaller};
 use super::error::{ApiError, ApiResult, problems};
 use crate::app::AppState;
-use crate::domain::kinds::{Priority, kind_info};
+use crate::domain::kinds::{Priority, kind_info, priority_allowed};
 use crate::store::jobs::{self, Cancelled, Created, NewJob, ResultLookup};
 use crate::store::profiles;
 
@@ -112,7 +112,10 @@ fn parse_body(bytes: &[u8]) -> ApiResult<Parsed> {
             None
         }
         Some(Value::String(text)) => {
-            let parsed = Priority::parse(text);
+            let parsed = Priority::parse(text).filter(|priority| {
+                kind.as_deref()
+                    .is_none_or(|name| priority_allowed(name, *priority))
+            });
             if parsed.is_none() {
                 bad("priority", "INVALID");
             }

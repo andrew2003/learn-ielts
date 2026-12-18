@@ -49,7 +49,7 @@ pub struct KindInfo {
     pub default_priority: Priority,
 }
 
-pub const KINDS: [KindInfo; 16] = [
+pub const KINDS: [KindInfo; 18] = [
     KindInfo {
         name: "import.page_split",
         capability: Capability::File,
@@ -121,6 +121,16 @@ pub const KINDS: [KindInfo; 16] = [
         default_priority: Priority::Minutes,
     },
     KindInfo {
+        name: "grammar.exercises",
+        capability: Capability::Llm,
+        default_priority: Priority::Night,
+    },
+    KindInfo {
+        name: "grammar.feedback",
+        capability: Capability::Llm,
+        default_priority: Priority::Now,
+    },
+    KindInfo {
         name: "tts.synthesize",
         capability: Capability::Tts,
         default_priority: Priority::Now,
@@ -131,6 +141,12 @@ pub const KINDS: [KindInfo; 16] = [
         default_priority: Priority::Now,
     },
 ];
+
+/// Whether a job of `kind` may be asked for with `priority`. Exercises are written for later, so
+/// they never take the place of a job a learner is waiting for.
+pub fn priority_allowed(kind: &str, priority: Priority) -> bool {
+    kind != "grammar.exercises" || priority != Priority::Now
+}
 
 pub fn kind_info(name: &str) -> Option<&'static KindInfo> {
     KINDS.iter().find(|kind| kind.name == name)
@@ -153,6 +169,8 @@ mod tests {
         assert_eq!(capability("import.classify"), Some(Capability::Llm));
         assert_eq!(capability("translate.sentences"), Some(Capability::Llm));
         assert_eq!(capability("listening.compose"), Some(Capability::Llm));
+        assert_eq!(capability("grammar.exercises"), Some(Capability::Llm));
+        assert_eq!(capability("grammar.feedback"), Some(Capability::Llm));
         assert_eq!(capability("grade.writing"), None);
     }
 

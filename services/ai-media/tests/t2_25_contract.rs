@@ -46,6 +46,8 @@ fn kinds_table_matches_the_contract() {
         "listening.compose",
         "vocab.autofill",
         "vocab.collocations",
+        "grammar.exercises",
+        "grammar.feedback",
     ] {
         assert!(code.contains(&kind.to_owned()), "{kind}");
     }

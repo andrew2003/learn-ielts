@@ -2,12 +2,16 @@
 
 pub mod align;
 pub mod answer_key;
+pub mod answer_match;
 pub mod answer_suggest;
 pub mod autofill;
 pub mod classify;
 pub mod codes;
 pub mod collocations;
 pub mod compose;
+pub mod exercise_hash;
+pub mod grammar_exercises;
+pub mod grammar_feedback;
 pub mod kinds;
 pub mod listening;
 pub mod output;

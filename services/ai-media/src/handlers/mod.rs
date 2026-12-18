@@ -13,6 +13,8 @@ pub mod classify;
 pub mod collocations;
 pub mod compose;
 pub mod detect_tests;
+pub mod grammar_exercises;
+pub mod grammar_feedback;
 pub mod page_roles;
 pub mod page_split;
 pub mod recognize;

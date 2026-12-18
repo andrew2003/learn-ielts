@@ -99,6 +99,11 @@ impl JobContext {
         &self.pool
     }
 
+    /// The time of the service clock.
+    pub fn now(&self) -> time::OffsetDateTime {
+        self.clock.now()
+    }
+
     /// What the job is doing now, as a short code the app can show.
     pub async fn set_step(&self, step: &str) {
         if let Err(error) = queue::set_step(&self.pool, &self.holder, step).await {

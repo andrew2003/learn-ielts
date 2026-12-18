@@ -23,6 +23,7 @@ pub const ANSWER_SUGGEST_TASK: &str = "import.answer_suggest";
 pub const CLASSIFY_TASK: &str = "import.classify";
 pub const COLLOCATIONS_TASK: &str = "vocab.collocations";
 pub const TTS_TASK: &str = "tts.synthesize";
+pub const GRAMMAR_EXERCISES_TASK: &str = "grammar.exercises";
 /// The lowest confidence at which a trap mark is kept, when the profile does not say.
 pub const DEFAULT_TRAP_MIN_CONFIDENCE: f64 = 0.80;
 /// The lowest confidence at which a proposed answer is kept, when the profile does not say.
@@ -252,6 +253,9 @@ fn check_task_params(profile: &Profile) -> Result<(), ProfileError> {
             "not a number from 0.50 to 1.00",
         ));
     }
+    if task == GRAMMAR_EXERCISES_TASK {
+        check_solver_model(profile)?;
+    }
     if task == TTS_TASK
         && let Err(field) = parse_voices(&profile.params)
     {
@@ -266,6 +270,45 @@ fn check_task_params(profile: &Profile) -> Result<(), ProfileError> {
         ));
     }
     Ok(())
+}
+
+/// The second model that solves the exercises blind. A real provider needs one that is not the
+/// model that wrote them; the fake provider takes anything.
+fn check_solver_model(profile: &Profile) -> Result<(), ProfileError> {
+    let task = profile.task.as_str();
+    let wrong = || {
+        field_error(
+            task,
+            "params.solver_model",
+            "not a model of 1 to 100 characters without spaces, different from the model",
+        )
+    };
+    let fits = |name: &str| {
+        (1..=MAX_MODEL_CHARS).contains(&name.chars().count())
+            && !name.chars().any(|c| c.is_whitespace() || c.is_control())
+    };
+    match profile.params.get("solver_model") {
+        None if profile.provider == PROVIDER_FAKE => Ok(()),
+        None => Err(wrong()),
+        Some(Value::String(name)) if fits(name) => {
+            if profile.provider != PROVIDER_FAKE && *name == profile.model {
+                Err(wrong())
+            } else {
+                Ok(())
+            }
+        }
+        Some(_) => Err(wrong()),
+    }
+}
+
+/// The model that solves the exercises of `grammar.exercises`: the one named in the profile, or
+/// the writer's own when the profile names none (only the fake provider may have none).
+pub fn solver_model(profile: &Profile) -> String {
+    profile
+        .params
+        .get("solver_model")
+        .and_then(Value::as_str)
+        .map_or_else(|| profile.model.clone(), str::to_owned)
 }
 
 /// The confidence from which a trap mark is kept.

@@ -145,6 +145,30 @@
       "state": "active"
     },
     {
+      "task": "grammar.exercises",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.3, "solver_model": "choose-another-model"},
+      "prompt_version": 1,
+      "mode": "night",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
+      "task": "grammar.feedback",
+      "version": 1,
+      "provider": "claude",
+      "model": "choose-a-model",
+      "params": {"temperature": 0.0},
+      "prompt_version": 1,
+      "mode": "now",
+      "limits": {},
+      "fallback": null,
+      "state": "active"
+    },
+    {
       "task": "tts.synthesize",
       "version": 1,
       "provider": "fake",

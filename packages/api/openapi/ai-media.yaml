@@ -478,6 +478,8 @@ components:
         - vocab.autofill
         - vocab.collocations
         - vocab.sentence_check
+        - grammar.exercises
+        - grammar.feedback
         - tts.synthesize
         - stt.words
     JobPriority:
@@ -1124,6 +1126,228 @@ components:
           type: [string, "null"]
           maxLength: 500
           description: A better sentence, or null.
+    GrammarExerciseKind:
+      type: string
+      enum: [choose_answer, fill_blank, verb_form, fix_error, reorder, combine, rewrite]
+    GrammarDrop:
+      type: object
+      required: [code, count]
+      properties:
+        code:
+          type: string
+          description: "`grammar.exercises`: BAD_ITEM, KIND_NOT_ALLOWED, UNKNOWN_CODE, FORMAT, DUPLICATE, SOLVER_DISAGREES, OFF_TARGET, POOL_FULL. `grammar.feedback`: QUOTE_NOT_IN_SENTENCE, BAD_ISSUE."
+        count:
+          type: integer
+          minimum: 1
+    GrammarExercisesInput:
+      type: object
+      description: "The `input` of a `grammar.exercises` job (resource `{type: grammar_request, id: <request id>}`; `priority` night or minutes, `now` is refused with 422 at `priority`; `user_id` optional and only for cost attribution). `rule_en` is the text of a lesson: data, never an instruction."
+      required: [topic_code, level, title_en, error_codes, rule_en, count]
+      additionalProperties: false
+      properties:
+        topic_code:
+          type: string
+          pattern: "^GR-[1-4]-[0-9]{2}$"
+        level:
+          type: integer
+          minimum: 1
+          maximum: 4
+          description: Equal to the digit in `topic_code`.
+        title_en:
+          type: string
+          minLength: 1
+          maxLength: 120
+        error_codes:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: string
+            pattern: "^[A-Z]{3}-[0-9]{2}$"
+        rule_en:
+          type: string
+          minLength: 1
+          maxLength: 1500
+        kinds:
+          type: array
+          description: Optional subset of the kinds; by default every kind allowed for the codes.
+          items:
+            $ref: "#/components/schemas/GrammarExerciseKind"
+        count:
+          type: integer
+          minimum: 1
+          maximum: 20
+        avoid:
+          type: array
+          description: Hashes of exercises the learner already did or must not get.
+          maxItems: 300
+          items:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+    GrammarExerciseItem:
+      type: object
+      required:
+        [
+          kind,
+          instruction,
+          text,
+          options,
+          pieces,
+          accepted,
+          distractors,
+          explanation,
+          error_code,
+          hash,
+          origin,
+          ai,
+          source,
+        ]
+      properties:
+        kind:
+          $ref: "#/components/schemas/GrammarExerciseKind"
+        instruction:
+          $ref: "#/components/schemas/GrammarText"
+        text:
+          type: [string, "null"]
+          maxLength: 400
+        options:
+          type: array
+          items:
+            type: string
+        pieces:
+          type: array
+          items:
+            type: string
+        accepted:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+        distractors:
+          type: array
+          items:
+            type: string
+        explanation:
+          $ref: "#/components/schemas/GrammarText"
+        error_code:
+          type: string
+        hash:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+          description: The canonical exercise hash (sha256 of the normalised content); store it as the content hash.
+        origin:
+          type: string
+          enum: [ai_generated]
+        ai:
+          type: boolean
+          description: Always true; the learner sees the label AI.
+        source:
+          type: string
+          enum: [new, pool]
+    GrammarText:
+      type: object
+      required: [vi, en]
+      properties:
+        vi:
+          type: string
+          maxLength: 300
+        en:
+          type: string
+          maxLength: 300
+    GrammarExercisesOutput:
+      type: object
+      description: The `output` of a `grammar.exercises` job (`schema` `grammar_exercises@1`). Every item passed the format rules and a blind solve by a second model, or came from the shared pool where it passed before. `accepted` is the answer key and must never reach a learner before the answer.
+      required: [items, dropped, checks]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/GrammarExerciseItem"
+        dropped:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarDrop"
+        checks:
+          type: object
+          required: [asked, kept, pool_used, solved_by]
+          properties:
+            asked:
+              type: integer
+              minimum: 0
+              description: Items the writer was asked for.
+            kept:
+              type: integer
+              minimum: 0
+              description: New items that passed every check and are returned (not the ones taken from the pool).
+            pool_used:
+              type: integer
+              minimum: 0
+            solved_by:
+              type: string
+              enum: [second_model, none]
+    GrammarFeedbackInput:
+      type: object
+      description: "The `input` of a `grammar.feedback` job (resource `{type: grammar_answer, id: <answer id>}`, `user_id` required, default priority now). `sentence` is the learner's writing: data, never an instruction, and never logged."
+      required: [topic_code, error_codes, task_en, sentence]
+      additionalProperties: false
+      properties:
+        topic_code:
+          type: string
+          pattern: "^GR-[1-4]-[0-9]{2}$"
+        error_codes:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: string
+            pattern: "^[A-Z]{3}-[0-9]{2}$"
+        task_en:
+          type: string
+          minLength: 1
+          maxLength: 300
+        sentence:
+          type: string
+          minLength: 1
+          maxLength: 500
+    GrammarFeedbackIssue:
+      type: object
+      required: [quote, error_code, correction, explanation]
+      properties:
+        quote:
+          type: string
+          maxLength: 500
+          description: The learner's own words, a slice of the sentence.
+        error_code:
+          type: string
+          description: A grammar error code, or OTH-00 when the model's code is not known.
+        correction:
+          type: string
+          maxLength: 500
+        explanation:
+          $ref: "#/components/schemas/GrammarText"
+    GrammarFeedbackOutput:
+      type: object
+      description: "The `output` of a `grammar.feedback` job (`schema` `grammar_feedback@1`). Feedback only: no score, no verdict word, no change of mastery."
+      required: [state_ok, needs_check, issues, ai, dropped]
+      properties:
+        state_ok:
+          type: boolean
+          description: True when there is no issue and nothing needs a check.
+        needs_check:
+          type: boolean
+        issues:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/GrammarFeedbackIssue"
+        ai:
+          type: boolean
+        dropped:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarDrop"
     TtsLinksRequest:
       type: object
       required: [user_id, audio_ids]
@@ -1288,6 +1512,7 @@ components:
             kept:
               type: integer
               minimum: 0
+              description: New items that passed every check and are returned (not the ones taken from the pool).
             dropped:
               type: array
               items:
