@@ -1,0 +1,90 @@
+{
+  "title": "Settings",
+  "loading": "Loading your settings",
+  "retry": "Try again",
+  "saved": "Saved",
+  "failed": "Could not save: {{setting}}. The old value is back.",
+  "saveFailed": "Could not save {{setting}}. Try again.",
+  "offline": "You are offline. You can see your settings but not change them.",
+  "fields": {
+    "explain_lang": "Explanation language",
+    "minutes_per_day": "Study minutes per day",
+    "days_per_week": "Study days per week",
+    "diagnose_limit": "How many wrong questions to diagnose",
+    "transcript_after_replays": "Show the transcript after",
+    "dictation_level": "Dictation level",
+    "language": "App language",
+    "theme": "Theme",
+    "font_scale": "Text size",
+    "shortcuts": "Keyboard shortcuts",
+    "reminder_time": "Reminder time"
+  },
+  "study": {
+    "title": "Study"
+  },
+  "display": {
+    "title": "Display"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "clear": "No reminder"
+  },
+  "account": {
+    "title": "Account",
+    "devices": "Devices signed in",
+    "privacy": "Privacy: what leaves your device"
+  },
+  "explain": {
+    "vi": "Vietnamese",
+    "en": "English",
+    "both": "Both"
+  },
+  "minutesOption": "{{count}} minutes",
+  "daysOption": "{{count}} days",
+  "replaysOption": "{{count}} replays",
+  "diagnoseHint": "The most wrong questions listed for diagnosis after a test.",
+  "transcriptHint": "How many times you replay a sentence before its transcript appears.",
+  "transcriptNever": "On this device the transcript never appears by itself. This choice stays on this device.",
+  "useAccountValue": "Use the account value",
+  "dictation": {
+    "auto": "Automatic",
+    "words": "Words",
+    "half": "Half",
+    "full": "Full sentence"
+  },
+  "grammarCheck": "Grammar level check",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "sample": "This is a sample line at your chosen text size.",
+  "shortcutsHint": "Single-key shortcuts of the audio bar.",
+  "timeZone": {
+    "current": "Time zone: {{zone}}",
+    "useDevice": "Use this device's time zone ({{zone}})"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "privateTitle": "Private by default",
+    "private": {
+      "files": "Your files are private.",
+      "recordings": "Your recordings are private.",
+      "vocabulary": "Your vocabulary is private.",
+      "essays": "Your essays are always private."
+    },
+    "adminTitle": "When an admin can see your work",
+    "admin": "An admin sees a piece of your work only when you ask for help and agree. They see only that piece, for a limited time, and every view is logged.",
+    "aiTitle": "What goes to AI",
+    "ai": "Features that use AI send the text you wrote, or the sentence you ask about, through our server to an AI provider chosen by the admin. You are told before the provider changes. These features are:",
+    "aiFeature": {
+      "grammarCheck": "Grammar sentence check",
+      "wordFill": "Word autofill",
+      "transcriptTranslation": "Translation of transcript sentences",
+      "lessonWriting": "Lesson and exercise writing"
+    },
+    "deleteTitle": "Delete and export",
+    "delete": "Deleting your account locks it at once, waits 7 days, then removes your data in every service. Backups keep it a little longer.",
+    "export": "Exporting your data is coming.",
+    "email": "We do not track whether you open our emails.",
+    "back": "Back to Settings"
+  }
+}

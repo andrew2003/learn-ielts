@@ -10,8 +10,9 @@ import type { AttemptResult } from "../../api/practice";
 import { ProblemState } from "./ProblemState";
 import type { FactsEvent, FactsState } from "./diagnosis-state";
 import { toFacts } from "./diagnosis-state";
-import { TRANSCRIPT_AFTER_OPTIONS, readTranscriptAfter, writeTranscriptAfter } from "./prefs";
+import { TRANSCRIPT_AFTER_OPTIONS, effectiveTranscriptAfter, writeTranscriptAfter } from "./prefs";
 import type { TranscriptAfter } from "./prefs";
+import { useAccountSettings, useSaveSettings } from "../settings/queries";
 import { useSegmentPlayer } from "../listening/player/use-segment-player";
 import { useSectionTranscript } from "../listening/transcript/use-section-transcript";
 
@@ -196,7 +197,10 @@ export interface ListenStepProps {
 export function ListenStep({ sectionId, prompt, facts, dispatch, attemptId }: ListenStepProps) {
   const { t } = useTranslation("diagnosis");
   const transcript = useSectionTranscript(sectionId);
-  const [after, setAfter] = useState<TranscriptAfter>(readTranscriptAfter);
+  const account = useAccountSettings();
+  const save = useSaveSettings();
+  const [chosen, setChosen] = useState<TranscriptAfter | null>(null);
+  const after = chosen ?? effectiveTranscriptAfter(account.data?.data.transcript_after_replays);
   const links = useMemo(
     () => transcript.data?.audio.map((entry) => ({ part: entry.part, url: entry.url })),
     [transcript.data],
@@ -271,8 +275,11 @@ export function ListenStep({ sectionId, prompt, facts, dispatch, attemptId }: Li
             const value = event.target.value;
             const next = TRANSCRIPT_AFTER_OPTIONS.find((option) => String(option) === value);
             if (next !== undefined) {
-              setAfter(next);
+              setChosen(next);
               writeTranscriptAfter(next);
+              if (next !== "never") {
+                void save({ transcript_after_replays: next }, { rollback: false });
+              }
             }
           }}
         >

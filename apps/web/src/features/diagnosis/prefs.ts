@@ -1,7 +1,7 @@
 export const DIAGNOSIS_PREFS_KEY = "learn-ielts:diagnosis-prefs:v1";
 
-export type TranscriptAfter = 0 | 1 | 2 | 3 | "never";
-export const TRANSCRIPT_AFTER_OPTIONS: readonly TranscriptAfter[] = [0, 1, 2, 3, "never"];
+export type TranscriptAfter = 0 | 1 | 2 | 3 | 4 | 5 | "never";
+export const TRANSCRIPT_AFTER_OPTIONS: readonly TranscriptAfter[] = [0, 1, 2, 3, 4, 5, "never"];
 export const DEFAULT_TRANSCRIPT_AFTER: TranscriptAfter = 2;
 
 function storage(): Storage | null {
@@ -46,4 +46,17 @@ export function readAddUnknownWords(): boolean {
 
 export function writeAddUnknownWords(value: boolean): void {
   keep({ addUnknownWords: value });
+}
+
+/** "never" is a choice of this device only; every other value is the one of the account. */
+export function effectiveTranscriptAfter(account: number | undefined): TranscriptAfter {
+  const device = readTranscriptAfter();
+  if (device === "never") {
+    return "never";
+  }
+  return TRANSCRIPT_AFTER_OPTIONS.find((option) => option === account) ?? device;
+}
+
+export function deviceNever(): boolean {
+  return readTranscriptAfter() === "never";
 }

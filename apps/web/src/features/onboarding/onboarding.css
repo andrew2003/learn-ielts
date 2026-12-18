@@ -1,0 +1,45 @@
+.onboarding-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 36rem;
+}
+.onboarding-stack h2,
+.onboarding-stack p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.onboarding-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.onboarding-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.onboarding-nav .ui-button {
+  flex: 1 1 8rem;
+}
+.onboarding-cards {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.onboarding-card {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.onboarding-muted {
+  color: var(--color-text-muted);
+}

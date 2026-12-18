@@ -40,5 +40,6 @@
     "listLabel": "Signed-in devices"
   },
   "shortcuts": "Keyboard shortcuts",
-  "shortcutsHint": "Single keys such as Space and the arrows control the audio bar in Practice."
+  "shortcutsHint": "Single keys such as Space and the arrows control the audio bar in Practice.",
+  "settingsLink": "Settings"
 }

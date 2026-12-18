@@ -24,6 +24,9 @@ export type MasteryLevel = Schemas["MasteryLevel"];
 export type ContentOrigin = Schemas["ContentOrigin"];
 export type TopicOrderMode = Schemas["TopicOrderMode"];
 export type LocalizedText = Schemas["LocalizedText"];
+export type GrammarPlacement = Schemas["GrammarPlacement"];
+export type GrammarPlacementResult = Schemas["GrammarPlacementResult"];
+export type PlaceGrammarLevelRequest = Schemas["PlaceGrammarLevelRequest"];
 export type ReportGrammarExerciseRequest = Schemas["ReportGrammarExerciseRequest"];
 export type GrammarReportReason = ReportGrammarExerciseRequest["reason"];
 
@@ -68,6 +71,11 @@ export interface GrammarCalls {
     key: string,
   ) => Promise<void>;
   searchGrammar: (q: string) => Promise<GrammarSearchResult>;
+  getGrammarPlacement: () => Promise<GrammarPlacement>;
+  placeGrammarLevel: (
+    body: PlaceGrammarLevelRequest,
+    key: string,
+  ) => Promise<GrammarPlacementResult>;
 }
 
 export function grammarCalls(raw: Raw, write: WriteHeaders): GrammarCalls {
@@ -126,5 +134,8 @@ export function grammarCalls(raw: Raw, write: WriteHeaders): GrammarCalls {
         }),
       ),
     searchGrammar: (q) => unwrap(raw.GET("/api/v1/grammar/search", { params: { query: { q } } })),
+    getGrammarPlacement: () => unwrap(raw.GET("/api/v1/grammar/placement")),
+    placeGrammarLevel: (body, key) =>
+      unwrap(raw.POST("/api/v1/grammar/placement", { params: { header: write(key) }, body })),
   };
 }

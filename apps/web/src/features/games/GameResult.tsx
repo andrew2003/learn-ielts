@@ -1,4 +1,4 @@
-import { Button, Icon, SegmentedControl } from "@learn-ielts/ui";
+import { Button, SegmentedControl } from "@learn-ielts/ui";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -6,11 +6,11 @@ import type { LocalizedText, NextDue, ReviewRating } from "../../api/vocabulary"
 import { useSettings } from "../../app/settings";
 import { systemClock } from "../import/review/audio-env";
 import { RATINGS } from "../vocab/Flashcard";
+import { OutcomeLine } from "./GameFrame";
+import type { OutcomeKind } from "./GameFrame";
 import { dueText, meaningOf } from "../vocab/text";
 
-export type Outcome = "right" | "almost" | "wrong" | "timeout";
-
-const ICONS = { right: "success", almost: "warning", wrong: "error", timeout: "error" } as const;
+export type Outcome = OutcomeKind;
 
 interface GameResultProps {
   outcome: Outcome;
@@ -46,10 +46,7 @@ export function GameResult({
   const shown = meaningOf(meaning, language);
   return (
     <div className="vocab-stack">
-      <p role="status" className="vocab-row">
-        <Icon name={ICONS[outcome]} />
-        <strong>{t(`result.${outcome}`)}</strong>
-      </p>
+      <OutcomeLine outcome={outcome} label={t(`result.${outcome}`)} />
       {typed === undefined ? null : <p>{t("result.typed", { word: typed })}</p>}
       {chosen === undefined || chosen === null ? null : (
         <p>{t("result.chosen", { word: chosen })}</p>

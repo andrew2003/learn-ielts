@@ -976,7 +976,7 @@ export interface paths {
         put?: never;
         /**
          * Start or resume a lesson or a review.
-         * @description F08-R01. An open session of the same topic and mode is answered again with 200. A topic that is not available answers 404. Accepted answers are never part of the session before the learner answers.
+         * @description F08-R01. An open session of the same topic and mode is answered again with 200. A topic that is not available answers 404. Accepted answers are never part of the session before the learner answers. A game mode (`game_fix_error`, `game_reorder`) answers 404 with the code `NOT_ENOUGH_EXERCISES` when the topic has fewer than 4 active exercises of that kind.
          */
         post: operations["startGrammarSession"];
         delete?: never;
@@ -1004,7 +1004,7 @@ export interface paths {
         head?: never;
         /**
          * Save the step of a session or finish it.
-         * @description F08-R01. Leaving in the middle resumes at the saved step.
+         * @description F08-R01. Leaving in the middle resumes at the saved step. On a game session (`game_fix_error`, `game_reorder`) a `step` is 422; only `finished` is accepted, and it returns the summary.
          */
         patch: operations["updateGrammarSession"];
         trace?: never;
@@ -2379,8 +2379,11 @@ export interface components {
         ExerciseKind: "choose_answer" | "fill_blank" | "verb_form" | "fix_error" | "reorder" | "combine" | "rewrite" | "own_sentence";
         /** @enum {string} */
         LessonStep: "examples" | "rule" | "practice" | "use" | "wrap_up";
-        /** @enum {string} */
-        GrammarSessionMode: "lesson" | "review";
+        /**
+         * @description `game_fix_error` and `game_reorder` are rounds of a grammar game (F08-R09). A game session always has `step` `practice` and holds up to 8 active exercises of one kind (`fix_error` or `reorder`) of the topic. Answers are graded and explained like in any session. A game session never changes mastery, the review schedule or error counts.
+         * @enum {string}
+         */
+        GrammarSessionMode: "lesson" | "review" | "game_fix_error" | "game_reorder";
         /**
          * @description `usable` cannot be reached before Writing and Speaking exist; the screen says so.
          * @enum {string}

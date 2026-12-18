@@ -4549,7 +4549,8 @@ paths:
       description:
         F08-R01. An open session of the same topic and mode is answered again with 200. A topic
         that is not available answers 404. Accepted answers are never part of the session before the learner
-        answers.
+        answers. A game mode (`game_fix_error`, `game_reorder`) answers 404 with the code
+        `NOT_ENOUGH_EXERCISES` when the topic has fewer than 4 active exercises of that kind.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -4692,7 +4693,9 @@ paths:
     patch:
       operationId: updateGrammarSession
       summary: Save the step of a session or finish it.
-      description: F08-R01. Leaving in the middle resumes at the saved step.
+      description:
+        F08-R01. Leaving in the middle resumes at the saved step. On a game session (`game_fix_error`,
+        `game_reorder`) a `step` is 422; only `finished` is accepted, and it returns the summary.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -9584,9 +9587,16 @@ components:
         - wrap_up
     GrammarSessionMode:
       type: string
+      description:
+        "`game_fix_error` and `game_reorder` are rounds of a grammar game (F08-R09). A game session
+        always has `step` `practice` and holds up to 8 active exercises of one kind (`fix_error` or
+        `reorder`) of the topic. Answers are graded and explained like in any session. A game session
+        never changes mastery, the review schedule or error counts."
       enum:
         - lesson
         - review
+        - game_fix_error
+        - game_reorder
     MasteryLevel:
       type: string
       enum:

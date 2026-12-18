@@ -1,0 +1,76 @@
+{
+  "title": "Welcome",
+  "loading": "Loading",
+  "retry": "Try again",
+  "toHome": "Go to Home",
+  "progress": "Step {{current}} of {{total}}",
+  "offline": "You are offline. You can skip steps, but saving needs a connection.",
+  "back": "Back",
+  "skip": "Skip",
+  "next": "Next",
+  "finish": "Finish",
+  "skipAll": "Skip everything",
+  "tryAgain": "Try again",
+  "conflict": "Your profile changed on another device. Press Try again to save it again.",
+  "saveFailed": "Could not save this step. You can try again or skip it.",
+  "notSure": "Not sure",
+  "default": "Default. It is saved only if you change it.",
+  "skills": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  },
+  "explain": {
+    "vi": "Vietnamese",
+    "en": "English",
+    "both": "Both"
+  },
+  "steps": {
+    "1": {
+      "title": "Your account",
+      "lead": "You are signed in. Check your time zone and language.",
+      "email": "Signed in as {{email}}",
+      "language": "App language"
+    },
+    "2": {
+      "title": "Your band and exam date",
+      "lead": "All of this is optional. It only helps plan your practice.",
+      "current": "Current overall band",
+      "target": "Target overall band",
+      "far": "This target is far away. More minutes per day can help. No one can promise a band.",
+      "exam": "Exam date",
+      "pastDate": "Choose a date that has not passed."
+    },
+    "3": {
+      "title": "Your study time",
+      "skill": "Which skill is the hardest for you?",
+      "minutes": "Minutes per day",
+      "minutesError": "Enter a number from {{min}} to {{max}}.",
+      "days": "Days per week"
+    },
+    "4": {
+      "title": "Explanations and reminder",
+      "explain": "Language of explanations",
+      "reminder": "Reminder time",
+      "noReminder": "No reminder"
+    },
+    "5": {
+      "title": "Level checks",
+      "lead": "Two short checks set where you start. You can do them later in Settings.",
+      "grammar": "Grammar level check",
+      "grammarDoNow": "Do it now",
+      "grammarNotDone": "Not done yet.",
+      "grammarSkipped": "Skipped. Every topic stays open.",
+      "grammarDone": "Your starting level: {{level}}. Every topic stays open.",
+      "grammarUnavailable": "The check cannot be done now. Try it later."
+    }
+  },
+  "final": {
+    "title": "You are ready",
+    "session": "Your first session: {{minutes}} minutes of Listening, level {{level}}",
+    "start": "Start the session",
+    "settings": "You can change everything in Settings.",
+    "home": "Go to Home"
+  }
+}
