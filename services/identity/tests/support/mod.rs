@@ -113,6 +113,10 @@ pub fn post(path: &str) -> Req {
     Req::new("POST", path)
 }
 
+pub fn put(path: &str) -> Req {
+    Req::new("PUT", path)
+}
+
 pub fn patch(path: &str) -> Req {
     Req::new("PATCH", path)
 }

@@ -234,13 +234,6 @@ fn contract_paths() -> BTreeSet<String> {
     paths
 }
 
-/// In the contract but not served yet; a route served while still listed here fails the test below.
-const NOT_SERVED_YET: [&str; 3] = [
-    "/api/v1/me/profile",
-    "/api/v1/me/settings",
-    "/internal/v1/users/{user_id}/profile",
-];
-
 #[tokio::test]
 async fn f14_r06_no_api_route_can_make_an_admin() {
     let harness = Harness::new().await;
@@ -250,12 +243,9 @@ async fn f14_r06_no_api_route_can_make_an_admin() {
         13,
         "the contract has twelve routes and /health: {contract:?}"
     );
-    for path in NOT_SERVED_YET {
-        assert!(contract.contains(path), "{path} is not in the contract");
-    }
     let mut expected: BTreeSet<String> = contract
         .into_iter()
-        .filter(|path| path != "/health" && !NOT_SERVED_YET.contains(&path.as_str()))
+        .filter(|path| path != "/health")
         .collect();
     expected.insert("/ready".to_owned());
     let served: BTreeSet<String> = identity::api::route_paths()

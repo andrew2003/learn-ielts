@@ -26,6 +26,7 @@ use crate::domain::profile::{Locale, display_name};
 use crate::events;
 use crate::store::accounts::{self, ProfileChange, UserRecord};
 use crate::store::devices::{self, After};
+use crate::store::prefs;
 use crate::store::sessions;
 
 pub const DEFAULT_PAGE_SIZE: i64 = 20;
@@ -136,13 +137,13 @@ fn read_patch(bytes: &[u8]) -> ApiResult<ProfilePatch> {
 }
 
 /// `"3"`, `W/"3"` and `3` all mean version 3. Anything else never matches.
-fn version_from_if_match(raw: &str) -> Option<i32> {
+pub(super) fn version_from_if_match(raw: &str) -> Option<i32> {
     let text = raw.trim();
     let text = text.strip_prefix("W/").unwrap_or(text);
     text.trim_matches('"').parse().ok()
 }
 
-fn precondition_failed() -> ApiError {
+pub(super) fn precondition_failed() -> ApiError {
     ApiError::from(Problem::new(
         StatusCode::PRECONDITION_FAILED,
         code::PRECONDITION_FAILED,
@@ -214,11 +215,12 @@ async fn patch_profile(
     )
     .await?;
     let version = user.version + 1;
+    let event_version = prefs::version_sum(&mut transaction, user.id).await?;
     events::profile_updated(
         &state.outbox,
         &mut transaction,
         user.id,
-        version,
+        event_version,
         &changed,
         trace_id,
     )

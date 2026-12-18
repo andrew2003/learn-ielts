@@ -21,6 +21,7 @@ pub mod error;
 pub mod idempotent;
 pub mod internal;
 pub mod me;
+pub mod prefs;
 pub mod views;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
@@ -34,6 +35,14 @@ fn routes() -> Routes {
         ("/api/v1/auth/refresh", post(auth::refresh)),
         ("/api/v1/auth/logout", post(auth::logout)),
         ("/api/v1/me", get(me::get_me).patch(me::update_me)),
+        (
+            "/api/v1/me/profile",
+            get(prefs::get_profile).put(prefs::save_profile),
+        ),
+        (
+            "/api/v1/me/settings",
+            get(prefs::get_settings).patch(prefs::update_settings),
+        ),
         ("/api/v1/me/devices", get(me::list_devices)),
         (
             "/api/v1/me/devices/{device_id}",
@@ -43,6 +52,10 @@ fn routes() -> Routes {
         (
             "/internal/v1/sessions/revoked",
             get(internal::revoked_sessions),
+        ),
+        (
+            "/internal/v1/users/{user_id}/profile",
+            get(internal::user_profile),
         ),
         ("/ready", get(ready)),
     ]

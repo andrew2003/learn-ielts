@@ -2,6 +2,7 @@
 
 pub mod email;
 pub mod otp;
+pub mod prefs;
 pub mod profile;
 pub mod random;
 pub mod session;

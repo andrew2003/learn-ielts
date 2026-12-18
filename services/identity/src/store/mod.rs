@@ -6,4 +6,5 @@ pub mod devices;
 pub mod idempotency;
 pub mod maintenance;
 pub mod otp;
+pub mod prefs;
 pub mod sessions;
