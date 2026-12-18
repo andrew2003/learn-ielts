@@ -4,7 +4,6 @@ export type FixTarget =
 const SENTENCE_TOOL_CAUSES = ["NOT_HEARD", "TOO_FAST", "NOT_IN_TIME", "TRAP"];
 
 const SOON_PAGES: Record<string, string> = {
-  SENTENCE_STRUCTURE: "/grammar",
   PARAPHRASE: "/reading",
   TFNG_CONFUSION: "/reading",
   WRONG_LOCATION: "/reading",
@@ -33,6 +32,9 @@ export function fixTarget(cause: string, sectionId: string | undefined): FixTarg
   }
   if (cause === "UNKNOWN_WORD") {
     return { kind: "tool", path: "/vocabulary" };
+  }
+  if (cause === "SENTENCE_STRUCTURE") {
+    return { kind: "tool", path: "/grammar/topics" };
   }
   const soon = SOON_PAGES[cause];
   return soon === undefined ? { kind: "note" } : { kind: "soon", path: soon };

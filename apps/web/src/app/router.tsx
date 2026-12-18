@@ -29,6 +29,8 @@ import { ImportDetailPage } from "../features/import/ImportDetailPage";
 import { ImportPage } from "../features/import/ImportPage";
 import { ReviewPage } from "../features/import/review/ReviewPage";
 import { RoundPage } from "../features/games/RoundPage";
+import { GrammarRedirect, GrammarRoute } from "../features/grammar/GrammarPage";
+import { LessonRoute, ReviewRoute } from "../features/grammar/LessonPage";
 import { CardPage } from "../features/vocab/CardPage";
 import { DeckPage } from "../features/vocab/DeckPage";
 import { ImportListPage } from "../features/vocab/ImportListPage";
@@ -100,6 +102,10 @@ export const routes: RouteObject[] = [
           { path: "/error-book", element: <ErrorBookRedirect /> },
           { path: "/error-book/patterns/:patternId", element: <PatternDetailPage /> },
           { path: "/error-book/:tab", element: <ErrorBookRoute /> },
+          { path: "/grammar", element: <GrammarRedirect /> },
+          { path: "/grammar/:tab", element: <GrammarRoute /> },
+          { path: "/grammar/lesson/:topicCode", element: <LessonRoute /> },
+          { path: "/grammar/review/:topicCode", element: <ReviewRoute /> },
           { path: "/vocabulary", element: <VocabularyRedirect /> },
           { path: "/vocabulary/:tab", element: <VocabularyRoute /> },
           { path: "/vocabulary/review", element: <SessionPage /> },
