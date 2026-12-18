@@ -3,6 +3,7 @@ import type { IdentityComponents } from "@learn-ielts/api";
 import { FakeContent } from "./fake-content";
 import { FakeCollocations } from "./fake-collocations";
 import { FakeGrammar } from "./fake-grammar";
+import { FakeIdentity } from "./fake-identity";
 import { FakeLearning } from "./fake-learning";
 import { FakePractice } from "./fake-practice";
 import { FakeVocabulary } from "./fake-vocabulary";
@@ -34,6 +35,7 @@ export interface RecordedCall {
   headers: Headers;
   body: unknown;
   key: string | null;
+  query: string;
 }
 
 export interface FakeGatewayOptions {
@@ -84,6 +86,7 @@ export class FakeGateway {
   readonly vocabulary = new FakeVocabulary();
   readonly collocations = new FakeCollocations();
   readonly grammar = new FakeGrammar();
+  readonly identity = new FakeIdentity();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -139,7 +142,14 @@ export class FakeGateway {
     const text = await request.clone().text();
     const body: unknown = text === "" ? null : JSON.parse(text);
     const key = request.headers.get("Idempotency-Key");
-    this.calls.push({ method, path: url.pathname, headers: request.headers, body, key });
+    this.calls.push({
+      method,
+      path: url.pathname,
+      headers: request.headers,
+      body,
+      key,
+      query: url.search,
+    });
 
     const endpoint = `${method} ${url.pathname}`;
     const wait = this.delays.get(endpoint)?.shift() ?? this.delayMs;
@@ -290,11 +300,18 @@ export class FakeGateway {
         if (denied !== null) {
           return denied;
         }
-        const locale = (body as { locale?: unknown } | null)?.locale;
-        if (locale !== "vi" && locale !== "en") {
+        const patch = (body ?? {}) as { locale?: unknown; tz?: unknown };
+        if (patch.locale !== undefined && patch.locale !== "vi" && patch.locale !== "en") {
           return this.fail(422, "VALIDATION_FAILED");
         }
-        this.me = { ...this.me, locale };
+        if (patch.tz !== undefined && typeof patch.tz !== "string") {
+          return this.fail(422, "VALIDATION_FAILED");
+        }
+        this.me = {
+          ...this.me,
+          ...(patch.locale === undefined ? {} : { locale: patch.locale }),
+          ...(patch.tz === undefined ? {} : { tz: patch.tz }),
+        };
         return this.respond(200, this.me);
       }
       case "GET /api/v1/me/devices": {
@@ -311,6 +328,19 @@ export class FakeGateway {
           next_cursor: hasMore ? String(end) : null,
           has_more: hasMore,
         });
+      }
+      case "GET /api/v1/me/profile":
+      case "PUT /api/v1/me/profile":
+      case "GET /api/v1/me/settings":
+      case "PATCH /api/v1/me/settings": {
+        const denied = this.authed();
+        if (denied !== null) {
+          return denied;
+        }
+        return (
+          this.identity.handle(endpoint.split(" ")[0] ?? "GET", url.pathname, body, headers) ??
+          this.fail(404, "NOT_FOUND")
+        );
       }
       default: {
         if (url.pathname.startsWith("/api/v1/") && !url.pathname.startsWith("/api/v1/me/")) {

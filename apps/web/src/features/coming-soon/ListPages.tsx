@@ -44,6 +44,12 @@ export function MorePage() {
       <LinkList entries={MORE_LINKS} />
       <ul className="link-list">
         <li>
+          <Link to="/settings" className="shell-link">
+            <Icon name="more" />
+            <span className="shell-link__label">{t("menu.settings")}</span>
+          </Link>
+        </li>
+        <li>
           <Link to="/account" className="shell-link">
             <Icon name="account" />
             <span className="shell-link__label">{t("menu.account")}</span>

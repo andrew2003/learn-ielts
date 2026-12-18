@@ -19,7 +19,8 @@
     "practice": "Practice",
     "more": "More",
     "account": "Account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "settings": "Settings"
   },
   "page": {
     "login": "Sign in",

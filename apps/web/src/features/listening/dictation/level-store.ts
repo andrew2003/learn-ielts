@@ -80,3 +80,14 @@ export function applySaved(
       : null,
   };
 }
+
+/** Sets or clears the manual pick: `null` means the level follows the server. */
+export function setChoice(
+  storage: LevelStorage | null,
+  userId: string,
+  level: DictationLevel | null,
+): LevelState {
+  const state = { ...readLevel(storage, userId), choice: level };
+  write(storage, userId, state);
+  return state;
+}

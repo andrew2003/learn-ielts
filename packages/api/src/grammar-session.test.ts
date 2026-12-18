@@ -242,4 +242,17 @@ describe("grammar and session contract", () => {
     expect(patch.ops).toHaveLength(5);
     expect(answer.value).toHaveLength(2);
   });
+
+  it("t419_the_contract_has_the_game_modes", () => {
+    const modes = at(documents.learning, "components", "schemas", "GrammarSessionMode", "enum");
+    const start = at(operation("learning", "post", "/api/v1/grammar/sessions"), "description");
+    const update = at(
+      operation("learning", "patch", "/api/v1/grammar/sessions/{session_id}"),
+      "description",
+    );
+
+    expect(modes).toEqual(["lesson", "review", "game_fix_error", "game_reorder"]);
+    expect(start).toContain("NOT_ENOUGH_EXERCISES");
+    expect(update).toContain("422");
+  });
 });

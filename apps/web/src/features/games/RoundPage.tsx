@@ -1,4 +1,4 @@
-import { Button, EmptyState, LoadingState, Notice } from "@learn-ielts/ui";
+import { EmptyState, LoadingState, Notice } from "@learn-ielts/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,13 +13,13 @@ import { QueryError } from "../../app/QueryError";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { systemClock } from "../import/review/audio-env";
 import { ExamLocked } from "../vocab/ExamLocked";
-import { FocusedHeading } from "../vocab/FocusedHeading";
 import { appendReview, rerateReview } from "../vocab/outbox";
 import { OutboxStatus } from "../vocab/OutboxStatus";
 import { readVocabPrefs } from "../vocab/prefs";
 import { isLocked, lockVocab, orLocked, vocabKeys } from "../vocab/query";
 import { useExamCheck } from "../vocab/use-exam-check";
 import { useFlushOnOpen, useOutbox } from "../vocab/use-outbox";
+import { RoundProgress, RoundSummary } from "./GameFrame";
 import { GAME_KINDS } from "./kinds";
 import { buildBoards } from "./pairs";
 import { PairsBoard } from "./PairsBoard";
@@ -55,9 +55,12 @@ function RoundEnd({ kind, outbox, right, total, skipped, onAgain }: RoundEndProp
   const nothingPlayed = total === 0;
   const bySound = SOUND_GAMES.includes(kind);
   return (
-    <div className="vocab-stack">
-      <OutboxStatus outbox={outbox} />
-      <FocusedHeading>{t("round.end")}</FocusedHeading>
+    <RoundSummary
+      before={<OutboxStatus outbox={outbox} />}
+      heading={t("round.end")}
+      again={{ label: t(nothingPlayed ? "round.newRound" : "round.again"), onClick: onAgain }}
+      back={{ label: t("backToToday"), to: "/vocabulary/today" }}
+    >
       {nothingPlayed ? (
         <Notice kind="error">{t(bySound ? "round.noSound" : "round.noPlayable")}</Notice>
       ) : (
@@ -68,13 +71,7 @@ function RoundEnd({ kind, outbox, right, total, skipped, onAgain }: RoundEndProp
           )}
         </>
       )}
-      <div className="vocab-row">
-        <Button onClick={onAgain}>{t(nothingPlayed ? "round.newRound" : "round.again")}</Button>
-        <Link className="vocab-tap" to="/vocabulary/today">
-          {t("backToToday")}
-        </Link>
-      </div>
-    </div>
+    </RoundSummary>
   );
 }
 
@@ -147,7 +144,7 @@ function Runner({ kind, game, items, onLocked, onAgain }: RunnerProps) {
   }
   return (
     <div className="vocab-stack">
-      <p>{t("round.progress", { current: index + 1, total: playable.length })}</p>
+      <RoundProgress text={t("round.progress", { current: index + 1, total: playable.length })} />
       <game.Component
         key={item.card_id}
         data={item}
@@ -226,7 +223,7 @@ function PairsRunner({ items, onLocked, onAgain }: PairsRunnerProps) {
   };
   return (
     <div className="vocab-stack">
-      <p>{t("games:pairs.board", { current: index + 1, total: boards.length })}</p>
+      <RoundProgress text={t("games:pairs.board", { current: index + 1, total: boards.length })} />
       <PairsBoard
         key={index}
         board={board}

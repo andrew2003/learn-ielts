@@ -195,5 +195,39 @@
   "review": {
     "showRule": "Show the rule",
     "ruleDescription": "The rule of the topic you are reviewing."
+  },
+  "placement": {
+    "title": "Grammar level check",
+    "lead": "Answer what you can. You can skip any question or the whole check. Every topic stays open whatever the result.",
+    "loading": "Loading the check",
+    "retry": "Try again",
+    "question": "Question",
+    "skipQuestion": "Skip this question",
+    "skipAll": "Skip the whole check",
+    "unavailable": "The check is not available right now.",
+    "later": "Later",
+    "result": "Your starting level: {{level}}. Every topic stays open.",
+    "skippedResult": "You skipped the check. Every topic stays open.",
+    "everyTopicOpen": "You can do the check again from Settings.",
+    "back": "Back to topics"
+  },
+  "game": {
+    "fixError": "Fix the error",
+    "buildSentence": "Build the sentence",
+    "other": {
+      "fixError": "Play Fix the error",
+      "buildSentence": "Play Build the sentence"
+    },
+    "progress": "Question {{current}} of {{total}}",
+    "result": "See the result",
+    "end": "Round finished",
+    "score": "Right answers: {{right}} of {{total}}",
+    "again": "Play again",
+    "backToTopics": "Back to topics",
+    "toLesson": "Go to the lesson",
+    "notEnough": "This topic does not have enough exercises for this game yet.",
+    "offline": "You are offline. Games need a connection.",
+    "play": "Games",
+    "linkLabel": "{{game}}: {{title}}"
   }
 }

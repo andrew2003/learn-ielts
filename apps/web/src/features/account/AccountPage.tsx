@@ -7,12 +7,14 @@ import { Page } from "../../app/Page";
 import { useSettings } from "../../app/settings";
 import { QueryError } from "../../app/QueryError";
 import { useLogout } from "../auth/useLogout";
+import { useSaveSettings } from "../settings/queries";
 
 export function AccountPage() {
   const { t } = useTranslation("account");
   const session = useSession();
   const logout = useLogout();
-  const { shortcuts, setShortcuts } = useSettings();
+  const { shortcuts } = useSettings();
+  const save = useSaveSettings();
   const me = session.data;
   return (
     <Page title={t("title")}>
@@ -39,10 +41,13 @@ export function AccountPage() {
         hint={t("shortcutsHint")}
         checked={shortcuts}
         onChange={(event) => {
-          setShortcuts(event.target.checked);
+          void save({ shortcuts: event.target.checked }, { rollback: false });
         }}
       />
       <p className="button-row">
+        <Link to="/settings" className="ui-button ui-button--secondary">
+          {t("settingsLink")}
+        </Link>
         <Link to="/account/devices" className="ui-button ui-button--secondary">
           <Icon name="devices" />
           {t("devicesLink")}

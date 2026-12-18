@@ -1,0 +1,76 @@
+{
+  "title": "Chào mừng",
+  "loading": "Đang tải",
+  "retry": "Thử lại",
+  "toHome": "Về trang chủ",
+  "progress": "Bước {{current}} trên {{total}}",
+  "offline": "Bạn đang ngoại tuyến. Bạn vẫn bỏ qua được các bước, nhưng lưu cần có mạng.",
+  "back": "Quay lại",
+  "skip": "Bỏ qua",
+  "next": "Tiếp",
+  "finish": "Xong",
+  "skipAll": "Bỏ qua tất cả",
+  "tryAgain": "Thử lại",
+  "conflict": "Hồ sơ của bạn đã đổi trên thiết bị khác. Bấm Thử lại để lưu lần nữa.",
+  "saveFailed": "Chưa lưu được bước này. Bạn có thể thử lại hoặc bỏ qua.",
+  "notSure": "Chưa chắc",
+  "default": "Mặc định. Chỉ được lưu khi bạn đổi.",
+  "skills": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  },
+  "explain": {
+    "vi": "Tiếng Việt",
+    "en": "Tiếng Anh",
+    "both": "Cả hai"
+  },
+  "steps": {
+    "1": {
+      "title": "Tài khoản của bạn",
+      "lead": "Bạn đã đăng nhập. Kiểm tra múi giờ và ngôn ngữ.",
+      "email": "Đăng nhập bằng {{email}}",
+      "language": "Ngôn ngữ ứng dụng"
+    },
+    "2": {
+      "title": "Điểm band và ngày thi",
+      "lead": "Tất cả đều không bắt buộc. Chúng chỉ giúp xếp bài luyện cho bạn.",
+      "current": "Band tổng hiện tại",
+      "target": "Band tổng mục tiêu",
+      "far": "Mục tiêu này còn xa. Học thêm phút mỗi ngày có thể giúp. Không ai hứa được một mức band.",
+      "exam": "Ngày thi",
+      "pastDate": "Hãy chọn một ngày chưa qua."
+    },
+    "3": {
+      "title": "Thời gian học",
+      "skill": "Kỹ năng nào khó nhất với bạn?",
+      "minutes": "Số phút mỗi ngày",
+      "minutesError": "Nhập một số từ {{min}} đến {{max}}.",
+      "days": "Số ngày mỗi tuần"
+    },
+    "4": {
+      "title": "Giải thích và giờ nhắc",
+      "explain": "Ngôn ngữ giải thích",
+      "reminder": "Giờ nhắc",
+      "noReminder": "Không nhắc"
+    },
+    "5": {
+      "title": "Kiểm tra bậc",
+      "lead": "Hai bài kiểm tra ngắn để biết bạn bắt đầu từ đâu. Bạn có thể làm sau trong Cài đặt.",
+      "grammar": "Kiểm tra bậc ngữ pháp",
+      "grammarDoNow": "Làm ngay",
+      "grammarNotDone": "Chưa làm.",
+      "grammarSkipped": "Đã bỏ qua. Mọi chủ đề vẫn mở.",
+      "grammarDone": "Bậc xuất phát của bạn: {{level}}. Mọi chủ đề vẫn mở.",
+      "grammarUnavailable": "Chưa kiểm tra được lúc này. Hãy thử lại sau."
+    }
+  },
+  "final": {
+    "title": "Bạn đã sẵn sàng",
+    "session": "Buổi đầu của bạn: {{minutes}} phút Listening, bậc {{level}}",
+    "start": "Bắt đầu buổi học",
+    "settings": "Bạn có thể đổi mọi thứ trong Cài đặt.",
+    "home": "Về trang chủ"
+  }
+}

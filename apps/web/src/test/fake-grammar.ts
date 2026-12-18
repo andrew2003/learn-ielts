@@ -164,6 +164,18 @@ export class FakeGrammar {
   /** The step of a session that is started new. */
   startStep: Schemas["LessonStep"] = "examples";
   startAnswers: FakeAnswer[] = [];
+  /** Exercises of a game round by mode; fewer than 4 means the topic is not enough. */
+  gameSpecs: Partial<Record<Schemas["GrammarSessionMode"], ExerciseSpec[]>> = {};
+  /** The next start of a game answers 404 with this code. */
+  gameStartCode: string | null = null;
+  placement: {
+    state: "not_done" | "done" | "skipped";
+    level: number | null;
+    specs: ExerciseSpec[];
+  } = { state: "not_done", level: null, specs: [] };
+  /** The placement calls answer this status when set. */
+  placementStatus: number | null = null;
+  readonly placed: Record<string, unknown>[] = [];
   readonly started: Record<string, unknown>[] = [];
   readonly answered: Record<string, unknown>[] = [];
   readonly patches: Record<string, unknown>[] = [];
@@ -174,9 +186,15 @@ export class FakeGrammar {
   readonly disputes: string[] = [];
   readonly withdrawals: string[] = [];
 
+  private specsOf(mode: Schemas["GrammarSessionMode"]): ExerciseSpec[] {
+    return mode === "game_fix_error" || mode === "game_reorder"
+      ? (this.gameSpecs[mode] ?? [])
+      : [...this.specs, ...this.ownSentences];
+  }
+
   /** The body of the session answer as the learner's device receives it. */
   view(held: Held): FakeSession {
-    const exercises = [...this.specs, ...this.ownSentences].map((spec) => spec.exercise);
+    const exercises = this.specsOf(held.mode).map((spec) => spec.exercise);
     return {
       session_id: held.id,
       topic_code: held.topic,
@@ -212,6 +230,9 @@ export class FakeGrammar {
     }
     if (path === "/grammar/order") {
       return this.order(input);
+    }
+    if (path === "/grammar/placement") {
+      return this.place(method, input);
     }
     if (path === "/grammar/search") {
       return this.search(url.searchParams.get("q") ?? "");
@@ -262,6 +283,26 @@ export class FakeGrammar {
     return reply(200, { mode, topic_codes: this.topics.map((topic) => topic.code) });
   }
 
+  private place(method: string, input: Record<string, unknown>): Response {
+    if (this.placementStatus !== null) {
+      return problem(this.placementStatus, this.placementStatus === 404 ? "NOT_FOUND" : "INTERNAL");
+    }
+    if (method === "GET") {
+      return reply(200, {
+        state: this.placement.state,
+        level: this.placement.level,
+        questions:
+          this.placement.state === "not_done" ? this.placement.specs.map((s) => s.exercise) : [],
+      });
+    }
+    this.placed.push(input);
+    const answers =
+      (input["answers"] as { exercise_id: string; value: string | string[] }[] | undefined) ?? [];
+    this.placement.state = input["skip"] === true ? "skipped" : "done";
+    this.placement.level = input["skip"] === true ? null : Math.max(1, Math.min(4, answers.length));
+    return reply(200, { state: this.placement.state, level: this.placement.level });
+  }
+
   private search(q: string): Response {
     this.searches.push(q);
     const needle = q.trim().toLowerCase();
@@ -294,11 +335,15 @@ export class FakeGrammar {
     if (open !== undefined) {
       return reply(200, this.view(open));
     }
+    const isGame = mode === "game_fix_error" || mode === "game_reorder";
+    if (isGame && (this.gameStartCode !== null || this.specsOf(mode).length < 4)) {
+      return problem(404, this.gameStartCode ?? "NOT_ENOUGH_EXERCISES");
+    }
     const held: Held = {
       id: sessionId(this.sessions.length + 1),
       topic,
       mode,
-      step: mode === "review" ? "practice" : this.startStep,
+      step: mode === "lesson" ? this.startStep : "practice",
       finished: false,
       answers: [...this.startAnswers],
       ops: new Map(),
@@ -347,6 +392,9 @@ export class FakeGrammar {
     if (held.finished) {
       return problem(409, "SESSION_FINISHED");
     }
+    if ((held.mode === "game_fix_error" || held.mode === "game_reorder") && "step" in input) {
+      return problem(422, "VALIDATION_FAILED", [{ field: "step", code: "NOT_ALLOWED" }]);
+    }
     if (input["finished"] === true) {
       held.finished = true;
       held.step = "wrap_up";
@@ -366,7 +414,7 @@ export class FakeGrammar {
     if (stored !== undefined) {
       return reply(stored.feedback?.state === "pending" ? 202 : 200, stored);
     }
-    const spec = [...this.specs, ...this.ownSentences].find(
+    const spec = this.specsOf(held.mode).find(
       (item) => item.exercise.exercise_id === input["exercise_id"],
     );
     if (spec === undefined) {

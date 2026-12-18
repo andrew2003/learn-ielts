@@ -14,9 +14,10 @@ import { useSegmentPlayer } from "../player/use-segment-player";
 import { transcriptProblem, useSectionTranscript } from "../transcript/use-section-transcript";
 import { DictationPractice } from "./DictationPractice";
 import { SentenceList } from "./SentenceList";
-import { applySaved, chooseLevel, effectiveLevel, readLevel } from "./level-store";
+import { applySaved, chooseLevel, effectiveLevel, readLevel, setChoice } from "./level-store";
 import type { LevelNote, LevelState } from "./level-store";
 import { flushQueue } from "./queue";
+import { useAccountSettings, useSaveSettings } from "../../settings/queries";
 import "./dictation.css";
 
 export function DictationPage() {
@@ -47,6 +48,18 @@ export function DictationPage() {
   useEffect(() => {
     setLevelState(readLevel(deviceStorage(), userId));
   }, [userId]);
+
+  const account = useAccountSettings().data?.data.dictation_level;
+  const saveSetting = useSaveSettings();
+  useEffect(() => {
+    if (account === undefined || userId === "") {
+      return;
+    }
+    const wanted = account === "auto" ? null : account;
+    if (readLevel(deviceStorage(), userId).choice !== wanted) {
+      setLevelState(setChoice(deviceStorage(), userId, wanted));
+    }
+  }, [account, userId]);
 
   // The button that opened a sentence is gone after the change: the heading takes the focus.
   const selectedId = params.get("sentence");
@@ -145,16 +158,21 @@ export function DictationPage() {
           isLast={index === sentences.length - 1}
           onChoose={(level) => {
             setLevelState(chooseLevel(deviceStorage(), userId, level));
+            void saveSetting({ dictation_level: level }, { rollback: false });
             setNote(null);
           }}
           onUndo={(undo) => {
             setLevelState(chooseLevel(deviceStorage(), userId, undo.previous));
+            void saveSetting({ dictation_level: undo.previous }, { rollback: false });
             setNote(null);
           }}
           onSaved={(saved) => {
             const next = applySaved(deviceStorage(), userId, saved);
             setLevelState(next.state);
             setNote(next.note);
+            if (next.state.choice === null && account !== undefined && account !== "auto") {
+              void saveSetting({ dictation_level: "auto" }, { rollback: false });
+            }
           }}
           onNext={() => {
             select(sentences[index + 1]?.id ?? null);
