@@ -318,7 +318,7 @@ pub struct NewExercise<'a> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExerciseInserted {
     Stored,
-    /// The topic already has an exercise of this kind with this hash.
+    /// The topic already has an exercise of this kind, hash and lesson version.
     Duplicate,
 }
 
@@ -331,7 +331,7 @@ pub async fn insert_exercise(
         "INSERT INTO grammar_exercises (exercise_id, topic_code, lesson_version, source_ref, \
          kind, origin, state, error_code, content, content_hash, created_at) \
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) \
-         ON CONFLICT (topic_code, kind, content_hash) DO NOTHING",
+         ON CONFLICT ON CONSTRAINT grammar_exercises_duplicate_key DO NOTHING",
     )
     .bind(exercise.exercise_id)
     .bind(exercise.topic_code)
@@ -662,4 +662,123 @@ pub async fn recent_results(
             })
         })
         .collect()
+}
+
+/// One stored version of a lesson, in any state.
+pub async fn lesson_version(
+    conn: &mut PgConnection,
+    topic_code: &str,
+    version: i32,
+) -> Result<Option<Lesson>, StoreError> {
+    let row = sqlx::query(
+        "SELECT topic_code, version, state, origin, content, batch, published_at \
+         FROM grammar_lessons WHERE topic_code = $1 AND version = $2",
+    )
+    .bind(topic_code)
+    .bind(version)
+    .fetch_optional(conn)
+    .await?;
+    row.as_ref().map(lesson_from).transpose()
+}
+
+/// What is stored for one exercise that came with a lesson version.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VersionExercise {
+    pub source_ref: String,
+    pub kind: String,
+    pub origin: Origin,
+    pub error_code: String,
+    pub content: Value,
+    pub content_hash: String,
+}
+
+/// The exercises that came with one lesson version, by `source_ref`.
+pub async fn version_exercises(
+    conn: &mut PgConnection,
+    topic_code: &str,
+    version: i32,
+) -> Result<Vec<VersionExercise>, StoreError> {
+    let rows = sqlx::query(
+        "SELECT source_ref, kind, origin, error_code, content, content_hash \
+         FROM grammar_exercises \
+         WHERE topic_code = $1 AND lesson_version = $2 AND source_ref IS NOT NULL \
+         ORDER BY source_ref",
+    )
+    .bind(topic_code)
+    .bind(version)
+    .fetch_all(conn)
+    .await?;
+    rows.iter()
+        .map(|row| {
+            let origin: String = row.try_get("origin")?;
+            let content: Json<Value> = row.try_get("content")?;
+            Ok(VersionExercise {
+                source_ref: row.try_get("source_ref")?,
+                kind: row.try_get("kind")?,
+                origin: Origin::parse(&origin).ok_or(StoreError::Corrupt)?,
+                error_code: row.try_get("error_code")?,
+                content: content.0,
+                content_hash: row.try_get("content_hash")?,
+            })
+        })
+        .collect()
+}
+
+/// One line of the lesson overview: where a version is and how many exercises it brought.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LessonOverview {
+    pub topic_code: String,
+    pub version: i32,
+    pub state: LessonState,
+    pub batch: Option<String>,
+    pub exercise_count: i64,
+}
+
+pub async fn lesson_overview(conn: &mut PgConnection) -> Result<Vec<LessonOverview>, StoreError> {
+    let rows = sqlx::query(
+        "SELECT l.topic_code, l.version, l.state, l.batch, \
+         (SELECT count(*) FROM grammar_exercises e \
+          WHERE e.topic_code = l.topic_code AND e.lesson_version = l.version) AS exercises \
+         FROM grammar_lessons l JOIN grammar_topics t ON t.code = l.topic_code \
+         ORDER BY t.position, l.version",
+    )
+    .fetch_all(conn)
+    .await?;
+    rows.iter()
+        .map(|row| {
+            let state: String = row.try_get("state")?;
+            Ok(LessonOverview {
+                topic_code: row.try_get("topic_code")?,
+                version: row.try_get("version")?,
+                state: LessonState::parse(&state).ok_or(StoreError::Corrupt)?,
+                batch: row.try_get("batch")?,
+                exercise_count: row.try_get("exercises")?,
+            })
+        })
+        .collect()
+}
+
+/// The highest version of a topic that waits in `checked`.
+pub async fn latest_checked_version(
+    conn: &mut PgConnection,
+    topic_code: &str,
+) -> Result<Option<i32>, StoreError> {
+    Ok(sqlx::query_scalar(
+        "SELECT max(version) FROM grammar_lessons WHERE topic_code = $1 AND state = 'checked'",
+    )
+    .bind(topic_code)
+    .fetch_one(conn)
+    .await?)
+}
+
+/// Moves the stored positions of these topics out of the way (negative), so a load that puts
+/// topics in a new order does not meet its own unique key half way.
+pub async fn park_positions(conn: &mut PgConnection, codes: &[String]) -> Result<(), StoreError> {
+    sqlx::query(
+        "UPDATE grammar_topics SET position = -position WHERE code = ANY($1) AND position > 0",
+    )
+    .bind(codes)
+    .execute(conn)
+    .await?;
+    Ok(())
 }
