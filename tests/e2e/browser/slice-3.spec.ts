@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Page, Request, Response } from "@playwright/test";
 
+import words from "../../fixtures/vocabulary-e2e.json" with { type: "json" };
 import { askForCode, expect, finishSignIn, test } from "../src/browser";
 import { AFTER_OWN_SUBMIT, DIAGNOSIS_QUEUE_PENDING } from "../src/failures";
 import { fixtureAnswers } from "../src/fixture";
@@ -119,9 +120,9 @@ async function importList(page: Page): Promise<void> {
   await page.goto("/vocabulary/words");
   await page.getByRole("link", { name: vocab.import.button, exact: true }).click();
   const rows = [
-    ...OWN_WORDS.map((word) => `${word} - nghĩa của ${word}`),
+    ...OWN_WORDS.map((word) => `${word} - ${words.importMeaningPrefix} ${word}`),
     `cat - ${catMeaning}`,
-    `${"a".repeat(101)} - quá dài`,
+    `${"a".repeat(101)} - ${words.tooLongRowMeaning}`,
   ];
   await page.getByRole("textbox", { name: vocab.import.text }).fill(rows.join("\n"));
   await page.getByRole("button", { name: vocab.import.preview, exact: true }).click();

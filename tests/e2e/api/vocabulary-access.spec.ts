@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
+import words from "../../fixtures/vocabulary-e2e.json" with { type: "json" };
 import { asRecord, listField, textField } from "../src/json";
 import { pooledUser } from "../src/users";
 import type { SignedInUser } from "../src/users";
@@ -73,7 +74,7 @@ async function makeVocabulary(user: SignedInUser): Promise<Ids> {
     "/api/v1/cards",
     {
       headword: "quartz",
-      meaning_vi: "thạch anh",
+      meaning_vi: words.cardMeaning,
       context: { sentence: "The quartz was on the desk.", source_kind: "manual" },
     },
     201,
@@ -82,7 +83,7 @@ async function makeVocabulary(user: SignedInUser): Promise<Ids> {
     user,
     "POST",
     "/api/v1/cards/imports",
-    { kind: "paste", text: "basalt - đá bazan" },
+    { kind: "paste", text: words.importRow },
     201,
   );
   const deck = await call(user, "POST", "/api/v1/decks", { title: "Stones" }, 201);
@@ -96,7 +97,7 @@ async function makeVocabulary(user: SignedInUser): Promise<Ids> {
     {
       phrase: "steady progress",
       pattern: "adj_noun",
-      meaning_vi: "tiến bộ đều",
+      meaning_vi: words.collocationMeaning,
       example: "We made steady progress this year.",
     },
     201,
