@@ -1,0 +1,199 @@
+{
+  "title": "Grammar",
+  "tabs": "Grammar sections",
+  "tab": {
+    "today": "Today",
+    "topics": "Topic map",
+    "mine": "My errors",
+    "lookup": "Look up"
+  },
+  "loading": "Loading…",
+  "retry": "Try again",
+  "offline": "You are offline. What is loaded can still be read, but you cannot do exercises yet.",
+  "close": "Close",
+  "reason": {
+    "REVIEW_DUE": "Time to review this topic.",
+    "REPEATED_ERROR": "You made error {{error_code}} {{count}} times in {{days}} days.",
+    "NEXT_TOPIC": "The next topic on the map.",
+    "WEAK_SKILL": "This skill is still weak for you.",
+    "SKILL_NOT_SEEN": "You have not practised this skill yet.",
+    "LIGHT_AFTER_BREAK": "A light lesson to come back after a break.",
+    "EXAM_SOON": "Your exam date is close.",
+    "ADDED_BY_YOU": "You added this topic yourself.",
+    "GAP_TO_TARGET": "Helps you get closer to your target.",
+    "BELOW_BAND_4": "The basics come first.",
+    "TARGET_FAR": "Your target is far, so start from the basics.",
+    "UNKNOWN": "Suggested for you."
+  },
+  "mastery": {
+    "not_started": "Not started",
+    "learning": "Learning",
+    "good_at_exercises": "Good at exercises",
+    "usable": "Usable",
+    "usableNote": "“Usable” needs you to use the topic correctly in Writing and Speaking. Those parts are not in the app yet, so no topic can reach this level now."
+  },
+  "origin": {
+    "ai_checked": "Written by AI, checked automatically",
+    "ai_generated": "AI"
+  },
+  "today": {
+    "resume": "Continue: {{title}}, step {{step}} of {{total}}",
+    "continue": "Continue",
+    "empty": "Nothing due today.",
+    "toMap": "Open the topic map",
+    "kind": {
+      "new_lesson": "New lesson",
+      "review": "Review",
+      "repeated_error": "Repeated error"
+    },
+    "action": {
+      "new_lesson": "Start",
+      "review": "Review",
+      "repeated_error": "Study this topic"
+    },
+    "minutes": "{{count}} min"
+  },
+  "mine": {
+    "empty": "Grammar errors from Writing and Speaking will appear here when those parts are in the app.",
+    "times": "{{count}} times in {{days}} days",
+    "study": "Study: {{title}}",
+    "errorBook": "Open the Error book"
+  },
+  "lookup": {
+    "hint": "Type an error code (for example ART-01) or a keyword.",
+    "empty": "No topic matches. Try an error code like ART-01.",
+    "level": "Level {{level}}",
+    "errorCode": "Error code {{code}}",
+    "keyword": "Keyword",
+    "label": "Look up a topic",
+    "help": "An error code or a keyword, up to 60 characters."
+  },
+  "topics": {
+    "preparing": "In preparation",
+    "ready": "{{ready}} of {{total}} topics are ready",
+    "order": "Topic order",
+    "mode": {
+      "map": "Map order",
+      "errors_first": "Errors first",
+      "custom": "My own"
+    },
+    "save": "Save order",
+    "level": {
+      "1": "Level 1: Foundations",
+      "2": "Level 2: Basic sentences",
+      "3": "Level 3: Complex sentences",
+      "4": "Level 4: IELTS"
+    },
+    "nextReview": "Review on {{date}}",
+    "review": "Review",
+    "up": "Move {{title}} up",
+    "down": "Move {{title}} down",
+    "upShort": "Up",
+    "downShort": "Down",
+    "empty": "No topics are ready yet.",
+    "toToday": "Go to Today"
+  },
+  "lesson": {
+    "title": "Topic {{code}}",
+    "preparing": "This topic is in preparation.",
+    "toMap": "Back to the topic map",
+    "stepOf": "Step {{current}} of {{total}}: {{name}}",
+    "progress": "Lesson progress",
+    "steps": "Steps of the lesson",
+    "next": "Next",
+    "back": "Back"
+  },
+  "step": {
+    "examples": "Examples",
+    "rule": "Rule",
+    "practice": "Practice",
+    "use": "Use it",
+    "wrap_up": "Wrap-up"
+  },
+  "examples": {
+    "fromYourWork": "From your work"
+  },
+  "rule": {
+    "mistakes": "Common for Vietnamese learners",
+    "wrong": "Often written",
+    "right": "Write",
+    "sources": "Sources"
+  },
+  "practice": {
+    "counter": "{{current}} of {{total}}",
+    "none": "This step has no exercises yet."
+  },
+  "exercise": {
+    "region": "Exercise",
+    "check": "Check",
+    "options": "Choices",
+    "gap": "Gap",
+    "fixLabel": "Corrected sentence",
+    "combineLabel": "Your joined sentence",
+    "rewriteLabel": "Your rewritten sentence",
+    "reset": "Reset",
+    "answerLine": "Your sentence",
+    "emptyLine": "Choose the pieces below",
+    "remove": "Remove “{{piece}}”",
+    "clear": "Clear",
+    "ownLabel": "Your sentence",
+    "counter": "{{count}} of {{max}} characters",
+    "checkOwn": "Check my sentence",
+    "correct": "Correct",
+    "notQuite": "Not quite",
+    "accepted": "Answer: {{answers}}"
+  },
+  "report": {
+    "open": "Report a wrong exercise",
+    "title": "Report a wrong exercise",
+    "description": "Tell us what is wrong with this exercise.",
+    "send": "Send",
+    "reason": "Reason",
+    "note": "Note (optional)",
+    "sent": "Report sent. Thank you.",
+    "reasons": {
+      "two_correct_answers": "Two answers are correct",
+      "wrong_answer": "The answer is wrong",
+      "typo": "Typo",
+      "unclear": "Unclear question",
+      "other": "Another reason"
+    }
+  },
+  "use": {
+    "skip": "Skip this step"
+  },
+  "feedback": {
+    "ai": "AI",
+    "mayBeWrong": "AI can be wrong.",
+    "pending": "Checking your sentence…",
+    "slow": "Still checking, try again later.",
+    "retry": "Check again",
+    "failed": "Could not check this time.",
+    "needsCheck": "Needs checking",
+    "noIssues": "The AI found no problem.",
+    "correction": "Write: {{text}}",
+    "withdraw": "Withdraw",
+    "disagree": "Disagree",
+    "noFeedback": "This sentence has no AI comment to disagree with."
+  },
+  "wrap": {
+    "retry": "Try saving again",
+    "saving": "Saving your result…",
+    "answered": "Answered: {{count}}",
+    "correct": "Correct: {{count}}",
+    "mastery": "Mastery:",
+    "noReview": "No review date yet.",
+    "nextReview": "Next review on {{date}}",
+    "back": "Back to today",
+    "next": "Next topic",
+    "notSaved": "The result could not be saved."
+  },
+  "error": {
+    "finished": "This lesson has ended.",
+    "notInSession": "This exercise is no longer in the session, so it was reloaded."
+  },
+  "review": {
+    "showRule": "Show the rule",
+    "ruleDescription": "The rule of the topic you are reviewing."
+  }
+}
