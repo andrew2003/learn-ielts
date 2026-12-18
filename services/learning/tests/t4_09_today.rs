@@ -559,7 +559,7 @@ async fn f08_r02_search_matches_code_title_and_folds_accents_and_escapes_wildcar
     )
     .await;
     sqlx::query(
-        "UPDATE grammar_topics SET title_vi = 'Động từ khuyết thiếu' WHERE code = 'GR-1-01'",
+        "UPDATE grammar_topics SET title_vi = '\u{110}\u{1ed9}ng t\u{1eeb} khuy\u{1ebf}t thi\u{1ebf}u' WHERE code = 'GR-1-01'",
     )
     .execute(&api.db.pool)
     .await

@@ -8,12 +8,13 @@ pub const MAX_RESULTS: usize = 20;
 /// The longest search text, in characters.
 pub const MAX_QUERY_CHARS: usize = 60;
 
-/// Lower case, without accents (Vietnamese `đ` becomes `d`), so that `dong tu` finds `Động từ`.
+/// Lower case, without accents (the Vietnamese d with stroke, U+0111, becomes `d`), so that
+/// `dong tu` finds the accented Vietnamese title.
 pub fn fold(text: &str) -> String {
     text.nfd()
         .filter(|c| !('\u{0300}'..='\u{036f}').contains(c))
         .flat_map(char::to_lowercase)
-        .map(|c| if c == 'đ' { 'd' } else { c })
+        .map(|c| if c == '\u{111}' { 'd' } else { c })
         .collect()
 }
 
@@ -79,7 +80,10 @@ mod tests {
 
     #[test]
     fn f08_r02_accents_and_case_are_folded() {
-        assert_eq!(fold("Động từ KHUYẾT THIẾU"), "dong tu khuyet thieu");
+        assert_eq!(
+            fold("\u{110}\u{1ed9}ng t\u{1eeb} KHUY\u{1ebe}T THI\u{1ebe}U"),
+            "dong tu khuyet thieu"
+        );
         assert_eq!(fold("Articles"), "articles");
     }
 
@@ -90,13 +94,13 @@ mod tests {
         let topics = [
             Searchable {
                 code: "GR-1-01",
-                title_vi: "Mạo từ cơ bản",
+                title_vi: "M\u{1ea1}o t\u{1eeb} c\u{1a1} b\u{1ea3}n",
                 title_en: "Basic articles",
                 error_codes: &none,
             },
             Searchable {
                 code: "GR-2-04",
-                title_vi: "Động từ",
+                title_vi: "\u{110}\u{1ed9}ng t\u{1eeb}",
                 title_en: "Verbs",
                 error_codes: &own,
             },
