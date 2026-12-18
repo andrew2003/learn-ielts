@@ -20,6 +20,7 @@ pub mod dictionary;
 pub mod error_words;
 pub mod errors;
 pub mod events;
+pub mod grammar;
 pub mod http;
 pub mod importer;
 pub mod level;

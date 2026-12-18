@@ -15,6 +15,7 @@ pub mod dictionary;
 pub mod error_instances;
 pub mod error_words;
 pub mod graded_events;
+pub mod grammar;
 pub mod idempotency;
 pub mod imports;
 pub mod listening;

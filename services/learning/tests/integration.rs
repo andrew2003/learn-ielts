@@ -39,6 +39,7 @@ mod t3_10_vocab_progress;
 mod t3_11_decks;
 mod t3_27_collocations;
 mod t3_27_sessions;
+mod t4_02_grammar;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.
