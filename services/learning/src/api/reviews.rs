@@ -82,7 +82,7 @@ fn queue_query(uri: &Uri) -> ApiResult<QueueQuery> {
 }
 
 /// The study day of each word's first review, and what was done today.
-fn done_on(today: Date, history: &[Reviewed]) -> (HashMap<Uuid, Date>, Done) {
+pub(super) fn done_on(today: Date, history: &[Reviewed]) -> (HashMap<Uuid, Date>, Done) {
     let mut first_days: HashMap<Uuid, Date> = HashMap::new();
     for reviewed in history {
         first_days

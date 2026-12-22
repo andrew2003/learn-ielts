@@ -12,6 +12,8 @@ use learning::app::{AppState, router};
 use learning::config::{Config, resolve_internal_key};
 use learning::content::http::HttpContent;
 use learning::content::{self, Content};
+use learning::identity::http::HttpIdentity;
+use learning::identity::{self, Identity};
 use learning::lock::ExamLock;
 use learning::practice::http::HttpPractice;
 use learning::practice::{self, Practice};
@@ -64,6 +66,16 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             Arc::new(ai_media::Unconfigured)
         }
     };
+    let identity: Arc<dyn Identity> = match config.identity_url.clone() {
+        Some(url) => Arc::new(
+            HttpIdentity::new(&url, internal_key.clone(), clock.clone())
+                .map_err(|_| fail("the identity client cannot be built".to_owned()))?,
+        ),
+        None => {
+            tracing::warn!("IDENTITY_URL is not set: every learner has the default zone and plan");
+            Arc::new(identity::Unconfigured)
+        }
+    };
     let translate_wait = Duration::from_secs(config.translate_wait_seconds);
     let lock = Arc::new(ExamLock::new(clock.clone(), practice.clone()));
     match config.nats_url.clone() {
@@ -75,6 +87,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
                 clock.clone(),
                 ids.clone(),
             );
+            startup::spawn_profile_consumer(pool.clone(), url.clone(), clock.clone(), ids.clone());
             startup::spawn_graded_consumers(
                 pool.clone(),
                 url,
@@ -95,6 +108,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         content,
         lock,
         ai_media,
+        identity,
         speller: Speller::default(),
         translate_wait,
         youglish_allowed: config.youglish_allowed,

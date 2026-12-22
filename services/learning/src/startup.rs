@@ -14,6 +14,7 @@ use sqlx::{Connection, PgConnection, PgPool};
 use crate::config::{Config, DATABASE_URL_VAR};
 use crate::events::error_recorded::{ErrorRecordedHandler, run_error_word_consumer};
 use crate::events::graded::{GradedHandler, Source, run_graded_consumers};
+use crate::events::profile::{ProfileHandler, run_profile_consumer};
 use crate::lock::ExamLock;
 
 #[derive(Debug, thiserror::Error)]
@@ -218,6 +219,36 @@ pub fn spawn_error_word_consumer(
                             }
                         }
                         Err(error) => tracing::warn!(error = %error, "cannot prepare the stream"),
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(error = %error, "NATS is not reachable; not listening")
+                }
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
+}
+
+/// Listens to the profile events of `identity` until the process stops, so that a changed
+/// zone or plan is read again. Connecting is retried every few seconds.
+pub fn spawn_profile_consumer(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let context = EventContext { clock, ids };
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    match run_profile_consumer(&jetstream, &pool, &ProfileHandler, &context).await {
+                        Ok(()) => return,
+                        Err(error) => {
+                            tracing::warn!(error = %error, "cannot listen to profile events");
+                        }
                     }
                 }
                 Err(error) => {

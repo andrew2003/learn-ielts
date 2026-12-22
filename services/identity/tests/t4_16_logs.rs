@@ -40,6 +40,7 @@ async fn f10_r03_logs_carry_no_answers() {
     let subscriber = tracing_subscriber::fmt()
         .with_writer(buffer.clone())
         .with_max_level(tracing::Level::TRACE)
+        .without_time()
         .finish();
     tracing::subscriber::set_global_default(subscriber).unwrap();
 
@@ -80,6 +81,19 @@ async fn f10_r03_logs_carry_no_answers() {
         "05:47",
         "speaking",
     ] {
-        assert!(!logs.contains(secret), "{secret} is in the logs");
+        assert!(!holds(&logs, secret), "{secret} is in the logs");
     }
+}
+
+/// A value counts only as a whole token: the digits of a query timing such as
+/// `elapsed=15.52ms` are not the band 5.5.
+fn holds(logs: &str, value: &str) -> bool {
+    logs.match_indices(value).any(|(at, _)| {
+        let before = logs[..at].chars().next_back();
+        let after = logs[at + value.len()..].chars().next();
+        ![before, after]
+            .into_iter()
+            .flatten()
+            .any(|c| c.is_ascii_digit() || c == '.')
+    })
 }

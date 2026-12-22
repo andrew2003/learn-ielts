@@ -246,6 +246,14 @@ class DevTest(unittest.TestCase):
         by_name = {Path(child.cmd[0]).name: child.env for child in h.children if "vite" not in " ".join(child.cmd)}
         self.assertEqual(by_name["learning"]["AI_MEDIA_URL"], "http://127.0.0.1:8285")
 
+    def test_scripts_learning_gets_identity_url(self):
+        h = harness(self)
+        h.interrupt_after = 1
+        code, _, _ = h.run("dev")
+        self.assertEqual(code, 0)
+        by_name = {Path(child.cmd[0]).name: child.env for child in h.children if "vite" not in " ".join(child.cmd)}
+        self.assertEqual(by_name["learning"]["IDENTITY_URL"], "http://127.0.0.1:8281")
+
     def test_t1_15_learn_dev_passes_database_urls(self):
         h = harness(self)
         h.interrupt_after = 1

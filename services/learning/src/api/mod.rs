@@ -7,7 +7,7 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get, patch, post};
+use axum::routing::{MethodRouter, get, patch, post, put};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
@@ -21,6 +21,7 @@ pub mod card_imports;
 pub mod cards;
 pub mod collocation_sessions;
 pub mod collocations;
+pub mod daily;
 pub mod decks;
 pub mod diagnoses;
 pub mod dictation;
@@ -31,6 +32,8 @@ pub mod grammar;
 pub mod grammar_placement;
 pub mod grammar_reports;
 pub mod grammar_sessions;
+pub mod grammar_today;
+pub mod grammar_topics;
 pub mod idempotent;
 pub mod listening;
 pub mod patterns;
@@ -150,6 +153,16 @@ fn routes() -> Routes {
             "/api/v1/grammar/topics/{topic_code}/lesson",
             get(grammar::get_lesson),
         ),
+        ("/api/v1/daily-session", get(daily::get).patch(daily::patch)),
+        (
+            "/api/v1/daily-session/items/{item_id}/progress",
+            post(daily::progress),
+        ),
+        ("/api/v1/daily-session/rebuild", post(daily::rebuild)),
+        ("/api/v1/grammar/today", get(grammar_today::get)),
+        ("/api/v1/grammar/topics", get(grammar_topics::list)),
+        ("/api/v1/grammar/order", put(grammar_topics::put_order)),
+        ("/api/v1/grammar/search", get(grammar_topics::search)),
         (
             "/api/v1/grammar/placement",
             get(grammar_placement::get).post(grammar_placement::post),

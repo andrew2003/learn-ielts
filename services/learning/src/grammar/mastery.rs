@@ -129,6 +129,28 @@ pub fn plan(input: &Input<'_>) -> Option<Put> {
     }
 }
 
+/// What to write when a learner who is "good at exercises" keeps making the same mistake: one
+/// level back, the first stage, and the review comes no later than the next study day.
+/// `repeated_since_rise` is whether a code of the topic was made often enough after the level
+/// last changed, so it happens once for each rise.
+pub fn step_back(
+    level: Mastery,
+    repeated_since_rise: bool,
+    today: Date,
+    next_review_at: Option<OffsetDateTime>,
+    day_start: fn(Date) -> OffsetDateTime,
+) -> Option<Put> {
+    if level != Mastery::GoodAtExercises || !repeated_since_rise {
+        return None;
+    }
+    let tomorrow = start_of(today, 1, day_start);
+    Some(Put {
+        level: Mastery::Learning,
+        stage: 0,
+        next_review_at: Some(next_review_at.map_or(tomorrow, |due| due.min(tomorrow))),
+    })
+}
+
 /// "Good at exercises" after two good rounds on two different study days; one step back after
 /// two poor rounds in a row.
 fn next_level(level: Mastery, recent: &[Round]) -> Mastery {
@@ -187,6 +209,36 @@ mod tests {
             now: utc(10, 8),
             day_start: start,
         })
+    }
+
+    #[test]
+    fn f08_r11_repeated_errors_after_the_rise_step_one_level_back_once() {
+        let today = date_of(10);
+        let tomorrow = start(date_of(11));
+        let back = step_back(
+            Mastery::GoodAtExercises,
+            true,
+            today,
+            Some(utc(20, 0)),
+            start,
+        );
+        assert_eq!(
+            back,
+            Some(Put {
+                level: Mastery::Learning,
+                stage: 0,
+                next_review_at: Some(tomorrow)
+            })
+        );
+        let sooner = utc(10, 20);
+        let kept = step_back(Mastery::GoodAtExercises, true, today, Some(sooner), start);
+        assert_eq!(kept.and_then(|put| put.next_review_at), Some(sooner));
+        assert_eq!(
+            step_back(Mastery::GoodAtExercises, false, today, None, start),
+            None
+        );
+        assert_eq!(step_back(Mastery::Learning, true, today, None, start), None);
+        assert_eq!(step_back(Mastery::Usable, true, today, None, start), None);
     }
 
     fn standing(level: Mastery, stage: i16, due: OffsetDateTime) -> Option<Standing> {

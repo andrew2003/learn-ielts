@@ -7,8 +7,11 @@ pub mod lesson_file;
 pub mod line_map;
 pub mod loader;
 pub mod mastery;
+pub mod order;
 pub mod pick;
 pub mod placement;
+pub mod search;
+pub mod today;
 
 macro_rules! text_enum {
     ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
