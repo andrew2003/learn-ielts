@@ -110,10 +110,8 @@ describe("today on Home", () => {
       ]);
       gateway.me = { ...DEFAULT_ME, locale: language };
       renderApp({ path: "/", language, gateway });
-      const sentence =
-        language === "en"
-          ? "You repeated one error 4 times in 7 days."
-          : "Bạn lặp lại một lỗi 4 lần trong 7 ngày.";
+      const sentence = text("reason.REPEATED_ERROR_UNNAMED", { count: 4, days: 7 });
+      expect(sentence).toMatch(/ 4 .* 7 /);
       expect(await screen.findByText(sentence)).toBeVisible();
       expect(screen.getAllByText(text("reason.UNKNOWN"))).toHaveLength(1);
       expect(document.body.textContent).not.toMatch(/undefined|REPEATED_ERROR|\{\{/);
