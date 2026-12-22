@@ -11,7 +11,9 @@ use uuid::Uuid;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{Candidate, Clip, Content, ContentError, SectionTranscript};
+use super::{
+    Candidate, Clip, Content, ContentError, KeywordSource, ListeningPart, SectionTranscript,
+};
 use crate::http::ServiceClient;
 
 pub struct HttpContent {
@@ -144,6 +146,56 @@ impl Content for HttpContent {
             serde_json::from_slice::<Reply>(&bytes)
                 .map(|reply| reply.items)
                 .map_err(|_| ContentError::Unavailable)
+        })
+    }
+
+    fn listening_parts<'a>(
+        &'a self,
+        user_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<Vec<ListeningPart>, ContentError>> {
+        #[derive(Deserialize)]
+        struct Reply {
+            items: Vec<ListeningPart>,
+        }
+        Box::pin(async move {
+            let (status, bytes) = self
+                .client
+                .get(&format!(
+                    "/internal/v1/listening/parts?user_id={user_id}&part={part}"
+                ))
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            if status != StatusCode::OK {
+                return Err(ContentError::Unavailable);
+            }
+            serde_json::from_slice::<Reply>(&bytes)
+                .map(|reply| reply.items)
+                .map_err(|_| ContentError::Unavailable)
+        })
+    }
+
+    fn keyword_source<'a>(
+        &'a self,
+        user_id: Uuid,
+        section_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<KeywordSource, ContentError>> {
+        Box::pin(async move {
+            let (status, bytes) = self
+                .client
+                .get(&format!(
+                    "/internal/v1/sections/{section_id}/keyword-source?user_id={user_id}&part={part}"
+                ))
+                .await
+                .map_err(|_| ContentError::Unavailable)?;
+            match status {
+                StatusCode::OK => {
+                    serde_json::from_slice(&bytes).map_err(|_| ContentError::Unavailable)
+                }
+                StatusCode::NOT_FOUND => Err(ContentError::NotFound),
+                _ => Err(ContentError::Unavailable),
+            }
         })
     }
 }

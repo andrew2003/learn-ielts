@@ -80,6 +80,10 @@ fn routes() -> Routes {
         ),
         ("/api/v1/sync/attempts", post(responses::sync_attempts)),
         (
+            "/internal/v1/attempts/{attempt_id}",
+            get(internal::get_attempt_summary),
+        ),
+        (
             "/internal/v1/attempts/{attempt_id}/detail",
             get(internal::get_attempt_detail),
         ),

@@ -243,8 +243,12 @@ impl Api {
     }
 
     pub fn as_service(&self, request: Req) -> Req {
-        let claims =
-            InternalClaims::for_service("content", &Uuid::now_v7().to_string(), self.now());
+        self.as_service_from(request, "content")
+    }
+
+    /// A call from the service `issuer`.
+    pub fn as_service_from(&self, request: Req, issuer: &str) -> Req {
+        let claims = InternalClaims::for_service(issuer, &Uuid::now_v7().to_string(), self.now());
         let token = self.internal_key.sign(&claims).unwrap();
         request.header("X-Internal-Auth", &token)
     }

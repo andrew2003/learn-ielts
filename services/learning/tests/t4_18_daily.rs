@@ -1245,10 +1245,10 @@ fn f10_r02_contract_paths_served() {
         "/api/v1/grammar/topics",
         "/api/v1/grammar/order",
         "/api/v1/grammar/search",
+        "/api/v1/study-plan",
+        "/api/v1/guided-sessions",
+        "/api/v1/guided-sessions/{session_id}",
     ] {
         assert!(served.contains(&path), "{path} is not served");
-    }
-    for path in ["/api/v1/study-plan", "/api/v1/guided-sessions"] {
-        assert!(!served.contains(&path), "{path} is served by this unit");
     }
 }

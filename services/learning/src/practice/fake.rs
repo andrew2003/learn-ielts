@@ -6,7 +6,7 @@ use std::sync::{Mutex, MutexGuard};
 use futures_util::future::BoxFuture;
 use uuid::Uuid;
 
-use super::{ActiveExam, AttemptDetail, DetailError, Practice, PracticeError};
+use super::{ActiveExam, AttemptDetail, AttemptSummary, DetailError, Practice, PracticeError};
 
 #[derive(Default)]
 pub struct FakePractice {
@@ -14,6 +14,8 @@ pub struct FakePractice {
     asked: Mutex<Vec<Uuid>>,
     details: Mutex<HashMap<(Uuid, i32), Result<AttemptDetail, DetailError>>>,
     detail_calls: Mutex<Vec<(Uuid, Uuid, Option<i32>)>>,
+    summaries: Mutex<HashMap<(Uuid, Uuid), AttemptSummary>>,
+    summaries_down: Mutex<bool>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -48,6 +50,16 @@ impl FakePractice {
     /// The next and every following call for this grade answers `error`.
     pub fn fail_detail(&self, attempt_id: Uuid, grade_version: i32, error: DetailError) {
         lock(&self.details).insert((attempt_id, grade_version), Err(error));
+    }
+
+    /// An attempt of `user_id`.
+    pub fn serve_summary(&self, user_id: Uuid, summary: AttemptSummary) {
+        lock(&self.summaries).insert((user_id, summary.attempt_id), summary);
+    }
+
+    /// Summary calls answer "unavailable" while this is set.
+    pub fn summaries_down(&self, down: bool) {
+        *lock(&self.summaries_down) = down;
     }
 
     /// `(user_id, attempt_id, grade_version)` of every `attempt_detail` call so far.
@@ -99,6 +111,22 @@ impl Practice for FakePractice {
                 Some(other) => other,
                 None => Err(DetailError::Unavailable),
             }
+        };
+        Box::pin(async move { reply })
+    }
+
+    fn attempt_summary<'a>(
+        &'a self,
+        user_id: Uuid,
+        attempt_id: Uuid,
+    ) -> BoxFuture<'a, Result<AttemptSummary, DetailError>> {
+        let reply = if *lock(&self.summaries_down) {
+            Err(DetailError::Unavailable)
+        } else {
+            lock(&self.summaries)
+                .get(&(user_id, attempt_id))
+                .cloned()
+                .ok_or(DetailError::NotFound)
         };
         Box::pin(async move { reply })
     }

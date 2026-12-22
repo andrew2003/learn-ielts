@@ -50,6 +50,9 @@ mod t4_10_placement;
 mod t4_15_reports;
 mod t4_17_planner;
 mod t4_18_daily;
+mod t4_21_guided;
+mod t4_21_http_ports;
+mod t4_40_study_plan;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

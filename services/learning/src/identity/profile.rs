@@ -6,7 +6,7 @@
 use time::{Date, Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use super::{IdentityError, Profile};
+use super::{Bands, IdentityError, Profile};
 use crate::app::AppState;
 use crate::store::{profiles, zone};
 
@@ -18,13 +18,17 @@ pub const DEFAULT_DAYS: i32 = 5;
 pub const FRESH_FOR: Duration = Duration::minutes(5);
 
 /// What the rest of the service reads of a profile.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct LearnerProfile {
     pub tz: String,
     pub minutes_per_day: i32,
     pub days_per_week: i32,
     pub weakest_skill: Option<String>,
     pub exam_date: Option<Date>,
+    pub current_band: Bands,
+    pub target_band: Bands,
+    pub chosen_minutes: bool,
+    pub chosen_days: bool,
 }
 
 impl LearnerProfile {
@@ -35,6 +39,10 @@ impl LearnerProfile {
             days_per_week: DEFAULT_DAYS,
             weakest_skill: None,
             exam_date: None,
+            current_band: Bands::default(),
+            target_band: Bands::default(),
+            chosen_minutes: false,
+            chosen_days: false,
         }
     }
 
@@ -45,6 +53,10 @@ impl LearnerProfile {
             days_per_week: i32::from(profile.days_per_week),
             weakest_skill: profile.weakest_skill.clone(),
             exam_date: profile.exam_date,
+            current_band: profile.current_band,
+            target_band: profile.target_band,
+            chosen_minutes: profile.chosen_minutes,
+            chosen_days: profile.chosen_days,
         }
     }
 }
@@ -151,6 +163,10 @@ mod tests {
             days_per_week: 3,
             weakest_skill: Some("listening".to_owned()),
             exam_date: None,
+            current_band: Bands::default(),
+            target_band: Bands::default(),
+            chosen_minutes: true,
+            chosen_days: true,
         }
     }
 

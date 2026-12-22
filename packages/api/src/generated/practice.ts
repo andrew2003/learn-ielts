@@ -310,6 +310,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What an attempt is, for one learner.
+         * @description For `learning` only (service token; any other service gets 403). Graded or not. An attempt that is not
+         *     `user_id`'s answers 404. The body holds no answer and no key.
+         */
+        get: operations["getAttemptSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/attempts/{attempt_id}/detail": {
         parameters: {
             query?: never;
@@ -893,6 +914,16 @@ export interface components {
                 /** @description Absent when the previous grade had no band. */
                 band?: number;
             };
+        };
+        AttemptSummary: {
+            /** Format: uuid */
+            attempt_id: string;
+            /** @enum {string} */
+            mode: "exam" | "practice";
+            skill: string;
+            state: string;
+            /** Format: uuid */
+            section_id: string;
         };
         ActiveExam: {
             /**
@@ -2393,6 +2424,49 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAttemptSummary: {
+        parameters: {
+            query: {
+                /** @description The learner who asks. */
+                user_id: string;
+            };
+            header?: never;
+            path: {
+                /** @description The attempt; one that is not the user's answers 404. */
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The attempt. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *       "mode": "practice",
+                     *       "skill": "listening",
+                     *       "state": "practicing",
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000010"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AttemptSummary"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

@@ -21,6 +21,7 @@ pub mod error_words;
 pub mod errors;
 pub mod events;
 pub mod grammar;
+pub mod guided;
 pub mod http;
 pub mod identity;
 pub mod importer;

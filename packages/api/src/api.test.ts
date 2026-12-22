@@ -502,6 +502,8 @@ const CONTENT_L1 = [
   "POST /internal/v1/ai-sections",
   "GET /internal/v1/sections/candidates",
   "GET /internal/v1/transcripts/search",
+  "GET /internal/v1/listening/parts",
+  "GET /internal/v1/sections/{section_id}/keyword-source",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -890,6 +892,7 @@ const PRACTICE_L1 = [
 ];
 
 const PRACTICE_INTERNAL = [
+  "GET /internal/v1/attempts/{attempt_id}",
   "GET /internal/v1/attempts/{attempt_id}/detail",
   "GET /internal/v1/users/{user_id}/active-exam",
 ];

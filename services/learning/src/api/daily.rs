@@ -26,6 +26,7 @@ use super::grammar_topics::title_json;
 use super::idempotent::REPLAYED_HEADER;
 use super::reply::Reply;
 use super::reviews::done_on;
+use super::study_plan;
 use crate::app::AppState;
 use crate::identity::profile::{self, LearnerProfile};
 use crate::level::DEFAULT_LEVEL;
@@ -50,18 +51,18 @@ fn internal() -> ApiError {
     ApiError::from(Problem::internal())
 }
 
-fn etag_of(version: i32) -> String {
+pub(super) fn etag_of(version: i32) -> String {
     format!("\"{version}\"")
 }
 
 /// `"3"`, `W/"3"` and `3` all mean version 3. Anything else never matches.
-fn version_from_if_match(raw: &str) -> Option<i32> {
+pub(super) fn version_from_if_match(raw: &str) -> Option<i32> {
     let text = raw.trim();
     let text = text.strip_prefix("W/").unwrap_or(text);
     text.trim_matches('"').parse().ok()
 }
 
-fn precondition_failed() -> ApiError {
+pub(super) fn precondition_failed() -> ApiError {
     ApiError::from(Problem::new(
         StatusCode::PRECONDITION_FAILED,
         code::PRECONDITION_FAILED,
@@ -187,6 +188,9 @@ async fn gather(state: &AppState, user_id: Uuid, now: OffsetDateTime) -> ApiResu
         .iter()
         .map(carry_of)
         .collect();
+    let minutes = study_plan::plan_of(&mut conn, user_id, &profile, today)
+        .await?
+        .minutes;
     drop(conn);
 
     let mut by_map: Vec<&MapEntry> = topics.iter().collect();
@@ -215,7 +219,7 @@ async fn gather(state: &AppState, user_id: Uuid, now: OffsetDateTime) -> ApiResu
             count: item.count,
         })
         .collect();
-    let mut input = PlanInput::new(u32::try_from(profile.minutes_per_day).unwrap_or(20));
+    let mut input = PlanInput::new(u32::try_from(minutes).unwrap_or(20));
     input.days_since_active = days_since_active;
     input.study_day_index = study_day_index;
     input.weak_skill = profile.weakest_skill.clone();

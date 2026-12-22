@@ -22,6 +22,7 @@ pub mod error;
 pub mod idempotent;
 pub mod imports;
 pub mod library;
+pub mod listening_parts;
 pub mod material;
 pub mod media;
 pub mod overrides;
@@ -150,6 +151,14 @@ fn routes() -> Routes {
         (
             "/internal/v1/sections/{section_id}/transcript",
             get(transcript::get_section_transcript),
+        ),
+        (
+            "/internal/v1/listening/parts",
+            get(listening_parts::get_listening_parts),
+        ),
+        (
+            "/internal/v1/sections/{section_id}/keyword-source",
+            get(listening_parts::get_keyword_source),
         ),
         (
             "/internal/v1/transcripts/search",

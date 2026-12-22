@@ -649,6 +649,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/listening/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The Listening parts of a learner's own tests that can be heard.
+         * @description For `learning` only (service token). The Listening sections of the tests of `user_id` (finished, not trashed
+         *     or withdrawn, AI lessons included) whose newest complete version has a question and audio on `part`. Parts
+         *     of sections the learner has not done come first, then the oldest (`done`, `created_at`, `number`,
+         *     `section_id`); at most 200. Never cached.
+         */
+        get: operations["getListeningParts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/sections/{section_id}/keyword-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sentences of one Listening part to pick words from, without any answer word.
+         * @description For `learning` only (service token). Reads the newest complete version of a section of a test of `user_id`.
+         *     The transcript sentences of `part` that hold an answer (every sentence of the part when none is marked).
+         *     Every word of every accepted answer of the part is removed from the texts, and words that differ from one
+         *     only by a plural ending. No transcript: an empty list. A section that is not the user's, trashed or
+         *     withdrawn, or a part with no question or no audio: 404. The texts are never cached and never logged.
+         */
+        get: operations["getKeywordSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/v1/transcripts/search": {
         parameters: {
             query?: never;
@@ -1795,6 +1842,38 @@ export interface components {
             section_id: string;
             /** Format: uuid */
             version_id: string;
+        };
+        ListeningParts: {
+            items: {
+                /** Format: uuid */
+                test_id: string;
+                /** Format: uuid */
+                section_id: string;
+                /** Format: uuid */
+                version_id: string;
+                /** @enum {string} */
+                source: "own" | "ai_made";
+                /** @description Only for an AI lesson. */
+                level: number | null;
+                has_transcript: boolean;
+                /** @description The learner has finished an attempt on this section. */
+                done: boolean;
+                /** Format: date-time */
+                created_at: string;
+                /** @description The number of the test in its book. */
+                number: number | null;
+            }[];
+        };
+        KeywordSource: {
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            sentences: {
+                /** Format: uuid */
+                id: string;
+                text: string;
+            }[];
         };
         SectionCandidates: {
             items: {
@@ -5004,6 +5083,100 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getListeningParts: {
+        parameters: {
+            query: {
+                user_id: string;
+                part: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The parts. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "version_id": "0192f2a0-0000-7000-8000-000000000005",
+                     *           "source": "own",
+                     *           "level": null,
+                     *           "has_transcript": true,
+                     *           "done": false,
+                     *           "created_at": "2026-12-16T08:00:00Z",
+                     *           "number": 1
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ListeningParts"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getKeywordSource: {
+        parameters: {
+            query: {
+                user_id: string;
+                part: number;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sentences. */
+            200: {
+                headers: {
+                    /** @description Always `no-store`. */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *       "version_id": "0192f2a0-0000-7000-8000-000000000005",
+                     *       "sentences": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401",
+                     *           "text": "The deposit is paid at the front desk."
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["KeywordSource"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];

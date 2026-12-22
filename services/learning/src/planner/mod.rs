@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 
 pub mod rules;
 pub mod shifts;
+pub mod study_plan;
 
 /// Most items in a session.
 pub const MAX_ITEMS: usize = 20;
@@ -15,7 +16,7 @@ pub const SKILL_WINDOW_DAYS: i64 = 6;
 pub const ERROR_DAYS: i64 = 7;
 
 /// The codes of a reason this service gives. The client writes the text.
-pub const REASON_CODES: [&str; 8] = [
+pub const REASON_CODES: [&str; 13] = [
     "REVIEW_DUE",
     "REPEATED_ERROR",
     "NEXT_TOPIC",
@@ -24,6 +25,11 @@ pub const REASON_CODES: [&str; 8] = [
     "LIGHT_AFTER_BREAK",
     "EXAM_SOON",
     "ADDED_BY_YOU",
+    "GAP_TO_TARGET",
+    "BELOW_BAND_4",
+    "NO_BANDS",
+    "TARGET_FAR",
+    "NEXT_PART",
 ];
 
 /// Why something is proposed: a code and the numbers and names the text needs.
@@ -104,6 +110,40 @@ impl Reason {
         Self::bare("ADDED_BY_YOU")
     }
 
+    pub fn exam_soon(days: i64) -> Self {
+        Self {
+            days: Some(days),
+            ..Self::bare("EXAM_SOON")
+        }
+    }
+
+    /// `skill` only when the gap was read from the bands of one skill.
+    pub fn gap_to_target(skill: Option<&str>) -> Self {
+        Self {
+            skill: skill.map(str::to_owned),
+            ..Self::bare("GAP_TO_TARGET")
+        }
+    }
+
+    pub fn below_band_4() -> Self {
+        Self::bare("BELOW_BAND_4")
+    }
+
+    pub fn no_bands() -> Self {
+        Self::bare("NO_BANDS")
+    }
+
+    pub fn target_far() -> Self {
+        Self::bare("TARGET_FAR")
+    }
+
+    pub fn next_part(skill: &str) -> Self {
+        Self {
+            skill: Some(skill.to_owned()),
+            ..Self::bare("NEXT_PART")
+        }
+    }
+
     /// `{code, params}` as the contract has it; only the params that are set.
     pub fn to_json(&self) -> Value {
         let mut params = Map::new();
@@ -150,7 +190,8 @@ impl Reason {
             "WEAK_SKILL" => self.skill.is_some(),
             "SKILL_NOT_SEEN" => self.skill.is_some() && self.days.is_some(),
             "LIGHT_AFTER_BREAK" | "EXAM_SOON" => self.days.is_some(),
-            "ADDED_BY_YOU" => true,
+            "NEXT_PART" => self.skill.is_some(),
+            "ADDED_BY_YOU" | "GAP_TO_TARGET" | "BELOW_BAND_4" | "NO_BANDS" | "TARGET_FAR" => true,
             _ => false,
         }
     }

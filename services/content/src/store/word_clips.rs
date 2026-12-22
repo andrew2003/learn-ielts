@@ -20,6 +20,8 @@ macro_rules! searchable {
     };
 }
 
+pub(crate) use searchable;
+
 /// From the versions `$2` to their tests, keeping only those `$1` may search.
 macro_rules! of_versions {
     () => {

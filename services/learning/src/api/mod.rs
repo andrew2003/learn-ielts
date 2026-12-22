@@ -34,12 +34,14 @@ pub mod grammar_reports;
 pub mod grammar_sessions;
 pub mod grammar_today;
 pub mod grammar_topics;
+pub mod guided;
 pub mod idempotent;
 pub mod listening;
 pub mod patterns;
 pub mod progress;
 pub mod reply;
 pub mod reviews;
+pub mod study_plan;
 pub mod suggestions;
 pub mod sync;
 pub mod transcript;
@@ -159,6 +161,15 @@ fn routes() -> Routes {
             post(daily::progress),
         ),
         ("/api/v1/daily-session/rebuild", post(daily::rebuild)),
+        ("/api/v1/guided-sessions", post(guided::start)),
+        (
+            "/api/v1/guided-sessions/{session_id}",
+            get(guided::get).patch(guided::patch),
+        ),
+        (
+            "/api/v1/study-plan",
+            get(study_plan::get).put(study_plan::put),
+        ),
         ("/api/v1/grammar/today", get(grammar_today::get)),
         ("/api/v1/grammar/topics", get(grammar_topics::list)),
         ("/api/v1/grammar/order", put(grammar_topics::put_order)),

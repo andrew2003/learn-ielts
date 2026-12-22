@@ -8,6 +8,7 @@ pub mod classify;
 pub mod filetype;
 pub mod flow;
 pub mod hints;
+pub mod keyword_source;
 pub mod labels;
 pub mod lesson;
 pub mod library;

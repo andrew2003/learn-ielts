@@ -275,6 +275,24 @@ pub async fn held_words(
     Ok(found.into_iter().collect())
 }
 
+/// The learner's live word card of each of these word keys that has one.
+pub async fn word_cards(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    word_keys: &[String],
+) -> Result<HashMap<String, Uuid>, StoreError> {
+    let found: Vec<(String, Uuid)> = sqlx::query_as(
+        "SELECT DISTINCT ON (headword_key) headword_key, id FROM cards \
+         WHERE user_id = $1 AND headword_key = ANY($2) AND kind = 'word' AND deleted_at IS NULL \
+         ORDER BY headword_key, created_at, id",
+    )
+    .bind(user_id)
+    .bind(word_keys)
+    .fetch_all(conn)
+    .await?;
+    Ok(found.into_iter().collect())
+}
+
 /// Puts the reviewed `read` and `listen` memories of the card in today's queue. No review is
 /// written: the next one plans the card again from the whole log.
 pub async fn make_due(
