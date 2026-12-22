@@ -9,7 +9,10 @@ use uuid::Uuid;
 use serde_json::Value;
 use time::OffsetDateTime;
 
-use super::{AudioState, Candidate, Clip, Content, ContentError, SectionTranscript};
+use super::{
+    AudioState, Candidate, Clip, Content, ContentError, KeywordSentence, KeywordSource,
+    ListeningPart, SectionTranscript,
+};
 
 #[derive(Default)]
 pub struct FakeContent {
@@ -22,6 +25,10 @@ pub struct FakeContent {
     create_down: Mutex<bool>,
     candidate_asks: Mutex<Vec<(Uuid, u8, u32)>>,
     stored: Mutex<Vec<(Uuid, Uuid, Value)>>,
+    parts: Mutex<Vec<(Uuid, i32, ListeningPart)>>,
+    sentences: Mutex<Vec<(Uuid, String)>>,
+    lessons_down: Mutex<bool>,
+    keyword_asks: Mutex<Vec<(Uuid, Uuid, i32)>>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -87,6 +94,33 @@ impl FakeContent {
     /// `(user_id, job_id, lesson)` of every lesson stored (a repeat of a job is not added again).
     pub fn stored(&self) -> Vec<(Uuid, Uuid, Value)> {
         lock(&self.stored).clone()
+    }
+
+    /// A part `user_id` can hear.
+    pub fn add_part(&self, user_id: Uuid, part: i32, lesson: ListeningPart) {
+        lock(&self.parts).push((user_id, part, lesson));
+    }
+
+    /// The sentences the words of the section are picked from.
+    pub fn set_sentences(&self, section_id: Uuid, texts: &[&str]) {
+        let mut sentences = lock(&self.sentences);
+        sentences.retain(|(section, _)| *section != section_id);
+        sentences.extend(texts.iter().map(|text| (section_id, (*text).to_owned())));
+    }
+
+    /// The section is gone: it is not listed and has no sentences.
+    pub fn withdraw(&self, section_id: Uuid) {
+        lock(&self.parts).retain(|(_, _, lesson)| lesson.section_id != section_id);
+    }
+
+    /// The list of parts and the sentences answer "unavailable" while this is set.
+    pub fn lessons_down(&self, down: bool) {
+        *lock(&self.lessons_down) = down;
+    }
+
+    /// `(user_id, section_id, part)` of every keyword source call.
+    pub fn keyword_asks(&self) -> Vec<(Uuid, Uuid, i32)> {
+        lock(&self.keyword_asks).clone()
     }
 
     /// `(user_id, section_id, with_audio)` of every call so far.
@@ -168,6 +202,55 @@ impl Content for FakeContent {
         let reply = lock(&self.clips)
             .clone()
             .unwrap_or(Err(ContentError::Unavailable));
+        Box::pin(async move { reply })
+    }
+
+    fn listening_parts<'a>(
+        &'a self,
+        user_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<Vec<ListeningPart>, ContentError>> {
+        let reply = if *lock(&self.lessons_down) {
+            Err(ContentError::Unavailable)
+        } else {
+            Ok(lock(&self.parts)
+                .iter()
+                .filter(|(owner, found, _)| *owner == user_id && *found == part)
+                .map(|(_, _, lesson)| lesson.clone())
+                .collect())
+        };
+        Box::pin(async move { reply })
+    }
+
+    fn keyword_source<'a>(
+        &'a self,
+        user_id: Uuid,
+        section_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<KeywordSource, ContentError>> {
+        lock(&self.keyword_asks).push((user_id, section_id, part));
+        let reply = if *lock(&self.lessons_down) {
+            Err(ContentError::Unavailable)
+        } else {
+            lock(&self.parts)
+                .iter()
+                .find(|(owner, found, lesson)| {
+                    *owner == user_id && *found == part && lesson.section_id == section_id
+                })
+                .map(|(_, _, lesson)| KeywordSource {
+                    section_id,
+                    version_id: lesson.version_id,
+                    sentences: lock(&self.sentences)
+                        .iter()
+                        .filter(|(section, _)| *section == section_id)
+                        .map(|(_, text)| KeywordSentence {
+                            id: Uuid::now_v7(),
+                            text: text.clone(),
+                        })
+                        .collect(),
+                })
+                .ok_or(ContentError::NotFound)
+        };
         Box::pin(async move { reply })
     }
 }

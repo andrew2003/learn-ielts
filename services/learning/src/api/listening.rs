@@ -15,6 +15,7 @@ use super::body::{parse_object, query_pairs, read_body};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
 use super::errors::store_error;
+use super::guided::open_part_of;
 use super::reply::{Reply, require_key};
 use crate::app::AppState;
 use crate::level::{self, Answer, DEFAULT_LEVEL};
@@ -25,17 +26,17 @@ const RETRY_AFTER_SECONDS: u64 = 5;
 const DEFAULT_LIMIT: u32 = 3;
 const MAX_LIMIT: u32 = 10;
 
-fn level_json(stored: Option<&StoredLevel>) -> Value {
+fn level_json(stored: Option<&StoredLevel>, open_part: i32) -> Value {
     match stored {
         Some(stored) => json!({
             "level": stored.level,
-            "open_part": 1,
+            "open_part": open_part,
             "reason": stored.reason,
             "placed_at": stored.placed_at.format(&Rfc3339).unwrap_or_default(),
         }),
         None => json!({
             "level": DEFAULT_LEVEL,
-            "open_part": 1,
+            "open_part": open_part,
             "reason": "DEFAULT_LEVEL",
             "placed_at": Value::Null,
         }),
@@ -46,11 +47,12 @@ pub async fn get_level(
     State(state): State<Arc<AppState>>,
     caller: UserCaller,
 ) -> ApiResult<Response> {
+    let open_part = open_part_of(&state, caller.user_id).await?;
     let mut conn = state.pool.acquire().await?;
     let stored = listening::level_of(&mut conn, caller.user_id)
         .await
         .map_err(store_error)?;
-    Ok(Reply::json(StatusCode::OK, level_json(stored.as_ref())).into_response())
+    Ok(Reply::json(StatusCode::OK, level_json(stored.as_ref(), open_part)).into_response())
 }
 
 enum Placement {
@@ -138,11 +140,12 @@ pub async fn place_level(
         Placement::Skip => (DEFAULT_LEVEL, "SKIPPED"),
         Placement::Answers(answers) => (level::from_answers(&answers), "PLACED"),
     };
+    let open_part = open_part_of(&state, caller.user_id).await?;
     let mut conn = state.pool.acquire().await?;
     let stored = listening::place(&mut conn, caller.user_id, level, reason, state.clock.now())
         .await
         .map_err(store_error)?;
-    Ok(Reply::json(StatusCode::OK, level_json(Some(&stored))).into_response())
+    Ok(Reply::json(StatusCode::OK, level_json(Some(&stored), open_part)).into_response())
 }
 
 fn parse_limit(uri: &Uri) -> ApiResult<u32> {

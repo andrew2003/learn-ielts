@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use futures_util::future::BoxFuture;
 use uuid::Uuid;
 
-use super::{Identity, IdentityError, Profile};
+use super::{Bands, Identity, IdentityError, Profile};
 
 #[derive(Default)]
 pub struct FakeIdentity {
@@ -41,7 +41,7 @@ impl FakeIdentity {
         self.calls.load(Ordering::SeqCst)
     }
 
-    /// A profile for tests: this zone and these minutes.
+    /// A profile for tests: this zone and these minutes, chosen by the learner, with no band.
     pub fn profile_of(version: i32, tz: &str, minutes_per_day: i16) -> Profile {
         Profile {
             version,
@@ -51,6 +51,10 @@ impl FakeIdentity {
             days_per_week: 5,
             weakest_skill: None,
             exam_date: None,
+            current_band: Bands::default(),
+            target_band: Bands::default(),
+            chosen_minutes: true,
+            chosen_days: true,
         }
     }
 }

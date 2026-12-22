@@ -104,6 +104,45 @@ pub struct Clip {
     pub end_ms: i32,
 }
 
+/// Whose test a lesson is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LessonSource {
+    Own,
+    AiMade,
+}
+
+/// A Listening part of the learner that has questions and audio.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ListeningPart {
+    pub test_id: Uuid,
+    pub section_id: Uuid,
+    pub version_id: Uuid,
+    pub source: LessonSource,
+    /// Only for an AI lesson.
+    pub level: Option<i32>,
+    pub has_transcript: bool,
+    pub done: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    pub number: Option<i32>,
+}
+
+/// A sentence to pick words from. Text of a recording: never logged.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct KeywordSentence {
+    pub id: Uuid,
+    pub text: String,
+}
+
+/// The sentences of one part with every answer word taken out by `content`.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct KeywordSource {
+    pub section_id: Uuid,
+    pub version_id: Uuid,
+    pub sentences: Vec<KeywordSentence>,
+}
+
 /// Why `content` gave no transcript. The text holds no body and no address.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum ContentError {
@@ -151,6 +190,21 @@ pub trait Content: Send + Sync {
         word: &'a str,
         limit: u32,
     ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>>;
+
+    /// The parts `part` (1 to 4) of the learner's Listening sections that can be heard.
+    fn listening_parts<'a>(
+        &'a self,
+        user_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<Vec<ListeningPart>, ContentError>>;
+
+    /// The sentences of a part to pick words from; `NotFound` when it can no longer be used.
+    fn keyword_source<'a>(
+        &'a self,
+        user_id: Uuid,
+        section_id: Uuid,
+        part: i32,
+    ) -> BoxFuture<'a, Result<KeywordSource, ContentError>>;
 }
 
 /// Used when `CONTENT_URL` is not set: every call says content is unavailable.
@@ -190,6 +244,23 @@ impl Content for Unconfigured {
         _word: &'a str,
         _limit: u32,
     ) -> BoxFuture<'a, Result<Vec<Clip>, ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn listening_parts<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _part: i32,
+    ) -> BoxFuture<'a, Result<Vec<ListeningPart>, ContentError>> {
+        Box::pin(async { Err(ContentError::Unavailable) })
+    }
+
+    fn keyword_source<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _section_id: Uuid,
+        _part: i32,
+    ) -> BoxFuture<'a, Result<KeywordSource, ContentError>> {
         Box::pin(async { Err(ContentError::Unavailable) })
     }
 }

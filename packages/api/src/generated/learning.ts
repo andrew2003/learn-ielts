@@ -114,7 +114,7 @@ export interface paths {
         };
         /**
          * Get the learner's Listening level.
-         * @description F10-R01, F03-R04. A learner who has not placed or skipped is at level 1 with reason DEFAULT_LEVEL. Level 1 to 4 is the `level` of the AI lessons. `open_part` is 1 in this version.
+         * @description F10-R01, F03-R04. A learner who has not placed or skipped is at level 1 with reason DEFAULT_LEVEL. Level 1 to 4 is the `level` of the AI lessons. `open_part` starts at 1 and rises with the results of the guided listening sessions.
          */
         get: operations["getListeningLevel"];
         put?: never;
@@ -1445,7 +1445,7 @@ export interface components {
         };
         ListeningLevel: {
             level: number;
-            /** @description The highest part the learner may open. Always 1 in this version. */
+            /** @description The highest part offered in guided listening. It is 1, and raised to the next part (at most 4) when the learner gets about 70 % on a part. It never goes down and locks nothing in the library. */
             open_part: number;
             /** @enum {string} */
             reason: "DEFAULT_LEVEL" | "PLACED" | "SKIPPED";
@@ -2398,7 +2398,7 @@ export interface components {
         ContentOrigin: "ai_checked" | "ai_generated" | "teacher_reviewed";
         /** @description Why something is proposed. The client writes the text; the server sends no sentences. */
         PlanReason: {
-            /** @description Open string. Known: REVIEW_DUE, REPEATED_ERROR, NEXT_TOPIC, WEAK_SKILL, SKILL_NOT_SEEN, LIGHT_AFTER_BREAK, EXAM_SOON, ADDED_BY_YOU, GAP_TO_TARGET, BELOW_BAND_4, TARGET_FAR. */
+            /** @description Open string. Known: REVIEW_DUE, REPEATED_ERROR, NEXT_TOPIC, WEAK_SKILL, SKILL_NOT_SEEN, LIGHT_AFTER_BREAK, EXAM_SOON, ADDED_BY_YOU, GAP_TO_TARGET, BELOW_BAND_4, TARGET_FAR, NEXT_PART, NO_BANDS. */
             code: string;
             params: {
                 count?: number;

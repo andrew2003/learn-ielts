@@ -3026,6 +3026,134 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/listening/parts:
+    get:
+      operationId: getListeningParts
+      summary: The Listening parts of a learner's own tests that can be heard.
+      description: |
+        For `learning` only (service token). The Listening sections of the tests of `user_id` (finished, not trashed
+        or withdrawn, AI lessons included) whose newest complete version has a question and audio on `part`. Parts
+        of sections the learner has not done come first, then the oldest (`done`, `created_at`, `number`,
+        `section_id`); at most 200. Never cached.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: part
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+      responses:
+        "200":
+          description: The parts.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListeningParts"
+              example:
+                items:
+                  - test_id: 0192f2a0-0000-7000-8000-000000000002
+                    section_id: 0192f2a0-0000-7000-8000-000000000003
+                    version_id: 0192f2a0-0000-7000-8000-000000000005
+                    source: own
+                    level: null
+                    has_transcript: true
+                    done: false
+                    created_at: "2026-12-16T08:00:00Z"
+                    number: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/sections/{section_id}/keyword-source:
+    get:
+      operationId: getKeywordSource
+      summary: Sentences of one Listening part to pick words from, without any answer word.
+      description: |
+        For `learning` only (service token). Reads the newest complete version of a section of a test of `user_id`.
+        The transcript sentences of `part` that hold an answer (every sentence of the part when none is marked).
+        Every word of every accepted answer of the part is removed from the texts, and words that differ from one
+        only by a plural ending. No transcript: an empty list. A section that is not the user's, trashed or
+        withdrawn, or a part with no question or no audio: 404. The texts are never cached and never logged.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: section_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: part
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 4
+      responses:
+        "200":
+          description: The sentences.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KeywordSource"
+              example:
+                section_id: 0192f2a0-0000-7000-8000-000000000003
+                version_id: 0192f2a0-0000-7000-8000-000000000005
+                sentences:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d0401
+                    text: The deposit is paid at the front desk.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /internal/v1/transcripts/search:
     get:
       operationId: searchTranscriptClips
@@ -5883,6 +6011,85 @@ components:
         version_id:
           type: string
           format: uuid
+    ListeningParts:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - test_id
+              - section_id
+              - version_id
+              - source
+              - level
+              - has_transcript
+              - done
+              - created_at
+              - number
+            properties:
+              test_id:
+                type: string
+                format: uuid
+              section_id:
+                type: string
+                format: uuid
+              version_id:
+                type: string
+                format: uuid
+              source:
+                type: string
+                enum:
+                  - own
+                  - ai_made
+              level:
+                type:
+                  - integer
+                  - "null"
+                description: Only for an AI lesson.
+              has_transcript:
+                type: boolean
+              done:
+                type: boolean
+                description: The learner has finished an attempt on this section.
+              created_at:
+                type: string
+                format: date-time
+              number:
+                type:
+                  - integer
+                  - "null"
+                description: The number of the test in its book.
+    KeywordSource:
+      type: object
+      required:
+        - section_id
+        - version_id
+        - sentences
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        version_id:
+          type: string
+          format: uuid
+        sentences:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - text
+            properties:
+              id:
+                type: string
+                format: uuid
+              text:
+                type: string
     SectionCandidates:
       type: object
       required:

@@ -87,6 +87,16 @@ pub enum DetailError {
     Unavailable,
 }
 
+/// What an attempt of the learner is, graded or not. Holds no answer and no key.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct AttemptSummary {
+    pub attempt_id: Uuid,
+    pub mode: String,
+    pub skill: String,
+    pub state: String,
+    pub section_id: Uuid,
+}
+
 pub trait Practice: Send + Sync {
     fn active_exam<'a>(&'a self, user_id: Uuid)
     -> BoxFuture<'a, Result<ActiveExam, PracticeError>>;
@@ -98,6 +108,13 @@ pub trait Practice: Send + Sync {
         attempt_id: Uuid,
         grade_version: Option<i32>,
     ) -> BoxFuture<'a, Result<AttemptDetail, DetailError>>;
+
+    /// An attempt of this user; `NotFound` when it is not theirs.
+    fn attempt_summary<'a>(
+        &'a self,
+        user_id: Uuid,
+        attempt_id: Uuid,
+    ) -> BoxFuture<'a, Result<AttemptSummary, DetailError>>;
 }
 
 /// Used when `PRACTICE_URL` is not set: every call says practice is unavailable.
@@ -117,6 +134,14 @@ impl Practice for Unconfigured {
         _attempt_id: Uuid,
         _grade_version: Option<i32>,
     ) -> BoxFuture<'a, Result<AttemptDetail, DetailError>> {
+        Box::pin(async { Err(DetailError::Unavailable) })
+    }
+
+    fn attempt_summary<'a>(
+        &'a self,
+        _user_id: Uuid,
+        _attempt_id: Uuid,
+    ) -> BoxFuture<'a, Result<AttemptSummary, DetailError>> {
         Box::pin(async { Err(DetailError::Unavailable) })
     }
 }

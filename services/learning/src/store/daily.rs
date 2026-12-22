@@ -449,8 +449,8 @@ pub async fn sessions_before(
 }
 
 /// The latest instant before `before` that the learner studied: time spent, a finished grammar
-/// session, a finished item of a daily session or a card review. Time spent that began before
-/// `before` and went on after it counts up to that instant.
+/// session, a finished item of a daily session, a card review or a guided session with an attempt.
+/// Time spent that began before `before` and went on after it counts up to that instant.
 pub async fn last_activity_before(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -466,6 +466,8 @@ pub async fn last_activity_before(
             WHERE user_id = $1 AND state = 'done' AND updated_at < $2 \
            UNION ALL SELECT max(reviewed_at) FROM reviews \
             WHERE user_id = $1 AND undo_op_id IS NULL AND reviewed_at < $2 \
+           UNION ALL SELECT max(finished_at) FROM guided_sessions \
+            WHERE user_id = $1 AND attempt_id IS NOT NULL AND finished_at < $2 \
          ) found",
     )
     .bind(user_id)
@@ -487,6 +489,8 @@ pub async fn last_listening(
            UNION ALL SELECT max(updated_at) FROM daily_session_items \
             WHERE user_id = $1 AND state = 'done' \
               AND kind IN ('listening_guided', 'listening_exercise') AND updated_at <= $2 \
+           UNION ALL SELECT max(finished_at) FROM guided_sessions \
+            WHERE user_id = $1 AND attempt_id IS NOT NULL AND finished_at <= $2 \
          ) found",
     )
     .bind(user_id)

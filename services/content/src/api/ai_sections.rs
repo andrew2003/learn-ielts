@@ -27,7 +27,7 @@ const MAX_BODY_BYTES: usize = 256 * 1024;
 const DEFAULT_LIMIT: i64 = 5;
 const MAX_LIMIT: i64 = 20;
 
-fn forbidden() -> ApiError {
+pub(super) fn forbidden() -> ApiError {
     ApiError::new(
         StatusCode::FORBIDDEN,
         "FORBIDDEN",

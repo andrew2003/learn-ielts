@@ -205,6 +205,37 @@ pub async fn get_attempt_detail(
     Ok(Reply::json(StatusCode::OK, body).into_response())
 }
 
+/// `GET /internal/v1/attempts/{attempt_id}`: whose practice this is and on which section, graded
+/// or not. Only `learning` asks.
+pub async fn get_attempt_summary(
+    State(state): State<Arc<AppState>>,
+    caller: ServiceCaller,
+    Path(attempt_id): Path<String>,
+    uri: Uri,
+) -> ApiResult<Response> {
+    if caller.service != "learning" {
+        return Err(ApiError::new(
+            StatusCode::FORBIDDEN,
+            "FORBIDDEN",
+            "This service may not do this.",
+        ));
+    }
+    let id = parse_id(&attempt_id)?;
+    let query = detail_query(&uri)?;
+    let mut conn = state.pool.acquire().await?;
+    let row = attempts::get_owned(&mut conn, query.user_id, id)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    let body = json!({
+        "attempt_id": row.id,
+        "mode": row.mode,
+        "skill": row.skill,
+        "state": row.state,
+        "section_id": row.section_id,
+    });
+    Ok(Reply::json(StatusCode::OK, body).into_response())
+}
+
 /// `GET /internal/v1/users/{user_id}/active-exam`
 pub async fn get_active_exam(
     State(state): State<Arc<AppState>>,

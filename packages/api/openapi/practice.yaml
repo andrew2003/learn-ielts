@@ -1323,6 +1323,62 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/attempts/{attempt_id}:
+    get:
+      operationId: getAttemptSummary
+      summary: What an attempt is, for one learner.
+      description: |
+        For `learning` only (service token; any other service gets 403). Graded or not. An attempt that is not
+        `user_id`'s answers 404. The body holds no answer and no key.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          description: The attempt; one that is not the user's answers 404.
+          schema:
+            type: string
+            format: uuid
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The learner who asks.
+      responses:
+        "200":
+          description: The attempt.
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                enum:
+                  - no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptSummary"
+              example:
+                attempt_id: 0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01
+                mode: practice
+                skill: listening
+                state: practicing
+                section_id: 0192f2a0-0000-7000-8000-000000000010
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /internal/v1/attempts/{attempt_id}/detail:
     get:
       operationId: getAttemptDetail
@@ -2770,6 +2826,31 @@ components:
           raw: 22
           max: 40
           band: 5.5
+    AttemptSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - attempt_id
+        - mode
+        - skill
+        - state
+        - section_id
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+            - exam
+            - practice
+        skill:
+          type: string
+        state:
+          type: string
+        section_id:
+          type: string
+          format: uuid
     ActiveExam:
       type: object
       additionalProperties: false
