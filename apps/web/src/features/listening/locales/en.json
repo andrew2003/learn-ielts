@@ -27,7 +27,12 @@
     "toDictation": "Dictation",
     "toShadowing": "Shadowing",
     "complete": "Complete",
-    "incomplete": "Incomplete"
+    "incomplete": "Incomplete",
+    "guided": {
+      "title": "20-minute lesson",
+      "lead": "New words, listening, finding mistakes and fixing them, step by step.",
+      "open": "Open the lesson"
+    }
   },
   "history": {
     "badge": "Soon",

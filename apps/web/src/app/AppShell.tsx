@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import type { MouseEvent } from "react";
 
+import { RunBar } from "../features/home/RunBar";
 import { AddWordButton } from "../features/vocab/AddWordButton";
 import { AccountSettingsSync } from "./AccountSettingsSync";
 import { APP_NAME } from "./app-name";
@@ -64,6 +65,7 @@ export function AppShell() {
         <RouteErrorBoundary key={location.pathname}>
           <Outlet />
         </RouteErrorBoundary>
+        <RunBar />
       </main>
       <nav className="shell__bar" aria-label={t("nav.bottom")}>
         <ul>

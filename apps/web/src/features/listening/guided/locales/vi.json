@@ -1,0 +1,72 @@
+{
+  "title": "Buổi Listening có hướng dẫn",
+  "loading": "Đang tải",
+  "retry": "Thử lại",
+  "stepOf": "Bước {{current}}/{{total}}",
+  "progress": "Tiến độ buổi học",
+  "step": {
+    "keywords": "Từ khóa",
+    "listen": "Nghe và làm bài",
+    "diagnose": "Mổ lỗi",
+    "fix": "Chữa",
+    "wrap_up": "Kết thúc"
+  },
+  "next": "Tiếp",
+  "offline": "Bạn đang ngoại tuyến. Cần có mạng để lưu.",
+  "offlineEmpty": "Bạn đang ngoại tuyến. Chưa mở được bài học.",
+  "locked": "Nghĩa của từ bị khóa khi bạn đang thi dở. Hãy nộp bài thi trước.",
+  "notFound": "Không tìm thấy buổi học này.",
+  "toListening": "Về Listening",
+  "toHome": "Về Trang chủ",
+  "result": "Bạn đúng {{correct}}/{{total}} câu.",
+  "noContent": {
+    "message": "Chưa có bài cho bạn. Hãy tải đề của bạn lên để học.",
+    "upload": "Tải đề của bạn"
+  },
+  "problem": {
+    "changed": "Buổi học đã đổi ở nơi khác. Đây là vị trí hiện tại.",
+    "failed": "Chưa lưu được. Hãy thử lại."
+  },
+  "clock": {
+    "time": "Thời gian ở bước này: {{elapsed}}, dự kiến khoảng {{minutes}} phút",
+    "over": "Đã quá giờ dự kiến. Cứ thong thả, khi nào sẵn sàng thì đi tiếp."
+  },
+  "keywords": {
+    "lead": "Xem các từ này trước khi nghe.",
+    "known": "Đã có trong kho từ",
+    "add": "Thêm {{word}}",
+    "added": "Đã thêm",
+    "addFailed": "Chưa thêm được. Hãy thử lại.",
+    "auto": "Tự thêm từ mới vào kho từ",
+    "credit": "Nghĩa từ: Wiktionary, CC BY-SA 4.0"
+  },
+  "listen": {
+    "lead": "Làm các câu hỏi của phần này. Đáp án hiện sau khi nộp.",
+    "start": "Bắt đầu làm câu hỏi",
+    "continue": "Làm tiếp câu hỏi",
+    "check": "Tôi đã nộp, kiểm tra lại",
+    "waiting": "Đang chờ kết quả.",
+    "noGroups": "Phần này không có câu hỏi để làm.",
+    "openTest": "Hãy làm xong bài đang mở trước.",
+    "openLink": "Mở bài đó",
+    "failed": "Chưa bắt đầu được câu hỏi. Hãy thử lại."
+  },
+  "diagnose": {
+    "lead": "Xem từng câu sai và tìm lý do.",
+    "open": "Mổ lỗi của tôi"
+  },
+  "fix": {
+    "lead": "Làm lại 1–2 câu bạn nghe chưa ra.",
+    "dictation": "Chép chính tả",
+    "sentences": "Nghe từng câu"
+  },
+  "wrap": {
+    "previous": "Lần trước: {{correct}}/{{total}}.",
+    "first": "Đây là lần đầu nên chưa có gì để so.",
+    "partOpen": "Part {{part}} đã mở.",
+    "finish": "Kết thúc"
+  },
+  "finished": {
+    "title": "Đã xong buổi học"
+  }
+}

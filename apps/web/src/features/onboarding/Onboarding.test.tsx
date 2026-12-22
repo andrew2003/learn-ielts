@@ -196,13 +196,12 @@ describe("first run", () => {
       defaults_used: ["days_per_week"],
       onboarding_done: true,
     };
+    // The server answers the learner's own minutes as their plan.
+    gateway.daily.plan = { ...gateway.daily.plan, minutes: 30, source: "user", reasons: [] };
     gateway.learning.level = { level: 2, open_part: 1, reason: "PLACED", placed_at: null };
     const view = renderApp({ path: "/welcome?step=done", gateway });
     await screen.findByText(on("final.session", { minutes: 30, level: 2 }));
-    expect(screen.getByRole("link", { name: on("final.start") })).toHaveAttribute(
-      "href",
-      "/listening/learn",
-    );
+    expect(screen.getByRole("link", { name: on("final.start") })).toHaveAttribute("href", "/");
     expect(view.container.textContent).not.toMatch(/band/i);
     view.unmount();
 

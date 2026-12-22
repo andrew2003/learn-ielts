@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { useApi } from "../../api/context";
 import type { Profile } from "../../api/profile";
 import { useSession } from "../../api/session";
 import { useSettings } from "../../app/settings";
 import { LANGUAGES, LANGUAGE_CODES } from "../../i18n/setup";
 import { usePlacement } from "../grammar/PlacementPage";
 import { LevelStrip } from "../listening/level/LevelStrip";
+import { planBody, useSaveKeptStudyPlan } from "../plan/use-plan";
 import { FAR_TARGET_GAP } from "../settings/profile-body";
 import type { Touched } from "../settings/profile-body";
 import { useSaveSettings, useSettingValues } from "../settings/queries";
@@ -162,7 +164,9 @@ export function StepBands({ profile, register }: StepApi) {
 
 export function StepWeakSkill({ profile, register }: StepApi) {
   const { t } = useTranslation("onboarding");
+  const api = useApi();
   const save = useSaveProfile();
+  const savePlan = useSaveKeptStudyPlan();
   const [skill, setSkill] = useState<Profile["weakest_skill"]>(profile.weakest_skill);
   const [minutes, setMinutes] = useState(String(profile.minutes_per_day));
   const [days, setDays] = useState(String(profile.days_per_week));
@@ -196,8 +200,24 @@ export function StepWeakSkill({ profile, register }: StepApi) {
       if (changed.has("days")) {
         touched.days_per_week = Number(days);
       }
-      if (Object.keys(touched).length > 0) {
-        await save(touched);
+      if (Object.keys(touched).length === 0) {
+        return true;
+      }
+      const stored = await save(touched);
+      if (changed.has("minutes") || changed.has("days")) {
+        // A saved plan wins over the profile, so it has to take the new values too.
+        const plan = await api.getStudyPlan().catch(() => null);
+        if (plan?.source === "user") {
+          // Leaving the step never depends on this; the last screen shows the plan as it is held.
+          await savePlan(
+            planBody(
+              changed.has("days") ? Number(days) : plan.sessions_per_week,
+              changed.has("minutes") ? value : plan.minutes,
+              plan.target_date,
+              stored.exam_date,
+            ),
+          ).catch(() => undefined);
+        }
       }
       return true;
     });

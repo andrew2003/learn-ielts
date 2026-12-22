@@ -1,0 +1,115 @@
+{
+  "loading": "Đang tải",
+  "retry": "Thử lại",
+  "today": {
+    "title": "Buổi học hôm nay",
+    "light": "Hôm nay học ngắn thôi. Chào mừng bạn quay lại.",
+    "offline": "Bạn đang ngoại tuyến. Lúc này chưa đổi được buổi học.",
+    "offlineEmpty": "Bạn đang ngoại tuyến nên chưa tải được buổi hôm nay. Bạn vẫn ôn từ được:",
+    "empty": "Hôm nay chưa có việc nào.",
+    "done": "Làm tốt lắm. Bạn đã xong buổi hôm nay.",
+    "start": "Bắt đầu",
+    "continue": "Làm tiếp",
+    "planned": "Dự kiến: {{count}} phút"
+  },
+  "kind": {
+    "vocab_review": "Ôn từ",
+    "grammar_lesson": "Bài ngữ pháp",
+    "grammar_review": "Ôn ngữ pháp",
+    "error_fix": "Chữa một lỗi hay gặp",
+    "listening_guided": "Buổi Listening có hướng dẫn",
+    "listening_exercise": "Luyện nghe",
+    "other": "Việc học"
+  },
+  "state": {
+    "pending": "Chưa làm",
+    "in_progress": "Đang làm",
+    "paused": "Tạm dừng",
+    "done": "Xong"
+  },
+  "reason": {
+    "NEXT_TOPIC": "Chủ điểm tiếp theo trong lộ trình.",
+    "WEAK_SKILL": "{{skill}} là kỹ năng bạn còn yếu.",
+    "SKILL_NOT_SEEN": "Tuần này bạn chưa luyện kỹ năng này.",
+    "LIGHT_AFTER_BREAK": "Việc nhẹ để bắt nhịp lại sau khi nghỉ.",
+    "ADDED_BY_YOU": "Bạn tự thêm việc này.",
+    "EXAM_SOON": "Sắp đến ngày thi.",
+    "NEXT_PART": "Phần Listening tiếp theo vừa sức bạn.",
+    "UNKNOWN": "Được gợi ý cho hôm nay.",
+    "REVIEW_DUE": "Số mục đến hạn ôn: {{count}}.",
+    "REPEATED_ERROR": "Bạn mắc lỗi \"{{error}}\" {{count}} lần trong {{days}} ngày.",
+    "REPEATED_ERROR_UNNAMED": "Bạn lặp lại một lỗi {{count}} lần trong {{days}} ngày."
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  },
+  "numbers": {
+    "week": "Số phút học tuần này: {{count}}",
+    "due": "Lượt ôn từ đến hạn: {{count}}"
+  },
+  "errors": {
+    "title": "Lỗi cần chữa",
+    "none": "Hiện chưa có lỗi cần chữa.",
+    "all": "Mở sổ lỗi",
+    "offline": "Bạn đang ngoại tuyến. Chưa tải được danh sách lỗi."
+  },
+  "exam": {
+    "today": "Hôm nay là ngày thi.",
+    "days": "Số ngày đến ngày thi: {{count}}"
+  },
+  "edit": {
+    "change": "Đổi",
+    "moveUp": "Đưa lên",
+    "moveDown": "Đưa xuống",
+    "replace": "Thay…",
+    "defer": "Dời sang mai",
+    "remove": "Bỏ",
+    "add": "Thêm…",
+    "rebuild": "Đề xuất lại",
+    "kind": "Loại việc",
+    "minutes": "Số phút (không bắt buộc)",
+    "minutesError": "Nhập số từ 1 đến {{max}}.",
+    "length": "Độ dài buổi hôm nay",
+    "close": "Đóng",
+    "confirmAdd": "Thêm việc",
+    "confirmReplace": "Thay việc",
+    "confirmRebuild": "Tạo danh sách mới"
+  },
+  "dialog": {
+    "add": {
+      "title": "Thêm việc",
+      "lead": "Việc được thêm vào danh sách hôm nay."
+    },
+    "replace": {
+      "title": "Thay việc",
+      "lead": "Chọn việc làm thay."
+    },
+    "rebuild": {
+      "title": "Đề xuất lại",
+      "lead": "Việc đã bắt đầu, đã xong và tự thêm được giữ lại."
+    }
+  },
+  "problem": {
+    "changed": "Buổi hôm nay đã đổi ở nơi khác và vừa được tải lại.",
+    "failed": "Chưa lưu được. Hãy thử lại.",
+    "NOTHING_TO_ADD": "Lúc này không có việc loại đó để thêm.",
+    "TOO_MANY_ITEMS": "Danh sách đã đầy. Hãy bỏ bớt một việc.",
+    "ITEM_STARTED": "Việc đã bắt đầu thì không thay được.",
+    "ALREADY_DONE": "Việc này đã xong rồi."
+  },
+  "bar": {
+    "label": "Đang học",
+    "back": "Quay lại việc đang làm",
+    "doneNext": "Xong, việc tiếp",
+    "pause": "Tạm dừng",
+    "continue": "Làm tiếp",
+    "next": "Xong. Tiếp theo: {{title}}",
+    "finished": "Bạn đã xong buổi hôm nay.",
+    "home": "Về Trang chủ",
+    "guided": "Quay lại buổi Listening"
+  },
+  "minutes": "{{count}} phút"
+}

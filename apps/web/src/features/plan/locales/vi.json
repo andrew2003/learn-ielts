@@ -1,0 +1,28 @@
+{
+  "title": "Lịch học của bạn",
+  "why": "Vì sao có lịch này",
+  "sessions": "Số buổi mỗi tuần",
+  "minutes": "Số phút mỗi buổi",
+  "date": "Hạn đạt mục tiêu (không bắt buộc)",
+  "range": "Nhập số từ {{min}} đến {{max}}.",
+  "pastDate": "Hãy chọn ngày chưa qua.",
+  "save": "Lưu lịch của tôi",
+  "saved": "Đã lưu.",
+  "failed": "Chưa lưu được lịch. Bạn có thể thử lại hoặc đi tiếp.",
+  "retry": "Thử lại",
+  "reason": {
+    "GAP_TO_TARGET": "Dựa trên khoảng cách đến band mục tiêu.",
+    "GAP_TO_TARGET_SKILL": "Dựa trên khoảng cách đến band mục tiêu ở {{skill}}.",
+    "BELOW_BAND_4": "Bắt đầu nhẹ để tạo thói quen.",
+    "NO_BANDS": "Lịch khởi đầu, vì chưa biết band của bạn.",
+    "EXAM_SOON": "Sắp đến ngày thi.",
+    "TARGET_FAR": "Mục tiêu còn xa. Học thêm phút sẽ giúp. Không ai hứa được band.",
+    "UNKNOWN": "Được gợi ý cho bạn."
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  }
+}

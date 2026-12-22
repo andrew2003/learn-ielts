@@ -9,6 +9,7 @@ import { useApi } from "../../api/context";
 import type { GrammarSession } from "../../api/grammar";
 import { uuidv7 } from "../../api/uuid";
 import { useSettings } from "../../app/settings";
+import { useCompleteDailyItem } from "../home/use-complete-item";
 import { MasteryBadge } from "./labels";
 import { grammarKeys, hasCode } from "./query";
 import { formatDate } from "./text";
@@ -23,6 +24,17 @@ export function WrapUpStep({ session, cache }: { session: GrammarSession; cache:
   const [problem, setProblem] = useState<string | null>(null);
   const today = useQuery({ queryKey: grammarKeys.today, queryFn: () => api.getGrammarToday() });
   const open = session.state !== "finished";
+  const complete = useCompleteDailyItem();
+  const saved = session.summary !== null;
+
+  useEffect(() => {
+    if (saved) {
+      void complete({
+        kind: session.mode === "review" ? "grammar_review" : "grammar_lesson",
+        topicCode: session.topic_code,
+      });
+    }
+  }, [complete, saved, session.mode, session.topic_code]);
 
   const finish = async () => {
     setProblem(null);

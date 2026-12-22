@@ -1,6 +1,6 @@
 import { Badge, Button, EmptyState } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { ExamStart } from "../../library/ExamStart";
 import { PracticeStart } from "../../library/PracticeStart";
@@ -27,6 +27,15 @@ export function LearnTab({ data }: { data: ListeningSections }) {
   return (
     <>
       <LevelStrip />
+      <section aria-labelledby="guided-card">
+        <h2 id="guided-card">{t("page.guided.title")}</h2>
+        <p>{t("page.guided.lead")}</p>
+        <p>
+          <Link to="/listening/guided" className="ui-button ui-button--secondary">
+            {t("page.guided.open")}
+          </Link>
+        </p>
+      </section>
       <DrillsBlock />
       <SectionsView data={data} hint={t("page.learnHint")}>
         {(section) => <SectionTools sectionId={section.sectionId} title={section.title} />}

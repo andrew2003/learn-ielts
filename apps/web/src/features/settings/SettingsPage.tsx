@@ -20,13 +20,15 @@ import type { FontScale, Theme } from "../../app/settings";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { deviceNever, writeTranscriptAfter } from "../diagnosis/prefs";
 import { LevelStrip } from "../listening/level/LevelStrip";
-import { useSaveProfile } from "./use-save-profile";
+import { useStudyPlan } from "../plan/use-plan";
 import { TimeZoneLine } from "./TimeZoneLine";
 import { useAccountSettings, useProfile, useSaveSettings } from "./queries";
+import { useStudyChoices } from "./use-study-choices";
+import type { StudyField } from "./use-study-choices";
 import "./settings.css";
 
 const MINUTES = [10, 15, 20, 30, 45, 60, 90, 120];
-const DAYS = [1, 2, 3, 4, 5, 6, 7];
+const SESSIONS = Array.from({ length: 14 }, (_, index) => index + 1);
 const LIMITS = Array.from({ length: 40 }, (_, index) => index + 1);
 const REPLAYS = [0, 1, 2, 3, 4, 5];
 const THEME_KEYS = { light: "themeLight", dark: "themeDark", system: "themeSystem" } as const;
@@ -46,7 +48,8 @@ export function SettingsPage() {
   const settings = useAccountSettings();
   const profile = useProfile();
   const save = useSaveSettings();
-  const saveProfile = useSaveProfile();
+  const plan = useStudyPlan();
+  const study = useStudyChoices();
   const online = useOnlineStatus();
   const { language, setLanguage } = useSettings();
   const [status, setStatus] = useState<{ kind: "saved" | "failed"; field: string } | null>(null);
@@ -75,24 +78,27 @@ export function SettingsPage() {
     const ok = await save(patch, { label: t(`fields.${field}`) });
     setStatus({ kind: ok ? "saved" : "failed", field });
   };
-  const changeProfile = async (
-    touched: { minutes_per_day?: number; days_per_week?: number },
-    field: string,
-  ) => {
-    setStatus(null);
-    try {
-      await saveProfile(touched);
-      setStatus({ kind: "saved", field });
-    } catch {
-      setStatus({ kind: "failed", field });
-    }
-  };
   const profileData = profile.data?.data;
-  const minutes = profileData?.minutes_per_day ?? 20;
-  const days = profileData?.days_per_week ?? 5;
+  const planData = plan.data;
+  const minutes = study.minutes ?? planData?.minutes ?? profileData?.minutes_per_day ?? 20;
+  const days = study.days ?? planData?.sessions_per_week ?? profileData?.days_per_week ?? 5;
+  const changeStudy = async (field: StudyField, value: number): Promise<void> => {
+    setStatus(null);
+    const outcome = await study.choose(field, value);
+    if (outcome === "superseded") {
+      return;
+    }
+    // A failure of the other field stays on the screen until the next change.
+    setStatus((current) =>
+      outcome === "saved" && current?.kind === "failed" && current.field !== field
+        ? current
+        : { kind: outcome, field },
+    );
+  };
   const minuteOptions = MINUTES.includes(minutes)
     ? MINUTES
     : [...MINUTES, minutes].sort((a, b) => a - b);
+  const studyLocked = !online || planData === undefined || profileData === undefined;
   const offline = !online;
   const failed =
     status?.kind === "failed" ? t("failed", { setting: t(`fields.${status.field}`) }) : null;
@@ -120,12 +126,9 @@ export function SettingsPage() {
           <SelectField
             label={t("fields.minutes_per_day")}
             value={String(minutes)}
-            disabled={offline || profileData === undefined}
+            disabled={studyLocked}
             onChange={(event) => {
-              void changeProfile(
-                { minutes_per_day: Number(event.target.value) },
-                "minutes_per_day",
-              );
+              void changeStudy("minutes_per_day", Number(event.target.value));
             }}
           >
             {minuteOptions.map((value) => (
@@ -137,17 +140,20 @@ export function SettingsPage() {
           <SelectField
             label={t("fields.days_per_week")}
             value={String(days)}
-            disabled={offline || profileData === undefined}
+            disabled={studyLocked}
             onChange={(event) => {
-              void changeProfile({ days_per_week: Number(event.target.value) }, "days_per_week");
+              void changeStudy("days_per_week", Number(event.target.value));
             }}
           >
-            {DAYS.map((value) => (
+            {SESSIONS.map((value) => (
               <option key={value} value={value}>
                 {t("daysOption", { count: value })}
               </option>
             ))}
           </SelectField>
+          {plan.isError ? (
+            <QueryError error={plan.error} onRetry={() => void plan.refetch()} />
+          ) : null}
           <SelectField
             label={t("fields.diagnose_limit")}
             hint={t("diagnoseHint")}

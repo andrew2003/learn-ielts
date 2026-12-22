@@ -9,7 +9,7 @@
   "fields": {
     "explain_lang": "Explanation language",
     "minutes_per_day": "Study minutes per day",
-    "days_per_week": "Study days per week",
+    "days_per_week": "Study sessions per week",
     "diagnose_limit": "How many wrong questions to diagnose",
     "transcript_after_replays": "Show the transcript after",
     "dictation_level": "Dictation level",
@@ -40,7 +40,6 @@
     "both": "Both"
   },
   "minutesOption": "{{count}} minutes",
-  "daysOption": "{{count}} days",
   "replaysOption": "{{count}} replays",
   "diagnoseHint": "The most wrong questions listed for diagnosis after a test.",
   "transcriptHint": "How many times you replay a sentence before its transcript appears.",
@@ -86,5 +85,6 @@
     "export": "Exporting your data is coming.",
     "email": "We do not track whether you open our emails.",
     "back": "Back to Settings"
-  }
+  },
+  "daysOption": "{{count}}"
 }

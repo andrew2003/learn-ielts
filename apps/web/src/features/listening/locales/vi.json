@@ -27,7 +27,12 @@
     "toDictation": "Chép chính tả",
     "toShadowing": "Nhại giọng",
     "complete": "Đầy đủ",
-    "incomplete": "Chưa đầy đủ"
+    "incomplete": "Chưa đầy đủ",
+    "guided": {
+      "title": "Buổi 20 phút",
+      "lead": "Từ mới, nghe làm bài, mổ lỗi và chữa, từng bước một.",
+      "open": "Vào buổi học"
+    }
   },
   "history": {
     "badge": "Sắp có",

@@ -36,7 +36,7 @@ interface Settled<T> {
   response: Response;
 }
 
-async function versioned<T>(pending: Promise<Settled<T>>): Promise<Versioned<T>> {
+export async function versioned<T>(pending: Promise<Settled<T>>): Promise<Versioned<T>> {
   let settled: Settled<T>;
   try {
     settled = await pending;

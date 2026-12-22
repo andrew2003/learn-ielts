@@ -1,0 +1,28 @@
+{
+  "title": "Your study plan",
+  "why": "Why this plan",
+  "sessions": "Sessions per week",
+  "minutes": "Minutes per session",
+  "date": "Target date (optional)",
+  "range": "Enter a number from {{min}} to {{max}}.",
+  "pastDate": "Choose a date that has not passed.",
+  "save": "Save my plan",
+  "saved": "Saved.",
+  "failed": "Could not save the plan. You can try again or go on.",
+  "retry": "Try again",
+  "reason": {
+    "GAP_TO_TARGET": "Based on the distance to your target band.",
+    "GAP_TO_TARGET_SKILL": "Based on the distance to your target band in {{skill}}.",
+    "BELOW_BAND_4": "A gentle pace first, to build the habit.",
+    "NO_BANDS": "A starting plan, because your bands are not known yet.",
+    "EXAM_SOON": "Your exam date is close.",
+    "TARGET_FAR": "Your target is far away. More minutes can help. No one can promise a band.",
+    "UNKNOWN": "Suggested for you."
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  }
+}
