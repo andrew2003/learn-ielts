@@ -317,7 +317,8 @@ pub async fn items(
     rows.iter().map(item_from).collect()
 }
 
-/// Writes a row: new, or every field that can change.
+/// Writes a row: new, or every field that can change. An item that was done keeps the time it
+/// was finished, because the rules read it as the time of study.
 pub async fn put_item(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -335,7 +336,10 @@ pub async fn put_item(
           pattern_id = EXCLUDED.pattern_id, error_code = EXCLUDED.error_code, \
           minutes = EXCLUDED.minutes, reason = EXCLUDED.reason, state = EXCLUDED.state, \
           position = EXCLUDED.position, origin = EXCLUDED.origin, \
-          deferred_to = EXCLUDED.deferred_to, updated_at = EXCLUDED.updated_at \
+          deferred_to = EXCLUDED.deferred_to, \
+          updated_at = CASE \
+           WHEN daily_session_items.state = 'done' AND EXCLUDED.state = 'done' \
+           THEN daily_session_items.updated_at ELSE EXCLUDED.updated_at END \
          WHERE daily_session_items.user_id = EXCLUDED.user_id",
     )
     .bind(item.item_id)
@@ -429,36 +433,43 @@ pub async fn deferred_to(
     rows.iter().map(item_from).collect()
 }
 
-/// How many sessions the learner had.
-pub async fn session_count(conn: &mut PgConnection, user_id: Uuid) -> Result<i64, StoreError> {
-    Ok(
-        sqlx::query_scalar("SELECT count(*) FROM daily_sessions WHERE user_id = $1")
-            .bind(user_id)
-            .fetch_one(conn)
-            .await?,
-    )
-}
-
-/// The latest instant the learner studied: time spent, a finished grammar session, a finished
-/// item of a daily session or a card review.
-pub async fn last_activity(
+/// How many sessions the learner had before this day.
+pub async fn sessions_before(
     conn: &mut PgConnection,
     user_id: Uuid,
-    now: OffsetDateTime,
+    day: Date,
+) -> Result<i64, StoreError> {
+    Ok(sqlx::query_scalar(
+        "SELECT count(*) FROM daily_sessions WHERE user_id = $1 AND study_date < $2",
+    )
+    .bind(user_id)
+    .bind(day)
+    .fetch_one(conn)
+    .await?)
+}
+
+/// The latest instant before `before` that the learner studied: time spent, a finished grammar
+/// session, a finished item of a daily session or a card review. Time spent that began before
+/// `before` and went on after it counts up to that instant.
+pub async fn last_activity_before(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    before: OffsetDateTime,
 ) -> Result<Option<OffsetDateTime>, StoreError> {
     Ok(sqlx::query_scalar(
         "SELECT max(at) FROM ( \
-           SELECT max(to_at) AS at FROM activity_intervals WHERE user_id = $1 AND to_at <= $2 \
+           SELECT max(LEAST(to_at, $2 - interval '1 microsecond')) AS at \
+            FROM activity_intervals WHERE user_id = $1 AND from_at < $2 \
            UNION ALL SELECT max(finished_at) FROM grammar_sessions \
-            WHERE user_id = $1 AND finished_at <= $2 \
+            WHERE user_id = $1 AND finished_at < $2 \
            UNION ALL SELECT max(updated_at) FROM daily_session_items \
-            WHERE user_id = $1 AND state = 'done' AND updated_at <= $2 \
+            WHERE user_id = $1 AND state = 'done' AND updated_at < $2 \
            UNION ALL SELECT max(reviewed_at) FROM reviews \
-            WHERE user_id = $1 AND undo_op_id IS NULL AND reviewed_at <= $2 \
+            WHERE user_id = $1 AND undo_op_id IS NULL AND reviewed_at < $2 \
          ) found",
     )
     .bind(user_id)
-    .bind(now)
+    .bind(before)
     .fetch_one(conn)
     .await?)
 }

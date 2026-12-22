@@ -66,7 +66,8 @@ pub struct Taken {
 pub struct PlanInput {
     /// The minutes of the day.
     pub minutes: u32,
-    /// Days from the learner's last study to today; `None` for a learner with no study at all.
+    /// Days from the learner's last study before today to today; `None` for a learner with no
+    /// study before today.
     pub days_since_active: Option<i64>,
     /// How many sessions the learner had before today.
     pub study_day_index: u32,
@@ -87,6 +88,8 @@ pub struct PlanInput {
     pub reserved_minutes: u32,
     /// The part of `reserved_minutes` that is review: it counts against the review cap.
     pub reserved_review_minutes: u32,
+    /// Whether a rebuild keeps the easy item of a light day.
+    pub easy_item_kept: bool,
     /// How many more items the session can hold.
     pub free_slots: usize,
 }
@@ -109,6 +112,7 @@ impl PlanInput {
             taken: Vec::new(),
             reserved_minutes: 0,
             reserved_review_minutes: 0,
+            easy_item_kept: false,
             free_slots: MAX_ITEMS,
         }
     }
@@ -353,6 +357,9 @@ fn light_items(days_off: i64, input: &PlanInput, selection: &mut Selection) -> V
         selection,
     );
     let mut items = review_items(minutes, input, &reviews, selection);
+    if input.easy_item_kept {
+        return items;
+    }
     let reason = Reason::light_after_break(days_off);
     let easy = match &input.easy_topic {
         Some(topic) => {
@@ -756,6 +763,38 @@ mod tests {
             }
         }
         assert!(review.iter().sum::<u32>() <= 10);
+    }
+
+    #[test]
+    fn f10_r03_a_rebuild_of_a_light_day_adds_no_second_easy_item() {
+        let mut input = PlanInput::new(45);
+        input.days_since_active = Some(10);
+        input.easy_topic = Some("GR-1-03".to_owned());
+        let first = plan(&input);
+        assert_eq!(shape(&first), [("grammar_lesson", 10)]);
+
+        input.taken = vec![Taken {
+            key: first.items[0].key(),
+            error_code: None,
+        }];
+        input.reserved_minutes = 10;
+        input.easy_item_kept = true;
+        for topic in [Some("GR-1-03"), Some("GR-1-04"), None] {
+            input.easy_topic = topic.map(str::to_owned);
+            let rebuilt = plan(&input);
+            assert!(rebuilt.light);
+            assert_eq!(shape(&rebuilt), []);
+        }
+
+        input.due_words = 4;
+        assert_eq!(shape(&plan(&input)), [("vocab_review", 5)]);
+
+        // The easy item was removed: its key stays taken, but the day may have another one.
+        input.due_words = 0;
+        input.easy_item_kept = false;
+        input.reserved_minutes = 0;
+        input.easy_topic = Some("GR-1-03".to_owned());
+        assert_eq!(shape(&plan(&input)), [("listening_guided", 10)]);
     }
 
     #[test]

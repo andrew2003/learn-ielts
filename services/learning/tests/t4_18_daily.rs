@@ -849,6 +849,214 @@ async fn f10_r02_rebuild_after_finished_reviews_keeps_review_within_one_third() 
     }
 }
 
+async fn studied(api: &Api, user: Uuid, kind: &str, from: &str, minutes: i64) {
+    let from = at(from);
+    sqlx::query(
+        "INSERT INTO activity_intervals (user_id, op_id, device, kind, from_at, to_at, created_at) \
+         VALUES ($1, $2, 'phone', $3, $4, $5, $5)",
+    )
+    .bind(user)
+    .bind(Uuid::now_v7())
+    .bind(kind)
+    .bind(from)
+    .bind(from + Duration::minutes(minutes))
+    .execute(&api.db.pool)
+    .await
+    .unwrap();
+}
+
+/// What the learner sees of the items, without their ids: a rebuild makes new rows.
+fn plan_of(body: &Value) -> Vec<(String, i64, Value)> {
+    items(body)
+        .iter()
+        .map(|item| {
+            (
+                item["kind"].as_str().unwrap().to_owned(),
+                item["minutes"].as_i64().unwrap(),
+                item["target"].clone(),
+            )
+        })
+        .collect()
+}
+
+async fn rebuild_changes_nothing(api: &Api, user: Uuid, before: &Value) {
+    for _ in 0..2 {
+        let rebuilt = rebuild(api, user, json!({})).await;
+        assert_eq!(rebuilt.status, 200, "{}", rebuilt.text());
+        let after = rebuilt.json();
+        assert_eq!(plan_of(&after), plan_of(before), "{after}");
+        assert_eq!(after["light"], before["light"], "{after}");
+    }
+}
+
+#[tokio::test]
+async fn f10_r05_rebuild_does_not_count_today_as_an_earlier_study_day() {
+    let api = Api::new().await;
+    standard(&api).await;
+    api.profile(VN, 10);
+    let user = Uuid::now_v7();
+    // Listening is never "not seen", so only the third-day rule can choose it.
+    studied(&api, user, "listening_practice", "2027-03-09T03:00:00Z", 10).await;
+
+    let first = get(&api, user).await.json();
+    assert_eq!(kinds_of(&first), ["grammar_lesson"]);
+    rebuild_changes_nothing(&api, user, &first).await;
+
+    api.clock.set(at("2027-03-11T03:00:00Z"));
+    let second = get(&api, user).await.json();
+    assert_eq!(kinds_of(&second), ["grammar_lesson"]);
+    rebuild_changes_nothing(&api, user, &second).await;
+
+    api.clock.set(at("2027-03-12T03:00:00Z"));
+    let third = get(&api, user).await.json();
+    assert_eq!(kinds_of(&third), ["listening_guided"]);
+    assert_eq!(items(&third)[0]["reason"]["code"], "WEAK_SKILL");
+    rebuild_changes_nothing(&api, user, &third).await;
+}
+
+#[tokio::test]
+async fn f10_r03_study_today_does_not_cancel_the_light_session() {
+    let api = Api::new().await;
+    standard(&api).await;
+    api.profile(VN, 45);
+
+    let user = Uuid::now_v7();
+    studied(&api, user, "dictation", "2027-02-28T03:00:00Z", 10).await;
+    studied(&api, user, "vocabulary", "2027-03-10T02:50:00Z", 3).await;
+    let body = get(&api, user).await.json();
+    assert_eq!(body["light"], true, "{body}");
+    assert_eq!(items(&body)[0]["reason"]["code"], "LIGHT_AFTER_BREAK");
+    assert_eq!(items(&body)[0]["reason"]["params"]["days"], 9);
+
+    // The learner's day starts at 17:00 UTC: study that began before it was yesterday's, also
+    // when it went on after midnight.
+    let late = Uuid::now_v7();
+    studied(&api, late, "dictation", "2027-02-28T03:00:00Z", 10).await;
+    studied(&api, late, "vocabulary", "2027-03-09T16:55:00Z", 10).await;
+    assert_eq!(get(&api, late).await.json()["light"], false);
+
+    let after_midnight = Uuid::now_v7();
+    studied(
+        &api,
+        after_midnight,
+        "dictation",
+        "2027-02-28T03:00:00Z",
+        10,
+    )
+    .await;
+    studied(
+        &api,
+        after_midnight,
+        "vocabulary",
+        "2027-03-09T17:00:00Z",
+        10,
+    )
+    .await;
+    assert_eq!(get(&api, after_midnight).await.json()["light"], true);
+
+    // Study from 6 to 7 March over midnight: only 8 and 9 March are without study.
+    let over_midnight = Uuid::now_v7();
+    studied(&api, over_midnight, "dictation", "2027-03-06T16:55:00Z", 10).await;
+    assert_eq!(get(&api, over_midnight).await.json()["light"], false);
+
+    let only_today = Uuid::now_v7();
+    studied(&api, only_today, "vocabulary", "2027-03-10T02:50:00Z", 3).await;
+    assert_eq!(get(&api, only_today).await.json()["light"], false);
+}
+
+#[tokio::test]
+async fn f10_r03_rebuild_after_the_easy_item_keeps_the_light_session_as_it_is() {
+    let api = Api::new().await;
+    standard(&api).await;
+    api.profile(VN, 45);
+    let user = Uuid::now_v7();
+    studied(&api, user, "dictation", "2027-02-28T03:00:00Z", 10).await;
+
+    let first = get(&api, user).await.json();
+    assert_eq!(first["light"], true);
+    assert_eq!(kinds_of(&first), ["grammar_lesson"]);
+    rebuild_changes_nothing(&api, user, &first).await;
+
+    // The lesson is really learned, so the easy topic of the learner is now another one.
+    let easy = get(&api, user).await.json();
+    let topic = items(&easy)[0]["target"]["topic_code"].as_str().unwrap();
+    learn(&api, user, topic).await;
+    let done = progress(
+        &api,
+        user,
+        id_of(&easy, "grammar_lesson"),
+        json!({"state": "done"}),
+    )
+    .await;
+    assert_eq!(done.status, 200, "{}", done.text());
+    rebuild_changes_nothing(&api, user, &easy).await;
+    let after = get(&api, user).await.json();
+    assert_eq!(ids(&after), ids(&easy));
+    assert_eq!(after["state"], "done");
+}
+
+#[tokio::test]
+async fn f10_r03_rebuild_after_removing_the_easy_item_gives_another_one() {
+    let api = Api::new().await;
+    standard(&api).await;
+    api.profile(VN, 45);
+    let user = Uuid::now_v7();
+    studied(&api, user, "dictation", "2027-02-28T03:00:00Z", 10).await;
+    let first = get(&api, user).await;
+    let body = first.json();
+    let removed = patch(
+        &api,
+        user,
+        Some(&etag(&first)),
+        json!([{"op": "remove", "item_id": id_of(&body, "grammar_lesson")}]),
+    )
+    .await;
+    assert_eq!(removed.status, 200, "{}", removed.text());
+    let after = rebuild(&api, user, json!({})).await.json();
+    assert_eq!(after["light"], true);
+    assert_eq!(kinds_of(&after), ["listening_guided"]);
+}
+
+#[tokio::test]
+async fn f10_r03_touching_yesterdays_session_today_keeps_yesterday_a_study_day() {
+    let api = Api::new().await;
+    standard(&api).await;
+    api.profile(VN, 45);
+    let user = Uuid::now_v7();
+    studied(&api, user, "dictation", "2027-02-20T01:00:00Z", 10).await;
+    api.clock.set(at("2027-03-09T03:00:00Z"));
+    let first = get(&api, user).await;
+    let body = first.json();
+    assert_eq!(body["light"], true);
+    let added = patch(
+        &api,
+        user,
+        Some(&etag(&first)),
+        json!([{"op": "add", "kind": "listening_guided"}]),
+    )
+    .await;
+    assert_eq!(added.status, 200, "{}", added.text());
+    let done = progress(
+        &api,
+        user,
+        id_of(&body, "grammar_lesson"),
+        json!({"state": "done"}),
+    )
+    .await;
+    assert_eq!(done.status, 200, "{}", done.text());
+
+    api.clock.set(at(NOW));
+    let paused = progress(
+        &api,
+        user,
+        id_of(&added.json(), "listening_guided"),
+        json!({"state": "paused"}),
+    )
+    .await;
+    assert_eq!(paused.status, 200, "{}", paused.text());
+    assert_eq!(get(&api, user).await.json()["light"], false);
+}
+
 #[tokio::test]
 async fn f10_r02_rebuild_before_any_get_builds_the_session() {
     let (api, user) = ready().await;

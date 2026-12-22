@@ -148,7 +148,10 @@ async fn gather(state: &AppState, user_id: Uuid, now: OffsetDateTime) -> ApiResu
         })
         .collect();
     let due = due_words(&mut conn, user_id, now).await?;
-    let active = daily::last_activity(&mut conn, user_id, now)
+    let day_start = zone::day_start(&mut conn, today, tz)
+        .await
+        .map_err(store_error)?;
+    let active = daily::last_activity_before(&mut conn, user_id, day_start)
         .await
         .map_err(store_error)?;
     let days_since_active = match active {
@@ -173,7 +176,7 @@ async fn gather(state: &AppState, user_id: Uuid, now: OffsetDateTime) -> ApiResu
         None => None,
     };
     let study_day_index = u32::try_from(
-        daily::session_count(&mut conn, user_id)
+        daily::sessions_before(&mut conn, user_id, today)
             .await
             .map_err(store_error)?,
     )
@@ -1180,6 +1183,9 @@ async fn rebuild_now(state: &AppState, user_id: Uuid, bytes: &[u8]) -> ApiResult
             gathered.input.reserved_minutes = minutes_of(live.iter().copied());
             gathered.input.reserved_review_minutes =
                 minutes_of(live.iter().copied().filter(|item| item.kind.is_review()));
+            gathered.input.easy_item_kept = live
+                .iter()
+                .any(|item| !item.kind.is_review() && item.reason.code == "LIGHT_AFTER_BREAK");
             gathered.input.free_slots = MAX_ITEMS.saturating_sub(live.len());
             let planned = plan(&gathered.input);
             daily::drop_items(&mut tx, user_id, session.session_id, &replaced)
