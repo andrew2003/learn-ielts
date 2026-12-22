@@ -10,6 +10,7 @@ import { ApiError } from "../../api/errors";
 import type { Me } from "../../api/client";
 import { ME_KEY, markSignedOut } from "../../api/session";
 import { uuidv7 } from "../../api/uuid";
+import { clearGuided, clearRun } from "../home/run-store";
 import { unsentCount } from "../room/store/answers";
 import { purgeUser } from "../room/store/purge";
 
@@ -42,6 +43,8 @@ export function useLogout() {
       const userId = user.current;
       markSignedOut(queryClient);
       if (userId !== null) {
+        clearRun(userId);
+        clearGuided(userId);
         await purgeUser(userId).catch(() => undefined);
       }
       void navigate("/login", { replace: true });

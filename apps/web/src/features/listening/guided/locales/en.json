@@ -1,0 +1,72 @@
+{
+  "title": "Guided listening",
+  "loading": "Loading",
+  "retry": "Try again",
+  "stepOf": "Step {{current}} of {{total}}",
+  "progress": "Lesson progress",
+  "step": {
+    "keywords": "Key words",
+    "listen": "Listen and answer",
+    "diagnose": "Find your mistakes",
+    "fix": "Fix it",
+    "wrap_up": "Wrap up"
+  },
+  "next": "Next",
+  "offline": "You are offline. Saving needs a connection.",
+  "offlineEmpty": "You are offline. The lesson cannot be opened now.",
+  "locked": "Word meanings are locked while you have an exam open. Submit the exam first.",
+  "notFound": "This lesson was not found.",
+  "toListening": "Go to Listening",
+  "toHome": "Go to Home",
+  "result": "You got {{correct}} of {{total}} right.",
+  "noContent": {
+    "message": "There is no lesson for you yet. Upload your own test to get one.",
+    "upload": "Upload your test"
+  },
+  "problem": {
+    "changed": "This lesson changed elsewhere. This is where it is now.",
+    "failed": "Could not save. Try again."
+  },
+  "clock": {
+    "time": "Time on this step: {{elapsed}}, planned about {{minutes}} min",
+    "over": "You are past the planned time. Take your time, and move on when you are ready."
+  },
+  "keywords": {
+    "lead": "Look at these words before you listen.",
+    "known": "Already in your vocabulary",
+    "add": "Add {{word}}",
+    "added": "Added",
+    "addFailed": "Not added. Try again.",
+    "auto": "Add new words to my vocabulary automatically",
+    "credit": "Meanings: Wiktionary, CC BY-SA 4.0"
+  },
+  "listen": {
+    "lead": "Answer the questions of this part. The answers show after you submit.",
+    "start": "Start the questions",
+    "continue": "Continue the questions",
+    "check": "I have submitted, check again",
+    "waiting": "Waiting for your result.",
+    "noGroups": "This part has no questions to do.",
+    "openTest": "Finish your open test first.",
+    "openLink": "Open that test",
+    "failed": "The questions could not be started. Try again."
+  },
+  "diagnose": {
+    "lead": "Look at each wrong answer and find why it happened.",
+    "open": "Find my mistakes"
+  },
+  "fix": {
+    "lead": "Redo one or two sentences you missed.",
+    "dictation": "Dictation",
+    "sentences": "Listen sentence by sentence"
+  },
+  "wrap": {
+    "previous": "Last time: {{correct}} of {{total}}.",
+    "first": "This is your first time, so there is nothing to compare yet.",
+    "partOpen": "Part {{part}} is now open.",
+    "finish": "Finish"
+  },
+  "finished": {
+    "title": "Lesson finished"
+  }
+}

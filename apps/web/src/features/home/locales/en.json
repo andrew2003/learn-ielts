@@ -1,0 +1,115 @@
+{
+  "loading": "Loading",
+  "retry": "Try again",
+  "today": {
+    "title": "Today's session",
+    "light": "A short session today. Welcome back.",
+    "offline": "You are offline. The session cannot be changed now.",
+    "offlineEmpty": "You are offline. Today's session cannot be loaded. You can still review words:",
+    "empty": "Nothing is planned for today.",
+    "done": "Well done. Today's session is finished.",
+    "start": "Start",
+    "continue": "Continue",
+    "planned": "Planned time: {{count}} min"
+  },
+  "kind": {
+    "vocab_review": "Word review",
+    "grammar_lesson": "Grammar lesson",
+    "grammar_review": "Grammar review",
+    "error_fix": "Fix a repeated error",
+    "listening_guided": "Guided listening",
+    "listening_exercise": "Listening practice",
+    "other": "Study task"
+  },
+  "state": {
+    "pending": "Not started",
+    "in_progress": "In progress",
+    "paused": "Paused",
+    "done": "Done"
+  },
+  "reason": {
+    "NEXT_TOPIC": "The next topic on your map.",
+    "WEAK_SKILL": "{{skill}} is your weaker skill.",
+    "SKILL_NOT_SEEN": "You have not practised this skill this week.",
+    "LIGHT_AFTER_BREAK": "A light task to come back after a break.",
+    "ADDED_BY_YOU": "You added this yourself.",
+    "EXAM_SOON": "Your exam date is close.",
+    "NEXT_PART": "The next Listening part for your level.",
+    "UNKNOWN": "Suggested for today.",
+    "REVIEW_DUE": "Items due for review: {{count}}.",
+    "REPEATED_ERROR": "You made \"{{error}}\" {{count}} times in {{days}} days.",
+    "REPEATED_ERROR_UNNAMED": "You repeated one error {{count}} times in {{days}} days."
+  },
+  "skill": {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking"
+  },
+  "numbers": {
+    "week": "Study minutes this week: {{count}}",
+    "due": "Word reviews due: {{count}}"
+  },
+  "errors": {
+    "title": "Errors to fix",
+    "none": "No errors to fix now.",
+    "all": "Open the error book",
+    "offline": "You are offline. Your errors cannot be loaded."
+  },
+  "exam": {
+    "today": "Your exam is today.",
+    "days": "Days to your exam: {{count}}"
+  },
+  "edit": {
+    "change": "Change",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "replace": "Replace…",
+    "defer": "Move to tomorrow",
+    "remove": "Remove",
+    "add": "Add…",
+    "rebuild": "Propose again",
+    "kind": "Kind of task",
+    "minutes": "Minutes (optional)",
+    "minutesError": "Enter a number from 1 to {{max}}.",
+    "length": "Length of today's session",
+    "close": "Close",
+    "confirmAdd": "Add task",
+    "confirmReplace": "Replace task",
+    "confirmRebuild": "Make a new list"
+  },
+  "dialog": {
+    "add": {
+      "title": "Add a task",
+      "lead": "The task is added to today's list."
+    },
+    "replace": {
+      "title": "Replace the task",
+      "lead": "Choose what to do instead."
+    },
+    "rebuild": {
+      "title": "Propose again",
+      "lead": "Started, finished and added tasks stay."
+    }
+  },
+  "problem": {
+    "changed": "Today's session changed elsewhere. It has been loaded again.",
+    "failed": "Could not save. Try again.",
+    "NOTHING_TO_ADD": "There is nothing of that kind to add now.",
+    "TOO_MANY_ITEMS": "The list is full. Remove a task first.",
+    "ITEM_STARTED": "A started task cannot be replaced.",
+    "ALREADY_DONE": "That task is already done."
+  },
+  "bar": {
+    "label": "Study in progress",
+    "back": "Back to it",
+    "doneNext": "Done, next",
+    "pause": "Pause",
+    "continue": "Continue",
+    "next": "Done. Next: {{title}}",
+    "finished": "Today's session is finished.",
+    "home": "Go to Home",
+    "guided": "Back to your listening lesson"
+  },
+  "minutes": "{{count}} min"
+}

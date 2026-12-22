@@ -1,6 +1,6 @@
 import { Button, LoadingState } from "@learn-ielts/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -15,6 +15,7 @@ import type { Game } from "../games/registry";
 import { PairsBoard } from "../games/PairsBoard";
 import type { GameAnswer, GameData } from "../games/types";
 import { systemClock } from "../import/review/audio-env";
+import { useCompleteDailyItem } from "../home/use-complete-item";
 import { ExamLocked } from "./ExamLocked";
 import { Flashcard, RATINGS } from "./Flashcard";
 import { FocusedHeading } from "./FocusedHeading";
@@ -69,6 +70,10 @@ function SessionEnd({ run, state, outbox, onContinue, onUndo, onLocked }: EndPro
   const api = useApi();
   const { flush, userId } = outbox;
   const { games } = readVocabPrefs();
+  const complete = useCompleteDailyItem();
+  useEffect(() => {
+    void complete({ kind: "vocab_review" });
+  }, [complete]);
   const left = useQuery({
     queryKey: [...vocabKeys.all, "left", run, state.done.length],
     queryFn: async () => {

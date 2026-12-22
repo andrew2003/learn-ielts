@@ -1,6 +1,7 @@
 import type { IdentityComponents } from "@learn-ielts/api";
 
 import { FakeContent } from "./fake-content";
+import { FakeDaily } from "./fake-daily";
 import { FakeCollocations } from "./fake-collocations";
 import { FakeGrammar } from "./fake-grammar";
 import { FakeIdentity } from "./fake-identity";
@@ -87,6 +88,7 @@ export class FakeGateway {
   readonly collocations = new FakeCollocations();
   readonly grammar = new FakeGrammar();
   readonly identity = new FakeIdentity();
+  readonly daily = new FakeDaily();
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -367,6 +369,15 @@ export class FakeGateway {
           );
           if (vocabularyAnswer !== null) {
             return vocabularyAnswer;
+          }
+          const dailyAnswer = this.daily.handle(
+            endpoint.split(" ")[0] ?? "GET",
+            url,
+            body,
+            headers,
+          );
+          if (dailyAnswer !== null) {
+            return dailyAnswer;
           }
           const learningAnswer = this.learning.handle(endpoint.split(" ")[0] ?? "GET", url, body);
           if (learningAnswer !== null) {

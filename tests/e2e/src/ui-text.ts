@@ -13,6 +13,11 @@ import gamesText from "../../../apps/web/src/features/games/locales/en.json" wit
 import libraryText from "../../../apps/web/src/features/library/locales/en.json" with { type: "json" };
 import resultText from "../../../apps/web/src/features/result/locales/en.json" with { type: "json" };
 import roomText from "../../../apps/web/src/features/room/locales/en.json" with { type: "json" };
+import guidedText from "../../../apps/web/src/features/listening/guided/locales/en.json" with { type: "json" };
+import homeText from "../../../apps/web/src/features/home/locales/en.json" with { type: "json" };
+import onboardingText from "../../../apps/web/src/features/onboarding/locales/en.json" with { type: "json" };
+import planText from "../../../apps/web/src/features/plan/locales/en.json" with { type: "json" };
+import settingsText from "../../../apps/web/src/features/settings/locales/en.json" with { type: "json" };
 import vocabText from "../../../apps/web/src/features/vocab/locales/en.json" with { type: "json" };
 
 export const diagnosis = diagnosisText;
@@ -22,3 +27,8 @@ export const result = resultText;
 export const room = roomText;
 export const vocab = vocabText;
 export const games = gamesText;
+export const guided = guidedText;
+export const home = homeText;
+export const onboarding = onboardingText;
+export const plan = planText;
+export const settings = settingsText;

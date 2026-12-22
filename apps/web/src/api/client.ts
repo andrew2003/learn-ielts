@@ -2,6 +2,8 @@ import { createGatewayClient } from "@learn-ielts/api";
 import type { IdentityComponents } from "@learn-ielts/api";
 
 import { contentCalls } from "./content";
+import { dailyCalls } from "./daily";
+import type { DailyCalls } from "./daily";
 import type { ContentCalls } from "./content";
 import { grammarCalls } from "./grammar";
 import type { GrammarCalls } from "./grammar";
@@ -53,7 +55,8 @@ export interface ApiClient
     VocabularyCalls,
     CollocationCalls,
     GrammarCalls,
-    ProfileCalls {
+    ProfileCalls,
+    DailyCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
@@ -126,6 +129,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ...collocationCalls(raw, write),
     ...grammarCalls(raw, write),
     ...profileCalls(raw, write),
+    ...dailyCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {

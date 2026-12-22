@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 import { asRecord, listField, textField } from "../src/json";
-import { signIn } from "../src/users";
+import { pooledUser } from "../src/users";
 import type { SignedInUser } from "../src/users";
 
 let userA: SignedInUser;
@@ -79,8 +79,8 @@ async function uploadOf(user: SignedInUser, id: string): Promise<unknown> {
 }
 
 test.beforeAll(async () => {
-  userA = await signIn("content-a");
-  userB = await signIn("content-b");
+  userA = await pooledUser("first");
+  userB = await pooledUser("second");
 
   const { uploadId, url } = await createUpload(userA, "a.pdf", PDF_BYTES);
   const etag = await sendPart(url, PDF_BYTES);

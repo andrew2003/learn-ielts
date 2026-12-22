@@ -15,6 +15,7 @@ import { DevComponentsPage } from "../features/dev-components/DevComponentsPage"
 import { ErrorBookRedirect, ErrorBookRoute } from "../features/errors/ErrorBookPage";
 import { PatternDetailPage } from "../features/errors/PatternDetailPage";
 import { HomePage } from "../features/home/HomePage";
+import { GuidedPage } from "../features/listening/guided/GuidedPage";
 import { DrillRoute } from "../features/listening/drills/DrillPage";
 import { DictationPage } from "../features/listening/dictation/DictationPage";
 import { ListeningRoute } from "../features/listening/page/ListeningPage";
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
             }),
           },
           { path: "/listening", element: <Navigate to="/listening/learn" replace /> },
+          { path: "/listening/guided", element: <GuidedPage /> },
           { path: "/listening/:tab", element: <ListeningRoute /> },
           { path: "/listening/drills/:kind", element: <DrillRoute /> },
           { path: "/listening/sections/:sectionId", element: <SentenceToolPage /> },

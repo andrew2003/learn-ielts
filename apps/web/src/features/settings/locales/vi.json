@@ -9,7 +9,7 @@
   "fields": {
     "explain_lang": "Ngôn ngữ giải thích",
     "minutes_per_day": "Số phút học mỗi ngày",
-    "days_per_week": "Số ngày học mỗi tuần",
+    "days_per_week": "Số buổi học mỗi tuần",
     "diagnose_limit": "Số câu sai cần mổ lỗi",
     "transcript_after_replays": "Hiện transcript sau",
     "dictation_level": "Mức chép chính tả",
@@ -40,7 +40,6 @@
     "both": "Cả hai"
   },
   "minutesOption": "{{count}} phút",
-  "daysOption": "{{count}} ngày",
   "replaysOption": "{{count}} lần nghe lại",
   "diagnoseHint": "Số câu sai nhiều nhất được liệt kê để mổ lỗi sau bài thi.",
   "transcriptHint": "Số lần bạn nghe lại một câu trước khi transcript hiện ra.",
@@ -86,5 +85,6 @@
     "export": "Tính năng xuất dữ liệu sắp có.",
     "email": "Chúng tôi không theo dõi việc bạn có mở email hay không.",
     "back": "Quay lại Cài đặt"
-  }
+  },
+  "daysOption": "{{count}}"
 }
