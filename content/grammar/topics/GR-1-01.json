@@ -1,0 +1,354 @@
+{
+  "code": "GR-1-01",
+  "level": 1,
+  "title": {
+    "vi": "Từ loại",
+    "en": "Parts of speech"
+  },
+  "error_codes": [
+    "WFO-01",
+    "WOR-01"
+  ],
+  "prerequisites": [],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The city has a large library.",
+      "translation_vi": "Thành phố có một thư viện lớn."
+    },
+    {
+      "sentence": "Students usually study quietly there.",
+      "translation_vi": "Sinh viên thường học yên lặng ở đó."
+    },
+    {
+      "sentence": "Education is important for every child.",
+      "translation_vi": "Giáo dục quan trọng đối với mọi đứa trẻ."
+    },
+    {
+      "sentence": "We can improve our health with regular exercise.",
+      "translation_vi": "Chúng ta có thể cải thiện sức khỏe nhờ tập thể dục đều đặn."
+    }
+  ],
+  "rule": {
+    "vi": "Danh từ chỉ người, vật, ý (teacher, health). Động từ chỉ hành động, trạng thái (study, is). Tính từ tả danh từ: đứng trước (a large city) hoặc sau be (the city is large). many đứng trước tính từ (many old buildings). Trạng từ tả động từ, tính từ, trạng từ khác. Loại chỉ cách thức đứng sau động từ hoặc tân ngữ (speaks English well). usually, often đứng trước động từ thường, nhưng sau be. very đứng trước từ nó bổ nghĩa (very large). Nhiều trạng từ: tính từ + -ly (slow → slowly, easy → easily); good → well; fast, hard giữ nguyên. Đuôi -tion, -ment, -ness thường là danh từ; -ful, -ous, -ive thường là tính từ.",
+    "en": "A noun names a person, thing or idea (teacher, health). A verb shows an action or state (study, is). An adjective describes a noun: it goes before the noun (a large city) or after be (the city is large). Put many before the adjective (many old buildings). An adverb describes a verb, adjective or another adverb. An adverb of manner goes after the verb or object (speaks English well). Put usually and often before the main verb, but after be. Put very before the word it describes (very large). Many adverbs: adjective + -ly (slow → slowly, easy → easily); good → well; fast and hard do not change. Endings: -tion, -ment, -ness often make nouns; -ful, -ous, -ive adjectives."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She speaks English very good.",
+      "right": "She speaks English very well.",
+      "note": {
+        "vi": "Bổ nghĩa cho động từ speaks phải dùng trạng từ well, không dùng tính từ good.",
+        "en": "To describe the verb speaks, use the adverb well, not the adjective good."
+      }
+    },
+    {
+      "wrong": "Vietnam is a develop country.",
+      "right": "Vietnam is a developing country.",
+      "note": {
+        "vi": "Trước danh từ country cần một tính từ (developing), không dùng động từ develop.",
+        "en": "Before the noun country you need an adjective (developing), not the verb develop."
+      }
+    },
+    {
+      "wrong": "Exercise is good for our healthy.",
+      "right": "Exercise is good for our health.",
+      "note": {
+        "vi": "Sau our cần danh từ health; healthy là tính từ.",
+        "en": "After our you need the noun health; healthy is an adjective."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-01-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "The teacher speaks very ___.",
+      "options": [
+        "clarity",
+        "clear",
+        "clearly"
+      ],
+      "pieces": [],
+      "accepted": [
+        "clearly"
+      ],
+      "distractors": [
+        "clear",
+        "clarity"
+      ],
+      "explanation": {
+        "vi": "Cần trạng từ để bổ nghĩa cho động từ speaks.",
+        "en": "An adverb is needed to describe the verb speaks."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Clean water is important for our ___.",
+      "options": [
+        "health",
+        "healthily",
+        "healthy"
+      ],
+      "pieces": [],
+      "accepted": [
+        "health"
+      ],
+      "distractors": [
+        "healthy",
+        "healthily"
+      ],
+      "explanation": {
+        "vi": "Sau our cần một danh từ.",
+        "en": "A noun is needed after our."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Từ nào là danh từ?",
+        "en": "Which word is a noun?"
+      },
+      "text": "happy, happiness, happily",
+      "options": [
+        "happily",
+        "happiness",
+        "happy"
+      ],
+      "pieces": [],
+      "accepted": [
+        "happiness"
+      ],
+      "distractors": [
+        "happy",
+        "happily"
+      ],
+      "explanation": {
+        "vi": "Đuôi -ness tạo danh từ; happy là tính từ, happily là trạng từ.",
+        "en": "The ending -ness makes a noun; happy is an adjective and happily is an adverb."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "Ha Long Bay is a very ___ place. (beauty)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "beautiful"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước danh từ place cần tính từ beautiful.",
+        "en": "The noun place needs the adjective beautiful before it."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "The test was not difficult. I finished it ___. (easy)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "easily"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bổ nghĩa cho động từ finished cần trạng từ easily.",
+        "en": "The adverb easily describes the verb finished."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "The government should spend more money on ___. (educate)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "education"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau giới từ on ở đây cần danh từ education.",
+        "en": "Here the noun education is needed after the preposition on."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một từ sai dạng. Viết lại cả câu cho đúng, chỉ đổi từ đó.",
+        "en": "One word has the wrong form. Write the whole sentence correctly and change only that word."
+      },
+      "text": "My brother plays football very good.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My brother plays football very well."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bổ nghĩa cho động từ plays cần trạng từ well.",
+        "en": "The adverb well describes the verb plays."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một từ sai dạng. Viết lại cả câu cho đúng, chỉ đổi từ đó.",
+        "en": "One word has the wrong form. Write the whole sentence correctly and change only that word."
+      },
+      "text": "The air in big cities is often pollution.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The air in big cities is often polluted."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau be, để tả the air cần tính từ polluted, không dùng danh từ pollution.",
+        "en": "After be, you need the adjective polluted to describe the air, not the noun pollution."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E09",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "work / the students / hard / very",
+      "options": [],
+      "pieces": [
+        "work",
+        "the students",
+        "hard",
+        "very"
+      ],
+      "accepted": [
+        "The students work very hard."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "very đứng trước hard; very hard đứng sau động từ work.",
+        "en": "very goes before hard, and very hard goes after the verb work."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-01-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "old / has / buildings / my city / many",
+      "options": [],
+      "pieces": [
+        "old",
+        "has",
+        "buildings",
+        "my city",
+        "many"
+      ],
+      "accepted": [
+        "My city has many old buildings."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ tự: chủ ngữ, động từ, many, tính từ old, danh từ buildings.",
+        "en": "The order is subject, verb, many, the adjective old, then the noun buildings."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-01-E11",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, bắt đầu bằng “He walks”, dùng một trạng từ.",
+        "en": "Rewrite the sentence. Start with “He walks” and use an adverb."
+      },
+      "text": "He is a slow walker.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He walks slowly."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ slow tả danh từ walker; khi tả động từ walks dùng trạng từ slowly.",
+        "en": "The adjective slow describes the noun walker; to describe the verb walks, use the adverb slowly."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-01-E12",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu thành một, đặt tính từ trước danh từ. Bắt đầu bằng “I have”.",
+        "en": "Join the two sentences into one with the adjective before the noun. Start with “I have”."
+      },
+      "text": "I have a teacher. The teacher is friendly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a friendly teacher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ friendly đứng trước danh từ teacher (friendly là tính từ dù có đuôi -ly).",
+        "en": "The adjective friendly goes before the noun teacher (friendly is an adjective although it ends in -ly)."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về nơi bạn sống. Mỗi câu dùng ít nhất một tính từ hoặc một trạng từ.",
+    "en": "Write 2 sentences about the place where you live. Use at least one adjective or adverb in each sentence."
+  },
+  "sources": [
+    {
+      "title": "Part of speech (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Part_of_speech",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English adverbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_adverbs",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

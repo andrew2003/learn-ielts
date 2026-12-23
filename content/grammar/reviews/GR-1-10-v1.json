@@ -1,0 +1,67 @@
+{
+  "code": "GR-1-10",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "be11fd98b81dd06d",
+    "rule": "83fa5014dc54af90",
+    "use_task": "bcfb2260ca200d5d",
+    "sources": "6341b3c716783713",
+    "examples[0]": "f16e937b67f0527f",
+    "examples[1]": "29ec80bf3a7d52e7",
+    "examples[2]": "53a07d761c3aca6e",
+    "examples[3]": "86218fb6b4697dd4",
+    "common_mistakes[0]": "3377525ad33f6b15",
+    "common_mistakes[1]": "818d2a4cccdcd5f4",
+    "common_mistakes[2]": "b629868d3ee812cb",
+    "GR-1-10-E01": "f8ff8909c1236997",
+    "GR-1-10-E02": "baafea0115815d29",
+    "GR-1-10-E03": "062ba994a025d276",
+    "GR-1-10-E04": "291b8eff03052449",
+    "GR-1-10-E05": "84dcdc66041a0a99",
+    "GR-1-10-E06": "168109b1f8a6eaec",
+    "GR-1-10-E07": "06bc8a589aeb9f7a",
+    "GR-1-10-E08": "1f2ddfb33186ac3c",
+    "GR-1-10-E09": "ce62437b0a77331e",
+    "GR-1-10-E10": "ca3ec84121842d66",
+    "GR-1-10-E11": "53280526b5ac0908",
+    "GR-1-10-E12": "41800d9847a71e6a",
+    "GR-1-10-E13": "69ff0e51aff417b7",
+    "GR-1-10-E14": "774b072b2888eaf7"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-10-E11",
+      "criterion": 4,
+      "problem": "\"This is mine.\" is a correct rewrite using mine, and fits the explanation (mine stands alone for my phone), but is not listed.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-10-E11",
+      "criterion": 4,
+      "problem": "The contraction after a noun, \"This phone's mine.\", is correct but not listed, and the app does not expand 's after a noun.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-10-E14",
+      "criterion": 4,
+      "problem": "The contraction after a noun, \"Minh's sister's a doctor.\", is correct but not listed, and the app does not expand 's after a noun.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-10-E12": [
+      "My brother's laptop is new."
+    ],
+    "GR-1-10-E13": [
+      "Her father is a teacher."
+    ]
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "code": "GR-1-10",
+  "level": 1,
+  "title": {
+    "vi": "Cách nói sở hữu",
+    "en": "Possessives"
+  },
+  "error_codes": [
+    "WFO-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-09"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "My sister's room is next to mine.",
+      "translation_vi": "Phòng của chị tôi ở cạnh phòng tôi."
+    },
+    {
+      "sentence": "Their house has a small garden.",
+      "translation_vi": "Nhà của họ có một khu vườn nhỏ."
+    },
+    {
+      "sentence": "This pen is yours, not hers.",
+      "translation_vi": "Cây bút này là của bạn, không phải của cô ấy."
+    },
+    {
+      "sentence": "The students' results are very good.",
+      "translation_vi": "Kết quả của các sinh viên rất tốt."
+    }
+  ],
+  "rule": {
+    "vi": "Trước danh từ dùng my, your, his, her, its, our, their: my book. Đứng một mình dùng mine, yours, his, hers, ours, theirs: This book is mine. Chọn his hay her theo người sở hữu, không theo vật: Nam and his mother. Với người, thêm 's sau tên hoặc danh từ: Lan's bike, my father's car. Danh từ số nhiều tận cùng -s chỉ thêm ': my parents' house. Số nhiều bất quy tắc thêm 's: the children's toys. Trật tự: người sở hữu trước, vật sau (tiếng Việt ngược lại). Với vật thường dùng of: the door of the room. its (của nó) khác it's (it is). Không dùng a, the cùng my: my friend.",
+    "en": "Before a noun use my, your, his, her, its, our, their: my book. Alone use mine, yours, his, hers, ours, theirs: This book is mine. Choose his or her by the owner, not the thing: Nam and his mother. For people, add 's to a name or noun: Lan's bike, my father's car. A plural ending in -s takes only ': my parents' house. Irregular plurals take 's: the children's toys. The owner comes first, then the thing (Vietnamese does the opposite). For things, of is common: the door of the room. its (belonging to it) differs from it's (it is). Do not use a or the with my: my friend."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The car of my father is new.",
+      "right": "My father's car is new.",
+      "note": {
+        "vi": "Với người, tiếng Anh thường dùng 's: người sở hữu đứng trước.",
+        "en": "With people English usually uses 's, and the owner comes first."
+      }
+    },
+    {
+      "wrong": "She loves his mother. (her own mother)",
+      "right": "She loves her mother.",
+      "note": {
+        "vi": "Người sở hữu là she nên dùng her.",
+        "en": "The owner is she, so use her."
+      }
+    },
+    {
+      "wrong": "This bag is my.",
+      "right": "This bag is mine.",
+      "note": {
+        "vi": "Khi không có danh từ phía sau, dùng mine.",
+        "en": "With no noun after it, use mine."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-10-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "I have a dog. ___ name is Milo.",
+      "options": [
+        "It",
+        "It's",
+        "Its"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Its"
+      ],
+      "distractors": [
+        "It's",
+        "It"
+      ],
+      "explanation": {
+        "vi": "Cần từ chỉ sở hữu its; it's nghĩa là it is.",
+        "en": "The possessive its is needed; it's means it is."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Is this umbrella ___?",
+      "options": [
+        "you",
+        "your",
+        "yours"
+      ],
+      "pieces": [],
+      "accepted": [
+        "yours"
+      ],
+      "distractors": [
+        "your",
+        "you"
+      ],
+      "explanation": {
+        "vi": "Đứng một mình dùng yours.",
+        "en": "Alone, use yours."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Mr and Mrs Le love ___ garden.",
+      "options": [
+        "their",
+        "theirs",
+        "them"
+      ],
+      "pieces": [],
+      "accepted": [
+        "their"
+      ],
+      "distractors": [
+        "theirs",
+        "them"
+      ],
+      "explanation": {
+        "vi": "Trước danh từ garden dùng their.",
+        "en": "Before the noun garden use their."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền my, your, his, her, its, our hoặc their theo người trong ngoặc.",
+        "en": "Write my, your, his, her, its, our or their for the person in brackets."
+      },
+      "text": "Hung is doing ___ homework. (Hung)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "his"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Người sở hữu là nam: his.",
+        "en": "The owner is male: his."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền my, your, his, her, its, our hoặc their theo người trong ngoặc.",
+        "en": "Write my, your, his, her, its, our or their for the person in brackets."
+      },
+      "text": "We clean ___ classroom every Friday. (we)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "our"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chúng tôi: our.",
+        "en": "We: our."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền my, your, his, her, its, our hoặc their theo người trong ngoặc.",
+        "en": "Write my, your, his, her, its, our or their for the person in brackets."
+      },
+      "text": "My mother keeps ___ keys in this box. (my mother)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "her"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Người sở hữu là nữ: her.",
+        "en": "The owner is female: her."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về cách nói sở hữu. Viết lại cả câu cho đúng, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a possessive. Write the whole sentence correctly and change only that point."
+      },
+      "text": "That is the bike of Lan.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "That is Lan's bike.",
+        "That's Lan's bike."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Với người dùng 's: Lan's bike.",
+        "en": "Use 's for a person: Lan's bike."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về cách nói sở hữu. Viết lại cả câu cho đúng, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a possessive. Write the whole sentence correctly and change only that point."
+      },
+      "text": "The childrens' room is upstairs.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The children's room is upstairs."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "children là số nhiều bất quy tắc nên thêm 's.",
+        "en": "children is an irregular plural, so it takes 's."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E09",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại cụm từ, dùng 's hoặc '.",
+        "en": "Write the phrase again using 's or '."
+      },
+      "text": "the house of my parents",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "my parents' house"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "parents đã có -s nên chỉ thêm '.",
+        "en": "parents already ends in -s, so add only '."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E10",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại cụm từ, dùng 's hoặc '.",
+        "en": "Write the phrase again using 's or '."
+      },
+      "text": "the desk of the teacher",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "the teacher's desk"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một giáo viên: teacher's.",
+        "en": "One teacher: teacher's."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E11",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, dùng mine. Bắt đầu bằng “This phone”.",
+        "en": "Rewrite the sentence using mine. Start with “This phone”."
+      },
+      "text": "This is my phone.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This phone is mine.",
+        "This phone's mine."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "mine đứng một mình thay cho my phone.",
+        "en": "mine stands alone for my phone."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-10-E12",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "brother's / my / is / new / laptop",
+      "options": [],
+      "pieces": [
+        "brother's",
+        "my",
+        "is",
+        "new",
+        "laptop"
+      ],
+      "accepted": [
+        "My brother's laptop is new."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Người sở hữu (my brother's) đứng trước vật (laptop).",
+        "en": "The owner (my brother's) comes before the thing (laptop)."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-10-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Her”.",
+        "en": "Put the pieces in order to make a statement. Start with “Her”."
+      },
+      "text": "her / a teacher / is / father",
+      "options": [],
+      "pieces": [
+        "her",
+        "a teacher",
+        "is",
+        "father"
+      ],
+      "accepted": [
+        "Her father is a teacher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Her đứng ngay trước father.",
+        "en": "Her goes right before father."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-10-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu dùng 's. Bắt đầu bằng “Minh's”.",
+        "en": "Join into one sentence with 's. Start with “Minh's”."
+      },
+      "text": "Minh has a sister. She is a doctor.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Minh's sister is a doctor.",
+        "Minh's sister's a doctor."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Người sở hữu Minh's đứng trước sister.",
+        "en": "The owner Minh's comes before sister."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về đồ vật của những người trong gia đình bạn, dùng 's và một từ như my, his, her.",
+    "en": "Write 2 sentences about things that belong to people in your family. Use 's and a word such as my, his or her."
+  },
+  "sources": [
+    {
+      "title": "English possessive (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_possessive",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Possessive determiner (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Possessive_determiner",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

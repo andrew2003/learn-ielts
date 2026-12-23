@@ -69,6 +69,9 @@ class WorkflowStructureTest(unittest.TestCase):
             "pnpm build",
             "python3 scripts/repo_guard.py all",
             "python3 -m unittest discover -s infra/local/tests -t . -p test_slot.py",
+            "cargo run -q -p learning --bin learning-grammar -- check content/grammar",
+            "python3 -m unittest discover -s content/grammar/tools/tests -t content/grammar/tools",
+            "python3 content/grammar/tools/check_content.py content/grammar",
         ]
         for command in commands:
             self.assertIn(command, content)

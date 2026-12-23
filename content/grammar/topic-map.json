@@ -1,0 +1,828 @@
+{
+  "topics": [
+    {
+      "code": "GR-1-01",
+      "title": {
+        "vi": "Từ loại",
+        "en": "Parts of speech"
+      },
+      "error_codes": [
+        "WFO-01",
+        "WOR-01"
+      ],
+      "prerequisites": []
+    },
+    {
+      "code": "GR-1-02",
+      "title": {
+        "vi": "Sự hòa hợp chủ ngữ và động từ",
+        "en": "Subject-verb agreement"
+      },
+      "error_codes": [
+        "SVA-01",
+        "SVA-02",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-03",
+      "title": {
+        "vi": "Động từ to be",
+        "en": "The verb be"
+      },
+      "error_codes": [
+        "SVA-02",
+        "CLA-01",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-04",
+      "title": {
+        "vi": "Danh từ số ít và số nhiều",
+        "en": "Singular and plural nouns"
+      },
+      "error_codes": [
+        "NUM-01",
+        "NUM-02",
+        "ART-01",
+        "ART-02",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-05",
+      "title": {
+        "vi": "Hiện tại đơn và hiện tại tiếp diễn",
+        "en": "Present simple and present continuous"
+      },
+      "error_codes": [
+        "TEN-01",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-02",
+        "GR-1-03"
+      ]
+    },
+    {
+      "code": "GR-1-06",
+      "title": {
+        "vi": "Câu hỏi yes/no và câu hỏi wh-",
+        "en": "Yes/no and wh- questions"
+      },
+      "error_codes": [
+        "WOR-02",
+        "CLA-02"
+      ],
+      "prerequisites": [
+        "GR-1-03",
+        "GR-1-05"
+      ]
+    },
+    {
+      "code": "GR-1-07",
+      "title": {
+        "vi": "Câu phủ định",
+        "en": "Negative sentences"
+      },
+      "error_codes": [
+        "CLA-02",
+        "SVA-01",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-03",
+        "GR-1-05"
+      ]
+    },
+    {
+      "code": "GR-1-08",
+      "title": {
+        "vi": "Trật tự từ trong câu kể",
+        "en": "Word order in a statement"
+      },
+      "error_codes": [
+        "WOR-01",
+        "CLA-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-09",
+      "title": {
+        "vi": "Đại từ chủ ngữ và tân ngữ",
+        "en": "Subject and object pronouns"
+      },
+      "error_codes": [
+        "WFO-02"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-10",
+      "title": {
+        "vi": "Cách nói sở hữu",
+        "en": "Possessives"
+      },
+      "error_codes": [
+        "WFO-02",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-09"
+      ]
+    },
+    {
+      "code": "GR-1-11",
+      "title": {
+        "vi": "There is và there are",
+        "en": "There is and there are"
+      },
+      "error_codes": [
+        "SVA-02",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-03",
+        "GR-1-04"
+      ]
+    },
+    {
+      "code": "GR-1-12",
+      "title": {
+        "vi": "Danh từ đếm được và không đếm được",
+        "en": "Countable and uncountable nouns"
+      },
+      "error_codes": [
+        "NUM-02",
+        "NUM-03"
+      ],
+      "prerequisites": [
+        "GR-1-04"
+      ]
+    },
+    {
+      "code": "GR-1-13",
+      "title": {
+        "vi": "Tính từ",
+        "en": "Adjectives"
+      },
+      "error_codes": [
+        "WFO-01",
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-1-14",
+      "title": {
+        "vi": "Trạng từ chỉ tần suất",
+        "en": "Adverbs of frequency"
+      },
+      "error_codes": [
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-1-05"
+      ]
+    },
+    {
+      "code": "GR-1-15",
+      "title": {
+        "vi": "Từ nối and, but, or, so, because",
+        "en": "Linking words: and, but, or, so, because"
+      },
+      "error_codes": [
+        "CON-01",
+        "CON-02"
+      ],
+      "prerequisites": [
+        "GR-1-08"
+      ]
+    },
+    {
+      "code": "GR-2-01",
+      "title": {
+        "vi": "Quá khứ đơn",
+        "en": "Past simple"
+      },
+      "error_codes": [
+        "TEN-02",
+        "CLA-02"
+      ],
+      "prerequisites": [
+        "GR-1-05"
+      ]
+    },
+    {
+      "code": "GR-2-02",
+      "title": {
+        "vi": "Quá khứ tiếp diễn",
+        "en": "Past continuous"
+      },
+      "error_codes": [
+        "TEN-03",
+        "TEN-02"
+      ],
+      "prerequisites": [
+        "GR-2-01"
+      ]
+    },
+    {
+      "code": "GR-2-03",
+      "title": {
+        "vi": "Hiện tại hoàn thành",
+        "en": "Present perfect"
+      },
+      "error_codes": [
+        "TEN-04"
+      ],
+      "prerequisites": [
+        "GR-2-01"
+      ]
+    },
+    {
+      "code": "GR-2-04",
+      "title": {
+        "vi": "Hiện tại hoàn thành hay quá khứ đơn",
+        "en": "Present perfect or past simple"
+      },
+      "error_codes": [
+        "TEN-04",
+        "TEN-02"
+      ],
+      "prerequisites": [
+        "GR-2-03"
+      ]
+    },
+    {
+      "code": "GR-2-05",
+      "title": {
+        "vi": "Tương lai với will và going to",
+        "en": "The future with will and going to"
+      },
+      "error_codes": [
+        "TEN-05"
+      ],
+      "prerequisites": [
+        "GR-1-05"
+      ]
+    },
+    {
+      "code": "GR-2-06",
+      "title": {
+        "vi": "Thì hiện tại dùng cho tương lai",
+        "en": "Present tenses for the future"
+      },
+      "error_codes": [
+        "TEN-05",
+        "TEN-01"
+      ],
+      "prerequisites": [
+        "GR-2-05"
+      ]
+    },
+    {
+      "code": "GR-2-07",
+      "title": {
+        "vi": "Mạo từ a, an, the",
+        "en": "Articles: a, an, the"
+      },
+      "error_codes": [
+        "ART-01",
+        "ART-02"
+      ],
+      "prerequisites": [
+        "GR-1-04"
+      ]
+    },
+    {
+      "code": "GR-2-08",
+      "title": {
+        "vi": "Khi nào không dùng mạo từ",
+        "en": "When to use no article"
+      },
+      "error_codes": [
+        "ART-03"
+      ],
+      "prerequisites": [
+        "GR-2-07"
+      ]
+    },
+    {
+      "code": "GR-2-09",
+      "title": {
+        "vi": "Giới từ chỉ thời gian",
+        "en": "Prepositions of time"
+      },
+      "error_codes": [
+        "PRE-01",
+        "PRE-02"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-2-10",
+      "title": {
+        "vi": "Giới từ chỉ nơi chốn và di chuyển",
+        "en": "Prepositions of place and movement"
+      },
+      "error_codes": [
+        "PRE-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-2-11",
+      "title": {
+        "vi": "Giới từ sau động từ và tính từ",
+        "en": "Prepositions after verbs and adjectives"
+      },
+      "error_codes": [
+        "PRE-01",
+        "PRE-02"
+      ],
+      "prerequisites": [
+        "GR-2-10"
+      ]
+    },
+    {
+      "code": "GR-2-12",
+      "title": {
+        "vi": "So sánh hơn",
+        "en": "Comparatives"
+      },
+      "error_codes": [
+        "CMP-01",
+        "CMP-02"
+      ],
+      "prerequisites": [
+        "GR-1-13"
+      ]
+    },
+    {
+      "code": "GR-2-13",
+      "title": {
+        "vi": "So sánh nhất và so sánh bằng",
+        "en": "Superlatives and as ... as"
+      },
+      "error_codes": [
+        "CMP-01",
+        "CMP-02"
+      ],
+      "prerequisites": [
+        "GR-2-12"
+      ]
+    },
+    {
+      "code": "GR-2-14",
+      "title": {
+        "vi": "V-ing và to V",
+        "en": "-ing forms and to-infinitives"
+      },
+      "error_codes": [
+        "WFO-03"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-2-15",
+      "title": {
+        "vi": "Quá khứ hoàn thành",
+        "en": "Past perfect"
+      },
+      "error_codes": [
+        "TEN-06"
+      ],
+      "prerequisites": [
+        "GR-2-01"
+      ]
+    },
+    {
+      "code": "GR-3-01",
+      "title": {
+        "vi": "Câu ghép",
+        "en": "Compound sentences"
+      },
+      "error_codes": [
+        "CON-01",
+        "PUN-01"
+      ],
+      "prerequisites": [
+        "GR-1-15"
+      ]
+    },
+    {
+      "code": "GR-3-02",
+      "title": {
+        "vi": "Mệnh đề chỉ thời gian và nguyên nhân",
+        "en": "Clauses of time and reason"
+      },
+      "error_codes": [
+        "CON-02",
+        "PUN-01"
+      ],
+      "prerequisites": [
+        "GR-3-01"
+      ]
+    },
+    {
+      "code": "GR-3-03",
+      "title": {
+        "vi": "Mệnh đề quan hệ xác định",
+        "en": "Defining relative clauses"
+      },
+      "error_codes": [
+        "CLA-03"
+      ],
+      "prerequisites": [
+        "GR-3-01"
+      ]
+    },
+    {
+      "code": "GR-3-04",
+      "title": {
+        "vi": "Mệnh đề quan hệ không xác định",
+        "en": "Non-defining relative clauses"
+      },
+      "error_codes": [
+        "CLA-03",
+        "PUN-01"
+      ],
+      "prerequisites": [
+        "GR-3-03"
+      ]
+    },
+    {
+      "code": "GR-3-05",
+      "title": {
+        "vi": "Câu điều kiện loại 0 và 1",
+        "en": "Zero and first conditionals"
+      },
+      "error_codes": [
+        "TEN-07"
+      ],
+      "prerequisites": [
+        "GR-2-05"
+      ]
+    },
+    {
+      "code": "GR-3-06",
+      "title": {
+        "vi": "Câu điều kiện loại 2",
+        "en": "Second conditional"
+      },
+      "error_codes": [
+        "TEN-07"
+      ],
+      "prerequisites": [
+        "GR-3-05"
+      ]
+    },
+    {
+      "code": "GR-3-07",
+      "title": {
+        "vi": "Câu điều kiện loại 3 và hỗn hợp",
+        "en": "Third and mixed conditionals"
+      },
+      "error_codes": [
+        "TEN-07",
+        "TEN-06"
+      ],
+      "prerequisites": [
+        "GR-3-06"
+      ]
+    },
+    {
+      "code": "GR-3-08",
+      "title": {
+        "vi": "Câu bị động ở hiện tại và quá khứ",
+        "en": "The passive: present and past"
+      },
+      "error_codes": [
+        "PAS-01"
+      ],
+      "prerequisites": [
+        "GR-2-01"
+      ]
+    },
+    {
+      "code": "GR-3-09",
+      "title": {
+        "vi": "Bị động ở thì khác và với khuyết thiếu",
+        "en": "The passive: other tenses and modals"
+      },
+      "error_codes": [
+        "PAS-01",
+        "MOD-01"
+      ],
+      "prerequisites": [
+        "GR-3-08"
+      ]
+    },
+    {
+      "code": "GR-3-10",
+      "title": {
+        "vi": "Khuyết thiếu: khả năng, cho phép, khuyên",
+        "en": "Modals: ability, permission, advice"
+      },
+      "error_codes": [
+        "MOD-01"
+      ],
+      "prerequisites": [
+        "GR-1-07"
+      ]
+    },
+    {
+      "code": "GR-3-11",
+      "title": {
+        "vi": "Khuyết thiếu: bắt buộc và cần thiết",
+        "en": "Modals: obligation and necessity"
+      },
+      "error_codes": [
+        "MOD-01"
+      ],
+      "prerequisites": [
+        "GR-3-10"
+      ]
+    },
+    {
+      "code": "GR-3-12",
+      "title": {
+        "vi": "Khuyết thiếu: khả năng xảy ra và suy đoán",
+        "en": "Modals: possibility and deduction"
+      },
+      "error_codes": [
+        "MOD-02",
+        "MOD-01"
+      ],
+      "prerequisites": [
+        "GR-3-10"
+      ]
+    },
+    {
+      "code": "GR-3-13",
+      "title": {
+        "vi": "Mệnh đề danh ngữ và câu tường thuật",
+        "en": "Noun clauses and reported speech"
+      },
+      "error_codes": [
+        "CLA-04"
+      ],
+      "prerequisites": [
+        "GR-2-01"
+      ]
+    },
+    {
+      "code": "GR-3-14",
+      "title": {
+        "vi": "Câu cụt và câu nối sai",
+        "en": "Fragments and run-on sentences"
+      },
+      "error_codes": [
+        "CLA-05",
+        "PUN-01"
+      ],
+      "prerequisites": [
+        "GR-3-02"
+      ]
+    },
+    {
+      "code": "GR-3-15",
+      "title": {
+        "vi": "Trạng từ liên kết however, therefore",
+        "en": "Linking adverbs: however, therefore"
+      },
+      "error_codes": [
+        "CON-03",
+        "PUN-01"
+      ],
+      "prerequisites": [
+        "GR-3-14"
+      ]
+    },
+    {
+      "code": "GR-4-01",
+      "title": {
+        "vi": "Mô tả xu hướng",
+        "en": "Describing trends"
+      },
+      "error_codes": [
+        "WFO-01",
+        "PRE-01"
+      ],
+      "prerequisites": [
+        "GR-2-09"
+      ]
+    },
+    {
+      "code": "GR-4-02",
+      "title": {
+        "vi": "So sánh số liệu",
+        "en": "Comparing figures"
+      },
+      "error_codes": [
+        "CMP-01",
+        "CMP-02"
+      ],
+      "prerequisites": [
+        "GR-2-13"
+      ]
+    },
+    {
+      "code": "GR-4-03",
+      "title": {
+        "vi": "Số, phần trăm và ước lượng",
+        "en": "Numbers, percentages and estimates"
+      },
+      "error_codes": [
+        "NUM-01",
+        "PRE-01"
+      ],
+      "prerequisites": [
+        "GR-4-01"
+      ]
+    },
+    {
+      "code": "GR-4-04",
+      "title": {
+        "vi": "Thì dùng khi tả số liệu theo thời gian",
+        "en": "Tenses for data and time periods"
+      },
+      "error_codes": [
+        "TEN-02",
+        "TEN-04"
+      ],
+      "prerequisites": [
+        "GR-2-04"
+      ]
+    },
+    {
+      "code": "GR-4-05",
+      "title": {
+        "vi": "Tả quy trình bằng câu bị động",
+        "en": "Describing processes with the passive"
+      },
+      "error_codes": [
+        "PAS-01"
+      ],
+      "prerequisites": [
+        "GR-3-09"
+      ]
+    },
+    {
+      "code": "GR-4-06",
+      "title": {
+        "vi": "Nhượng bộ: although, despite, whereas",
+        "en": "Concession: although, despite, whereas"
+      },
+      "error_codes": [
+        "CON-04"
+      ],
+      "prerequisites": [
+        "GR-3-02"
+      ]
+    },
+    {
+      "code": "GR-4-07",
+      "title": {
+        "vi": "Nguyên nhân và kết quả",
+        "en": "Cause and effect"
+      },
+      "error_codes": [
+        "CON-02",
+        "PRE-02"
+      ],
+      "prerequisites": [
+        "GR-3-02"
+      ]
+    },
+    {
+      "code": "GR-4-08",
+      "title": {
+        "vi": "Nói giảm mức độ chắc chắn",
+        "en": "Hedging"
+      },
+      "error_codes": [
+        "MOD-02",
+        "REG-01"
+      ],
+      "prerequisites": [
+        "GR-3-12"
+      ]
+    },
+    {
+      "code": "GR-4-09",
+      "title": {
+        "vi": "Văn phong học thuật",
+        "en": "Academic register"
+      },
+      "error_codes": [
+        "REG-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-4-10",
+      "title": {
+        "vi": "Rút gọn mệnh đề quan hệ",
+        "en": "Reduced relative clauses"
+      },
+      "error_codes": [
+        "CLA-06"
+      ],
+      "prerequisites": [
+        "GR-3-04"
+      ]
+    },
+    {
+      "code": "GR-4-11",
+      "title": {
+        "vi": "Mệnh đề phân từ",
+        "en": "Participle clauses"
+      },
+      "error_codes": [
+        "CLA-06"
+      ],
+      "prerequisites": [
+        "GR-4-10"
+      ]
+    },
+    {
+      "code": "GR-4-12",
+      "title": {
+        "vi": "Danh từ hóa",
+        "en": "Nominalisation"
+      },
+      "error_codes": [
+        "WFO-01"
+      ],
+      "prerequisites": [
+        "GR-1-01"
+      ]
+    },
+    {
+      "code": "GR-4-13",
+      "title": {
+        "vi": "Mở rộng cụm danh từ",
+        "en": "Longer noun phrases"
+      },
+      "error_codes": [
+        "WOR-01"
+      ],
+      "prerequisites": [
+        "GR-4-12"
+      ]
+    },
+    {
+      "code": "GR-4-14",
+      "title": {
+        "vi": "Câu chẻ và đảo ngữ",
+        "en": "Cleft sentences and inversion"
+      },
+      "error_codes": [
+        "WOR-03"
+      ],
+      "prerequisites": [
+        "GR-3-03"
+      ]
+    },
+    {
+      "code": "GR-4-15",
+      "title": {
+        "vi": "Từ thay thế this, such, one",
+        "en": "Referring back: this, such, one"
+      },
+      "error_codes": [
+        "CON-05"
+      ],
+      "prerequisites": [
+        "GR-1-09"
+      ]
+    }
+  ]
+}

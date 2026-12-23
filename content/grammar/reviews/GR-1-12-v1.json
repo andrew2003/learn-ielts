@@ -1,0 +1,46 @@
+{
+  "code": "GR-1-12",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "aafd6fedf9ffb382",
+    "rule": "aac9f12de191b85a",
+    "use_task": "164d9b1702b7ce87",
+    "sources": "9d467bb124db0eae",
+    "examples[0]": "0a868bf3b9f0330c",
+    "examples[1]": "2b03219c1bb614fb",
+    "examples[2]": "ccc55152a56378b7",
+    "examples[3]": "7703c998f2dcbbed",
+    "common_mistakes[0]": "3a34826dffed5396",
+    "common_mistakes[1]": "aa9e0b9d1b11243e",
+    "common_mistakes[2]": "824524b61f684d21",
+    "GR-1-12-E01": "3f2bdb540aede07b",
+    "GR-1-12-E02": "6ca578246b1a8c3f",
+    "GR-1-12-E03": "28aa43dde0b4badf",
+    "GR-1-12-E04": "24824d27bf3ecaa0",
+    "GR-1-12-E05": "773d66aa6dc9e2e4",
+    "GR-1-12-E06": "d52c1015eddfb270",
+    "GR-1-12-E07": "9abb4c24211334cf",
+    "GR-1-12-E08": "0f149b21fbef0d92",
+    "GR-1-12-E09": "544b346dd7cad1a5",
+    "GR-1-12-E10": "6bf72191fbdfcfa3",
+    "GR-1-12-E11": "64015cf6705de1aa",
+    "GR-1-12-E12": "b1a2e7df7363737e",
+    "GR-1-12-E13": "80a7d6d21c9d7ef4",
+    "GR-1-12-E14": "a2cd8af934bd24e4"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[3]",
+      "criterion": 7,
+      "problem": "\"There is very little time left.\" is translated as \"Còn rất nhiều thời gian.\", which means the opposite (a lot of time).",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {}
+}

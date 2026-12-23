@@ -1,0 +1,396 @@
+{
+  "code": "GR-1-06",
+  "level": 1,
+  "title": {
+    "vi": "Câu hỏi yes/no và câu hỏi wh-",
+    "en": "Yes/no and wh- questions"
+  },
+  "error_codes": [
+    "WOR-02",
+    "CLA-02"
+  ],
+  "prerequisites": [
+    "GR-1-03",
+    "GR-1-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Do you live near the university?",
+      "translation_vi": "Bạn có sống gần trường đại học không?"
+    },
+    {
+      "sentence": "Where does your brother work?",
+      "translation_vi": "Anh trai bạn làm việc ở đâu?"
+    },
+    {
+      "sentence": "Is the library open today?",
+      "translation_vi": "Hôm nay thư viện có mở cửa không?"
+    },
+    {
+      "sentence": "Why are you studying English?",
+      "translation_vi": "Tại sao bạn đang học tiếng Anh?"
+    }
+  ],
+  "rule": {
+    "vi": "Câu hỏi yes/no đưa trợ động từ hoặc be lên trước chủ ngữ. Với be (và am/is/are + V-ing): Are you ready? Is she working? Với động từ thường ở hiện tại đơn: thêm do (I, you, we, they, số nhiều) hoặc does (he, she, it, một người, vật), rồi động từ nguyên mẫu: Does he like tea? Câu hỏi wh- đặt từ để hỏi lên đầu, sau đó giữ thứ tự như câu yes/no: Where do you live? what hỏi vật, who hỏi người, where nơi chốn, when thời gian, why lý do, how cách thức. Khi từ để hỏi chính là chủ ngữ thì không dùng do: Who lives here?",
+    "en": "A yes/no question puts an auxiliary or be before the subject. With be (and am/is/are + verb-ing): Are you ready? Is she working? With other verbs in the present simple, add do (I, you, we, they, plurals) or does (he, she, it, one person or thing), then the base verb: Does he like tea? A wh- question starts with the question word and then keeps the yes/no order: Where do you live? what asks about things, who people, where places, when time, why reasons, how manner. When the question word is the subject, do not use do: Who lives here?"
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Where you live?",
+      "right": "Where do you live?",
+      "note": {
+        "vi": "Câu hỏi với động từ thường cần do trước chủ ngữ. Tiếng Việt chỉ thêm “ở đâu” nên hay quên do.",
+        "en": "A question with an ordinary verb needs do before the subject. Vietnamese only adds a question word, so do is often forgotten."
+      }
+    },
+    {
+      "wrong": "Does she works here?",
+      "right": "Does she work here?",
+      "note": {
+        "vi": "Sau does, động từ trở về dạng gốc, không thêm -s.",
+        "en": "After does, the verb is in the base form, without -s."
+      }
+    },
+    {
+      "wrong": "You are a student?",
+      "right": "Are you a student?",
+      "note": {
+        "vi": "Trong văn viết, câu hỏi với be cần đưa be lên trước chủ ngữ.",
+        "en": "In writing, a question with be puts be before the subject."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-06-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "___ your sister speak French?",
+      "options": [
+        "Do",
+        "Does",
+        "Is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Does"
+      ],
+      "distractors": [
+        "Do",
+        "Is"
+      ],
+      "explanation": {
+        "vi": "your sister là một người, động từ thường speak cần does.",
+        "en": "your sister is one person, and the verb speak needs does."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "___ you like spicy food?",
+      "options": [
+        "Are",
+        "Do",
+        "Does"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Do"
+      ],
+      "distractors": [
+        "Does",
+        "Are"
+      ],
+      "explanation": {
+        "vi": "Chủ ngữ you với động từ thường like dùng do.",
+        "en": "The subject you with the verb like takes do."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn câu hỏi đúng.",
+        "en": "Choose the correct question."
+      },
+      "text": "You want to find a bank.",
+      "options": [
+        "Where does the nearest bank?",
+        "Where is the nearest bank?",
+        "Where the nearest bank is?"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Where is the nearest bank?"
+      ],
+      "distractors": [
+        "Where the nearest bank is?",
+        "Where does the nearest bank?"
+      ],
+      "explanation": {
+        "vi": "Với be: từ để hỏi, rồi is, rồi chủ ngữ; không dùng does.",
+        "en": "With be: the question word, then is, then the subject; do not use does."
+      },
+      "error_code": "WOR-02"
+    },
+    {
+      "id": "GR-1-06-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do, does, is hoặc are.",
+        "en": "Write do, does, is or are."
+      },
+      "text": "___ your parents work in this city?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Do"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "your parents là số nhiều, động từ thường work cần do.",
+        "en": "your parents is plural, and the verb work needs do."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do, does, is hoặc are.",
+        "en": "Write do, does, is or are."
+      },
+      "text": "What time ___ the lesson start?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "does"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the lesson là một (it) nên dùng does.",
+        "en": "the lesson is one thing (it), so use does."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do, does, is hoặc are.",
+        "en": "Write do, does, is or are."
+      },
+      "text": "Why ___ the children crying now?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "crying cần are, đứng trước chủ ngữ the children.",
+        "en": "crying needs are, placed before the subject the children."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu hỏi có một lỗi. Viết lại cả câu cho đúng.",
+        "en": "The question has one mistake. Write it correctly."
+      },
+      "text": "Where your friend lives?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Where does your friend live?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cần does trước chủ ngữ, rồi động từ nguyên mẫu live.",
+        "en": "Add does before the subject, then the base verb live."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu hỏi có một lỗi. Viết lại cả câu cho đúng.",
+        "en": "The question has one mistake. Write it correctly."
+      },
+      "text": "Does he plays the guitar?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Does he play the guitar?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau does dùng play, không dùng plays.",
+        "en": "After does use play, not plays."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu hỏi có một lỗi. Viết lại cả câu cho đúng.",
+        "en": "The question has one mistake. Write it correctly."
+      },
+      "text": "What time the shop opens?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "What time does the shop open?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cần does sau What time, rồi chủ ngữ và open.",
+        "en": "Put does after What time, then the subject and open."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "do / what / you / study",
+      "options": [],
+      "pieces": [
+        "do",
+        "what",
+        "you",
+        "study"
+      ],
+      "accepted": [
+        "What do you study?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ tự: từ để hỏi, do, chủ ngữ, động từ.",
+        "en": "The order is question word, do, subject, verb."
+      },
+      "error_code": "WOR-02"
+    },
+    {
+      "id": "GR-1-06-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng, bắt đầu bằng “Where”.",
+        "en": "Put the pieces in order to make a correct sentence. Start with “Where”."
+      },
+      "text": "your teacher / where / from / is",
+      "options": [],
+      "pieces": [
+        "your teacher",
+        "where",
+        "from",
+        "is"
+      ],
+      "accepted": [
+        "Where is your teacher from?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Where đứng đầu, rồi is, chủ ngữ, và from ở cuối.",
+        "en": "Where comes first, then is, the subject, and from at the end."
+      },
+      "error_code": "WOR-02"
+    },
+    {
+      "id": "GR-1-06-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu hỏi yes/no.",
+        "en": "Change into a yes/no question."
+      },
+      "text": "They play football on Sundays.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Do they play football on Sundays?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thêm Do trước they, giữ play.",
+        "en": "Put Do before they and keep play."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-06-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu hỏi yes/no.",
+        "en": "Change into a yes/no question."
+      },
+      "text": "The museum is free.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Is the museum free?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đưa is lên trước the museum.",
+        "en": "Move is before the museum."
+      },
+      "error_code": "WOR-02"
+    },
+    {
+      "id": "GR-1-06-E14",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đặt câu hỏi cho phần trong ngoặc, bắt đầu bằng “Where”.",
+        "en": "Ask about the part in brackets. Start with “Where”."
+      },
+      "text": "Mai works (in a bank).",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Where does Mai work?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Hỏi nơi chốn: Where + does + Mai + work.",
+        "en": "Asking about a place: Where + does + Mai + work."
+      },
+      "error_code": "CLA-02"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu hỏi để hỏi một người bạn mới: một câu yes/no và một câu bắt đầu bằng từ để hỏi.",
+    "en": "Write 2 questions for a new friend: one yes/no question and one that starts with a question word."
+  },
+  "sources": [
+    {
+      "title": "Interrogative word (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Interrogative_word",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Do-support (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Do-support",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

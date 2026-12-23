@@ -1,0 +1,109 @@
+{
+  "code": "GR-1-05",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "ef80f2d2e6aa5cec",
+    "rule": "de200b511e13ff9d",
+    "use_task": "20c2cd0c3a6d1322",
+    "sources": "153b5e33adc53f4a",
+    "examples[0]": "5d9a5d237f3870ab",
+    "examples[1]": "51f6815a6ef33c79",
+    "examples[2]": "87e1e5a146afd9ca",
+    "examples[3]": "c4aecaf9b00f42c5",
+    "common_mistakes[0]": "6a39219ddfb842cc",
+    "common_mistakes[1]": "ea50571e14f4b4c8",
+    "common_mistakes[2]": "989dce4c811855f9",
+    "GR-1-05-E01": "5acea2da718e848f",
+    "GR-1-05-E02": "05bfedd23c5d2c37",
+    "GR-1-05-E03": "829fe7702a686688",
+    "GR-1-05-E04": "49c5b5ca39f8e98c",
+    "GR-1-05-E05": "06adfe3afc43046c",
+    "GR-1-05-E06": "cb89a77316f9f658",
+    "GR-1-05-E07": "e4ea1808a9591434",
+    "GR-1-05-E08": "4fa8c0f68fe299d8",
+    "GR-1-05-E09": "8bc8416e3762a26a",
+    "GR-1-05-E10": "52738de6b078bbef",
+    "GR-1-05-E11": "f698d0d50e29a6ec",
+    "GR-1-05-E12": "684bb6631dbbf924",
+    "GR-1-05-E13": "b2809851ba45cb89",
+    "GR-1-05-E14": "29686f080dd593dc"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-05-E04",
+      "criterion": 4,
+      "problem": "The contracted form \"'s coming\" (The bus's coming) follows the instruction but is not accepted. 's after a noun is not expanded by the grader, so it must be listed.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E05",
+      "criterion": 6,
+      "problem": "The English explanation says \"This is an action happening only at this moment.\" This is false, contradicts the accepted answer rises, and differs from the Vietnamese explanation (a fact that is always true).",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E11",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question, but the code is WOR-01. WOR-02 names wrong word order in a question.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E11",
+      "criterion": 4,
+      "problem": "The order \"What are you now doing?\" is also grammatical, though less common, and is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E12",
+      "criterion": 9,
+      "problem": "The exercise tests forming a question with does; the tense does not change. The code TEN-01 (simple and continuous confused) does not name this mistake.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E14",
+      "criterion": 4,
+      "problem": "The optional comma after today is not covered: \"I usually drive to work, but today, I am taking the bus.\" is marked wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-05-E14",
+      "criterion": 4,
+      "problem": "The instruction only says to join the sentences with but, so the reverse order is also correct: \"Today I am taking the bus, but I usually drive to work.\" It is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-1-05-E05",
+      "criterion": 4,
+      "problem": "The instruction allows the present simple or the present continuous, and nothing in the text rules out an action happening now. \"The sun is rising in the east.\" is also correct English, but \"is rising\" is marked wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-1-05-E14",
+      "criterion": 4,
+      "problem": "A correct answer that leaves out the repeated subject after \"but\" follows the instruction but is not listed: \"I usually drive to work but am taking the bus today.\"",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-05-E11": [
+      "What are you doing now?",
+      "Now what are you doing?",
+      "What are you now doing?"
+    ]
+  }
+}

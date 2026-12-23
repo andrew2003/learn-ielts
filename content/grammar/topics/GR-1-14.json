@@ -1,0 +1,402 @@
+{
+  "code": "GR-1-14",
+  "level": 1,
+  "title": {
+    "vi": "Trạng từ chỉ tần suất",
+    "en": "Adverbs of frequency"
+  },
+  "error_codes": [
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I always have breakfast before class.",
+      "translation_vi": "Tôi luôn ăn sáng trước giờ học."
+    },
+    {
+      "sentence": "He is often late.",
+      "translation_vi": "Anh ấy thường đến muộn."
+    },
+    {
+      "sentence": "They sometimes work at weekends.",
+      "translation_vi": "Thỉnh thoảng họ làm việc cuối tuần."
+    },
+    {
+      "sentence": "We do not usually watch television.",
+      "translation_vi": "Chúng tôi không thường xem tivi."
+    }
+  ],
+  "rule": {
+    "vi": "Trạng từ tần suất cho biết việc xảy ra bao lâu một lần: always (luôn), usually, often (thường), sometimes (thỉnh thoảng), rarely (hiếm khi), never (không bao giờ). Vị trí thường gặp: trước động từ thường (I often read) và sau be (She is never late). Có trợ động từ thì thường đặt sau: I don't often cook. Trong câu hỏi, đặt sau chủ ngữ: Do you ever walk? sometimes đứng trước don't, doesn't (usually cũng được). never đã phủ định nên không thêm not. sometimes và usually cũng có thể đứng đầu câu: Sometimes I walk. Các cụm every day, once a week đứng ở cuối hoặc đầu câu. Câu hỏi về tần suất: How often do you exercise?",
+    "en": "Adverbs of frequency say how often something happens: always, usually, often, sometimes, rarely, never. The usual place is before the main verb (I often read) and after be (She is never late). With an auxiliary, it usually goes after it: I don't often cook. In questions, it goes after the subject: Do you ever walk? sometimes goes before don't or doesn't (usually can too). never is already negative, so add no not. sometimes and usually can also start a sentence: Sometimes I walk. Phrases such as every day and once a week go at the end or the start. To ask about frequency: How often do you exercise?"
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I go always to school by bus.",
+      "right": "I always go to school by bus.",
+      "note": {
+        "vi": "always đứng trước động từ thường go.",
+        "en": "always goes before the main verb go."
+      }
+    },
+    {
+      "wrong": "Always he is tired.",
+      "right": "He is always tired.",
+      "note": {
+        "vi": "always không đứng đầu câu; với be, nó đứng sau is.",
+        "en": "always does not start the sentence; with be it goes after is."
+      }
+    },
+    {
+      "wrong": "I don't never eat fish.",
+      "right": "I never eat fish.",
+      "note": {
+        "vi": "never đã mang nghĩa phủ định.",
+        "en": "never is already negative."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-14-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn câu đúng.",
+        "en": "Choose the correct sentence."
+      },
+      "text": "Which sentence is correct?",
+      "options": [
+        "She gets up at usually six.",
+        "She gets usually up at six.",
+        "She usually gets up at six."
+      ],
+      "pieces": [],
+      "accepted": [
+        "She usually gets up at six."
+      ],
+      "distractors": [
+        "She gets usually up at six.",
+        "She gets up at usually six."
+      ],
+      "explanation": {
+        "vi": "usually đứng trước động từ thường gets.",
+        "en": "usually goes before the main verb gets."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn câu đúng.",
+        "en": "Choose the correct sentence."
+      },
+      "text": "Which sentence is correct?",
+      "options": [
+        "Never the bus is on time.",
+        "The bus is never on time.",
+        "The bus is on never time."
+      ],
+      "pieces": [],
+      "accepted": [
+        "The bus is never on time."
+      ],
+      "distractors": [
+        "The bus is on never time.",
+        "Never the bus is on time."
+      ],
+      "explanation": {
+        "vi": "Với be, never đứng sau is.",
+        "en": "With be, never comes after is."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn câu hỏi đúng.",
+        "en": "Choose the correct question."
+      },
+      "text": "Which question is correct?",
+      "options": [
+        "How do often you visit your parents?",
+        "How often do you visit your parents?",
+        "How often you visit your parents?"
+      ],
+      "pieces": [],
+      "accepted": [
+        "How often do you visit your parents?"
+      ],
+      "distractors": [
+        "How often you visit your parents?",
+        "How do often you visit your parents?"
+      ],
+      "explanation": {
+        "vi": "How often + do + chủ ngữ + động từ.",
+        "en": "How often + do + subject + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E04",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đặt trạng từ trong ngoặc vào đúng chỗ và viết lại cả câu (đặt trước động từ thường hoặc sau be).",
+        "en": "Put the adverb in brackets in the usual place (before the main verb or after be) and write the whole sentence."
+      },
+      "text": "I drink coffee in the morning. (often)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I often drink coffee in the morning."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "often đứng trước drink.",
+        "en": "often goes before drink."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E05",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đặt trạng từ trong ngoặc vào đúng chỗ và viết lại cả câu (đặt trước động từ thường hoặc sau be).",
+        "en": "Put the adverb in brackets in the usual place (before the main verb or after be) and write the whole sentence."
+      },
+      "text": "My father is at home on Sundays. (usually)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My father is usually at home on Sundays.",
+        "My father's usually at home on Sundays."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "usually đứng sau is.",
+        "en": "usually goes after is."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đặt trạng từ trong ngoặc vào đúng chỗ và viết lại cả câu (đặt trước động từ thường hoặc sau be).",
+        "en": "Put the adverb in brackets in the usual place (before the main verb or after be) and write the whole sentence."
+      },
+      "text": "We eat fast food. (rarely)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We rarely eat fast food."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "rarely đứng trước eat.",
+        "en": "rarely goes before eat."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đặt trạng từ trong ngoặc vào đúng chỗ và viết lại cả câu (đặt trước động từ thường hoặc sau be).",
+        "en": "Put the adverb in brackets in the usual place (before the main verb or after be) and write the whole sentence."
+      },
+      "text": "She does not take a taxi. (often)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She does not often take a taxi."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "often đứng sau does not.",
+        "en": "often goes after does not."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Trạng từ đặt sai chỗ. Viết lại cả câu, đặt nó trước động từ thường hoặc sau be.",
+        "en": "The adverb is in the wrong place. Write the whole sentence with it before the main verb or after be."
+      },
+      "text": "They play sometimes tennis after work.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They sometimes play tennis after work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "sometimes đứng trước play.",
+        "en": "sometimes goes before play."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Trạng từ đặt sai chỗ. Viết lại cả câu, đặt nó trước động từ thường hoặc sau be.",
+        "en": "The adverb is in the wrong place. Write the whole sentence with it before the main verb or after be."
+      },
+      "text": "I always am happy to help.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am always happy to help."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Với be, always đứng sau am.",
+        "en": "With be, always comes after am."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Trạng từ đặt sai chỗ. Viết lại cả câu, đặt nó trước động từ thường hoặc sau be.",
+        "en": "The adverb is in the wrong place. Write the whole sentence with it before the main verb or after be."
+      },
+      "text": "He watches never horror films.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He never watches horror films."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "never đứng trước watches.",
+        "en": "never goes before watches."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi). Không đặt “usually” ở cuối câu.",
+        "en": "Put the pieces in order to make a statement, not a question. Do not put “usually” at the end."
+      },
+      "text": "walk / I / to work / usually",
+      "options": [],
+      "pieces": [
+        "walk",
+        "I",
+        "to work",
+        "usually"
+      ],
+      "accepted": [
+        "I usually walk to work.",
+        "Usually I walk to work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "usually đứng trước walk, hoặc đầu câu.",
+        "en": "usually goes before walk or at the start."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E12",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "is / our teacher / late / never",
+      "options": [],
+      "pieces": [
+        "is",
+        "our teacher",
+        "late",
+        "never"
+      ],
+      "accepted": [
+        "Our teacher is never late."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "never đứng sau is.",
+        "en": "never comes after is."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu hỏi, bắt đầu bằng “How often”.",
+        "en": "Put the pieces in order to make a question that starts with “How often”."
+      },
+      "text": "do / often / how / you / exercise",
+      "options": [],
+      "pieces": [
+        "do",
+        "often",
+        "how",
+        "you",
+        "exercise"
+      ],
+      "accepted": [
+        "How often do you exercise?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "How often đứng đầu, rồi do, chủ ngữ, động từ.",
+        "en": "How often comes first, then do, the subject and the verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-14-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu: đặt “always” trước động từ. Bắt đầu bằng “She”.",
+        "en": "Join into one sentence with “always” before the verb. Start with “She”."
+      },
+      "text": "She reads before bed. She does this every night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She always reads before bed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "always đứng trước reads.",
+        "en": "always goes before reads."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về thói quen cuối tuần của bạn, mỗi câu dùng một trạng từ tần suất.",
+    "en": "Write 2 sentences about your weekend habits, each with an adverb of frequency."
+  },
+  "sources": [
+    {
+      "title": "English adverbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_adverbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Adverb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Adverb",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

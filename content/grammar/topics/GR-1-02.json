@@ -1,0 +1,402 @@
+{
+  "code": "GR-1-02",
+  "level": 1,
+  "title": {
+    "vi": "Sự hòa hợp chủ ngữ và động từ",
+    "en": "Subject-verb agreement"
+  },
+  "error_codes": [
+    "SVA-01",
+    "SVA-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "My sister works in a hospital.",
+      "translation_vi": "Chị tôi làm việc ở bệnh viện."
+    },
+    {
+      "sentence": "My parents work in a hospital.",
+      "translation_vi": "Bố mẹ tôi làm việc ở bệnh viện."
+    },
+    {
+      "sentence": "The price of these houses is very high.",
+      "translation_vi": "Giá của những ngôi nhà này rất cao."
+    },
+    {
+      "sentence": "Every student has a library card.",
+      "translation_vi": "Mỗi sinh viên đều có thẻ thư viện."
+    }
+  ],
+  "rule": {
+    "vi": "Ở hiện tại đơn, động từ phải hợp với chủ ngữ. Với he, she, it hoặc một người, vật: thêm -s (she works); -es sau -s, -sh, -ch, -x, -z, -o (watches, goes); phụ âm + y đổi thành -ies (studies); have → has. Với I, you, we, they, danh từ số nhiều: giữ nguyên (they work). Với be: I dùng am; he, she, it và một người, vật dùng is; you, we, they và số nhiều dùng are. Tính theo danh từ chính, không phải từ gần nhất: The price of the tickets is high. Everyone, every + danh từ, danh từ không đếm được dùng động từ số ít. Chủ ngữ nối bằng and thường là số nhiều.",
+    "en": "In the present simple, the verb must match the subject. With he, she, it or one person or thing, add -s (she works); add -es after -s, -sh, -ch, -x, -z and -o (watches, goes); change consonant + y to -ies (studies); have becomes has. With I, you, we, they and plural nouns, use the base form (they work). For be: I am; he, she, it and one person or thing take is; you, we, they and plurals take are. Match the main noun, not the nearest one: The price of the tickets is high. Everyone, every + noun and uncountable nouns take a singular verb. Subjects joined by and are usually plural."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She like music.",
+      "right": "She likes music.",
+      "note": {
+        "vi": "Chủ ngữ she cần động từ có -s. Tiếng Việt không đổi động từ nên rất dễ quên.",
+        "en": "The subject she needs a verb with -s. Vietnamese verbs never change, so this is easy to forget."
+      }
+    },
+    {
+      "wrong": "People in my town is friendly.",
+      "right": "People in my town are friendly.",
+      "note": {
+        "vi": "People là số nhiều nên dùng are, dù đứng gần động từ là my town (số ít).",
+        "en": "People is plural, so use are, even though the singular my town is next to the verb."
+      }
+    },
+    {
+      "wrong": "The number of cars increase every year.",
+      "right": "The number of cars increases every year.",
+      "note": {
+        "vi": "Danh từ chính là the number (một con số), không phải cars.",
+        "en": "The main noun is the number (one figure), not cars."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-02-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "My father ___ coffee every morning.",
+      "options": [
+        "drink",
+        "drinking",
+        "drinks"
+      ],
+      "pieces": [],
+      "accepted": [
+        "drinks"
+      ],
+      "distractors": [
+        "drink",
+        "drinking"
+      ],
+      "explanation": {
+        "vi": "My father là một người (he) nên động từ thêm -s.",
+        "en": "My father is one person (he), so the verb takes -s."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "My friends ___ near the university.",
+      "options": [
+        "live",
+        "lives",
+        "living"
+      ],
+      "pieces": [],
+      "accepted": [
+        "live"
+      ],
+      "distractors": [
+        "lives",
+        "living"
+      ],
+      "explanation": {
+        "vi": "My friends là số nhiều (they) nên giữ nguyên động từ.",
+        "en": "My friends is plural (they), so use the base form."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "The price of these phones ___ very high.",
+      "options": [
+        "are",
+        "be",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [
+        "are",
+        "be"
+      ],
+      "explanation": {
+        "vi": "Danh từ chính là the price (số ít).",
+        "en": "The main noun is the price, which is singular."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E04",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Everyone in my class ___ a dictionary.",
+      "options": [
+        "has",
+        "have",
+        "having"
+      ],
+      "pieces": [],
+      "accepted": [
+        "has"
+      ],
+      "distractors": [
+        "have",
+        "having"
+      ],
+      "explanation": {
+        "vi": "Everyone dùng động từ số ít.",
+        "en": "Everyone takes a singular verb."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Write the verb in brackets in the present simple."
+      },
+      "text": "She ___ English at the weekend. (study)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "studies"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "study kết thúc bằng phụ âm + y nên đổi thành studies.",
+        "en": "study ends in a consonant + y, so it becomes studies."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Write the verb in brackets in the present simple."
+      },
+      "text": "The shop ___ at nine o'clock every day. (open)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "opens"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "The shop là một vật (it).",
+        "en": "The shop is one thing (it)."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E07",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Write the verb in brackets in the present simple."
+      },
+      "text": "My brother ___ television after dinner. (watch)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "watches"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Động từ kết thúc bằng -ch thêm -es.",
+        "en": "A verb ending in -ch takes -es."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E08",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Write the verb in brackets in the present simple."
+      },
+      "text": "Tom and Lisa ___ the bus to work. (take)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "take"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Hai người nối bằng and là số nhiều.",
+        "en": "Two people joined by and are plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E09",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền is hoặc are.",
+        "en": "Write is or are."
+      },
+      "text": "This information ___ very useful.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "information không đếm được nên dùng động từ số ít.",
+        "en": "information is uncountable, so the verb is singular."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa động từ sai, giữ thì hiện tại đơn. Viết lại cả câu.",
+        "en": "Correct the verb and keep the present simple. Write the whole sentence."
+      },
+      "text": "My mother work in a bank.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My mother works in a bank."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "My mother là một người nên động từ thêm -s.",
+        "en": "My mother is one person, so the verb takes -s."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một động từ sai. Chỉ sửa động từ rồi viết lại cả câu.",
+        "en": "The verb is wrong. Change only the verb and write the whole sentence."
+      },
+      "text": "The children in the park is very noisy.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The children in the park are very noisy."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ chính là children (số nhiều), không phải the park.",
+        "en": "The main noun is children (plural), not the park."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, đổi “I” thành “He”.",
+        "en": "Rewrite the sentence with “He” in place of “I”."
+      },
+      "text": "I go to the gym on Mondays.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He goes to the gym on Mondays."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "go thêm -es khi chủ ngữ là he.",
+        "en": "go takes -es when the subject is he."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-02-E13",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “and”, bắt đầu bằng “Nam and”.",
+        "en": "Join the sentences with “and”. Start with “Nam and”."
+      },
+      "text": "Nam plays chess. His sister plays chess.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Nam and his sister play chess.",
+        "Nam and his sister both play chess."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ mới là số nhiều nên plays đổi thành play.",
+        "en": "The new subject is plural, so plays becomes play."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-02-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "is / in this river / very clean / the water",
+      "options": [],
+      "pieces": [
+        "is",
+        "in this river",
+        "very clean",
+        "the water"
+      ],
+      "accepted": [
+        "The water in this river is very clean.",
+        "In this river, the water is very clean.",
+        "In this river the water is very clean.",
+        "The water is very clean in this river."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ chính là the water (không đếm được) nên dùng is.",
+        "en": "The main noun is the water (uncountable), so use is."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về thói quen của một người trong gia đình bạn, dùng he hoặc she.",
+    "en": "Write 2 sentences about the habits of someone in your family. Use he or she."
+  },
+  "sources": [
+    {
+      "title": "English verbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_verbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Agreement (linguistics) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Agreement_%28linguistics%29",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

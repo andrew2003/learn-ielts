@@ -1,0 +1,399 @@
+{
+  "code": "GR-1-07",
+  "level": 1,
+  "title": {
+    "vi": "Câu phủ định",
+    "en": "Negative sentences"
+  },
+  "error_codes": [
+    "CLA-02",
+    "SVA-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-03",
+    "GR-1-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I do not eat meat.",
+      "translation_vi": "Tôi không ăn thịt."
+    },
+    {
+      "sentence": "My brother doesn't drive to work.",
+      "translation_vi": "Anh tôi không lái xe đi làm."
+    },
+    {
+      "sentence": "The shops are not open today.",
+      "translation_vi": "Hôm nay các cửa hàng không mở cửa."
+    },
+    {
+      "sentence": "She isn't watching television.",
+      "translation_vi": "Cô ấy đang không xem tivi."
+    }
+  ],
+  "rule": {
+    "vi": "Với be (kể cả am/is/are + V-ing), thêm not sau be: He is not tired. They are not working. Với động từ thường ở hiện tại đơn, dùng do not (don't) cho I, you, we, they, số nhiều, hoặc does not (doesn't) cho he, she, it, một người, vật; sau đó là động từ nguyên mẫu: She does not like fish. Không thêm -s sau doesn't. have cũng theo luật này: I don't have a car. Đừng chỉ đặt mỗi not trước động từ thường. never, nobody đã mang nghĩa phủ định nên không thêm not: He never smokes. often, usually có thể đứng sau don't, doesn't: I don't often cook (I usually don't cook cũng đúng).",
+    "en": "With be (also in am/is/are + verb-ing), add not after be: He is not tired. They are not working. With other verbs in the present simple, use do not (don't) for I, you, we, they and plurals, or does not (doesn't) for he, she, it and one person or thing, then the base verb: She does not like fish. Do not add -s after doesn't. have follows the same pattern: I don't have a car. Never put only not before an ordinary verb. never and nobody are already negative, so add no not: He never smokes. often and usually can come after don't or doesn't: I don't often cook (I usually don't cook is also correct)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I no like coffee.",
+      "right": "I don't like coffee.",
+      "note": {
+        "vi": "Tiếng Việt chỉ thêm “không” trước động từ; tiếng Anh cần do not.",
+        "en": "Vietnamese just puts “không” before the verb; English needs do not."
+      }
+    },
+    {
+      "wrong": "He doesn't wants to go.",
+      "right": "He doesn't want to go.",
+      "note": {
+        "vi": "Sau doesn't dùng động từ nguyên mẫu want.",
+        "en": "After doesn't use the base form want."
+      }
+    },
+    {
+      "wrong": "She don't live here.",
+      "right": "She doesn't live here.",
+      "note": {
+        "vi": "Chủ ngữ she dùng doesn't.",
+        "en": "The subject she takes doesn't."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-07-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "My father ___ like cold weather.",
+      "options": [
+        "do not",
+        "does not",
+        "is not"
+      ],
+      "pieces": [],
+      "accepted": [
+        "does not"
+      ],
+      "distractors": [
+        "do not",
+        "is not"
+      ],
+      "explanation": {
+        "vi": "My father là he, động từ thường like cần does not.",
+        "en": "My father is he, and the verb like needs does not."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-07-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "We ___ have a garden.",
+      "options": [
+        "are not",
+        "do not",
+        "not"
+      ],
+      "pieces": [],
+      "accepted": [
+        "do not"
+      ],
+      "distractors": [
+        "are not",
+        "not"
+      ],
+      "explanation": {
+        "vi": "have là động từ thường nên phủ định với do not.",
+        "en": "have is an ordinary verb, so the negative uses do not."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "She never ___ breakfast.",
+      "options": [
+        "does not eat",
+        "eat",
+        "eats"
+      ],
+      "pieces": [],
+      "accepted": [
+        "eats"
+      ],
+      "distractors": [
+        "does not eat",
+        "eat"
+      ],
+      "explanation": {
+        "vi": "never đã là phủ định, không thêm does not; she cần eats.",
+        "en": "never is already negative, so no does not; she takes eats."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do not, does not, is not hoặc are not (có thể viết tắt).",
+        "en": "Write do not, does not, is not or are not (short forms are fine)."
+      },
+      "text": "Lan ___ work on Saturdays.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "does not"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lan là một người nên dùng does not.",
+        "en": "Lan is one person, so use does not."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-07-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do not, does not, is not hoặc are not (có thể viết tắt).",
+        "en": "Write do not, does not, is not or are not (short forms are fine)."
+      },
+      "text": "My friends ___ smoke.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "do not"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "My friends là số nhiều; smoke là động từ thường.",
+        "en": "My friends is plural, and smoke is an ordinary verb."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do not, does not, is not hoặc are not (có thể viết tắt).",
+        "en": "Write do not, does not, is not or are not (short forms are fine)."
+      },
+      "text": "I am busy, but my sister ___ busy.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is not"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "busy là tính từ nên dùng be, không dùng do.",
+        "en": "busy is an adjective, so use be, not do."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E07",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng phủ định của động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Write the negative present simple of the verb in brackets."
+      },
+      "text": "This bus ___ at our school. (stop)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "does not stop"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "This bus là it: does not + stop.",
+        "en": "This bus is it: does not + stop."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-07-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu phủ định có một lỗi. Viết lại cả câu cho đúng, giữ câu ở dạng phủ định.",
+        "en": "The negative sentence has one mistake. Write it correctly and keep it negative."
+      },
+      "text": "He don't understand the question.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He doesn't understand the question."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ he dùng doesn't.",
+        "en": "The subject he takes doesn't."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-07-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu phủ định có một lỗi. Viết lại cả câu cho đúng, giữ câu ở dạng phủ định.",
+        "en": "The negative sentence has one mistake. Write it correctly and keep it negative."
+      },
+      "text": "I not know his address.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I don't know his address."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Động từ thường know cần do trước not.",
+        "en": "The verb know needs do before not."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "does / my mother / coffee / not / drink",
+      "options": [],
+      "pieces": [
+        "does",
+        "my mother",
+        "coffee",
+        "not",
+        "drink"
+      ],
+      "accepted": [
+        "My mother does not drink coffee."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ tự: chủ ngữ, does not, động từ, tân ngữ.",
+        "en": "The order is subject, does not, verb, object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-07-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "not / the rooms / very big / are",
+      "options": [],
+      "pieces": [
+        "not",
+        "the rooms",
+        "very big",
+        "are"
+      ],
+      "accepted": [
+        "The rooms are not very big."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not đứng sau are.",
+        "en": "not goes after are."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-07-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu phủ định.",
+        "en": "Change into a negative sentence."
+      },
+      "text": "She speaks Japanese.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She does not speak Japanese."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "does not + speak (bỏ -s).",
+        "en": "does not + speak (drop the -s)."
+      },
+      "error_code": "SVA-01"
+    },
+    {
+      "id": "GR-1-07-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu phủ định.",
+        "en": "Change into a negative sentence."
+      },
+      "text": "They live in the city centre.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They do not live in the city centre."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "they dùng do not.",
+        "en": "they takes do not."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-1-07-E14",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu phủ định.",
+        "en": "Change into a negative sentence."
+      },
+      "text": "The test is difficult.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The test is not difficult.",
+        "The test's not difficult."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thêm not sau is.",
+        "en": "Add not after is."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về những việc bạn hoặc người thân không làm. Dùng don't hoặc doesn't.",
+    "en": "Write 2 sentences about things that you or someone in your family do not do. Use don't or doesn't."
+  },
+  "sources": [
+    {
+      "title": "Affirmation and negation (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Affirmation_and_negation",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Do-support (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Do-support",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

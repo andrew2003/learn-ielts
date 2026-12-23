@@ -1,0 +1,102 @@
+{
+  "code": "GR-1-15",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "0a812b7b1b399974",
+    "rule": "99723d6f46038d63",
+    "use_task": "e9878c78577bbc97",
+    "sources": "c746dd53e4f61f65",
+    "examples[0]": "9454957132ae5560",
+    "examples[1]": "3627c3f87fc179f1",
+    "examples[2]": "8a6f68efad1fcc6f",
+    "examples[3]": "76a87189a8c433a3",
+    "common_mistakes[0]": "91dbedb175821b78",
+    "common_mistakes[1]": "4d19d2365a41f78e",
+    "common_mistakes[2]": "09a8c7bfdbfdff9d",
+    "GR-1-15-E01": "5a2a2ee74d083f15",
+    "GR-1-15-E02": "0e940744c3041231",
+    "GR-1-15-E03": "a506cb87ea936314",
+    "GR-1-15-E04": "2c484efd7855c8e9",
+    "GR-1-15-E05": "c85154bd2fed7521",
+    "GR-1-15-E06": "71092ddfcb55abcb",
+    "GR-1-15-E07": "ebc00437ad2591c9",
+    "GR-1-15-E08": "c30a0482b71013de",
+    "GR-1-15-E09": "0ed31b2dfc823456",
+    "GR-1-15-E10": "a0eda20d4ddcf0ba",
+    "GR-1-15-E11": "5c3f30b869b5dfa2",
+    "GR-1-15-E12": "447d7b517c291e7d",
+    "GR-1-15-E13": "f64635b47eb3656c",
+    "GR-1-15-E14": "eaa2db85c5dd3114"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-15-E03",
+      "criterion": 6,
+      "problem": "The English explanation says \"The second part is the result.\", but the accepted answer is because and the second part is the reason. The Vietnamese correctly says \"lý do\".",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E04",
+      "criterion": 5,
+      "problem": "\"The shop was closed, because we went home.\" is possible if \"we\" are the people who work in the shop, so because is not wrong in every reading.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E05",
+      "criterion": 4,
+      "problem": "\"My room is small and very quiet, so I love it.\" is correct and natural, but \"and\" is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E08",
+      "criterion": 4,
+      "problem": "The instruction does not say which linking word to use. \"The test was difficult, yet I passed it.\" and \"The test was difficult, and I passed it.\" are also correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E09",
+      "criterion": 2,
+      "problem": "\"I drink a lot of water because it is very hot today.\" is unnatural: the present simple habit does not fit \"today\".",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E09",
+      "criterion": 4,
+      "problem": "The instruction does not say which linking word to use, so \"as\" and \"since\" are also correct here but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E10",
+      "criterion": 4,
+      "problem": "The instruction does not say which linking word to use. \"Mai was hungry and she made a sandwich.\" (also with a comma) is correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-15-E12",
+      "criterion": 4,
+      "problem": "\"I went to bed early, because I was very tired.\" would be marked wrong. A comma before because is less usual but possible, and the rule says nothing about it.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "sources",
+      "criterion": 12,
+      "problem": "https://en.wikipedia.org/wiki/English_conjunctions does not open as an article: it returns HTTP 404 (no such page).",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {}
+}

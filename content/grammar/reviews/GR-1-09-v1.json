@@ -1,0 +1,67 @@
+{
+  "code": "GR-1-09",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "5b3a2164f216d472",
+    "rule": "2ede98357ffe25cd",
+    "use_task": "618cbc237adb1d7c",
+    "sources": "97151f96a40d1246",
+    "examples[0]": "3215d6377ff8c54b",
+    "examples[1]": "585644faa33852ea",
+    "examples[2]": "b2c1eadd0e31a1cd",
+    "examples[3]": "13a7472d40a853d9",
+    "common_mistakes[0]": "6cb0d6a3617e45b7",
+    "common_mistakes[1]": "f630e48c548aa0f6",
+    "common_mistakes[2]": "b7dc2ec2497c11da",
+    "GR-1-09-E01": "89a07891283fb8b0",
+    "GR-1-09-E02": "dd44bfb7e5110317",
+    "GR-1-09-E03": "517885f749fa90c4",
+    "GR-1-09-E04": "89d8be03ddc3bde2",
+    "GR-1-09-E05": "2e0066d77e112491",
+    "GR-1-09-E06": "6c92971b3d608c58",
+    "GR-1-09-E07": "175fea019fab9914",
+    "GR-1-09-E08": "03c763b6a49536f6",
+    "GR-1-09-E09": "68a31889a348dc15",
+    "GR-1-09-E10": "28ee792b986d7812",
+    "GR-1-09-E11": "6c8861cab56f72e7",
+    "GR-1-09-E12": "c3c4a79851ffb467",
+    "GR-1-09-E13": "da4147e92f2f3479",
+    "GR-1-09-E14": "b2f1d0e7036de6b1"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The Vietnamese rule says object pronouns come before (\"đứng trước\") a verb or preposition. This is false and contradicts the English version (\"come after\") and the examples Call me, Come with us.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-09-E04",
+      "criterion": 8,
+      "problem": "The Vietnamese instruction \"Thay phần gạch trong ngoặc bằng một đại từ\" mentions an underlined/struck part (\"phần gạch\"), but nothing is underlined and the English only says \"the words in brackets\". The same instruction is used in E05, E06, E07 and E08.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-09-E14",
+      "criterion": 4,
+      "problem": "The second \"I\" can be left out after \"and\": \"I have a brother and play chess with him.\" follows the instruction and is correct, but is not listed.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "\"English only looks at the job in the sentence\" / \"tiếng Anh chỉ cần xét vai trò trong câu\" is not true: English also chooses the pronoun by person, number and gender, as the sentence just before it (he/him male, she/her female, they/them more than one) and common_mistakes[2] teach.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {}
+}

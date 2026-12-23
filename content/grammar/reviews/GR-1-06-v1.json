@@ -1,0 +1,74 @@
+{
+  "code": "GR-1-06",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "5f9c440191a9f6fb",
+    "rule": "7fbcaa95ba6aac8f",
+    "use_task": "0b4a551c82d64256",
+    "sources": "ede7f36f5e04c998",
+    "examples[0]": "2846a44da4560221",
+    "examples[1]": "4b1217193258fd8b",
+    "examples[2]": "e06332fc69488ff6",
+    "examples[3]": "4385014c74019a82",
+    "common_mistakes[0]": "2c83758a23e9cffd",
+    "common_mistakes[1]": "873eb2b1200fde69",
+    "common_mistakes[2]": "8dd03eacac85f104",
+    "GR-1-06-E01": "989992cafc6ce5ce",
+    "GR-1-06-E02": "434fb2d83b5fa5c2",
+    "GR-1-06-E03": "2446f737932b4309",
+    "GR-1-06-E04": "87f944fe90ffed25",
+    "GR-1-06-E05": "47f405135003f215",
+    "GR-1-06-E06": "0d91935fa04b0347",
+    "GR-1-06-E07": "78776c79c0c9261b",
+    "GR-1-06-E08": "717facbeacb7263d",
+    "GR-1-06-E09": "278e7d181a4cf98b",
+    "GR-1-06-E10": "3124bfb671b26b81",
+    "GR-1-06-E11": "dd3e8b07e01a24aa",
+    "GR-1-06-E12": "bfa9674ca8dd2de5",
+    "GR-1-06-E13": "1b1c7540e1191807",
+    "GR-1-06-E14": "92f3f917b66d83a8"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[1]",
+      "criterion": 3,
+      "problem": "The `wrong` sentence \"Does she work here now?\" is correct English. It does not show the mistake in the note (-s kept after does), and `right` only removes \"now\".",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-06-E03",
+      "criterion": 9,
+      "problem": "The exercise tests the choice of question word (Where/When/Why). The word order is already given, so WOR-02 (wrong word order in a question) does not name the mistake tested.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-06-E06",
+      "criterion": 9,
+      "problem": "The position of the gap already fixes the word order; the learner only chooses between do/does/is/are. WOR-02 is not what is tested, and E04 and E05 with the same instruction use CLA-02.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-06-E09",
+      "criterion": 9,
+      "problem": "The mistake in \"What time the shop opens?\" is the missing helping verb does, as the explanation says. The same mistake in E07 is coded CLA-02, but here it is WOR-02.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-06-E10": [
+      "What do you study?"
+    ],
+    "GR-1-06-E11": [
+      "Where is your teacher from?"
+    ]
+  }
+}

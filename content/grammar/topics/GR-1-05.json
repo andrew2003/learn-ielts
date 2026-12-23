@@ -1,0 +1,417 @@
+{
+  "code": "GR-1-05",
+  "level": 1,
+  "title": {
+    "vi": "Hiện tại đơn và hiện tại tiếp diễn",
+    "en": "Present simple and present continuous"
+  },
+  "error_codes": [
+    "TEN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-02",
+    "GR-1-03"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I usually walk to school.",
+      "translation_vi": "Tôi thường đi bộ đến trường."
+    },
+    {
+      "sentence": "Look! It is raining.",
+      "translation_vi": "Nhìn kìa! Trời đang mưa."
+    },
+    {
+      "sentence": "Water boils at 100 degrees Celsius.",
+      "translation_vi": "Nước sôi ở 100 độ C."
+    },
+    {
+      "sentence": "More people are working from home these days.",
+      "translation_vi": "Dạo này ngày càng nhiều người làm việc tại nhà."
+    }
+  ],
+  "rule": {
+    "vi": "Hiện tại đơn (I work, she works): thói quen, sự thật, lịch cố định. Từ hay đi kèm: always, usually, often, every day, on Mondays. Hiện tại tiếp diễn (am/is/are + V-ing): việc đang diễn ra lúc này hoặc dạo này, tình huống tạm thời, sự thay đổi. Thêm -ing: bỏ e câm cuối (come → coming); từ như sit gấp đôi phụ âm cuối (sit → sitting). Từ hay đi kèm: now, at the moment, today, this week. Động từ chỉ trạng thái (know, like, want, need, belong, understand) thường không dùng tiếp diễn. Câu hỏi và phủ định: thì đơn dùng do, does (Does she work?); thì tiếp diễn dùng be (Is she working? She is not working.).",
+    "en": "Use the present simple (I work, she works) for habits, facts and timetables. Common time words: always, usually, often, every day, on Mondays. Use the present continuous (am/is/are + verb-ing) for actions happening now or around now, temporary situations and changes in progress. For -ing, drop a silent final e (come → coming); verbs like sit double the last letter (sit → sitting). Common time words: now, at the moment, today, this week. State verbs (know, like, want, need, belong, understand) are not normally used in the continuous. For questions and negatives, the simple uses do or does (Does she work?); the continuous uses be (Is she working? She is not working.)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She is going to school every day.",
+      "right": "She goes to school every day.",
+      "note": {
+        "vi": "every day chỉ thói quen nên dùng hiện tại đơn.",
+        "en": "every day shows a habit, so use the present simple."
+      }
+    },
+    {
+      "wrong": "Look, the boy cries.",
+      "right": "Look, the boy is crying.",
+      "note": {
+        "vi": "Việc đang xảy ra trước mắt dùng hiện tại tiếp diễn.",
+        "en": "For something happening in front of you, use the present continuous."
+      }
+    },
+    {
+      "wrong": "I am knowing the answer.",
+      "right": "I know the answer.",
+      "note": {
+        "vi": "know chỉ trạng thái, không dùng tiếp diễn.",
+        "en": "know is a state verb and is not used in the continuous."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-05-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "My father usually ___ dinner at seven.",
+      "options": [
+        "has",
+        "have",
+        "is having"
+      ],
+      "pieces": [],
+      "accepted": [
+        "has"
+      ],
+      "distractors": [
+        "is having",
+        "have"
+      ],
+      "explanation": {
+        "vi": "usually chỉ thói quen; my father cần has.",
+        "en": "usually shows a habit; my father takes has."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Please be quiet. The baby ___.",
+      "options": [
+        "is sleeping",
+        "sleep",
+        "sleeps"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is sleeping"
+      ],
+      "distractors": [
+        "sleeps",
+        "sleep"
+      ],
+      "explanation": {
+        "vi": "Em bé đang ngủ lúc này.",
+        "en": "The baby is asleep at this moment."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "This bag ___ to my sister.",
+      "options": [
+        "belong",
+        "belongs",
+        "is belonging"
+      ],
+      "pieces": [],
+      "accepted": [
+        "belongs"
+      ],
+      "distractors": [
+        "is belonging",
+        "belong"
+      ],
+      "explanation": {
+        "vi": "belong chỉ trạng thái (sở hữu) nên không dùng tiếp diễn; this bag cần belongs.",
+        "en": "belong is a state verb (possession), so it is not continuous; this bag takes belongs."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn hoặc hiện tại tiếp diễn.",
+        "en": "Write the verb in brackets in the present simple or the present continuous."
+      },
+      "text": "Look! The bus ___. (come)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is coming",
+        "'s coming"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Look! cho thấy việc đang xảy ra.",
+        "en": "Look! shows that it is happening now."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn hoặc hiện tại tiếp diễn.",
+        "en": "Write the verb in brackets in the present simple or the present continuous."
+      },
+      "text": "The sun always ___ in the east. (rise)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "rises"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đây là sự thật luôn đúng.",
+        "en": "This is a fact that is always true."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn hoặc hiện tại tiếp diễn.",
+        "en": "Write the verb in brackets in the present simple or the present continuous."
+      },
+      "text": "I ___ for my exam this week, so I cannot go out. (study)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "am studying",
+        "'m studying"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tình huống tạm thời trong tuần này.",
+        "en": "This is a temporary situation this week."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E07",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết động từ trong ngoặc ở thì hiện tại đơn hoặc hiện tại tiếp diễn.",
+        "en": "Write the verb in brackets in the present simple or the present continuous."
+      },
+      "text": "She is a vegetarian, so she ___ meat. (not eat)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "does not eat",
+        "doesn't eat"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thói quen lâu dài dùng hiện tại đơn.",
+        "en": "A long-term habit takes the present simple."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai thì. Viết lại cả câu cho đúng.",
+        "en": "The tense is wrong. Write the whole sentence correctly."
+      },
+      "text": "I am wanting a new phone.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I want a new phone."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "want chỉ trạng thái.",
+        "en": "want is a state verb."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai thì. Viết lại cả câu cho đúng.",
+        "en": "The tense is wrong. Write the whole sentence correctly."
+      },
+      "text": "Listen! Someone sings in the next room.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Listen! Someone is singing in the next room.",
+        "Listen! Someone's singing in the next room.",
+        "Someone is singing in the next room.",
+        "Someone's singing in the next room."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Listen! cho thấy việc đang xảy ra.",
+        "en": "Listen! shows that it is happening now."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai thì. Viết lại cả câu cho đúng.",
+        "en": "The tense is wrong. Write the whole sentence correctly."
+      },
+      "text": "He is playing tennis every Sunday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He plays tennis every Sunday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "every Sunday là thói quen.",
+        "en": "every Sunday shows a habit."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "you / doing / now / what / are",
+      "options": [],
+      "pieces": [
+        "you",
+        "doing",
+        "now",
+        "what",
+        "are"
+      ],
+      "accepted": [
+        "What are you doing now?",
+        "Now what are you doing?",
+        "What are you now doing?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu hỏi: What + are + you + doing.",
+        "en": "In the question: What + are + you + doing."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-05-E12",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền do, does, am, is hoặc are.",
+        "en": "Write do, does, am, is or are."
+      },
+      "text": "___ your parents watching television now?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "now và V-ing cho thấy đây là hiện tại tiếp diễn, câu hỏi dùng be: your parents là số nhiều nên dùng Are.",
+        "en": "now and the -ing form show the present continuous, so the question uses be: your parents is plural, so use Are."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “At the moment” và đổi sang hiện tại tiếp diễn.",
+        "en": "Rewrite in the present continuous. Start with “At the moment”."
+      },
+      "text": "She works in a shop.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "At the moment, she is working in a shop.",
+        "At the moment she is working in a shop.",
+        "At the moment, she's working in a shop.",
+        "At the moment she's working in a shop."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "At the moment đi với hiện tại tiếp diễn.",
+        "en": "At the moment goes with the present continuous."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-1-05-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “but”, bắt đầu bằng “I usually” và viết lại chủ ngữ “I” sau “but”.",
+        "en": "Join the two sentences with “but”. Start with “I usually” and repeat “I” after “but”."
+      },
+      "text": "I usually drive to work. Today I am taking the bus.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I usually drive to work, but today I am taking the bus.",
+        "I usually drive to work but today I am taking the bus.",
+        "I usually drive to work, but today I'm taking the bus.",
+        "I usually drive to work but today I'm taking the bus.",
+        "I usually drive to work, but I am taking the bus today.",
+        "I usually drive to work, but I'm taking the bus today.",
+        "I usually drive to work but I am taking the bus today.",
+        "I usually drive to work but I'm taking the bus today.",
+        "I usually drive to work, but today, I am taking the bus.",
+        "I usually drive to work but today, I am taking the bus."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thói quen dùng thì đơn; việc khác thường hôm nay dùng thì tiếp diễn.",
+        "en": "The habit takes the simple; today's exception takes the continuous."
+      },
+      "error_code": "TEN-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một câu về việc bạn làm hằng ngày, một câu về việc bạn đang làm dạo này.",
+    "en": "Write 2 sentences: one about something you do every day and one about something you are doing these days."
+  },
+  "sources": [
+    {
+      "title": "Simple present (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Simple_present",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Present continuous (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Present_continuous",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stative verb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Stative_verb",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

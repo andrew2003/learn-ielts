@@ -1,0 +1,116 @@
+{
+  "code": "GR-1-14",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "bbaef590b6f97e7f",
+    "rule": "d41f697f9f794f5b",
+    "use_task": "be05973220f15773",
+    "sources": "210a14223189b007",
+    "examples[0]": "086deedb93d54531",
+    "examples[1]": "12c0c0d37a13a916",
+    "examples[2]": "d6cb03a8e9eac38b",
+    "examples[3]": "bb8cb6a654af5014",
+    "common_mistakes[0]": "695dc020f98173b5",
+    "common_mistakes[1]": "cf46434ea07ac7b3",
+    "common_mistakes[2]": "14bb5a0e9f4ac9d0",
+    "GR-1-14-E01": "0cbd368e1e3b7f5f",
+    "GR-1-14-E02": "bc827c4fa0b1a373",
+    "GR-1-14-E03": "5617dbe7ecac51a5",
+    "GR-1-14-E04": "1a5b90ec64718714",
+    "GR-1-14-E05": "d152286b730523e1",
+    "GR-1-14-E06": "8171b41245a1fc40",
+    "GR-1-14-E07": "ebe9748d99ba0751",
+    "GR-1-14-E08": "18ac7d5fbf4218aa",
+    "GR-1-14-E09": "4e72f8254cce40cc",
+    "GR-1-14-E10": "a68636dba238dc67",
+    "GR-1-14-E11": "4aa8a9f72f59894d",
+    "GR-1-14-E12": "52cde48b48ffe93c",
+    "GR-1-14-E13": "a93930f8c5802f5e",
+    "GR-1-14-E14": "7ad62d7d45aa2acf"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "\"With an auxiliary, put it after the first auxiliary\" is too absolute. sometimes cannot follow a negative auxiliary (not \"I don't sometimes cook\" but \"I sometimes don't cook\"), and \"I usually don't cook\" is also correct. In questions the adverb goes after the subject, as the rule's own example \"Do you ever walk?\" shows, not straight after the auxiliary.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E11",
+      "criterion": 4,
+      "problem": "\"Usually I walk to work.\" is correct, uses each piece once and is allowed by the rule and by this exercise's own explanation (\"or at the start\"), but is not in accepted.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E11",
+      "criterion": 4,
+      "problem": "\"I walk to work usually.\" is also possible, since usually can stand at the end, especially in speech. It is not in accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E01",
+      "criterion": 5,
+      "problem": "The distractor \"She gets up usually at six.\" is possible English when usually modifies the time phrase \"at six\", so it is not wrong in every reading.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E02",
+      "criterion": 5,
+      "problem": "The distractor \"The bus never is on time.\" is possible with emphasis and in American English, so it is not wrong in every reading.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "common_mistakes[1]",
+      "criterion": 3,
+      "problem": "\"He often is tired.\" is not really wrong: it is possible with emphasis and in American English. The note itself only says \"usually\".",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E03",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question, but the code is WOR-01; the table has WOR-02 for this.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-14-E13",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question, but the code is WOR-01; the table has WOR-02 for this.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    },
+    {
+      "pass": 3,
+      "where": "GR-1-14-E13",
+      "criterion": 9,
+      "problem": "The exercise tests only the word order of a question (How often + do + subject + verb; the instruction already gives the position of \"How often\"), but its error_code is WOR-01 (Wrong word order). The code list has a specific code for this mistake: WOR-02 (Wrong word order in a question).",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 covers word order."
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-14-E12": [
+      "Our teacher is never late."
+    ],
+    "GR-1-14-E11": [
+      "I usually walk to work.",
+      "Usually I walk to work."
+    ],
+    "GR-1-14-E13": [
+      "How often do you exercise?"
+    ]
+  }
+}

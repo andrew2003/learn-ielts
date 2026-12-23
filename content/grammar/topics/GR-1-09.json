@@ -1,0 +1,386 @@
+{
+  "code": "GR-1-09",
+  "level": 1,
+  "title": {
+    "vi": "Đại từ chủ ngữ và tân ngữ",
+    "en": "Subject and object pronouns"
+  },
+  "error_codes": [
+    "WFO-02"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "She teaches us on Mondays.",
+      "translation_vi": "Cô ấy dạy chúng tôi vào thứ Hai."
+    },
+    {
+      "sentence": "I like him very much.",
+      "translation_vi": "Tôi rất quý anh ấy."
+    },
+    {
+      "sentence": "These books are old, but we still use them.",
+      "translation_vi": "Những cuốn sách này cũ, nhưng chúng tôi vẫn dùng chúng."
+    },
+    {
+      "sentence": "My parents and I live together.",
+      "translation_vi": "Bố mẹ tôi và tôi sống cùng nhau."
+    }
+  ],
+  "rule": {
+    "vi": "Đại từ chủ ngữ (I, you, he, she, it, we, they) đứng trước động từ: She works here. Đại từ tân ngữ (me, you, him, her, it, us, them) đứng sau động từ hoặc giới từ: Call me. Come with us. he/him chỉ nam, she/her chỉ nữ, it chỉ một vật hay con vật, they/them chỉ nhiều người hoặc vật. Tiếng Anh không xưng hô theo tuổi hay quan hệ như tiếng Việt: chỉ xét nói về ai, cái gì (nam, nữ, vật, một, nhiều) và vai trò trong câu. Khi nói về mình cùng người khác, đặt người khác trước: Lan and I (chủ ngữ), Lan and me (tân ngữ). Sau be, văn nói dùng tân ngữ: It's me.",
+    "en": "Subject pronouns (I, you, he, she, it, we, they) come before the verb: She works here. Object pronouns (me, you, him, her, it, us, them) come after a verb or preposition: Call me. Come with us. Use he/him for a male, she/her for a female, it for one thing or animal, and they/them for more than one person or thing. Unlike Vietnamese, English ignores age and relationship: it looks at who or what you mean (male, female, thing, one, many) and the job in the sentence. When you include yourself, name the other person first: Lan and I (subject), Lan and me (object). After be, speech usually uses the object form: It's me."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Me and my friend study together.",
+      "right": "My friend and I study together.",
+      "note": {
+        "vi": "Làm chủ ngữ thì dùng I, và nói người kia trước.",
+        "en": "As a subject use I, and name the other person first."
+      }
+    },
+    {
+      "wrong": "Please help I.",
+      "right": "Please help me.",
+      "note": {
+        "vi": "Sau động từ help dùng tân ngữ me.",
+        "en": "After the verb help, use the object form me."
+      }
+    },
+    {
+      "wrong": "My mother is a nurse. He works at night.",
+      "right": "My mother is a nurse. She works at night.",
+      "note": {
+        "vi": "Mẹ là nữ nên dùng she, không dùng he.",
+        "en": "A mother is female, so use she, not he."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-09-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Mr Nam is our teacher. We like ___.",
+      "options": [
+        "he",
+        "him",
+        "himself"
+      ],
+      "pieces": [],
+      "accepted": [
+        "him"
+      ],
+      "distractors": [
+        "he",
+        "himself"
+      ],
+      "explanation": {
+        "vi": "Sau động từ like dùng tân ngữ him.",
+        "en": "After like use the object form him."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "___ are from Vietnam.",
+      "options": [
+        "Our",
+        "Us",
+        "We"
+      ],
+      "pieces": [],
+      "accepted": [
+        "We"
+      ],
+      "distractors": [
+        "Us",
+        "Our"
+      ],
+      "explanation": {
+        "vi": "Chủ ngữ của are là We.",
+        "en": "The subject of are is We."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "This letter is for ___.",
+      "options": [
+        "her",
+        "she",
+        "they"
+      ],
+      "pieces": [],
+      "accepted": [
+        "her"
+      ],
+      "distractors": [
+        "she",
+        "they"
+      ],
+      "explanation": {
+        "vi": "Sau giới từ for dùng tân ngữ her.",
+        "en": "After the preposition for use the object form her."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền đại từ thay cho các từ trong ngoặc.",
+        "en": "Write the pronoun that replaces the words in brackets."
+      },
+      "text": "___ is very kind. (my grandfather)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "my grandfather là một người nam, làm chủ ngữ: He.",
+        "en": "my grandfather is male and the subject: He."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền đại từ thay cho các từ trong ngoặc.",
+        "en": "Write the pronoun that replaces the words in brackets."
+      },
+      "text": "I read ___ every morning. (the newspaper)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "it"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một vật làm tân ngữ: it.",
+        "en": "One thing as object: it."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền đại từ thay cho các từ trong ngoặc.",
+        "en": "Write the pronoun that replaces the words in brackets."
+      },
+      "text": "Can you see ___? (the birds)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "them"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nhiều con làm tân ngữ: them.",
+        "en": "Several animals as object: them."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E07",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền đại từ thay cho các từ trong ngoặc.",
+        "en": "Write the pronoun that replaces the words in brackets."
+      },
+      "text": "___ go to the same school. (Hoa and Binh)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Hai người làm chủ ngữ: They.",
+        "en": "Two people as subject: They."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E08",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền đại từ thay cho các từ trong ngoặc.",
+        "en": "Write the pronoun that replaces the words in brackets."
+      },
+      "text": "My aunt often visits ___. (my brother and me)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "us"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tôi cùng người khác làm tân ngữ: us.",
+        "en": "Me and another person as object: us."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai một đại từ. Viết lại cả câu cho đúng, chỉ đổi đại từ đó.",
+        "en": "One pronoun is wrong. Write the whole sentence correctly and change only that pronoun."
+      },
+      "text": "Him is my best friend.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He is my best friend."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ phải là He.",
+        "en": "The subject must be He."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai một đại từ. Viết lại cả câu cho đúng, chỉ đổi đại từ đó.",
+        "en": "One pronoun is wrong. Write the whole sentence correctly and change only that pronoun."
+      },
+      "text": "The teacher gave we some homework.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The teacher gave us some homework."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau động từ gave dùng us.",
+        "en": "After gave use us."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu dùng sai một đại từ. Viết lại cả câu cho đúng, chỉ đổi đại từ đó.",
+        "en": "One pronoun is wrong. Write the whole sentence correctly and change only that pronoun."
+      },
+      "text": "These shoes are nice. I want to buy it.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "These shoes are nice. I want to buy them.",
+        "I want to buy them."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "shoes là số nhiều nên dùng them.",
+        "en": "shoes is plural, so use them."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Thay tên bằng đại từ (cả hai chỗ).",
+        "en": "Replace both names with pronouns."
+      },
+      "text": "Tom likes Mary.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He likes her."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tom làm chủ ngữ: He; Mary làm tân ngữ: her.",
+        "en": "Tom is the subject: He; Mary is the object: her."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Thay phần “my parents” bằng đại từ.",
+        "en": "Replace “my parents” with a pronoun."
+      },
+      "text": "I often phone my parents.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I often phone them."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "my parents làm tân ngữ: them.",
+        "en": "my parents is the object: them."
+      },
+      "error_code": "WFO-02"
+    },
+    {
+      "id": "GR-1-09-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “and”, giữ “I” ở cả hai vế và dùng một đại từ thay cho “my brother” ở vế sau.",
+        "en": "Join with “and”. Keep “I” in both parts and use a pronoun for “my brother” in the second part."
+      },
+      "text": "I have a brother. I play chess with my brother.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a brother and I play chess with him.",
+        "I have a brother, and I play chess with him."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau with dùng tân ngữ him.",
+        "en": "After with use the object form him."
+      },
+      "error_code": "WFO-02"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về bạn thân của bạn, dùng một đại từ chủ ngữ và một đại từ tân ngữ.",
+    "en": "Write 2 sentences about a good friend. Use one subject pronoun and one object pronoun."
+  },
+  "sources": [
+    {
+      "title": "English personal pronouns (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_personal_pronouns",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "I (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/I",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

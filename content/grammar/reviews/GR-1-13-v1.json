@@ -1,0 +1,60 @@
+{
+  "code": "GR-1-13",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "61904172f53b8352",
+    "rule": "5982db2d2d1aa3a2",
+    "use_task": "b3ef558762fb9895",
+    "sources": "b502e00fad5b92ef",
+    "examples[0]": "f54c547aedc7fcfb",
+    "examples[1]": "235b2b8822be5d24",
+    "examples[2]": "bd8b6254ee79d40d",
+    "examples[3]": "0ca76077889f1906",
+    "common_mistakes[0]": "b2eac9003c2c3065",
+    "common_mistakes[1]": "2fe258462b19098b",
+    "common_mistakes[2]": "7dd9c6d72d086648",
+    "GR-1-13-E01": "421c84c31a7aff06",
+    "GR-1-13-E02": "74afff03bd4906ec",
+    "GR-1-13-E03": "69f838e6b53b83da",
+    "GR-1-13-E04": "9459ba1492dd279f",
+    "GR-1-13-E05": "a3f3f416b5274243",
+    "GR-1-13-E06": "ecefac0359c0a339",
+    "GR-1-13-E07": "ca584b808dc3a1e1",
+    "GR-1-13-E08": "9b178d3357427055",
+    "GR-1-13-E09": "0465de6e01e57c2a",
+    "GR-1-13-E10": "2fc586dfdb0da59b",
+    "GR-1-13-E11": "87bbdfb7a5c7f99f",
+    "GR-1-13-E12": "f0463d3629d06018",
+    "GR-1-13-E13": "fa88cb75ca4fc32c",
+    "GR-1-13-E14": "48fbd7104e2273d9"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-13-E04",
+      "criterion": 4,
+      "problem": "\"Vietnam is famed for its food.\" is also correct, and famed is an adjective from fame. It is not listed.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-13-E13",
+      "criterion": 4,
+      "problem": "\"I have a small, black cat.\" follows the instruction. The comma between two adjectives before a noun is less usual here but widely used, and commas are counted, so it would be marked wrong.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-13-E10": [
+      "This phone is very expensive."
+    ],
+    "GR-1-13-E11": [
+      "My father bought a new red car."
+    ]
+  }
+}

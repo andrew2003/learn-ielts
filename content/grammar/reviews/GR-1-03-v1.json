@@ -1,0 +1,69 @@
+{
+  "code": "GR-1-03",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "d8f67cd30efd4702",
+    "rule": "877e0a0e4b47f834",
+    "use_task": "3e40e59490d9a0af",
+    "sources": "b5f4fef263e148d0",
+    "examples[0]": "faa00b95374cf00a",
+    "examples[1]": "ce450835d787e587",
+    "examples[2]": "5d7fe1547ee60dc7",
+    "examples[3]": "a29a38a7283ecf95",
+    "common_mistakes[0]": "129c4be99d388016",
+    "common_mistakes[1]": "1719f73e2ef23867",
+    "common_mistakes[2]": "8dce90aea4931f8e",
+    "GR-1-03-E01": "3d6c8d71b3c26dee",
+    "GR-1-03-E02": "055b0b588c751bf7",
+    "GR-1-03-E03": "8427525cf81ae575",
+    "GR-1-03-E04": "c4a2f39e9a38c553",
+    "GR-1-03-E05": "0e94e776caa5e1fd",
+    "GR-1-03-E06": "b6489822286680bc",
+    "GR-1-03-E07": "8bf74970be57e378",
+    "GR-1-03-E08": "5ee97b0e56cda884",
+    "GR-1-03-E09": "be7bd724d7976fd7",
+    "GR-1-03-E10": "187dae2e8036c7dc",
+    "GR-1-03-E11": "e64ec99779e24a2e",
+    "GR-1-03-E12": "7580b065ebc32141",
+    "GR-1-03-E13": "95fe114d1b97afad",
+    "GR-1-03-E14": "b1522cb4e9815757"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-03-E10",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question, but the code is WOR-01 (general word order). WOR-02 is the code for wrong word order in a question.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-03-E11",
+      "criterion": 4,
+      "problem": "The pieces also make the correct question \"Are they not at home?\" (the final question mark is ignored in grading), which is not accepted. The instruction does not rule out a question.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-03-E12",
+      "criterion": 9,
+      "problem": "The exercise tests moving is before the subject to form a question, but the code is WOR-01. WOR-02 names wrong word order in a question.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-03-E10": [
+      "Where is your school?"
+    ],
+    "GR-1-03-E11": [
+      "They are not at home."
+    ]
+  }
+}

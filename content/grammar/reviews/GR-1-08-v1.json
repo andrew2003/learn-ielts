@@ -1,0 +1,85 @@
+{
+  "code": "GR-1-08",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "6384fbece30bb408",
+    "rule": "eca40331402e7caa",
+    "use_task": "7d30f9a816692758",
+    "sources": "bbbe9089f19f7539",
+    "examples[0]": "b064db2d56c6dbf2",
+    "examples[1]": "2d2491b8f153da39",
+    "examples[2]": "68b978c3f3affb0f",
+    "examples[3]": "25db200299a9a8be",
+    "common_mistakes[0]": "2e8b98e596884cd3",
+    "common_mistakes[1]": "2a1941621d15bb4e",
+    "common_mistakes[2]": "be0c495d8d24cc7a",
+    "GR-1-08-E01": "033cd49fbf55ff4c",
+    "GR-1-08-E02": "155a195f4663add4",
+    "GR-1-08-E03": "a3fe7d7dfa53f173",
+    "GR-1-08-E04": "f606fd84307debfd",
+    "GR-1-08-E05": "8aeb78c4f0d25954",
+    "GR-1-08-E06": "b6a3f9ec53314de9",
+    "GR-1-08-E07": "5ada1884a1fe7b1a",
+    "GR-1-08-E08": "414e0071eb63c11e",
+    "GR-1-08-E09": "b8e50d4caf4f5271",
+    "GR-1-08-E10": "5f8c3f97f5e4e7e9",
+    "GR-1-08-E11": "433c26358b688387",
+    "GR-1-08-E12": "bf50d394d5cc3979",
+    "GR-1-08-E13": "f52045411c948311",
+    "GR-1-08-E14": "f6ff6ed1293516c2"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-08-E04",
+      "criterion": 4,
+      "problem": "The instruction only asks for the one missing word, so other words also fit: \"My parents work at home now\", \"stay\", \"live\", \"aren't\". These correct answers would be marked wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-08-E08",
+      "criterion": 4,
+      "problem": "The contraction after a noun, \"The library's near my house.\", is correct but not listed, and the app does not expand 's after a noun.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-08-E08",
+      "criterion": 11,
+      "problem": "\"Add one word\" does not say which kind of word or which tense, so \"The library was near my house.\" also follows the instruction and is correct, but would be marked wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-08-E12",
+      "criterion": 4,
+      "problem": "The form with a comma, \"On Fridays, we have an English class.\", is correct (the rule itself uses \"Every day, I study English\") but is not listed.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 2,
+      "where": "GR-1-08-E07",
+      "criterion": 6,
+      "problem": "The explanation ends with \"It's counts as one word\" / \"Dạng It's tính là một từ\". It's is a short form of two words (it + is), and the instruction has no word limit, so the sentence is misleading and has no link to the task.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-08-E09": [
+      "My grandmother writes a letter."
+    ],
+    "GR-1-08-E11": [
+      "Hoa likes her job very much.",
+      "Hoa very much likes her job."
+    ],
+    "GR-1-08-E10": [
+      "The children play football in the park."
+    ]
+  }
+}

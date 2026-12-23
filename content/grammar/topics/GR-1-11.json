@@ -1,0 +1,397 @@
+{
+  "code": "GR-1-11",
+  "level": 1,
+  "title": {
+    "vi": "There is và there are",
+    "en": "There is and there are"
+  },
+  "error_codes": [
+    "SVA-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-03",
+    "GR-1-04"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "There is a bank near my house.",
+      "translation_vi": "Có một ngân hàng gần nhà tôi."
+    },
+    {
+      "sentence": "There are many students in the library.",
+      "translation_vi": "Có nhiều sinh viên trong thư viện."
+    },
+    {
+      "sentence": "There isn't any milk in the fridge.",
+      "translation_vi": "Trong tủ lạnh không còn sữa."
+    },
+    {
+      "sentence": "Is there a bus stop near here?",
+      "translation_vi": "Gần đây có trạm xe buýt không?"
+    }
+  ],
+  "rule": {
+    "vi": "Dùng there is / there are để nói có người, vật ở đâu đó. there is đi với một vật đếm được (There is a park) hoặc danh từ không đếm được (There is some water). there are đi với số nhiều (There are two chairs). Với danh sách, động từ thường hợp với danh từ đầu tiên: There is a desk and two chairs. Phủ định: There isn't a lift. There aren't any shops. Câu hỏi: đưa is, are lên trước there: Is there a gym? Are there any questions? Trả lời: Yes, there is. No, there aren't. Đừng dùng have để nói “có” theo nghĩa này: nói There is a market, không nói Have a market.",
+    "en": "Use there is / there are to say that someone or something is in a place. there is goes with one countable thing (There is a park) or an uncountable noun (There is some water). there are goes with a plural (There are two chairs). In a list, the verb usually agrees with the first noun: There is a desk and two chairs. Negative: There isn't a lift. There aren't any shops. Question: put is or are before there: Is there a gym? Are there any questions? Answers: Yes, there is. No, there aren't. Do not use have for this meaning: say There is a market, not Have a market."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "In my town has a big market.",
+      "right": "In my town there is a big market.",
+      "note": {
+        "vi": "Tiếng Việt nói “ở thị trấn tôi có một cái chợ”, tiếng Anh dùng there is, không dùng has ở đây.",
+        "en": "Vietnamese uses one verb for “have” and “there is”; English needs there is here."
+      }
+    },
+    {
+      "wrong": "There is three rooms upstairs.",
+      "right": "There are three rooms upstairs.",
+      "note": {
+        "vi": "three rooms là số nhiều nên dùng are.",
+        "en": "three rooms is plural, so use are."
+      }
+    },
+    {
+      "wrong": "There are a lot of traffic.",
+      "right": "There is a lot of traffic.",
+      "note": {
+        "vi": "traffic không đếm được nên dùng is.",
+        "en": "traffic is uncountable, so use is."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-11-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "There ___ a nice café on this street.",
+      "options": [
+        "am",
+        "are",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [
+        "are",
+        "am"
+      ],
+      "explanation": {
+        "vi": "a nice café là một nên dùng is.",
+        "en": "a nice café is one thing, so use is."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "There ___ a lot of people at the station.",
+      "options": [
+        "am",
+        "are",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [
+        "is",
+        "am"
+      ],
+      "explanation": {
+        "vi": "people là số nhiều.",
+        "en": "people is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "___ there any eggs in the kitchen?",
+      "options": [
+        "Am",
+        "Are",
+        "Is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Are"
+      ],
+      "distractors": [
+        "Is",
+        "Am"
+      ],
+      "explanation": {
+        "vi": "eggs là số nhiều nên câu hỏi bắt đầu bằng Are.",
+        "en": "eggs is plural, so the question starts with Are."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền is hoặc are.",
+        "en": "Write is or are."
+      },
+      "text": "There ___ some rice in the bowl.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "rice không đếm được.",
+        "en": "rice is uncountable."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền is hoặc are.",
+        "en": "Write is or are."
+      },
+      "text": "There ___ two windows in my room.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "two windows là số nhiều.",
+        "en": "two windows is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền is hoặc are.",
+        "en": "Write is or are."
+      },
+      "text": "There ___ a bed and two chairs in the bedroom.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Với danh sách, động từ hợp với danh từ đầu tiên (a bed).",
+        "en": "In a list, the verb agrees with the first noun (a bed)."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi ở is hoặc are. Viết lại cả câu cho đúng, chỉ đổi từ đó.",
+        "en": "There is one mistake with is or are. Write the whole sentence correctly and change only that word."
+      },
+      "text": "There are a new supermarket near my school.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There is a new supermarket near my school."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a new supermarket là một.",
+        "en": "a new supermarket is one thing."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi ở is hoặc are. Viết lại cả câu cho đúng, chỉ đổi từ đó.",
+        "en": "There is one mistake with is or are. Write the whole sentence correctly and change only that word."
+      },
+      "text": "There is many parks in this city.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There are many parks in this city."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "many parks là số nhiều.",
+        "en": "many parks is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi ở is hoặc are. Viết lại cả câu cho đúng, chỉ đổi từ đó.",
+        "en": "There is one mistake with is or are. Write the whole sentence correctly and change only that word."
+      },
+      "text": "Is there any buses at night?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Are there any buses at night?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "buses là số nhiều.",
+        "en": "buses is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “There”.",
+        "en": "Put the pieces in order to make a statement that starts with “There”."
+      },
+      "text": "a museum / there / in the centre / is",
+      "options": [],
+      "pieces": [
+        "a museum",
+        "there",
+        "in the centre",
+        "is"
+      ],
+      "accepted": [
+        "There is a museum in the centre."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ tự: there, is, vật, nơi chốn.",
+        "en": "The order is there, is, the thing, the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-11-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu hỏi, bắt đầu bằng “Are”.",
+        "en": "Put the pieces in order to make a question that starts with “Are”."
+      },
+      "text": "any / there / near the school / are / shops",
+      "options": [],
+      "pieces": [
+        "any",
+        "there",
+        "near the school",
+        "are",
+        "shops"
+      ],
+      "accepted": [
+        "Are there any shops near the school?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu hỏi: are đứng trước there.",
+        "en": "In a question, are comes before there."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-11-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi câu sang số nhiều, dùng “two”.",
+        "en": "Change into the plural with “two”."
+      },
+      "text": "There is a cinema in my town.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There are two cinemas in my town."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "two cinemas cần are.",
+        "en": "two cinemas needs are."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-11-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu hỏi.",
+        "en": "Change into a question."
+      },
+      "text": "There is a swimming pool in the hotel.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Is there a swimming pool in the hotel?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đưa is lên trước there.",
+        "en": "Move is before there."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-11-E14",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “there is”, giữ nơi chốn ở cuối.",
+        "en": "Rewrite with “there is” and keep the place at the end."
+      },
+      "text": "A river is near our village.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There is a river near our village."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "There is + vật + nơi chốn.",
+        "en": "There is + thing + place."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả khu bạn sống, một câu dùng there is và một câu dùng there are.",
+    "en": "Write 2 sentences about your neighbourhood, one with there is and one with there are."
+  },
+  "sources": [
+    {
+      "title": "There is (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/There_is",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "there is (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/there_is",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

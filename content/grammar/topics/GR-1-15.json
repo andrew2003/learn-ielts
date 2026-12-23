@@ -1,0 +1,399 @@
+{
+  "code": "GR-1-15",
+  "level": 1,
+  "title": {
+    "vi": "Từ nối and, but, or, so, because",
+    "en": "Linking words: and, but, or, so, because"
+  },
+  "error_codes": [
+    "CON-01",
+    "CON-02"
+  ],
+  "prerequisites": [
+    "GR-1-08"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I like tea and my sister likes coffee.",
+      "translation_vi": "Tôi thích trà và chị tôi thích cà phê."
+    },
+    {
+      "sentence": "The flat is small, but it is comfortable.",
+      "translation_vi": "Căn hộ nhỏ nhưng thoải mái."
+    },
+    {
+      "sentence": "It was raining, so we stayed at home.",
+      "translation_vi": "Trời mưa nên chúng tôi ở nhà."
+    },
+    {
+      "sentence": "She is studying hard because she has an exam.",
+      "translation_vi": "Cô ấy đang học chăm vì sắp thi."
+    }
+  ],
+  "rule": {
+    "vi": "Từ nối ghép từ, cụm từ hoặc câu. and thêm ý (I read and write). but đối lập (cheap but good). or chọn lựa (tea or coffee?). so nêu kết quả (I was hungry, so I ate). because nêu nguyên nhân (I ate because I was hungry). Sau because, so phải có chủ ngữ và động từ khi nối hai câu. Không dùng đồng thời because và so, hoặc although và but, trong một câu: nói Because it rained, we stayed in. Khi nối hai câu đầy đủ, có thể thêm dấu phẩy trước but, so. Because đứng đầu câu thì đặt dấu phẩy sau mệnh đề đó. Khi viết, mệnh đề because đứng một mình thường là câu cụt.",
+    "en": "Linking words join words, phrases or sentences. and adds (I read and write). but shows contrast (cheap but good). or gives a choice (tea or coffee?). so gives a result (I was hungry, so I ate). because gives a reason (I ate because I was hungry). When you join two sentences, because and so need a subject and a verb after them. Do not use because and so together, or although and but, in one sentence: say Because it rained, we stayed in. When joining two full sentences, you may put a comma before but or so. When because starts the sentence, put a comma after that clause. In writing, a because clause on its own is usually a fragment."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Because I was tired, so I went to bed.",
+      "right": "Because I was tired, I went to bed.",
+      "note": {
+        "vi": "Tiếng Việt nói “vì… nên…”, tiếng Anh chỉ dùng một trong hai.",
+        "en": "Vietnamese uses a pair of words for reason and result; English uses only one."
+      }
+    },
+    {
+      "wrong": "Although he is rich, but he is not happy.",
+      "right": "He is rich, but he is not happy.",
+      "note": {
+        "vi": "Không dùng cả although và but.",
+        "en": "Do not use both although and but."
+      }
+    },
+    {
+      "wrong": "I stayed at home so it was raining.",
+      "right": "I stayed at home because it was raining.",
+      "note": {
+        "vi": "Mưa là nguyên nhân nên dùng because.",
+        "en": "The rain is the reason, so use because."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-15-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "I wanted to go out, ___ I had too much homework.",
+      "options": [
+        "but",
+        "or",
+        "so"
+      ],
+      "pieces": [],
+      "accepted": [
+        "but"
+      ],
+      "distractors": [
+        "so",
+        "or"
+      ],
+      "explanation": {
+        "vi": "Hai ý trái ngược.",
+        "en": "The two ideas contrast."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Would you like rice ___ noodles for lunch?",
+      "options": [
+        "because",
+        "or",
+        "so"
+      ],
+      "pieces": [],
+      "accepted": [
+        "or"
+      ],
+      "distractors": [
+        "so",
+        "because"
+      ],
+      "explanation": {
+        "vi": "Câu hỏi lựa chọn dùng or.",
+        "en": "A choice question uses or."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "He took an umbrella ___ it looked like rain.",
+      "options": [
+        "because",
+        "or",
+        "so"
+      ],
+      "pieces": [],
+      "accepted": [
+        "because"
+      ],
+      "distractors": [
+        "so",
+        "or"
+      ],
+      "explanation": {
+        "vi": "Vế sau là lý do.",
+        "en": "The second part is the reason."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-1-15-E04",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "The shop was closed, ___ we could not buy any bread.",
+      "options": [
+        "because",
+        "or",
+        "so"
+      ],
+      "pieces": [],
+      "accepted": [
+        "so"
+      ],
+      "distractors": [
+        "because",
+        "or"
+      ],
+      "explanation": {
+        "vi": "Vế sau là kết quả.",
+        "en": "The second part is the result."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền and, but, or, so hoặc because.",
+        "en": "Write and, but, or, so or because."
+      },
+      "text": "My room is very small, ___ it has space for all my things.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "but"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phòng nhỏ nhưng vẫn đủ chỗ: hai ý đối lập, but.",
+        "en": "The room is small but has enough space: a contrast, so but."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền and, but, or, so hoặc because.",
+        "en": "Write and, but, or, so or because."
+      },
+      "text": "I cannot come tonight ___ I am ill.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "because"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ốm là lý do không đến được.",
+        "en": "Being ill is the reason."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-1-15-E07",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền and, but, or, so hoặc because.",
+        "en": "Write and, but, or, so or because."
+      },
+      "text": "We can meet on Friday ___ on Saturday. Which day is better for you?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "or"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chọn một trong hai ngày.",
+        "en": "Choose one of two days."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Từ nối bị sai. Thay nó bằng but, so hoặc because rồi viết lại cả câu, không đổi gì khác.",
+        "en": "The linking word is wrong. Replace it with but, so or because and write the whole sentence; change nothing else."
+      },
+      "text": "The test was difficult, or I passed it.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The test was difficult, but I passed it.",
+        "The test was difficult but I passed it."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kết quả trái với mong đợi: but.",
+        "en": "The result is unexpected: but."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Từ nối bị sai. Thay nó bằng but, so hoặc because rồi viết lại cả câu, không đổi gì khác.",
+        "en": "The linking word is wrong. Replace it with but, so or because and write the whole sentence; change nothing else."
+      },
+      "text": "I am drinking a lot of water so it is very hot today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am drinking a lot of water because it is very hot today.",
+        "I am drinking a lot of water, because it is very hot today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trời nóng là lý do.",
+        "en": "The heat is the reason."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-1-15-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Từ nối bị sai. Thay nó bằng but, so hoặc because rồi viết lại cả câu, không đổi gì khác.",
+        "en": "The linking word is wrong. Replace it with but, so or because and write the whole sentence; change nothing else."
+      },
+      "text": "Mai was hungry because she made a sandwich.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Mai was hungry, so she made a sandwich.",
+        "Mai was hungry so she made a sandwich."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Làm bánh mì là kết quả của việc đói: so.",
+        "en": "Making the sandwich is the result of being hungry: so."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-1-15-E11",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “but”, giữ nguyên thứ tự hai câu.",
+        "en": "Join the sentences with “but” and keep their order."
+      },
+      "text": "This phone is cheap. The battery is bad.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This phone is cheap, but the battery is bad.",
+        "This phone is cheap but the battery is bad."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ý đối lập: but.",
+        "en": "A contrast: but."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E12",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “because”, bắt đầu bằng “I went to bed early”.",
+        "en": "Join the sentences with “because”. Start with “I went to bed early”."
+      },
+      "text": "I went to bed early. I was very tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I went to bed early because I was very tired.",
+        "I went to bed early, because I was very tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "because đứng trước lý do.",
+        "en": "because comes before the reason."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-1-15-E13",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “so”, giữ nguyên thứ tự hai câu.",
+        "en": "Join the sentences with “so” and keep their order."
+      },
+      "text": "The bus did not come. I walked to school.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The bus did not come, so I walked to school.",
+        "The bus did not come so I walked to school."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "so nối nguyên nhân với kết quả.",
+        "en": "so joins a cause to its result."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-1-15-E14",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, bắt đầu bằng “Because”.",
+        "en": "Rewrite the sentence starting with “Because”."
+      },
+      "text": "We stayed inside because it was cold.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Because it was cold, we stayed inside.",
+        "Because it was cold we stayed inside."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề because đứng đầu thì thêm dấu phẩy.",
+        "en": "A because clause at the start takes a comma."
+      },
+      "error_code": "CON-02"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về cuối tuần của bạn, dùng ít nhất hai trong and, but, so, because.",
+    "en": "Write 2 sentences about your weekend with at least two of and, but, so and because."
+  },
+  "sources": [
+    {
+      "title": "Conjunction (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conjunction_%28grammar%29",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "because (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/because",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}
