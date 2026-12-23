@@ -1,0 +1,457 @@
+{
+  "code": "GR-2-11",
+  "level": 2,
+  "title": {
+    "vi": "Giới từ sau động từ và tính từ",
+    "en": "Prepositions after verbs and adjectives"
+  },
+  "error_codes": [
+    "PRE-01",
+    "PRE-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-10"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Success depends on regular practice.",
+      "translation_vi": "Thành công phụ thuộc vào việc luyện tập đều đặn."
+    },
+    {
+      "sentence": "I am interested in environmental science.",
+      "translation_vi": "Tôi quan tâm đến khoa học môi trường."
+    },
+    {
+      "sentence": "She is very good at explaining things.",
+      "translation_vi": "Cô ấy rất giỏi giải thích."
+    },
+    {
+      "sentence": "We discussed the results after class.",
+      "translation_vi": "Chúng tôi thảo luận kết quả sau giờ học."
+    }
+  ],
+  "rule": {
+    "vi": "Nhiều động từ và tính từ đi với một giới từ cố định, cần học cả cụm: depend on, listen to, wait for, belong to, pay for, look at, agree with (người); interested in, good at, bad at, afraid of, proud of, famous for, married to, different from. Sau giới từ là danh từ hoặc V-ing: good at cooking. Một số động từ không cần giới từ, đi thẳng với tân ngữ: discuss a problem, enter a room, contact a teacher, marry someone. Không nói discuss about hay enter into the room (khi nghĩa là đi vào phòng).",
+    "en": "Many verbs and adjectives take one fixed preposition, so learn them together: depend on, listen to, wait for, belong to, pay for, look at, agree with (a person); interested in, good at, bad at, afraid of, proud of, famous for, married to, different from. After a preposition use a noun or verb-ing: good at cooking. Some verbs need no preposition and take the object directly: discuss a problem, enter a room, contact a teacher, marry someone. Do not say discuss about, or enter into the room when you mean go into it."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "We discussed about the plan.",
+      "right": "We discussed the plan.",
+      "note": {
+        "vi": "discuss không đi với about.",
+        "en": "discuss takes no about."
+      }
+    },
+    {
+      "wrong": "It depends of the weather.",
+      "right": "It depends on the weather.",
+      "note": {
+        "vi": "depend đi với on.",
+        "en": "depend takes on."
+      }
+    },
+    {
+      "wrong": "I listen music every night.",
+      "right": "I listen to music every night.",
+      "note": {
+        "vi": "listen cần to trước tân ngữ.",
+        "en": "listen needs to before its object."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-11-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The price depends ___ the size.",
+      "options": [
+        "of",
+        "on",
+        "at"
+      ],
+      "pieces": [],
+      "accepted": [
+        "on"
+      ],
+      "distractors": [
+        "of",
+        "at"
+      ],
+      "explanation": {
+        "vi": "depend on.",
+        "en": "depend on."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My sister is very good ___ drawing.",
+      "options": [
+        "at",
+        "in",
+        "on"
+      ],
+      "pieces": [],
+      "accepted": [
+        "at"
+      ],
+      "distractors": [
+        "in",
+        "on"
+      ],
+      "explanation": {
+        "vi": "good at + việc.",
+        "en": "good at + activity."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "This town is famous ___ its seafood.",
+      "options": [
+        "about",
+        "for",
+        "with"
+      ],
+      "pieces": [],
+      "accepted": [
+        "for"
+      ],
+      "distractors": [
+        "about",
+        "with"
+      ],
+      "explanation": {
+        "vi": "famous for + lý do nổi tiếng.",
+        "en": "famous for + the reason."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E04",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Please ___ the office if you have questions.",
+      "options": [
+        "contact to",
+        "contact",
+        "contact with"
+      ],
+      "pieces": [],
+      "accepted": [
+        "contact"
+      ],
+      "distractors": [
+        "contact to",
+        "contact with"
+      ],
+      "explanation": {
+        "vi": "contact đi thẳng với tân ngữ.",
+        "en": "contact takes a direct object."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-11-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "Are you interested ___ joining our club?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "in"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "interested in + V-ing.",
+        "en": "interested in + verb-ing."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "This bag belongs ___ my brother.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "to"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "belong to + người.",
+        "en": "belong to + person."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E07",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "I completely agree ___ you.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "with"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "agree with + người.",
+        "en": "agree with + a person."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng động từ “discuss”, bắt đầu bằng “We”.",
+        "en": "Rewrite using the verb “discuss”, starting with “We”."
+      },
+      "text": "We had a discussion about the problem.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We discussed the problem."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "discuss + tân ngữ, không có about.",
+        "en": "discuss + object, without about."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-11-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "The students entered into the classroom quietly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The students entered the classroom quietly."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "enter không cần into khi nghĩa là đi vào phòng.",
+        "en": "enter needs no into when it means going into a room."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-11-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I am afraid from big dogs.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am afraid of big dogs."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "afraid of.",
+        "en": "afraid of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Please listen me carefully.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Please listen to me carefully."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "listen to + người.",
+        "en": "listen to + person."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-11-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "We are very proud for our team.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We are very proud of our team."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "proud đi với of.",
+        "en": "proud takes of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-11-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She”.",
+        "en": "Put the pieces in order to make a statement that starts with “She”."
+      },
+      "text": "of / is / she / her son / proud",
+      "options": [],
+      "pieces": [
+        "of",
+        "is",
+        "she",
+        "her son",
+        "proud"
+      ],
+      "accepted": [
+        "She is proud of her son."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "be proud of + người.",
+        "en": "be proud of + person."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-11-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “in the car”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “in the car”."
+      },
+      "text": "to / I / the radio / listen / in the car",
+      "options": [],
+      "pieces": [
+        "to",
+        "I",
+        "the radio",
+        "listen",
+        "in the car"
+      ],
+      "accepted": [
+        "I listen to the radio in the car."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "listen to + vật, rồi nơi chốn.",
+        "en": "listen to + thing, then the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-11-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My cousin”.",
+        "en": "Put the pieces in order to make a statement that starts with “My cousin”."
+      },
+      "text": "married / is / a dentist / to / my cousin",
+      "options": [],
+      "pieces": [
+        "married",
+        "is",
+        "a dentist",
+        "to",
+        "my cousin"
+      ],
+      "accepted": [
+        "My cousin is married to a dentist."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "be married to + người.",
+        "en": "be married to + person."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-11-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “He” và kết thúc bằng “online”.",
+        "en": "Put the pieces in order to make a statement that starts with “He” and ends with “online”."
+      },
+      "text": "for / paid / he / the tickets / online",
+      "options": [],
+      "pieces": [
+        "for",
+        "paid",
+        "he",
+        "the tickets",
+        "online"
+      ],
+      "accepted": [
+        "He paid for the tickets online."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "pay for + vật được mua.",
+        "en": "pay for + the thing bought."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về điều bạn thích hoặc giỏi, dùng interested in hoặc good at.",
+    "en": "Write 2 sentences about what you like or are good at, using interested in or good at."
+  },
+  "sources": [
+    {
+      "title": "Phrasal verb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Phrasal_verb",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English prepositions (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_prepositions",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

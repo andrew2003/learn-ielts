@@ -1,0 +1,444 @@
+{
+  "code": "GR-2-15",
+  "level": 2,
+  "title": {
+    "vi": "Quá khứ hoàn thành",
+    "en": "Past perfect"
+  },
+  "error_codes": [
+    "TEN-06",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "When we arrived, the film had already started.",
+      "translation_vi": "Khi chúng tôi đến, phim đã bắt đầu rồi."
+    },
+    {
+      "sentence": "She was tired because she had worked all night.",
+      "translation_vi": "Cô ấy mệt vì đã làm việc suốt đêm."
+    },
+    {
+      "sentence": "By the time I called, they had left.",
+      "translation_vi": "Đến lúc tôi gọi thì họ đã đi."
+    }
+  ],
+  "rule": {
+    "vi": "Quá khứ hoàn thành: had + quá khứ phân từ (had finished, had gone, had seen), dùng cho mọi chủ ngữ. Nó chỉ việc xảy ra trước một việc hoặc thời điểm khác trong quá khứ; việc xảy ra sau dùng quá khứ đơn: When I got to the station, the train had left (tàu đi trước, tôi đến sau). Thường đi với by the time, before, after, already, never ... before. Already, never đứng giữa had và phân từ. Phủ định: had not (hadn't). Viết tắt: I'd, she'd. Nếu chỉ kể lần lượt các việc, dùng quá khứ đơn.",
+    "en": "The past perfect is had + past participle (had finished, had gone, had seen), the same for every subject. It shows that something happened before another past event or time; the later event is in the past simple: When I got to the station, the train had left (the train left first, I arrived later). It often goes with by the time, before, after, already, never ... before. Already and never go between had and the participle. Negative: had not (hadn't). Short form: I'd, she'd. To tell events one after another, use the past simple."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "When I arrived, they already left.",
+      "right": "When I arrived, they had already left.",
+      "note": {
+        "vi": "Họ đi trước khi tôi đến: had left.",
+        "en": "They left before I arrived: had left."
+      }
+    },
+    {
+      "wrong": "I had saw the film before.",
+      "right": "I had seen the film before.",
+      "note": {
+        "vi": "Sau had dùng phân từ seen.",
+        "en": "After had, use the participle seen."
+      }
+    },
+    {
+      "wrong": "She has finished before he came.",
+      "right": "She had finished before he came.",
+      "note": {
+        "vi": "Cả hai việc ở quá khứ nên dùng had.",
+        "en": "Both events are past, so use had."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-15-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "By the time the doctor came, the boy ___ asleep.",
+      "options": [
+        "has fallen",
+        "had fallen",
+        "falls"
+      ],
+      "pieces": [],
+      "accepted": [
+        "had fallen"
+      ],
+      "distractors": [
+        "has fallen",
+        "falls"
+      ],
+      "explanation": {
+        "vi": "Ngủ trước khi bác sĩ đến: had fallen.",
+        "en": "He fell asleep before the doctor came: had fallen."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "I was not hungry because I ___ already eaten.",
+      "options": [
+        "had",
+        "have",
+        "was"
+      ],
+      "pieces": [],
+      "accepted": [
+        "had"
+      ],
+      "distractors": [
+        "have",
+        "was"
+      ],
+      "explanation": {
+        "vi": "Ăn trước thời điểm quá khứ đó: had.",
+        "en": "The eating came before that past moment: had."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở quá khứ hoàn thành.",
+        "en": "Use the past perfect of the verb."
+      },
+      "text": "After she ___ (finish) her exams, she went on holiday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had finished"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thi xong trước khi đi nghỉ.",
+        "en": "The exams ended before the holiday."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở quá khứ hoàn thành.",
+        "en": "Use the past perfect of the verb."
+      },
+      "text": "The road was wet because it ___ (rain) in the night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had rained"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mưa trước lúc thấy đường ướt.",
+        "en": "It rained before we saw the wet road."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở quá khứ hoàn thành, giữ từ còn lại trong ngoặc.",
+        "en": "Use the past perfect and keep the other word in brackets."
+      },
+      "text": "I ___ (never / see) the sea before I moved to Da Nang.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had never seen"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "never đứng giữa had và seen.",
+        "en": "never goes between had and seen."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một trợ động từ.",
+        "en": "Write one helping verb."
+      },
+      "text": "By the time we reached the cinema, the tickets ___ all been sold.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Vé đã bán hết trước khi đến: had been.",
+        "en": "The tickets went before we arrived: had been."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết một câu bắt đầu bằng “After we”, dùng quá khứ hoàn thành cho việc trước.",
+        "en": "Write one sentence starting with “After we”, using the past perfect for the earlier action."
+      },
+      "text": "We did our homework. Then we watched television.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "After we had done our homework, we watched television.",
+        "After we had done our homework we watched television.",
+        "After we'd done our homework, we watched television.",
+        "After we'd done our homework we watched television."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc trước dùng had done.",
+        "en": "The earlier action takes had done."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “before”. Bắt đầu bằng “The shop” và dùng quá khứ hoàn thành.",
+        "en": "Join with “before”. Start with “The shop” and use the past perfect."
+      },
+      "text": "The shop closed. Then I got there.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The shop had closed before I got there."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cửa hàng đóng trước: had closed.",
+        "en": "The shop closed first: had closed."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu dùng đúng quá khứ hoàn thành (dùng “had”). Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence uses the past perfect correctly (with “had”). Keep the other words and their order."
+      },
+      "text": "He told us he has lost his key the day before.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He told us he had lost his key the day before.",
+        "He told us he'd lost his key the day before."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước một thời điểm quá khứ: had lost.",
+        "en": "Before a past moment: had lost."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu dùng đúng quá khứ hoàn thành (dùng “had”). Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence uses the past perfect correctly (with “had”). Keep the other words and their order."
+      },
+      "text": "When we got home, someone has broken the window.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "When we got home, someone had broken the window."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cửa sổ vỡ trước khi về: had broken.",
+        "en": "The window was broken before we got home: had broken."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu dùng đúng quá khứ hoàn thành (giữ “had”). Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence uses the past perfect correctly (with “had”). Keep the other words and their order."
+      },
+      "text": "She had went out before I phoned.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She had gone out before I phoned.",
+        "She'd gone out before I phoned."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau had dùng phân từ gone.",
+        "en": "After had use the participle gone."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu dùng đúng quá khứ hoàn thành (giữ “had”). Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence uses the past perfect correctly (with “had”). Keep the other words and their order."
+      },
+      "text": "They had not finish dinner when we arrived.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They had not finished dinner when we arrived.",
+        "They'd not finished dinner when we arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "had not + phân từ finished.",
+        "en": "had not + the participle finished."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-2-15-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The bus” và kết thúc bằng “left”.",
+        "en": "Put the pieces in order to make a statement that starts with “The bus” and ends with “left”."
+      },
+      "text": "had / the bus / already / left",
+      "options": [],
+      "pieces": [
+        "had",
+        "the bus",
+        "already",
+        "left"
+      ],
+      "accepted": [
+        "The bus had already left."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "already đứng giữa had và left.",
+        "en": "already goes between had and left."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-15-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My grandfather” và kết thúc bằng “before”.",
+        "en": "Put the pieces in order to make a statement that starts with “My grandfather” and ends with “before”."
+      },
+      "text": "never / flown / before / had / my grandfather",
+      "options": [],
+      "pieces": [
+        "never",
+        "flown",
+        "before",
+        "had",
+        "my grandfather"
+      ],
+      "accepted": [
+        "My grandfather had never flown before."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "had never + phân từ, before ở cuối.",
+        "en": "had never + participle, before at the end."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-15-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I had” và kết thúc bằng “arrived”.",
+        "en": "Put the pieces in order to make a statement that starts with “I had” and ends with “arrived”."
+      },
+      "text": "I / had / when / she / left / arrived",
+      "options": [],
+      "pieces": [
+        "I",
+        "had",
+        "when",
+        "she",
+        "left",
+        "arrived"
+      ],
+      "accepted": [
+        "I had left when she arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc trước: had left; việc sau: arrived.",
+        "en": "Earlier: had left; later: arrived."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-15-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “He” và kết thúc bằng “by Friday”.",
+        "en": "Put the pieces in order to make a statement that starts with “He” and ends with “by Friday”."
+      },
+      "text": "the report / had / by Friday / he / written",
+      "options": [],
+      "pieces": [
+        "the report",
+        "had",
+        "by Friday",
+        "he",
+        "written"
+      ],
+      "accepted": [
+        "He had written the report by Friday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "had written + tân ngữ + by.",
+        "en": "had written + object + by."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về việc đã xảy ra trước một việc khác trong quá khứ của bạn.",
+    "en": "Write 2 sentences about something that had happened before another event in your past."
+  },
+  "sources": [
+    {
+      "title": "Pluperfect (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Pluperfect",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Uses of English verb forms (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Uses_of_English_verb_forms",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -27,6 +27,21 @@ One JSON file per topic, `topics/<code>.json`. The code is `GR-<level>-<number>`
 
 ## Level
 - Level 1, the foundation: short sentences, everyday and study vocabulary (A1 to B1).
+- Level 2, basic sentences: everyday, study and simple academic vocabulary (B1, topic words up to B2). The
+  lesson may assume level 1.
+
+## Games
+A level 2 lesson needs at least 4 `fix_error` and at least 4 `reorder`, because a game round takes 4 of one
+kind. A level 2 `reorder` sentence is a statement, not a question. Aim for 16 exercises: 4 and 4 of these,
+8 of at least 3 other kinds that carry the topic's own codes.
+
+## Has and had
+These hold for the whole sentences of `fix_error`, `combine` and `rewrite`.
+- `'s` after `he, she, it, there, here, that, what, who, where, how` is read as `is`. Never list it for
+  `has` (`He's finished` would also accept `He is finished`). An answer with `he has finished` needs an
+  instruction that says `full form` in English and `không viết tắt` in Vietnamese. Prefer the subjects
+  `I, we, you, they` or a noun (`Lan's finished` is safe to list).
+- For `had` and a past participle, list the `'d` form too (`We had left.` and `We'd left.`).
 
 ## Exercises
 Fields: `id` (`<code>-E01`), `kind`, `instruction`, `text`, `options`, `pieces`, `accepted`, `distractors`,
@@ -41,8 +56,9 @@ Fields: `id` (`<code>-E01`), `kind`, `instruction`, `text`, `options`, `pieces`,
 
 - Answers are graded by comparing text, so list **every** correct answer: other word orders, other valid
   words, and optional commas both ways. Capitals, spaces and one final `.!?` are ignored; contractions such as
-  `isn't`, `I'm`, `it's` count as the long forms, so list only one of the two. `'s` after a noun and `'d` are
-  not expanded. If there are too many answers, narrow the instruction (say how to start, what to change).
+  `isn't`, `I'm`, `it's` count as the long forms, so list only one of the two. `'s` after `he, she, it, there,
+  here, that, what, who, where, how` is always read as `is`. `'s` after a noun and `'d` are not expanded. If
+  there are too many answers, narrow the instruction (say how to start, what to change).
 - A distractor must be wrong in every reading of the sentence.
 - A `reorder` exercise only tests word order (a `WOR-` code): its pieces give every word form. It cannot take a
   comma, so every accepted sentence must also be accepted without commas. A topic with a `WOR-` code needs at

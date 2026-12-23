@@ -1,0 +1,61 @@
+{
+  "code": "GR-2-06",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "33f2f7ee0dfc9097",
+    "rule": "003ba34aeb91ecfc",
+    "use_task": "4f17353fd7de02c6",
+    "sources": "ce6b212e377639b1",
+    "examples[0]": "f80d1c20d0236271",
+    "examples[1]": "84964e9f19c5a767",
+    "examples[2]": "593f1d0332c8eb93",
+    "examples[3]": "e428e247ed131e4f",
+    "common_mistakes[0]": "d7a373c93ca14849",
+    "common_mistakes[1]": "b731a74e069b6216",
+    "common_mistakes[2]": "e9a359183bfd5e66",
+    "GR-2-06-E01": "90ff4ed3ea86b70a",
+    "GR-2-06-E02": "0950ed1c818f9245",
+    "GR-2-06-E03": "8545af43f88e9055",
+    "GR-2-06-E04": "f81609d40331e0b6",
+    "GR-2-06-E05": "b112c68761017a9e",
+    "GR-2-06-E06": "4298d31f61750a3b",
+    "GR-2-06-E07": "cf734daa1cfd432f",
+    "GR-2-06-E08": "75f2b0f8876248e5",
+    "GR-2-06-E09": "a88f8c9d3e6016b5",
+    "GR-2-06-E10": "3f0b4817114fdc6d",
+    "GR-2-06-E11": "1e9daa4dd16315b5",
+    "GR-2-06-E12": "6491b4337c68edc6",
+    "GR-2-06-E13": "405a1bc95409404f",
+    "GR-2-06-E14": "3d9855f807b47fdb",
+    "GR-2-06-E15": "a74b0499e5e7b033",
+    "GR-2-06-E16": "9d3813d5d83e5d0a"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-06-E03",
+      "criterion": 4,
+      "problem": "The instruction only asks for the correct form of the verb. 'I will send the file as soon as I have finished it' is also correct and natural, but it is not accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-06-E13": [
+      "I am flying to Japan on Friday."
+    ],
+    "GR-2-06-E14": [
+      "Our plane lands in Hanoi at noon."
+    ],
+    "GR-2-06-E15": [
+      "I will call you when I get there."
+    ],
+    "GR-2-06-E16": [
+      "We are seeing our teacher tomorrow."
+    ]
+  }
+}

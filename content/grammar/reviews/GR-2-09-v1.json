@@ -1,0 +1,75 @@
+{
+  "code": "GR-2-09",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "9cf2440181560510",
+    "rule": "678c28f42e009bcd",
+    "use_task": "f093d85c856c32a0",
+    "sources": "1f8c96505a0c6bcc",
+    "examples[0]": "ddc0773cb5f9e1a4",
+    "examples[1]": "474b6fc0825595a2",
+    "examples[2]": "74c037c98cef070a",
+    "examples[3]": "2931c16729f3d81e",
+    "common_mistakes[0]": "14208b0c279f0e44",
+    "common_mistakes[1]": "011b68872f632d87",
+    "common_mistakes[2]": "941464758b740bbf",
+    "GR-2-09-E01": "40e4701599109e5f",
+    "GR-2-09-E02": "e05ec16254ca0b46",
+    "GR-2-09-E03": "3d8919f0fe01b729",
+    "GR-2-09-E04": "50550b86498869f8",
+    "GR-2-09-E05": "b6e6a4f3139633e6",
+    "GR-2-09-E06": "ceb1ab3e894dca9c",
+    "GR-2-09-E07": "f56bd4c41e7e0495",
+    "GR-2-09-E08": "908eb391e728ee8e",
+    "GR-2-09-E09": "03e7006ba280ed2a",
+    "GR-2-09-E10": "a48200db6a52508a",
+    "GR-2-09-E11": "edf63d3db06d27a3",
+    "GR-2-09-E12": "46e1c02e74a43934",
+    "GR-2-09-E13": "137f6c196cc09007",
+    "GR-2-09-E14": "c1b65a3bec0697aa",
+    "GR-2-09-E15": "975ae6eec88f0f97",
+    "GR-2-09-E16": "cc8ed5eb108c84d5"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-09-E05",
+      "criterion": 4,
+      "problem": "'till' is a correct preposition meaning 'continuing up to a time' ('The shop stays open till 10 p.m.'), but it is not accepted.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "examples[3]",
+      "criterion": 8,
+      "problem": "'trước hoặc đúng thứ Sáu' is a stiff, unnatural rendering of 'by Friday'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "sources",
+      "criterion": 12,
+      "problem": "The second source, 'Uses of English verb forms', is about verb tenses, not prepositions of time.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-09-E13": [
+      "We play football on Saturday."
+    ],
+    "GR-2-09-E14": [
+      "She drinks coffee in the morning."
+    ],
+    "GR-2-09-E15": [
+      "The film started at half past seven."
+    ],
+    "GR-2-09-E16": [
+      "They stayed in Hue for two weeks."
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "code": "GR-2-05",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "fd0c5763e5510f10",
+    "rule": "285946060fd19b08",
+    "use_task": "856ba4c7e8b4375d",
+    "sources": "af7529b9287bf59c",
+    "examples[0]": "b6cf6de9ffaf64eb",
+    "examples[1]": "0c3f887c1f4e4a31",
+    "examples[2]": "4419678fa311871a",
+    "examples[3]": "ac28695a721b1caf",
+    "common_mistakes[0]": "fb94648c6f7a6ba0",
+    "common_mistakes[1]": "70fead11410b6a8c",
+    "common_mistakes[2]": "08090d2c3070834d",
+    "GR-2-05-E01": "4a6aff97d8850fa7",
+    "GR-2-05-E02": "58c6a3b8d11b292f",
+    "GR-2-05-E03": "1c3dedb382ff4981",
+    "GR-2-05-E04": "513ce7e649fd6b4e",
+    "GR-2-05-E05": "ba2600978cdda6cd",
+    "GR-2-05-E06": "834027d94afd7b1d",
+    "GR-2-05-E07": "a93e04726329ace2",
+    "GR-2-05-E08": "bd9912444fa8d5ec",
+    "GR-2-05-E09": "87f4a2fe462ab409",
+    "GR-2-05-E10": "3636ce78af460ecd",
+    "GR-2-05-E11": "80028fa92a7f7cc7",
+    "GR-2-05-E12": "e68e8ed4001b3a62",
+    "GR-2-05-E13": "9133cba420cd8c21",
+    "GR-2-05-E14": "2b2d74ffb5394402",
+    "GR-2-05-E15": "f00aa861d13e99e6",
+    "GR-2-05-E16": "8f379747b51e5285"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[2]",
+      "criterion": 3,
+      "problem": "'The phone is ringing. I am going to answer it.' is grammatical and can be said (stating an intention), so it is not really wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-05-E01",
+      "criterion": 6,
+      "problem": "The English explanation says 'This plan was made long before the talk: will.' This is false, contradicts the rule and does not match the Vietnamese (B decides on hearing the news).",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-05-E01",
+      "criterion": 5,
+      "problem": "'Oh, I bought some on my way home.' is a natural, correct reply to 'We have no milk', so 'bought' is not wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-05-E04",
+      "criterion": 4,
+      "problem": "'I promise I am not going to forget your birthday.' is also correct, and the instruction does not ask for 'will'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-05-E05",
+      "criterion": 4,
+      "problem": "'are going to love' is also correct and natural here, and the instruction does not ask for 'will'.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-05-E13": [
+      "I will call you tonight."
+    ],
+    "GR-2-05-E14": [
+      "My cousin is going to open a shop."
+    ],
+    "GR-2-05-E15": [
+      "She will not be late."
+    ],
+    "GR-2-05-E16": [
+      "We are going to move next month."
+    ]
+  }
+}

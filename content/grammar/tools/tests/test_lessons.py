@@ -23,6 +23,14 @@ class OtherGoodAnswersTest(unittest.TestCase):
              "kết thúc bằng nơi chốn", lambda text: text.endswith("in the park.")),
             ("GR-1-14-E13", "How do you often exercise?", "starts with “How often”",
              "bắt đầu bằng “How often”", lambda text: text.startswith("How often")),
+            ("GR-2-13-E13", "Tokyo in Japan is the biggest city.", "ends with “Japan”",
+             "kết thúc bằng “Japan”", lambda text: text.endswith("Japan.")),
+            ("GR-2-14-E14", "We visit Hue to plan.", "ends with “Hue”",
+             "kết thúc bằng “Hue”", lambda text: text.endswith("Hue.")),
+            ("GR-2-14-E15", "Walking for your health is good.", "ends with “health”",
+             "kết thúc bằng “health”", lambda text: text.endswith("health.")),
+            ("GR-2-15-E13", "The bus had left already.", "ends with “left”",
+             "kết thúc bằng “left”", lambda text: text.endswith("left.")),
         ]
         for name, other, en, vi, allowed in cases:
             with self.subTest(name):

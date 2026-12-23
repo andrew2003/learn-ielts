@@ -1,0 +1,458 @@
+{
+  "code": "GR-2-07",
+  "level": 2,
+  "title": {
+    "vi": "Mạo từ a, an, the",
+    "en": "Articles: a, an, the"
+  },
+  "error_codes": [
+    "ART-01",
+    "ART-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-04"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I saw a dog in the garden. The dog was very small.",
+      "translation_vi": "Tôi thấy một con chó trong vườn. Con chó đó rất nhỏ."
+    },
+    {
+      "sentence": "My mother is an engineer.",
+      "translation_vi": "Mẹ tôi là kỹ sư."
+    },
+    {
+      "sentence": "The sun rises in the east.",
+      "translation_vi": "Mặt trời mọc ở hướng đông."
+    },
+    {
+      "sentence": "Can you close the window, please?",
+      "translation_vi": "Bạn đóng cửa sổ giúp được không?"
+    }
+  ],
+  "rule": {
+    "vi": "A, an dùng với danh từ đếm được số ít khi nhắc lần đầu hoặc không xác định: I have a car. Dùng an trước âm nguyên âm (an apple, an hour), a trước âm phụ âm (a book, a university). Nói nghề nghiệp cũng cần a/an: He is a doctor. The dùng khi người nghe biết là cái nào: đã nhắc trước đó (I bought a shirt. The shirt is blue), chỉ có một trong tình huống (the door, the teacher của lớp mình) hoặc duy nhất (the sun, the sky). Danh từ đếm được số ít không đứng một mình: nói I need a pen, không nói I need pen.",
+    "en": "Use a or an with a singular countable noun mentioned for the first time or not identified: I have a car. Use an before a vowel sound (an apple, an hour) and a before a consonant sound (a book, a university). Jobs also need a/an: He is a doctor. Use the when the listener knows which one: it was mentioned before (I bought a shirt. The shirt is blue), there is only one in the situation (the door, the teacher of our class) or only one at all (the sun, the sky). A singular countable noun cannot stand alone: say I need a pen, not I need pen."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She is teacher.",
+      "right": "She is a teacher.",
+      "note": {
+        "vi": "Nghề nghiệp số ít cần a.",
+        "en": "A singular job needs a."
+      }
+    },
+    {
+      "wrong": "I ate a orange.",
+      "right": "I ate an orange.",
+      "note": {
+        "vi": "orange bắt đầu bằng âm nguyên âm nên dùng an.",
+        "en": "orange starts with a vowel sound, so use an."
+      }
+    },
+    {
+      "wrong": "I bought a phone. A phone is expensive.",
+      "right": "I bought a phone. The phone is expensive.",
+      "note": {
+        "vi": "Lần thứ hai đã biết là cái nào: the.",
+        "en": "The second time we know which one: the."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-07-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My brother works as ___ nurse.",
+      "options": [
+        "a",
+        "an",
+        "(no article)"
+      ],
+      "pieces": [],
+      "accepted": [
+        "a"
+      ],
+      "distractors": [
+        "an",
+        "(no article)"
+      ],
+      "explanation": {
+        "vi": "Nghề nghiệp số ít: a nurse.",
+        "en": "A singular job: a nurse."
+      },
+      "error_code": "ART-01"
+    },
+    {
+      "id": "GR-2-07-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We waited for ___ hour.",
+      "options": [
+        "a",
+        "an",
+        "(no article)"
+      ],
+      "pieces": [],
+      "accepted": [
+        "an"
+      ],
+      "distractors": [
+        "a",
+        "(no article)"
+      ],
+      "explanation": {
+        "vi": "hour bắt đầu bằng âm nguyên âm (h câm).",
+        "en": "hour starts with a vowel sound (silent h)."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "She studies at ___ university near here.",
+      "options": [
+        "an",
+        "a",
+        "(no article)"
+      ],
+      "pieces": [],
+      "accepted": [
+        "a"
+      ],
+      "distractors": [
+        "an",
+        "(no article)"
+      ],
+      "explanation": {
+        "vi": "university bắt đầu bằng âm /j/.",
+        "en": "university starts with a /j/ sound."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền a, an hoặc the.",
+        "en": "Write a, an or the."
+      },
+      "text": "I borrowed a book and a magazine. ___ book was about space.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Quyển sách đã nhắc: the.",
+        "en": "The book was mentioned: the."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền a, an hoặc the.",
+        "en": "Write a, an or the."
+      },
+      "text": "Look at ___ moon! It is so bright tonight.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "the"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mặt trăng là duy nhất.",
+        "en": "There is only one moon."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Câu thiếu một mạo từ. Viết lại cả câu.",
+        "en": "An article is missing. Write the whole sentence."
+      },
+      "text": "I have dog.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a dog."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ đếm được số ít cần a.",
+        "en": "A singular countable noun needs a."
+      },
+      "error_code": "ART-01"
+    },
+    {
+      "id": "GR-2-07-E07",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “and”, thay “My cat” bằng mạo từ + “cat”.",
+        "en": "Join with “and”, replacing “My cat” with an article + “cat”."
+      },
+      "text": "I have a cat. My cat is black.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a cat and the cat is black.",
+        "I have a cat, and the cat is black.",
+        "I have a cat and the cat's black.",
+        "I have a cat, and the cat's black."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lần sau dùng the cat.",
+        "en": "The second mention is the cat."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E08",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Please open ___ door. It is very hot in this room.",
+      "options": [
+        "a",
+        "an",
+        "the"
+      ],
+      "pieces": [],
+      "accepted": [
+        "the"
+      ],
+      "distractors": [
+        "a",
+        "an"
+      ],
+      "explanation": {
+        "vi": "Cả hai biết là cửa của phòng này.",
+        "en": "Both people know it is the door of this room."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "My sister is student.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My sister is a student.",
+        "My sister's a student."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cần a trước student.",
+        "en": "a is needed before student."
+      },
+      "error_code": "ART-01"
+    },
+    {
+      "id": "GR-2-07-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "He gave me a umbrella.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He gave me an umbrella."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "umbrella bắt đầu bằng âm nguyên âm: an.",
+        "en": "umbrella starts with a vowel sound: an."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I need pen to sign this form.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I need a pen to sign this form."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "pen là danh từ đếm được số ít.",
+        "en": "pen is a singular countable noun."
+      },
+      "error_code": "ART-01"
+    },
+    {
+      "id": "GR-2-07-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Earth goes around a sun.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Earth goes around the sun."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mặt trời chỉ có một: the sun.",
+        "en": "There is only one sun: the sun."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-2-07-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Her father”.",
+        "en": "Put the pieces in order to make a statement that starts with “Her father”."
+      },
+      "text": "an / is / her father / architect",
+      "options": [],
+      "pieces": [
+        "an",
+        "is",
+        "her father",
+        "architect"
+      ],
+      "accepted": [
+        "Her father is an architect."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "an đứng trước architect.",
+        "en": "an comes before architect."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-07-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “yesterday”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “yesterday”."
+      },
+      "text": "a / I / yesterday / new laptop / bought",
+      "options": [],
+      "pieces": [
+        "a",
+        "I",
+        "yesterday",
+        "new laptop",
+        "bought"
+      ],
+      "accepted": [
+        "I bought a new laptop yesterday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a đứng trước cụm new laptop.",
+        "en": "a comes before new laptop."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-07-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The”.",
+        "en": "Put the pieces in order to make a statement that starts with “The”."
+      },
+      "text": "is / the / in the kitchen / cat",
+      "options": [],
+      "pieces": [
+        "is",
+        "the",
+        "in the kitchen",
+        "cat"
+      ],
+      "accepted": [
+        "The cat is in the kitchen."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the đứng trước cat.",
+        "en": "the comes before cat."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-07-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We”.",
+        "en": "Put the pieces in order to make a statement that starts with “We”."
+      },
+      "text": "have / a / we / small garden",
+      "options": [],
+      "pieces": [
+        "have",
+        "a",
+        "we",
+        "small garden"
+      ],
+      "accepted": [
+        "We have a small garden."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a + tính từ + danh từ.",
+        "en": "a + adjective + noun."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu giới thiệu một người trong nhà bạn và nghề của họ, có dùng a hoặc an.",
+    "en": "Write 2 sentences about someone in your family and their job, using a or an."
+  },
+  "sources": [
+    {
+      "title": "English articles (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_articles",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Article (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Article_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

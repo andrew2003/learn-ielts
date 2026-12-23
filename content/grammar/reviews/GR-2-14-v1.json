@@ -1,0 +1,76 @@
+{
+  "code": "GR-2-14",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "e2f18dad2c5a69d2",
+    "rule": "8aaa76b7fad6c2cd",
+    "use_task": "45a236108067022f",
+    "sources": "c20028f134462ee6",
+    "examples[0]": "cf5157ba605845f6",
+    "examples[1]": "d6fab82d8d620832",
+    "examples[2]": "5c9675232fe3b65d",
+    "examples[3]": "3b3fa6a4200edbf1",
+    "common_mistakes[0]": "03e7142749e3d750",
+    "common_mistakes[1]": "b814c2373b2e3daf",
+    "common_mistakes[2]": "dfe28177158e3b4b",
+    "GR-2-14-E01": "d331edbcb26035d8",
+    "GR-2-14-E02": "ca6f315237c72784",
+    "GR-2-14-E03": "00d5640755676504",
+    "GR-2-14-E04": "c84bea9a4cfd0043",
+    "GR-2-14-E05": "f8bdcf44471164fb",
+    "GR-2-14-E06": "7dd8172751852b0e",
+    "GR-2-14-E07": "3e564b27b498d396",
+    "GR-2-14-E08": "1aab20a1b3f5a8fd",
+    "GR-2-14-E09": "91f5d3bd99908547",
+    "GR-2-14-E10": "bebd4b2faf11442a",
+    "GR-2-14-E11": "6116568ad83954b9",
+    "GR-2-14-E12": "afdc25120c0fe8a5",
+    "GR-2-14-E13": "6ac5736a2196196f",
+    "GR-2-14-E14": "3e70554899719668",
+    "GR-2-14-E15": "5caaee501aca3cf1",
+    "GR-2-14-E16": "a400e3f0557af5a4"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-14-E01",
+      "criterion": 5,
+      "problem": "The distractor \"food\" gives a correct sentence: \"My father avoids food late at night.\"",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-14-E11",
+      "criterion": 4,
+      "problem": "\"Wash your hands before you eat.\" also corrects the one mistake, keeping every other word and the order, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-14-E16",
+      "criterion": 6,
+      "problem": "The explanation says not comes before to, but accepted also contains \"He promised to not be late.\", where not comes after to. The explanation does not match that accepted answer.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-14-E13": [
+      "I enjoy taking photos."
+    ],
+    "GR-2-14-E16": [
+      "He promised not to be late.",
+      "He promised to not be late."
+    ],
+    "GR-2-14-E14": [
+      "We plan to visit Hue."
+    ],
+    "GR-2-14-E15": [
+      "Walking is good for your health."
+    ]
+  }
+}

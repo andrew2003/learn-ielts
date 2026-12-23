@@ -1,0 +1,75 @@
+{
+  "code": "GR-2-08",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "56075f9a8eb07d09",
+    "rule": "b36a731ce30b4f33",
+    "use_task": "f9475fed4ae3daf4",
+    "sources": "294b4fabeb18d2a6",
+    "examples[0]": "24c27fcd4741c03b",
+    "examples[1]": "acd7def29a6bb80b",
+    "examples[2]": "56520ea4c907b12f",
+    "examples[3]": "d48a057d590ab4cd",
+    "common_mistakes[0]": "f332b637fa5d0a19",
+    "common_mistakes[1]": "ec0295cfe944b452",
+    "common_mistakes[2]": "dd64c087dc7cec17",
+    "GR-2-08-E01": "d69692e1eec2cbfd",
+    "GR-2-08-E02": "5565de910897d3b5",
+    "GR-2-08-E03": "a5bbd735b144fce7",
+    "GR-2-08-E04": "d5e67e6945a4cd13",
+    "GR-2-08-E05": "5788942854d5bf10",
+    "GR-2-08-E06": "50aec5444d0699cf",
+    "GR-2-08-E07": "3e956a7ff4114afe",
+    "GR-2-08-E08": "7819650c1d982fbc",
+    "GR-2-08-E09": "35d4c17aa10ce2c2",
+    "GR-2-08-E10": "c39771c597b94476",
+    "GR-2-08-E11": "79cc07a3aec475b5",
+    "GR-2-08-E12": "ec6f6a3b696e2751",
+    "GR-2-08-E13": "749dbbba6b902ac0",
+    "GR-2-08-E14": "902ff6208548e2e8",
+    "GR-2-08-E15": "a1bc9a1aceade150",
+    "GR-2-08-E16": "02c3bde3d2629290"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-08-E03",
+      "criterion": 6,
+      "problem": "The English explanation says 'Country names always take the.' This is false, contradicts the accepted answer 'Thailand', and differs from the Vietnamese explanation.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-08-E07",
+      "criterion": 9,
+      "problem": "The accepted answer needs 'the' (The salt in this soup), so the main mistake tested is a missing article ('Salt'), not an article where none is needed (ART-03).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-08-E07",
+      "criterion": 5,
+      "problem": "The distractor 'The salt' is not wrong in every reading: 'The salt is used in kitchens all over the world' is correct English about one particular salt (for example a well-known sea salt). Neither the sentence nor the instruction says that salt in general is meant.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-08-E13": [
+      "Computers are very useful."
+    ],
+    "GR-2-08-E14": [
+      "I eat breakfast at home."
+    ],
+    "GR-2-08-E15": [
+      "Nam walks to school every day."
+    ],
+    "GR-2-08-E16": [
+      "We speak English in this office."
+    ]
+  }
+}

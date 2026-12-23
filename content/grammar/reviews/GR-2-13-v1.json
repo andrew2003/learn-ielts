@@ -1,0 +1,75 @@
+{
+  "code": "GR-2-13",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "5341eef4c523a668",
+    "rule": "7c083dd03b591d07",
+    "use_task": "79c6dbefd491bb80",
+    "sources": "637a6ff44704e302",
+    "examples[0]": "f184384a133269f7",
+    "examples[1]": "ae8af815d3b97a7f",
+    "examples[2]": "49845abeedb8d9de",
+    "examples[3]": "83e2e3bfe770ef33",
+    "common_mistakes[0]": "300ee5d2af874c9a",
+    "common_mistakes[1]": "ec8bf039b07cc368",
+    "common_mistakes[2]": "52c74b00632b6bf6",
+    "GR-2-13-E01": "48f8c04166fbeab4",
+    "GR-2-13-E02": "2ae752e1e029ffb5",
+    "GR-2-13-E03": "e2dbe0ea9ce3fa16",
+    "GR-2-13-E04": "f2c8dd94aa4fd78b",
+    "GR-2-13-E05": "732700605f648809",
+    "GR-2-13-E06": "aaa4ab0d82d53e10",
+    "GR-2-13-E07": "eb9c6e318d02a3ab",
+    "GR-2-13-E08": "ebe2ba377e4968ee",
+    "GR-2-13-E09": "b7a06b7d0dadf7f1",
+    "GR-2-13-E10": "18f985bd18094db7",
+    "GR-2-13-E11": "325e4a59e182135f",
+    "GR-2-13-E12": "c7f98a5b55c4424b",
+    "GR-2-13-E13": "a5659eb7e593dab1",
+    "GR-2-13-E14": "099f47a8c455c7d6",
+    "GR-2-13-E15": "da0d116ebc6e7f81",
+    "GR-2-13-E16": "459db229c8352ca5"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[1]",
+      "criterion": 6,
+      "problem": "The Vietnamese note says to use the comparative adjective between as ... as (\"dùng tính từ so sánh hơn\"). This is false, contradicts the correct sentence \"as tall as\" and the rule, and does not match the English note.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-13-E07",
+      "criterion": 4,
+      "problem": "Accepted lists \"not as tall as Tom is\" and \"not so tall as Tom\", but not the equally correct \"Ben is not so tall as Tom is.\"",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-13-E07",
+      "criterion": 4,
+      "problem": "\"Ben is less tall than Tom.\" is grammatical, has the same meaning, starts with \"Ben\" and uses \"tall\", so it follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-13-E14": [
+      "This box is as heavy as that one."
+    ],
+    "GR-2-13-E15": [
+      "She is the most careful student."
+    ],
+    "GR-2-13-E16": [
+      "My phone is not as new as yours."
+    ],
+    "GR-2-13-E13": [
+      "Tokyo is the biggest city in Japan."
+    ]
+  }
+}

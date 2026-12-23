@@ -1,0 +1,61 @@
+{
+  "code": "GR-2-07",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "c419ee73f809700b",
+    "rule": "d73c3cb2b0841fcb",
+    "use_task": "bd262af501dfea2b",
+    "sources": "294b4fabeb18d2a6",
+    "examples[0]": "209809c5d3b0b18b",
+    "examples[1]": "ae8b3a36429e1160",
+    "examples[2]": "336fd2175a9875a3",
+    "examples[3]": "92c4b4bfae8e8c89",
+    "common_mistakes[0]": "24d4b82288a1ffef",
+    "common_mistakes[1]": "887c83db4790eed3",
+    "common_mistakes[2]": "fe5e660b2e2d1823",
+    "GR-2-07-E01": "34df277d2853681f",
+    "GR-2-07-E02": "3bd51ed06b43832d",
+    "GR-2-07-E03": "665069ca3fd14302",
+    "GR-2-07-E04": "60a4648848093337",
+    "GR-2-07-E05": "4234a06665a59467",
+    "GR-2-07-E06": "d917edf5ca127e25",
+    "GR-2-07-E07": "1f0344eb4c270f79",
+    "GR-2-07-E08": "e94fd4d3b74f518b",
+    "GR-2-07-E09": "cd86e89f168114c1",
+    "GR-2-07-E10": "709f6f81d6ae368c",
+    "GR-2-07-E11": "505a5b5e3446912d",
+    "GR-2-07-E12": "9ba96ffa60377c5a",
+    "GR-2-07-E13": "8d272b085357c4f0",
+    "GR-2-07-E14": "1aa5c5a6bae64529",
+    "GR-2-07-E15": "5a080755f2ecfbe8",
+    "GR-2-07-E16": "09c86b940b99f5ec"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says to use a before a 'consonant letter' and gives 'an university'. Both are wrong: the choice depends on the sound, and the correct form is 'a university'. It also contradicts the Vietnamese rule and exercise E03.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-07-E13": [
+      "Her father is an architect."
+    ],
+    "GR-2-07-E14": [
+      "I bought a new laptop yesterday."
+    ],
+    "GR-2-07-E15": [
+      "The cat is in the kitchen."
+    ],
+    "GR-2-07-E16": [
+      "We have a small garden."
+    ]
+  }
+}

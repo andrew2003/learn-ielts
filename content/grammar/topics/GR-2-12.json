@@ -1,0 +1,457 @@
+{
+  "code": "GR-2-12",
+  "level": 2,
+  "title": {
+    "vi": "So sánh hơn",
+    "en": "Comparatives"
+  },
+  "error_codes": [
+    "CMP-01",
+    "CMP-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-13"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "This road is wider than the old one.",
+      "translation_vi": "Con đường này rộng hơn đường cũ."
+    },
+    {
+      "sentence": "Online courses are more flexible than evening classes.",
+      "translation_vi": "Khóa học trực tuyến linh hoạt hơn lớp buổi tối."
+    },
+    {
+      "sentence": "My second test was much better than my first.",
+      "translation_vi": "Bài kiểm tra thứ hai của tôi tốt hơn bài đầu nhiều."
+    },
+    {
+      "sentence": "Today is a bit colder than yesterday.",
+      "translation_vi": "Hôm nay lạnh hơn hôm qua một chút."
+    }
+  ],
+  "rule": {
+    "vi": "So sánh hơn: tính từ ngắn thêm -er (cheap → cheaper, big → bigger, large → larger); tính từ hai âm tiết tận cùng -y đổi thành -ier (easy → easier); tính từ dài dùng more (more expensive). Bất quy tắc: good → better, bad → worse, far → farther/further. Dùng than trước đối tượng so sánh: She is taller than me. Không dùng cả more và -er. Muốn nói hơn nhiều thì thêm much hoặc a lot; hơn một chút thì thêm a bit: much cheaper, a bit older. Không dùng very trước so sánh hơn.",
+    "en": "Comparatives: short adjectives add -er (cheap → cheaper, big → bigger, large → larger); two-syllable adjectives ending in -y change to -ier (easy → easier); long adjectives use more (more expensive). Irregular: good → better, bad → worse, far → farther/further. Put than before what you compare with: She is taller than me. Do not use more and -er together. For a big difference add much or a lot; for a small one add a bit: much cheaper, a bit older. Do not use very before a comparative."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "This phone is more cheaper.",
+      "right": "This phone is cheaper.",
+      "note": {
+        "vi": "Không dùng more cùng -er.",
+        "en": "Do not use more with -er."
+      }
+    },
+    {
+      "wrong": "She is taller that me.",
+      "right": "She is taller than me.",
+      "note": {
+        "vi": "So sánh dùng than, không phải that.",
+        "en": "A comparison uses than, not that."
+      }
+    },
+    {
+      "wrong": "It is very better now.",
+      "right": "It is much better now.",
+      "note": {
+        "vi": "Trước so sánh hơn dùng much, không dùng very.",
+        "en": "Use much, not very, before a comparative."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-12-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "This exercise is ___ than the last one.",
+      "options": [
+        "more easy",
+        "easier",
+        "easyer"
+      ],
+      "pieces": [],
+      "accepted": [
+        "easier"
+      ],
+      "distractors": [
+        "more easy",
+        "easyer"
+      ],
+      "explanation": {
+        "vi": "easy → easier.",
+        "en": "easy → easier."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Flying is faster ___ going by train.",
+      "options": [
+        "than",
+        "that",
+        "as"
+      ],
+      "pieces": [],
+      "accepted": [
+        "than"
+      ],
+      "distractors": [
+        "that",
+        "as"
+      ],
+      "explanation": {
+        "vi": "So sánh hơn đi với than.",
+        "en": "A comparative takes than."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-12-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The new flat is ___ bigger than the old one.",
+      "options": [
+        "very",
+        "much",
+        "more"
+      ],
+      "pieces": [],
+      "accepted": [
+        "much"
+      ],
+      "distractors": [
+        "very",
+        "more"
+      ],
+      "explanation": {
+        "vi": "Nhấn mạnh so sánh hơn bằng much.",
+        "en": "much makes a comparative stronger."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-12-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh hơn của từ trong ngoặc.",
+        "en": "Write the comparative of the word in brackets."
+      },
+      "text": "Traffic today is ___ (bad) than yesterday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "worse"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "bad → worse.",
+        "en": "bad → worse."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh hơn của từ trong ngoặc.",
+        "en": "Write the comparative of the word in brackets."
+      },
+      "text": "Summer here is ___ (hot) than spring.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "hotter"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "hot → hotter, gấp đôi t.",
+        "en": "hot → hotter, double the t."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh hơn của từ trong ngoặc.",
+        "en": "Write the comparative of the word in brackets."
+      },
+      "text": "A laptop is usually ___ (expensive) than a phone.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "more expensive"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ dài dùng more.",
+        "en": "A long adjective uses more."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết một câu so sánh hơn bắt đầu bằng “He is” và dùng “than”.",
+        "en": "Write one comparative sentence that starts with “He is” and uses “than”."
+      },
+      "text": "He is old. I am not so old.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He is older than me.",
+        "He is older than I am.",
+        "He is older than I."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "older than.",
+        "en": "older than."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-12-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Viết một câu bắt đầu bằng “My bag”, dùng “much” và so sánh hơn của “heavy”.",
+        "en": "Write one sentence starting with “My bag”, using “much” and the comparative of “heavy”."
+      },
+      "text": "My bag is heavy. Your bag is very light.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My bag is much heavier than yours.",
+        "My bag is much heavier than your bag.",
+        "My bag's much heavier than yours.",
+        "My bag's much heavier than your bag."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "heavy → heavier, nhấn mạnh bằng much.",
+        "en": "heavy → heavier, made stronger by much."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "This film is more funnier than that one.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This film is funnier than that one."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ more vì đã có -er.",
+        "en": "Drop more because -er is there."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Her English is better then mine.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Her English is better than mine."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "than (so sánh), không phải then.",
+        "en": "than (comparison), not then."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-12-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa dạng so sánh của tính từ. Viết lại cả câu.",
+        "en": "Fix the comparative form of the adjective. Write the whole sentence."
+      },
+      "text": "My house is more small than yours.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My house is smaller than yours."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "small là tính từ ngắn: smaller.",
+        "en": "small is short: smaller."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-12-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay từ nhấn mạnh bị dùng sai bằng “much”, giữ các từ khác.",
+        "en": "Replace the wrong strengthening word with “much” and keep the other words."
+      },
+      "text": "This book is very more interesting than the film.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This book is much more interesting than the film."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Dùng much, không dùng very, trước so sánh hơn.",
+        "en": "Use much, not very, before a comparative."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-12-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My brother” và kết thúc bằng “me”.",
+        "en": "Put the pieces in order to make a statement that starts with “My brother” and ends with “me”."
+      },
+      "text": "is / than / my brother / taller / me",
+      "options": [],
+      "pieces": [
+        "is",
+        "than",
+        "my brother",
+        "taller",
+        "me"
+      ],
+      "accepted": [
+        "My brother is taller than me."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ so sánh + than + đối tượng.",
+        "en": "Comparative + than + the other one."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-12-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Trains”.",
+        "en": "Put the pieces in order to make a statement that starts with “Trains”."
+      },
+      "text": "than / cheaper / trains / are / planes",
+      "options": [],
+      "pieces": [
+        "than",
+        "cheaper",
+        "trains",
+        "are",
+        "planes"
+      ],
+      "accepted": [
+        "Trains are cheaper than planes."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are + cheaper + than.",
+        "en": "are + cheaper + than."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-12-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “This room” và kết thúc bằng “that one”.",
+        "en": "Put the pieces in order to make a statement that starts with “This room” and ends with “that one”."
+      },
+      "text": "a bit / this room / warmer / is / than / that one",
+      "options": [],
+      "pieces": [
+        "a bit",
+        "this room",
+        "warmer",
+        "is",
+        "than",
+        "that one"
+      ],
+      "accepted": [
+        "This room is a bit warmer than that one."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a bit đứng trước so sánh hơn.",
+        "en": "a bit comes before the comparative."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-12-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Cycling”.",
+        "en": "Put the pieces in order to make a statement that starts with “Cycling”."
+      },
+      "text": "more / is / than / cycling / relaxing / driving",
+      "options": [],
+      "pieces": [
+        "more",
+        "is",
+        "than",
+        "cycling",
+        "relaxing",
+        "driving"
+      ],
+      "accepted": [
+        "Cycling is more relaxing than driving."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "more + tính từ dài + than.",
+        "en": "more + long adjective + than."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu so sánh hai thành phố hoặc hai cách đi lại mà bạn biết.",
+    "en": "Write 2 sentences comparing two cities or two ways of travelling that you know."
+  },
+  "sources": [
+    {
+      "title": "Comparative (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Comparative",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Comparison (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Comparison_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

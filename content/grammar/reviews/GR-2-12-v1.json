@@ -1,0 +1,75 @@
+{
+  "code": "GR-2-12",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "5e145cd99128b4ac",
+    "rule": "1005a248edf8d175",
+    "use_task": "3d81bdadae4bc028",
+    "sources": "8ad78a264350d977",
+    "examples[0]": "9ebf2871cdcd032e",
+    "examples[1]": "4c406348dc9aaffd",
+    "examples[2]": "ef72e7ccec949358",
+    "examples[3]": "eda38092740844a5",
+    "common_mistakes[0]": "4224412341c21d9f",
+    "common_mistakes[1]": "420dbb0c15fefcc9",
+    "common_mistakes[2]": "039b4bbff087ab43",
+    "GR-2-12-E01": "c84c68b6ed34b8b7",
+    "GR-2-12-E02": "dc03207c2a08e320",
+    "GR-2-12-E03": "79dbda0c3c30eda9",
+    "GR-2-12-E04": "333828fc94323044",
+    "GR-2-12-E05": "9265c322ff3d3768",
+    "GR-2-12-E06": "8d94bdf88002ecda",
+    "GR-2-12-E07": "930e07e6848801fa",
+    "GR-2-12-E08": "5a9673c7b27fc0b7",
+    "GR-2-12-E09": "2b9b7948adc7dced",
+    "GR-2-12-E10": "64a9fcb05f17f6a6",
+    "GR-2-12-E11": "506de0daf484acbd",
+    "GR-2-12-E12": "0a8e879b4ff86dc3",
+    "GR-2-12-E13": "2685897ea6f6602a",
+    "GR-2-12-E14": "9c696bdd33cc0b9f",
+    "GR-2-12-E15": "6b96474ef5b25a1e",
+    "GR-2-12-E16": "25098e800c17013a"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-12-E07",
+      "criterion": 4,
+      "problem": "\"He is older than I am.\" follows the instruction and is fully correct, but it is not in accepted.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-12-E12",
+      "criterion": 4,
+      "problem": "The instruction asks to fix the word that strengthens the comparison. The rule itself teaches \"a lot\" as well as \"much\", so \"This book is a lot more interesting than the film.\" is correct but not accepted; \"far more interesting\" is correct too.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-12-E12",
+      "criterion": 4,
+      "problem": "The instruction only asks to fix the word that strengthens the comparison, so other correct answers are marked wrong: \"very much more interesting\", \"even more interesting\", \"considerably more interesting\", \"significantly more interesting\", \"way more interesting\".",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-12-E13": [
+      "My brother is taller than me."
+    ],
+    "GR-2-12-E14": [
+      "Trains are cheaper than planes."
+    ],
+    "GR-2-12-E15": [
+      "This room is a bit warmer than that one."
+    ],
+    "GR-2-12-E16": [
+      "Cycling is more relaxing than driving."
+    ]
+  }
+}
