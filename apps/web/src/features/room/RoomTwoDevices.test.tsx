@@ -98,9 +98,21 @@ describe("leave on page close", () => {
     await screen.findByRole("heading", { name: "Part 1" });
     rig.gateway.practice.claimElsewhere();
     fireEvent.change(input(1), { target: { value: "one" } });
+    // Close the page in the same moment the lost room appears.
+    let closed = false;
+    const observer = new MutationObserver(() => {
+      if (!closed && document.body.textContent.includes("Another tab or device took over")) {
+        closed = true;
+        pagehide(false);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    onTestFinished(() => {
+      observer.disconnect();
+    });
     setVisibility("hidden");
     await screen.findByRole("heading", { name: /Another tab or device took over/ });
-    pagehide(false);
+    await until(() => closed);
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(leaves(rig)).toHaveLength(0);
   });
