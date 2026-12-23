@@ -1,0 +1,439 @@
+{
+  "code": "GR-3-09",
+  "level": 3,
+  "title": {
+    "vi": "Bị động ở thì khác và với khuyết thiếu",
+    "en": "The passive: other tenses and modals"
+  },
+  "error_codes": [
+    "PAS-01",
+    "MOD-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-08"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "A new hospital will be built next year.",
+      "translation_vi": "Một bệnh viện mới sẽ được xây vào năm sau."
+    },
+    {
+      "sentence": "The road is being repaired.",
+      "translation_vi": "Con đường đang được sửa."
+    },
+    {
+      "sentence": "All phones must be switched off.",
+      "translation_vi": "Mọi điện thoại phải được tắt."
+    }
+  ],
+  "rule": {
+    "vi": "Bị động giữ be theo thì của câu, rồi thêm quá khứ phân từ. Tương lai: will be + phân từ (will be built). Hiện tại hoàn thành: has/have been + phân từ (has been built). Hiện tại tiếp diễn: is/are being + phân từ (is being built). Khuyết thiếu: can/must/should + be + phân từ: The form must be signed. Sau khuyết thiếu dùng be, không dùng is hay to be. Sau has dùng been, không dùng being. Phủ định: will not be sold, has not been seen.",
+    "en": "The passive keeps be in the tense of the sentence and adds the past participle. Future: will be + participle (will be built). Present perfect: has/have been + participle (has been built). Present continuous: is/are being + participle (is being built). Modals: can/must/should + be + participle: The form must be signed. After a modal use be, not is or to be. After has use been, not being. Negatives: will not be sold, has not been seen."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The form must is signed.",
+      "right": "The form must be signed.",
+      "note": {
+        "vi": "Sau must dùng be.",
+        "en": "Use be after must."
+      }
+    },
+    {
+      "wrong": "The house has being painted.",
+      "right": "The house has been painted.",
+      "note": {
+        "vi": "Sau has dùng been.",
+        "en": "Use been after has."
+      }
+    },
+    {
+      "wrong": "The meeting will held on Monday.",
+      "right": "The meeting will be held on Monday.",
+      "note": {
+        "vi": "Thiếu be giữa will và held.",
+        "en": "be is missing between will and held."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-09-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "A new library ___ next year.",
+      "options": [
+        "will be built",
+        "will built",
+        "will be build"
+      ],
+      "pieces": [],
+      "accepted": [
+        "will be built"
+      ],
+      "distractors": [
+        "will built",
+        "will be build"
+      ],
+      "explanation": {
+        "vi": "will + be + phân từ.",
+        "en": "will + be + participle."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Please use the other door. This one ___ at the moment.",
+      "options": [
+        "is painting",
+        "has being painted",
+        "is being painted"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is being painted"
+      ],
+      "distractors": [
+        "is painting",
+        "has being painted"
+      ],
+      "explanation": {
+        "vi": "Đang diễn ra: is being painted.",
+        "en": "It is happening now: is being painted."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng bị động hiện tại hoàn thành của từ trong ngoặc.",
+        "en": "Use the present perfect passive of the words in brackets."
+      },
+      "text": "The rooms ___ (already / clean), so you can go in.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "have already been cleaned",
+        "have been cleaned already"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have already been + cleaned.",
+        "en": "have already been + cleaned."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Hoàn thành câu với dạng bị động của động từ trong ngoặc.",
+        "en": "Complete the sentence with the passive of the verb in brackets."
+      },
+      "text": "Mobile phones must ___ (switch off) during the exam.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "be switched off"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "must + be + phân từ.",
+        "en": "must + be + participle."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-09-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một dạng của “be”.",
+        "en": "Write one form of “be”."
+      },
+      "text": "The old market has ___ turned into a park.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "been"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "has + been + phân từ.",
+        "en": "has + been + participle."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu bị động với “can”. Bắt đầu bằng “The form”.",
+        "en": "Make one passive sentence with “can”. Start with “The form”."
+      },
+      "text": "You can download the form. You can do this from our website.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The form can be downloaded from our website.",
+        "The form can be downloaded on our website."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "can be downloaded from.",
+        "en": "can be downloaded from."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-09-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động. Bắt đầu bằng “The results” và không nói ai làm.",
+        "en": "Rewrite in the passive. Start with “The results” and do not say who."
+      },
+      "text": "They will announce the results on Friday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The results will be announced on Friday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will be announced.",
+        "en": "will be announced."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động. Bắt đầu bằng “The bridge” và không nói ai làm.",
+        "en": "Rewrite in the passive. Start with “The bridge” and do not say who."
+      },
+      "text": "Workers are painting the bridge.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The bridge is being painted."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are painting thành is being painted.",
+        "en": "are painting becomes is being painted."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The homework must is finished by Monday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The homework must be finished by Monday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau must dùng be.",
+        "en": "Use be after must."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-09-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, giữ “has”.",
+        "en": "Change one word only and keep “has”."
+      },
+      "text": "The invitation has being sent.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The invitation has been sent."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "has been, không phải has being.",
+        "en": "has been, not has being."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm đúng một từ để câu thành bị động đúng.",
+        "en": "Add exactly one word to make the passive correct."
+      },
+      "text": "This problem can solved easily.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This problem can be solved easily."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "can + be + phân từ.",
+        "en": "can + be + participle."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-09-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu bị động đúng.",
+        "en": "Change one word only to make the passive correct."
+      },
+      "text": "The library will be close on Sunday for repairs.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The library will be closed on Sunday for repairs."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will be + phân từ closed.",
+        "en": "will be + the participle closed."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-09-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The museum”.",
+        "en": "Put the pieces in order to make a statement that starts with “The museum”."
+      },
+      "text": "be / next month / The museum / opened / will",
+      "options": [],
+      "pieces": [
+        "be",
+        "next month",
+        "The museum",
+        "opened",
+        "will"
+      ],
+      "accepted": [
+        "The museum will be opened next month."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will be + phân từ.",
+        "en": "will be + participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-09-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "being / repaired / Our school / is",
+      "options": [],
+      "pieces": [
+        "being",
+        "repaired",
+        "Our school",
+        "is"
+      ],
+      "accepted": [
+        "Our school is being repaired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is being + phân từ.",
+        "en": "is being + participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-09-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The money”.",
+        "en": "Put the pieces in order to make a statement that starts with “The money”."
+      },
+      "text": "paid / has already / The money / been",
+      "options": [],
+      "pieces": [
+        "paid",
+        "has already",
+        "The money",
+        "been"
+      ],
+      "accepted": [
+        "The money has already been paid."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "already đứng giữa has và been.",
+        "en": "already goes between has and been."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-09-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Bags” và kết thúc bằng “door”.",
+        "en": "Put the pieces in order to make a statement that starts with “Bags” and ends with “door”."
+      },
+      "text": "left / Bags / be / at the door / should",
+      "options": [],
+      "pieces": [
+        "left",
+        "Bags",
+        "be",
+        "at the door",
+        "should"
+      ],
+      "accepted": [
+        "Bags should be left at the door."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "should be + phân từ.",
+        "en": "should be + participle."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu bị động về những thay đổi ở thành phố bạn, dùng will be hoặc has been.",
+    "en": "Write 2 passive sentences about changes in your city with will be or has been."
+  },
+  "sources": [
+    {
+      "title": "English passive voice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_passive_voice",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English modal verbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_modal_verbs",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

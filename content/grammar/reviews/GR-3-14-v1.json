@@ -1,0 +1,67 @@
+{
+  "code": "GR-3-14",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "b7e95f26631b15b6",
+    "rule": "ee72b1ad706e46b9",
+    "use_task": "899c74d1dacd1b73",
+    "sources": "60ef413313bb7dc3",
+    "examples[0]": "d8bc1857803aea92",
+    "examples[1]": "28a62605ffa9058c",
+    "examples[2]": "6e7dfbc116a9e0bb",
+    "common_mistakes[0]": "7d6078e0bfd27d80",
+    "common_mistakes[1]": "9bce2593e3d3baff",
+    "common_mistakes[2]": "f73956fcddcc91b0",
+    "GR-3-14-E01": "e410d8e47cc2d5b2",
+    "GR-3-14-E02": "40b3d95379023263",
+    "GR-3-14-E03": "eff1e6ed6c944590",
+    "GR-3-14-E04": "3180cd92bd25c2e0",
+    "GR-3-14-E05": "59c3b084d010e02b",
+    "GR-3-14-E06": "32cb4db5fc35acb8",
+    "GR-3-14-E07": "59212fd99ad7e48e",
+    "GR-3-14-E08": "550b6da87519adee",
+    "GR-3-14-E09": "0433c1510cd012d9",
+    "GR-3-14-E10": "1c6405e9082a32b7",
+    "GR-3-14-E11": "713071cceb4e840e",
+    "GR-3-14-E12": "a9ec72fb71ad37dd",
+    "GR-3-14-E13": "989bbffe68ca49cd",
+    "GR-3-14-E14": "17bb6cba84b5e672",
+    "GR-3-14-E15": "4b97e4d619a85262",
+    "GR-3-14-E16": "b634d69a04de4d8d"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-14-E05",
+      "criterion": 9,
+      "problem": "The code PUN-01 means a missing or wrong comma, but this exercise joins two sentences with a semicolon and involves no comma.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-14-E08",
+      "criterion": 9,
+      "problem": "The exercise repairs a run-on sentence with a full stop, but its code is PUN-01 (missing or wrong comma). No comma is involved; the mistake is a run-on.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-14-E13": [
+      "When the rain stopped, we went out."
+    ],
+    "GR-3-14-E14": [
+      "I was hungry, so I made a sandwich."
+    ],
+    "GR-3-14-E15": [
+      "We left early because the office was closing."
+    ],
+    "GR-3-14-E16": [
+      "The course is very popular with students."
+    ]
+  }
+}

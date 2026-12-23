@@ -1,0 +1,67 @@
+{
+  "code": "GR-3-11",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "9cbd61e5fa0f334a",
+    "rule": "c3d5bf5ed6c045d8",
+    "use_task": "e68c90d73fd48430",
+    "sources": "fbdbe2d4a8442acc",
+    "examples[0]": "ece2bd93c39a8914",
+    "examples[1]": "ba212a7299121881",
+    "examples[2]": "a67caf71b6c88bad",
+    "common_mistakes[0]": "ae0f93f533c81d2b",
+    "common_mistakes[1]": "50349ef98bfeefac",
+    "common_mistakes[2]": "1a8e65e6521460b0",
+    "GR-3-11-E01": "92499cef66f259dd",
+    "GR-3-11-E02": "18688fbf38f6f039",
+    "GR-3-11-E03": "25936315b7e759a9",
+    "GR-3-11-E04": "2771bdaeb42552c5",
+    "GR-3-11-E05": "989e23464f7fda2c",
+    "GR-3-11-E06": "f4037b7e3b4a7116",
+    "GR-3-11-E07": "8ca98f6b2d295e61",
+    "GR-3-11-E08": "ec1f11265164532b",
+    "GR-3-11-E09": "6ef3899c8cccfb4e",
+    "GR-3-11-E10": "f1d62848d7dc7738",
+    "GR-3-11-E11": "d5ae850e764f9c3e",
+    "GR-3-11-E12": "0ecb75dfc8953876",
+    "GR-3-11-E13": "c77b3f5cdd561009",
+    "GR-3-11-E14": "9e2e35f9f222d6c4",
+    "GR-3-11-E15": "f5953cccf2b3bf83",
+    "GR-3-11-E16": "cc0eabb4e2774528"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-11-E06",
+      "criterion": 14,
+      "problem": "The combine exercise is tagged MOD-01, but the text and the instruction already give 'I have to go to bed early'. The learner only adds 'because' and never produces the modal point.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-11-E12",
+      "criterion": 4,
+      "problem": "'Do I need to bring my passport?' is correct, follows the instruction and is even named in the explanation ('use have to or need to'), but it is not accepted.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-11-E13": [
+      "You have to show your ID card."
+    ],
+    "GR-3-11-E14": [
+      "We do not need to wear a uniform."
+    ],
+    "GR-3-11-E15": [
+      "All students must pass the test."
+    ],
+    "GR-3-11-E16": [
+      "She will have to move next month."
+    ]
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "code": "GR-3-15",
+  "level": 3,
+  "title": {
+    "vi": "Trạng từ liên kết however, therefore",
+    "en": "Linking adverbs: however, therefore"
+  },
+  "error_codes": [
+    "CON-03",
+    "PUN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-14"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The plan is cheap; however, it takes a long time.",
+      "translation_vi": "Kế hoạch này rẻ; tuy nhiên, nó mất nhiều thời gian."
+    },
+    {
+      "sentence": "Demand has risen. Therefore, prices are higher.",
+      "translation_vi": "Nhu cầu đã tăng. Do đó, giá cao hơn."
+    },
+    {
+      "sentence": "The city has built more parks. Moreover, it has planted thousands of trees.",
+      "translation_vi": "Thành phố đã xây thêm công viên. Hơn nữa, họ đã trồng hàng nghìn cây."
+    }
+  ],
+  "rule": {
+    "vi": "however (tuy nhiên): tương phản. therefore (do đó): kết quả. moreover (hơn nữa): thêm ý. Đây là trạng từ, không phải liên từ: không nối hai mệnh đề chỉ bằng dấu phẩy. Đặt dấu chấm hoặc chấm phẩy trước, dấu phẩy sau: The plan is cheap; however, it is slow. Khi đứng đầu câu cũng có dấu phẩy: Moreover, it is free. Cũng có thể đặt therefore giữa câu, không cần phẩy, sau be hoặc trợ động từ, hoặc trước động từ chính: The price has therefore risen. We therefore waited.",
+    "en": "however shows contrast, therefore a result, moreover an extra point. They are adverbs, not conjunctions: a comma cannot join two clauses with them. Put a full stop or semicolon before and a comma after: The plan is cheap; however, it is slow. They also take a comma at the start of a sentence: Moreover, it is free. You can also put therefore inside a sentence without commas, after be or a helping verb, or before the main verb: The price has therefore risen. We therefore waited."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The hotel is old, however, it is clean.",
+      "right": "The hotel is old; however, it is clean.",
+      "note": {
+        "vi": "Trước however dùng chấm phẩy hoặc dấu chấm.",
+        "en": "Use a semicolon or full stop before however."
+      }
+    },
+    {
+      "wrong": "It was late. Therefore we left.",
+      "right": "It was late. Therefore, we left.",
+      "note": {
+        "vi": "Sau Therefore ở đầu câu có dấu phẩy.",
+        "en": "A comma follows Therefore at the start."
+      }
+    },
+    {
+      "wrong": "The task is hard. Therefore, it is interesting.",
+      "right": "The task is hard. However, it is interesting.",
+      "note": {
+        "vi": "Ý trái ngược dùng however.",
+        "en": "A contrast takes however."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-15-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The bus is cheap; ___, it is often late.",
+      "options": [
+        "therefore",
+        "moreover",
+        "however"
+      ],
+      "pieces": [],
+      "accepted": [
+        "however"
+      ],
+      "distractors": [
+        "therefore",
+        "moreover"
+      ],
+      "explanation": {
+        "vi": "Tương phản: however.",
+        "en": "Contrast: however."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The app is free. ___, it works without the internet.",
+      "options": [
+        "However",
+        "Therefore",
+        "Moreover"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Moreover"
+      ],
+      "distractors": [
+        "However",
+        "Therefore"
+      ],
+      "explanation": {
+        "vi": "Thêm một ưu điểm: Moreover.",
+        "en": "A second advantage: Moreover."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền trạng từ chỉ kết quả, bắt đầu bằng “t”.",
+        "en": "Write the linking adverb of result that starts with “t”."
+      },
+      "text": "Sales fell sharply; ___, the company closed two shops.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "therefore",
+        "thus"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đóng cửa là kết quả: therefore.",
+        "en": "Closing is the result: therefore."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền trạng từ dùng để thêm ý, bắt đầu bằng “m”.",
+        "en": "Write the linking adverb of addition that starts with “m”."
+      },
+      "text": "The hotel has a large pool. ___, it offers a free breakfast.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Moreover"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thêm một điểm tốt: moreover.",
+        "en": "Another good point: moreover."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu dùng dấu chấm phẩy, “however” và dấu phẩy.",
+        "en": "Join into one sentence with a semicolon, “however” and a comma."
+      },
+      "text": "The test was short. It was very difficult.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The test was short; however, it was very difficult."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "; however, là cách viết chuẩn.",
+        "en": "; however, is the standard pattern."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-15-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Viết thành hai câu. Câu thứ hai bắt đầu bằng “Therefore” và dấu phẩy.",
+        "en": "Write two sentences. Start the second with “Therefore” and a comma."
+      },
+      "text": "The road is closed. We must take another route.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The road is closed. Therefore, we must take another route."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kết quả đứng sau Therefore.",
+        "en": "The result follows Therefore."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Thêm “therefore” vào câu thứ hai, ngay sau “has”, không dùng dấu phẩy.",
+        "en": "Add “therefore” to the second sentence, right after “has”, with no commas."
+      },
+      "text": "The population has grown. The city has built more schools.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The population has grown. The city has therefore built more schools."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "therefore đứng sau trợ động từ.",
+        "en": "therefore follows the helping verb."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành hai câu, thay “but” bằng “However” và dấu phẩy.",
+        "en": "Write two sentences, replacing “but” with “However” and a comma."
+      },
+      "text": "The idea is good, but it costs too much.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The idea is good. However, it costs too much."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Dấu chấm trước, dấu phẩy sau However.",
+        "en": "A full stop before and a comma after However."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-15-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay dấu phẩy đầu tiên bằng dấu chấm phẩy. Không đổi gì khác.",
+        "en": "Replace the first comma with a semicolon. Change nothing else."
+      },
+      "text": "The film was long, however, it was exciting.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The film was long; however, it was exciting."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Dấu phẩy không đủ để nối hai mệnh đề.",
+        "en": "A comma cannot join the two clauses."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-15-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm dấu câu còn thiếu. Không đổi từ nào.",
+        "en": "Add the missing punctuation. Do not change any word."
+      },
+      "text": "It is raining. Therefore we will stay inside.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is raining. Therefore, we will stay inside.",
+        "Therefore, we will stay inside."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phẩy sau Therefore.",
+        "en": "A comma after Therefore."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-15-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ bằng “however”, “therefore” hoặc “moreover”.",
+        "en": "Change one word only, using “however”, “therefore” or “moreover”."
+      },
+      "text": "He studied very hard. However, he passed the exam easily.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He studied very hard. Therefore, he passed the exam easily.",
+        "Therefore, he passed the exam easily."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đỗ là kết quả của việc học.",
+        "en": "Passing is the result of studying."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ bằng “however”, “therefore” hoặc “moreover”.",
+        "en": "Change one word only, using “however”, “therefore” or “moreover”."
+      },
+      "text": "The flat is very small. Therefore, it is very comfortable.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The flat is very small. However, it is very comfortable.",
+        "However, it is very comfortable."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nhỏ mà vẫn thoải mái: tương phản.",
+        "en": "Small but comfortable: a contrast."
+      },
+      "error_code": "CON-03"
+    },
+    {
+      "id": "GR-3-15-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "free / the service / Moreover, / is",
+      "options": [],
+      "pieces": [
+        "free",
+        "the service",
+        "Moreover,",
+        "is"
+      ],
+      "accepted": [
+        "Moreover, the service is free."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Moreover đứng đầu, có dấu phẩy.",
+        "en": "Moreover comes first, with a comma."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-15-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "to wait / We / for the next train / therefore decided",
+      "options": [],
+      "pieces": [
+        "to wait",
+        "We",
+        "for the next train",
+        "therefore decided"
+      ],
+      "accepted": [
+        "We therefore decided to wait for the next train."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "therefore đứng trước động từ chính.",
+        "en": "therefore comes before the main verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-15-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "was cancelled / therefore, / The weather was bad; / the flight",
+      "options": [],
+      "pieces": [
+        "was cancelled",
+        "therefore,",
+        "The weather was bad;",
+        "the flight"
+      ],
+      "accepted": [
+        "The weather was bad; therefore, the flight was cancelled."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "; therefore, nối nguyên nhân và kết quả.",
+        "en": "; therefore, links cause and result."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-15-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "it is / The room is small; / comfortable / however, / very",
+      "options": [],
+      "pieces": [
+        "it is",
+        "The room is small;",
+        "comfortable",
+        "however,",
+        "very"
+      ],
+      "accepted": [
+        "The room is small; however, it is very comfortable."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "; however, chỉ tương phản.",
+        "en": "; however, shows contrast."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu học thuật về việc học trực tuyến, dùng however hoặc therefore với dấu câu đúng.",
+    "en": "Write 2 academic sentences about online study using however or therefore with correct punctuation."
+  },
+  "sources": [
+    {
+      "title": "Conjunctive adverb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conjunctive_adverb",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Semicolon (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Semicolon",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

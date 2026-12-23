@@ -1,0 +1,436 @@
+{
+  "code": "GR-3-08",
+  "level": 3,
+  "title": {
+    "vi": "Câu bị động ở hiện tại và quá khứ",
+    "en": "The passive: present and past"
+  },
+  "error_codes": [
+    "PAS-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Rice is grown in many Asian countries.",
+      "translation_vi": "Lúa được trồng ở nhiều nước châu Á."
+    },
+    {
+      "sentence": "The old bridge was built in 1902.",
+      "translation_vi": "Cây cầu cũ được xây năm 1902."
+    },
+    {
+      "sentence": "These reports are written by our students.",
+      "translation_vi": "Những báo cáo này do sinh viên của chúng tôi viết."
+    }
+  ],
+  "rule": {
+    "vi": "Câu bị động đưa người hoặc vật chịu tác động lên đầu: be + quá khứ phân từ. Hiện tại: am/is/are + phân từ (is made). Quá khứ: was/were + phân từ (was built). Dùng khi không biết ai làm, ai làm cũng rõ, hoặc điều đó không quan trọng. Chỉ thêm by + người làm khi cần: The bridge was designed by a local engineer. be chia theo chủ ngữ mới. Phủ định: is not sold, was not built. Chỉ động từ có tân ngữ mới dùng bị động: không nói was happened.",
+    "en": "The passive puts the person or thing that receives the action first: be + past participle. Present: am/is/are + participle (is made). Past: was/were + participle (was built). Use it when the doer is unknown, obvious or not important. Add by + doer only when it matters: The bridge was designed by a local engineer. be agrees with the new subject. Negatives: is not sold, was not built. Only verbs with an object can be passive: never was happened."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The room cleaned every day.",
+      "right": "The room is cleaned every day.",
+      "note": {
+        "vi": "Bị động cần động từ be.",
+        "en": "The passive needs the verb be."
+      }
+    },
+    {
+      "wrong": "The letter was send yesterday.",
+      "right": "The letter was sent yesterday.",
+      "note": {
+        "vi": "Dùng phân từ sent, không dùng send.",
+        "en": "Use the participle sent, not send."
+      }
+    },
+    {
+      "wrong": "Many houses was destroyed by the storm.",
+      "right": "Many houses were destroyed by the storm.",
+      "note": {
+        "vi": "Chủ ngữ số nhiều đi với were.",
+        "en": "A plural subject takes were."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-08-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Coffee ___ in the highlands of Vietnam.",
+      "options": [
+        "are grown",
+        "is grow",
+        "is grown"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is grown"
+      ],
+      "distractors": [
+        "are grown",
+        "is grow"
+      ],
+      "explanation": {
+        "vi": "coffee không đếm được: is + grown.",
+        "en": "coffee is uncountable: is + grown."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "These houses ___ in 1920.",
+      "options": [
+        "were built",
+        "was built",
+        "are built"
+      ],
+      "pieces": [],
+      "accepted": [
+        "were built"
+      ],
+      "distractors": [
+        "was built",
+        "are built"
+      ],
+      "explanation": {
+        "vi": "Số nhiều, quá khứ: were built.",
+        "en": "Plural and past: were built."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng bị động hiện tại đơn của động từ trong ngoặc.",
+        "en": "Use the present simple passive of the verb in brackets."
+      },
+      "text": "The museum ___ (visit) by thousands of people every year.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is visited"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is + visited.",
+        "en": "is + visited."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng bị động quá khứ đơn của động từ trong ngoặc.",
+        "en": "Use the past simple passive of the verb in brackets."
+      },
+      "text": "The telephone ___ (invent) in the nineteenth century.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "was invented"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc ở quá khứ: was invented.",
+        "en": "A past event: was invented."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ đứng trước người thực hiện.",
+        "en": "Write one word that goes before the doer."
+      },
+      "text": "This novel was written ___ a Vietnamese teacher.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "by"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "by + người làm.",
+        "en": "by + the doer."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu bị động. Bắt đầu bằng “The letters” và dùng “by”.",
+        "en": "Make one passive sentence. Start with “The letters” and use “by”."
+      },
+      "text": "The letters arrive every morning. A postman delivers them.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The letters are delivered by a postman every morning.",
+        "The letters are delivered every morning by a postman."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are delivered by a postman.",
+        "en": "are delivered by a postman."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động. Bắt đầu bằng “The windows” và không nói ai làm.",
+        "en": "Rewrite in the passive. Start with “The windows” and do not say who did it."
+      },
+      "text": "Someone broke the windows last night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The windows were broken last night."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không biết ai làm nên bỏ by.",
+        "en": "The doer is unknown, so there is no by."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động. Bắt đầu bằng “English” và dùng “by”.",
+        "en": "Rewrite in the passive. Start with “English” and use “by”."
+      },
+      "text": "Millions of people speak English.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "English is spoken by millions of people."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "speak thành is spoken.",
+        "en": "speak becomes is spoken."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: dạng động từ sai.",
+        "en": "Change one word only: the wrong verb form."
+      },
+      "text": "The report was wrote by our team.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The report was written by our team."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phân từ của write là written.",
+        "en": "The participle of write is written."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm đúng một từ để câu bị động ở hiện tại đúng.",
+        "en": "Add exactly one word to make a correct present passive."
+      },
+      "text": "These phones made in Vietnam.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "These phones are made in Vietnam."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bị động cần are trước made.",
+        "en": "The passive needs are before made."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "The accident was happened near the school.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The accident happened near the school."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "happen không có tân ngữ nên không có bị động.",
+        "en": "happen takes no object, so it has no passive."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: dạng động từ sai.",
+        "en": "Change one word only: the wrong verb form."
+      },
+      "text": "The results are publish every June.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The results are published every June."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are + phân từ published.",
+        "en": "are + the participle published."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-3-08-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Coffee”.",
+        "en": "Put the pieces in order to make a statement that starts with “Coffee”."
+      },
+      "text": "is / in Brazil / Coffee / grown",
+      "options": [],
+      "pieces": [
+        "is",
+        "in Brazil",
+        "Coffee",
+        "grown"
+      ],
+      "accepted": [
+        "Coffee is grown in Brazil."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is grown, rồi đến nơi chốn.",
+        "en": "is grown, then the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-08-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The bridge”.",
+        "en": "Put the pieces in order to make a statement that starts with “The bridge”."
+      },
+      "text": "by / built / was / a French company / The bridge",
+      "options": [],
+      "pieces": [
+        "by",
+        "built",
+        "was",
+        "a French company",
+        "The bridge"
+      ],
+      "accepted": [
+        "The bridge was built by a French company."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "was built by + người làm.",
+        "en": "was built by + the doer."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-08-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Many” và kết thúc bằng “year”.",
+        "en": "Put the pieces in order to make a statement that starts with “Many” and ends with “year”."
+      },
+      "text": "cut down / every year / Many trees / are",
+      "options": [],
+      "pieces": [
+        "cut down",
+        "every year",
+        "Many trees",
+        "are"
+      ],
+      "accepted": [
+        "Many trees are cut down every year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are cut down là bị động.",
+        "en": "are cut down is passive."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-08-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The door” và kết thúc bằng “night”.",
+        "en": "Put the pieces in order to make a statement that starts with “The door” and ends with “night”."
+      },
+      "text": "last night / locked / The door / was not",
+      "options": [],
+      "pieces": [
+        "last night",
+        "locked",
+        "The door",
+        "was not"
+      ],
+      "accepted": [
+        "The door was not locked last night."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "was not + phân từ.",
+        "en": "was not + participle."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu bị động về một món đồ hoặc công trình: nó được làm ở đâu, khi nào.",
+    "en": "Write 2 passive sentences about an object or a building: where and when it was made."
+  },
+  "sources": [
+    {
+      "title": "English passive voice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_passive_voice",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Passive voice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Passive_voice",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

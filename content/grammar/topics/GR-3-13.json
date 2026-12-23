@@ -1,0 +1,438 @@
+{
+  "code": "GR-3-13",
+  "level": 3,
+  "title": {
+    "vi": "Mệnh đề danh ngữ và câu tường thuật",
+    "en": "Noun clauses and reported speech"
+  },
+  "error_codes": [
+    "CLA-04",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Many scientists believe that the climate is changing.",
+      "translation_vi": "Nhiều nhà khoa học tin rằng khí hậu đang thay đổi."
+    },
+    {
+      "sentence": "I wonder where he is.",
+      "translation_vi": "Tôi tự hỏi anh ấy đang ở đâu."
+    },
+    {
+      "sentence": "Our teacher told us that the test would be short.",
+      "translation_vi": "Cô giáo bảo chúng tôi rằng bài kiểm tra sẽ ngắn."
+    }
+  ],
+  "rule": {
+    "vi": "Mệnh đề danh ngữ dùng như một danh từ: I think (that) it is true; sau say, think có thể bỏ that. Câu hỏi gián tiếp giữ trật tự câu kể, không dùng do: I wonder where he is. She asked where I lived. Câu hỏi có/không dùng if hoặc whether. say something (to someone); tell someone something: He told me that... Sau said, told, asked, thì thường lùi: is → was, do → did, will → would, have done → had done.",
+    "en": "A noun clause works like a noun: I think (that) it is true; that can be left out after say and think. An indirect question keeps statement word order and has no do: I wonder where he is. She asked where I lived. For yes/no questions use if or whether. say something (to someone); tell someone something: He told me that... After said, told and asked, the tense usually moves back: is → was, do → did, will → would, have done → had done."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Do you know where is the bank?",
+      "right": "Do you know where the bank is?",
+      "note": {
+        "vi": "Câu hỏi gián tiếp: chủ ngữ trước động từ.",
+        "en": "An indirect question: the subject comes before the verb."
+      }
+    },
+    {
+      "wrong": "He said me that he was busy.",
+      "right": "He told me that he was busy.",
+      "note": {
+        "vi": "tell + người; say không đi thẳng với người.",
+        "en": "tell takes a person; say does not take one directly."
+      }
+    },
+    {
+      "wrong": "She asked what did I want.",
+      "right": "She asked what I wanted.",
+      "note": {
+        "vi": "Bỏ did, lùi thì vào động từ chính.",
+        "en": "Drop did and put the past on the main verb."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-13-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Can you tell me where the library ___?",
+      "options": [
+        "does",
+        "is",
+        "is it"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [
+        "does",
+        "is it"
+      ],
+      "explanation": {
+        "vi": "Câu hỏi gián tiếp: where the library is.",
+        "en": "An indirect question: where the library is."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The secretary ___ me that the class was cancelled.",
+      "options": [
+        "said",
+        "spoke",
+        "told"
+      ],
+      "pieces": [],
+      "accepted": [
+        "told"
+      ],
+      "distractors": [
+        "said",
+        "spoke"
+      ],
+      "explanation": {
+        "vi": "told + người.",
+        "en": "told + person."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền dạng của “be” sau khi lùi thì.",
+        "en": "Write the form of “be” with the tense moved back."
+      },
+      "text": "Lan said, “I am busy.” → Lan said that she ___ busy.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "was"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "am lùi thành was.",
+        "en": "am moves back to was."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ: lùi thì của “will”.",
+        "en": "Write one word: “will” moved back."
+      },
+      "text": "“I will call,” Nam said. → Nam said that he ___ call.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "would"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will lùi thành would.",
+        "en": "will moves back to would."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ mở đầu câu hỏi có/không.",
+        "en": "Write one word that starts an indirect yes/no question."
+      },
+      "text": "I do not know ___ the shop is open today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "if",
+        "whether"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu hỏi có/không: if hoặc whether.",
+        "en": "A yes/no question takes if or whether."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu bắt đầu bằng “I wonder where”.",
+        "en": "Make one sentence starting with “I wonder where”."
+      },
+      "text": "Where is he? I wonder about this.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I wonder where he is."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trật tự câu kể: he is.",
+        "en": "Statement order: he is."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Tường thuật lại, bắt đầu bằng “Hoa said”. Lùi thì và không viết tắt.",
+        "en": "Report the sentence, starting with “Hoa said”. Move the tense back and write the full form."
+      },
+      "text": "“I have finished my essay,” Hoa said.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Hoa said that she had finished her essay.",
+        "Hoa said she had finished her essay."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have finished lùi thành had finished.",
+        "en": "have finished moves back to had finished."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Tường thuật câu hỏi, bắt đầu bằng “She asked me where”. Lùi thì.",
+        "en": "Report the question, starting with “She asked me where”. Move the tense back."
+      },
+      "text": "“Where do you live?” she asked me.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She asked me where I lived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ do, live thành lived.",
+        "en": "Drop do; live becomes lived."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa trật tự và dạng động từ trong câu hỏi gián tiếp. Không thêm từ.",
+        "en": "Fix the word order and the verb in the indirect question. Add no words."
+      },
+      "text": "I do not know what does he want.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I do not know what he wants."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ does, dùng he wants.",
+        "en": "Drop does and say he wants."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "My aunt said me that she was tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My aunt told me that she was tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Có người nghe ngay sau: told.",
+        "en": "A listener follows directly: told."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa trật tự từ. Không thêm, không bớt từ.",
+        "en": "Fix the word order. Add or remove no words."
+      },
+      "text": "Can you tell me how much is this book?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Can you tell me how much this book is?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "how much this book is.",
+        "en": "how much this book is."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa trật tự từ. Không thêm, không bớt từ.",
+        "en": "Fix the word order. Add or remove no words."
+      },
+      "text": "The man asked if was I ready.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The man asked if I was ready."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau if là chủ ngữ rồi động từ.",
+        "en": "After if comes the subject, then the verb."
+      },
+      "error_code": "CLA-04"
+    },
+    {
+      "id": "GR-3-13-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I know”.",
+        "en": "Put the pieces in order to make a statement that starts with “I know”."
+      },
+      "text": "the station / where / is / I know",
+      "options": [],
+      "pieces": [
+        "the station",
+        "where",
+        "is",
+        "I know"
+      ],
+      "accepted": [
+        "I know where the station is."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "where + chủ ngữ + động từ.",
+        "en": "where + subject + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-13-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We think”.",
+        "en": "Put the pieces in order to make a statement that starts with “We think”."
+      },
+      "text": "is / We think / good / that / the plan",
+      "options": [],
+      "pieces": [
+        "is",
+        "We think",
+        "good",
+        "that",
+        "the plan"
+      ],
+      "accepted": [
+        "We think that the plan is good."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "think that + mệnh đề.",
+        "en": "think that + clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-13-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My teacher”.",
+        "en": "Put the pieces in order to make a statement that starts with “My teacher”."
+      },
+      "text": "that / My teacher / I was / told me / improving",
+      "options": [],
+      "pieces": [
+        "that",
+        "My teacher",
+        "I was",
+        "told me",
+        "improving"
+      ],
+      "accepted": [
+        "My teacher told me that I was improving."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "told me that + mệnh đề.",
+        "en": "told me that + clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-13-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She asked” và kết thúc bằng “was”.",
+        "en": "Put the pieces in order to make a statement that starts with “She asked” and ends with “was”."
+      },
+      "text": "my name / what / was / She asked",
+      "options": [],
+      "pieces": [
+        "my name",
+        "what",
+        "was",
+        "She asked"
+      ],
+      "accepted": [
+        "She asked what my name was."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trật tự câu kể: my name was.",
+        "en": "Statement order: my name was."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu thuật lại điều người khác nói hoặc hỏi bạn hôm nay.",
+    "en": "Write 2 sentences reporting something a person said or asked you today."
+  },
+  "sources": [
+    {
+      "title": "Indirect speech (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Indirect_speech",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Content clause (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Content_clause",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

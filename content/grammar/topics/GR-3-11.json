@@ -1,0 +1,437 @@
+{
+  "code": "GR-3-11",
+  "level": 3,
+  "title": {
+    "vi": "Khuyết thiếu: bắt buộc và cần thiết",
+    "en": "Modals: obligation and necessity"
+  },
+  "error_codes": [
+    "MOD-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-10"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "All passengers must show their tickets.",
+      "translation_vi": "Mọi hành khách phải xuất trình vé."
+    },
+    {
+      "sentence": "My sister has to work on Saturdays.",
+      "translation_vi": "Chị tôi phải làm việc vào thứ Bảy."
+    },
+    {
+      "sentence": "You do not have to pay: the event is free.",
+      "translation_vi": "Bạn không cần trả tiền: sự kiện này miễn phí."
+    }
+  ],
+  "rule": {
+    "vi": "must, have to, need to + động từ nguyên mẫu. must: bắt buộc mạnh, thường là ý người nói hoặc nội quy. have to: bắt buộc do hoàn cảnh hay quy định; he/she/it dùng has to; quá khứ had to; tương lai will have to. must không có quá khứ: dùng had to. need to: cần thiết. mustn't (must not): bị cấm. don't/doesn't have to, don't need to: không cần thiết, muốn làm cũng được. Câu hỏi: Do I have to go? Không dùng to sau must.",
+    "en": "must, have to and need to are followed by the base verb. must: strong obligation, often the speaker's view or a written rule. have to: obligation from the situation or a rule; he/she/it takes has to; past had to; future will have to. must has no past: use had to. need to: it is necessary. mustn't (must not): it is forbidden. don't/doesn't have to, don't need to: it is not necessary, but you can. Questions: Do I have to go? No to after must."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "You must to wear a helmet.",
+      "right": "You must wear a helmet.",
+      "note": {
+        "vi": "Sau must không có to.",
+        "en": "No to after must."
+      }
+    },
+    {
+      "wrong": "Entry is free, so you mustn't pay.",
+      "right": "Entry is free, so you don't have to pay.",
+      "note": {
+        "vi": "Không cần thiết thì dùng don't have to; mustn't là cấm.",
+        "en": "For “not necessary” use don't have to; mustn't means forbidden."
+      }
+    },
+    {
+      "wrong": "Yesterday I must work late.",
+      "right": "Yesterday I had to work late.",
+      "note": {
+        "vi": "Quá khứ của must là had to.",
+        "en": "The past of must is had to."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-11-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Visitors ___ smoke inside the museum. It is forbidden.",
+      "options": [
+        "don't need to",
+        "mustn't",
+        "don't have to"
+      ],
+      "pieces": [],
+      "accepted": [
+        "mustn't"
+      ],
+      "distractors": [
+        "don't need to",
+        "don't have to"
+      ],
+      "explanation": {
+        "vi": "Bị cấm: mustn't.",
+        "en": "Forbidden: mustn't."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Entry is free, so you ___ buy a ticket.",
+      "options": [
+        "mustn't",
+        "don't must",
+        "don't have to"
+      ],
+      "pieces": [],
+      "accepted": [
+        "don't have to"
+      ],
+      "distractors": [
+        "mustn't",
+        "don't must"
+      ],
+      "explanation": {
+        "vi": "Không cần thiết: don't have to.",
+        "en": "Not necessary: don't have to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng đúng của cụm trong ngoặc.",
+        "en": "Use the correct form of the words in brackets."
+      },
+      "text": "Last week I ___ (have to) work late three times.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had to"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Quá khứ: had to.",
+        "en": "Past: had to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng hiện tại đúng của cụm trong ngoặc.",
+        "en": "Use the correct present form of the words in brackets."
+      },
+      "text": "Every nurse in this hospital ___ (have to) wear a uniform.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "has to"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Every nurse là số ít: has to.",
+        "en": "Every nurse is singular: has to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "You don't need ___ print the form; an email is enough.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "to"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "don't need to + động từ.",
+        "en": "don't need to + verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu dùng “have to” và “because”. Bắt đầu bằng “I”.",
+        "en": "Make one sentence with “have to” and “because”. Start with “I”."
+      },
+      "text": "It is necessary for me to go to bed early. The reason is that I start work at six.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have to go to bed early because I start work at six."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have to + go, rồi because.",
+        "en": "have to + go, then because."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “mustn't”. Bắt đầu bằng “You”.",
+        "en": "Rewrite with “mustn't”. Start with “You”."
+      },
+      "text": "It is forbidden to use phones in the exam room.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "You mustn't use phones in the exam room."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cấm: mustn't + động từ.",
+        "en": "Forbidden: mustn't + verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “have to” ở dạng phủ định. Bắt đầu bằng “Students”.",
+        "en": "Rewrite with a negative form of “have to”. Start with “Students”."
+      },
+      "text": "It is not necessary for students to attend the extra class.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Students do not have to attend the extra class."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không cần thiết: do not have to.",
+        "en": "Not necessary: do not have to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "She must to finish the report today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She must finish the report today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau must không có to.",
+        "en": "No to after must."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ, giữ thì hiện tại.",
+        "en": "Change one word only and keep the present tense."
+      },
+      "text": "He have to study tonight.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He has to study tonight."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "He đi với has to.",
+        "en": "He takes has to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa động từ khuyết thiếu cho đúng quá khứ. Bắt đầu bằng “Yesterday”.",
+        "en": "Fix the modal so that it is past. Start with “Yesterday”."
+      },
+      "text": "Yesterday we must stay at home.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Yesterday we had to stay at home.",
+        "Yesterday, we had to stay at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "must ở quá khứ là had to.",
+        "en": "The past of must is had to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa câu hỏi, giữ “Do” ở đầu.",
+        "en": "Fix the question and keep “Do” at the start."
+      },
+      "text": "Do I must bring my passport?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Do I have to bring my passport?",
+        "Do I need to bring my passport?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau Do dùng have to hoặc need to.",
+        "en": "After Do use have to or need to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-11-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "show / have to / You / your ID card",
+      "options": [],
+      "pieces": [
+        "show",
+        "have to",
+        "You",
+        "your ID card"
+      ],
+      "accepted": [
+        "You have to show your ID card."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have to + động từ + tân ngữ.",
+        "en": "have to + verb + object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-11-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "wear / We / a uniform / do not / need to",
+      "options": [],
+      "pieces": [
+        "wear",
+        "We",
+        "a uniform",
+        "do not",
+        "need to"
+      ],
+      "accepted": [
+        "We do not need to wear a uniform."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "do not need to + động từ.",
+        "en": "do not need to + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-11-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "pass / must / the test / All students",
+      "options": [],
+      "pieces": [
+        "pass",
+        "must",
+        "the test",
+        "All students"
+      ],
+      "accepted": [
+        "All students must pass the test."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "must + động từ nguyên mẫu.",
+        "en": "must + base verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-11-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She” và kết thúc bằng “month”.",
+        "en": "Put the pieces in order to make a statement that starts with “She” and ends with “month”."
+      },
+      "text": "move / will have to / next month / She",
+      "options": [],
+      "pieces": [
+        "move",
+        "will have to",
+        "next month",
+        "She"
+      ],
+      "accepted": [
+        "She will have to move next month."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tương lai: will have to.",
+        "en": "Future: will have to."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một điều bạn phải làm và một điều bạn không cần làm ở trường hoặc chỗ làm.",
+    "en": "Write 2 sentences: one thing you have to do and one you don't have to do at school or work."
+  },
+  "sources": [
+    {
+      "title": "English modal verbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_modal_verbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Modal verb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Modal_verb",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

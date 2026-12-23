@@ -443,7 +443,8 @@
       },
       "error_codes": [
         "CON-01",
-        "PUN-01"
+        "PUN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-15"
@@ -457,7 +458,8 @@
       },
       "error_codes": [
         "CON-02",
-        "PUN-01"
+        "PUN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-01"
@@ -470,7 +472,8 @@
         "en": "Defining relative clauses"
       },
       "error_codes": [
-        "CLA-03"
+        "CLA-03",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-01"
@@ -484,7 +487,8 @@
       },
       "error_codes": [
         "CLA-03",
-        "PUN-01"
+        "PUN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-03"
@@ -497,7 +501,8 @@
         "en": "Zero and first conditionals"
       },
       "error_codes": [
-        "TEN-07"
+        "TEN-07",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-05"
@@ -510,7 +515,8 @@
         "en": "Second conditional"
       },
       "error_codes": [
-        "TEN-07"
+        "TEN-07",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-05"
@@ -524,7 +530,8 @@
       },
       "error_codes": [
         "TEN-07",
-        "TEN-06"
+        "TEN-06",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-06"
@@ -537,7 +544,8 @@
         "en": "The passive: present and past"
       },
       "error_codes": [
-        "PAS-01"
+        "PAS-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-01"
@@ -551,7 +559,8 @@
       },
       "error_codes": [
         "PAS-01",
-        "MOD-01"
+        "MOD-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-08"
@@ -564,7 +573,8 @@
         "en": "Modals: ability, permission, advice"
       },
       "error_codes": [
-        "MOD-01"
+        "MOD-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-07"
@@ -577,7 +587,8 @@
         "en": "Modals: obligation and necessity"
       },
       "error_codes": [
-        "MOD-01"
+        "MOD-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-10"
@@ -591,7 +602,8 @@
       },
       "error_codes": [
         "MOD-02",
-        "MOD-01"
+        "MOD-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-10"
@@ -604,7 +616,8 @@
         "en": "Noun clauses and reported speech"
       },
       "error_codes": [
-        "CLA-04"
+        "CLA-04",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-01"
@@ -618,7 +631,8 @@
       },
       "error_codes": [
         "CLA-05",
-        "PUN-01"
+        "PUN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-02"
@@ -632,7 +646,8 @@
       },
       "error_codes": [
         "CON-03",
-        "PUN-01"
+        "PUN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-14"

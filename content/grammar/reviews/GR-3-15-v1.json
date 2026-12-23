@@ -1,0 +1,81 @@
+{
+  "code": "GR-3-15",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 5,
+  "parts": {
+    "title": "cdec6dbb39de8539",
+    "rule": "bd07beb7ddbda2fa",
+    "use_task": "cd2dede79b23c52e",
+    "sources": "6e2aa081a3e1c7d6",
+    "examples[0]": "fb2d192ad6b85338",
+    "examples[1]": "8ef62c4ce82f32ff",
+    "examples[2]": "f992562b961b3eaf",
+    "common_mistakes[0]": "259b46eb6fb91781",
+    "common_mistakes[1]": "5cdda33ae375d386",
+    "common_mistakes[2]": "074ebdce7c4034a6",
+    "GR-3-15-E01": "9843430aa4a658c6",
+    "GR-3-15-E02": "298d1ca57a5c2003",
+    "GR-3-15-E03": "5d0be5d00c810ccb",
+    "GR-3-15-E04": "28f7028215b8a6e3",
+    "GR-3-15-E05": "8057004480ea0f63",
+    "GR-3-15-E06": "0432756d8ce84b75",
+    "GR-3-15-E07": "f5e94662dd2fdeee",
+    "GR-3-15-E08": "f9e1fd4a92a88511",
+    "GR-3-15-E09": "22f080ab906f600d",
+    "GR-3-15-E10": "13dd862e412125fc",
+    "GR-3-15-E11": "750c4211b5b91797",
+    "GR-3-15-E12": "c03a414195014d4d",
+    "GR-3-15-E13": "73dfc1da27dd7010",
+    "GR-3-15-E14": "b5051bfdd1f3321c",
+    "GR-3-15-E15": "eb721c931ad5cf5d",
+    "GR-3-15-E16": "1c940f71c79dc154"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[1]",
+      "criterion": 7,
+      "problem": "'Therefore' is translated as 'Tuy nhiên' (however), which gives the opposite relation and contradicts the rule.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-15-E03",
+      "criterion": 4,
+      "problem": "'thus' is also a linking adverb of result that starts with 't' and fits: 'Sales fell sharply; thus, the company closed two shops.' It is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-15-E12",
+      "criterion": 4,
+      "problem": "'The flat is very small. Moreover, the rent is very high.' is correct and natural (two disadvantages), and the instruction offers 'moreover', but only 'However' is accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 4,
+      "where": "rule",
+      "criterion": 7,
+      "problem": "The Vietnamese \"Riêng therefore còn đứng được giữa câu\" says that, of the three adverbs, only therefore can stand inside a sentence. The English \"You can also put therefore inside a sentence without commas\" makes no such claim, and the claim is false: however and moreover can also stand mid-sentence, between commas (\"It is, however, slow.\").",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-15-E13": [
+      "Moreover, the service is free."
+    ],
+    "GR-3-15-E14": [
+      "We therefore decided to wait for the next train."
+    ],
+    "GR-3-15-E15": [
+      "The weather was bad; therefore, the flight was cancelled."
+    ],
+    "GR-3-15-E16": [
+      "The room is small; however, it is very comfortable."
+    ]
+  }
+}

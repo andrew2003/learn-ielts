@@ -1,0 +1,77 @@
+{
+  "code": "GR-3-06",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "8ed63c3b669673df",
+    "rule": "b6acef98e8987f16",
+    "use_task": "5104d133106f56cc",
+    "sources": "52a67d3c2841f42e",
+    "examples[0]": "d98e8013b3896e9d",
+    "examples[1]": "614e87d0a84cc0c2",
+    "examples[2]": "9a98bf4dde78542f",
+    "common_mistakes[0]": "1cfefe63662054c0",
+    "common_mistakes[1]": "0ec662a4174c8028",
+    "common_mistakes[2]": "a97c1fbb5d325512",
+    "GR-3-06-E01": "e8ea96a575715d74",
+    "GR-3-06-E02": "4b31d0fe4c7fbdf8",
+    "GR-3-06-E03": "c1ae6ba3ff45cbdd",
+    "GR-3-06-E04": "4a782e2e8f030ef5",
+    "GR-3-06-E05": "4082ffd30f8755ce",
+    "GR-3-06-E06": "3c87ed99f139dbd8",
+    "GR-3-06-E07": "584781e3ad240391",
+    "GR-3-06-E08": "f21fe1fbeb2d62e2",
+    "GR-3-06-E09": "ff0a8ee355722cf6",
+    "GR-3-06-E10": "9753d886575945c6",
+    "GR-3-06-E11": "8f6b4ebfbae9575c",
+    "GR-3-06-E12": "b32c4bc13f790f8d",
+    "GR-3-06-E13": "ba2f99530c897447",
+    "GR-3-06-E14": "270f7f65f1c88fcb",
+    "GR-3-06-E15": "a05f53442a57dd08",
+    "GR-3-06-E16": "977170377e5563e8"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[1]",
+      "criterion": 7,
+      "problem": "The Vietnamese 'nhiều người sẽ dùng nó hơn' reads as 'many people would use it more', but the English says 'more people would use it'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-06-E11",
+      "criterion": 9,
+      "problem": "The mistake is the verb form after a modal ('would tells'), not the tense of a conditional, so TEN-07 does not name it.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-06-E13",
+      "criterion": 4,
+      "problem": "The correct order 'I would apply if I were you.' is missing. The instruction does not fix the first word and capitals are ignored.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-06-E14": [
+      "Mai would walk to school if she lived nearby."
+    ],
+    "GR-3-06-E15": [
+      "More people would cycle if the roads were safer.",
+      "If the roads were safer more people would cycle."
+    ],
+    "GR-3-06-E16": [
+      "I would buy a house if I won the lottery.",
+      "If I won the lottery I would buy a house."
+    ],
+    "GR-3-06-E13": [
+      "If I were you I would apply.",
+      "I would apply if I were you."
+    ]
+  }
+}

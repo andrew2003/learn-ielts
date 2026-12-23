@@ -1,0 +1,453 @@
+{
+  "code": "GR-3-07",
+  "level": 3,
+  "title": {
+    "vi": "Câu điều kiện loại 3 và hỗn hợp",
+    "en": "Third and mixed conditionals"
+  },
+  "error_codes": [
+    "TEN-07",
+    "TEN-06",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-06"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "If Minh had set an alarm, he would not have overslept.",
+      "translation_vi": "Nếu Minh đã đặt báo thức, anh ấy đã không ngủ quên."
+    },
+    {
+      "sentence": "If the team had tested the software, they would have found the bug.",
+      "translation_vi": "Nếu nhóm đã kiểm thử phần mềm, họ đã phát hiện ra lỗi."
+    },
+    {
+      "sentence": "If I had studied medicine, I would be a doctor now.",
+      "translation_vi": "Nếu tôi đã học y, bây giờ tôi đã là bác sĩ."
+    }
+  ],
+  "rule": {
+    "vi": "Loại 3 nói điều trái với sự thật trong quá khứ: if + had + quá khứ phân từ, would have + quá khứ phân từ. If she had studied, she would have passed. Loại hỗn hợp: nguyên nhân ở quá khứ, kết quả ở hiện tại: if + had + phân từ, would + động từ (thường có now). If I had saved money, I would have a car now. Không dùng would have trong mệnh đề if. Phủ định: had not, would not have. Viết tắt 'd có thể là had hoặc would; would have = would've.",
+    "en": "The third conditional is about the unreal past: if + had + past participle, would have + past participle. If she had studied, she would have passed. The mixed form has a past cause and a present result: if + had + participle, would + verb, often with now. If I had saved money, I would have a car now. Do not use would have in the if clause. Negatives: had not, would not have. The short form 'd can mean had or would; would have = would've."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "If I would have known, I would have helped.",
+      "right": "If I had known, I would have helped.",
+      "note": {
+        "vi": "Mệnh đề if dùng had known.",
+        "en": "The if clause takes had known."
+      }
+    },
+    {
+      "wrong": "If we had left earlier, we would catch the train yesterday.",
+      "right": "If we had left earlier, we would have caught the train yesterday.",
+      "note": {
+        "vi": "Kết quả cũng ở quá khứ: would have caught.",
+        "en": "The result is past too: would have caught."
+      }
+    },
+    {
+      "wrong": "If he had not broke his leg, he would be playing now.",
+      "right": "If he had not broken his leg, he would be playing now.",
+      "note": {
+        "vi": "Sau had dùng phân từ broken.",
+        "en": "After had, use the participle broken."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-07-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "If Nam ___ earlier, he would have caught the train.",
+      "options": [
+        "has left",
+        "had left",
+        "would have left"
+      ],
+      "pieces": [],
+      "accepted": [
+        "had left"
+      ],
+      "distractors": [
+        "has left",
+        "would have left"
+      ],
+      "explanation": {
+        "vi": "Trái với quá khứ: had + phân từ sau if.",
+        "en": "Unreal past: had + participle after if."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-3-07-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "If the company had invested in training, it ___ fewer problems last year.",
+      "options": [
+        "will have had",
+        "had had",
+        "would have had"
+      ],
+      "pieces": [],
+      "accepted": [
+        "would have had"
+      ],
+      "distractors": [
+        "will have had",
+        "had had"
+      ],
+      "explanation": {
+        "vi": "Kết quả giả định ở quá khứ: would have had.",
+        "en": "An imagined past result: would have had."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "If they ___ (check) the data, they would have found the error.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "had checked"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "if + had checked.",
+        "en": "if + had checked."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-3-07-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc với “would”.",
+        "en": "Use “would” with the verb in brackets."
+      },
+      "text": "If the weather had been better, we ___ (go) hiking.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "would have gone"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "would have + gone.",
+        "en": "would have + gone."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ bắt đầu bằng “w”.",
+        "en": "Write one word that begins with “w”."
+      },
+      "text": "If I had taken that job, I ___ be living in London now.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "would"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kết quả ở hiện tại: would be living.",
+        "en": "A present result: would be living."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Viết thành câu điều kiện loại 3. Bắt đầu bằng “If Minh”, dùng “would”, không viết tắt.",
+        "en": "Make a third conditional. Start with “If Minh”, use “would” and write the full form."
+      },
+      "text": "Minh did not set an alarm. As a result, he overslept.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If Minh had set an alarm, he would not have overslept.",
+        "If Minh had set an alarm he would not have overslept."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đảo sự thật: had set, would not have overslept.",
+        "en": "Turn the facts around: had set, would not have overslept."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết câu điều kiện hỗn hợp. Bắt đầu bằng “If Hoa”, kết thúc bằng “now”, dùng “would”, không viết tắt.",
+        "en": "Make a mixed conditional. Start with “If Hoa”, end with “now”, use “would” and write the full form."
+      },
+      "text": "Hoa did not study medicine, so she is not a doctor now.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If Hoa had studied medicine, she would be a doctor now.",
+        "If Hoa had studied medicine she would be a doctor now."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nguyên nhân quá khứ, kết quả hiện tại.",
+        "en": "A past cause and a present result."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu điều kiện loại 3. Bắt đầu bằng “If the driver”, dùng “would”, không viết tắt.",
+        "en": "Rewrite as a third conditional. Start with “If the driver”, use “would” and write the full form."
+      },
+      "text": "The driver was tired, so he did not see the sign.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If the driver had not been tired, he would have seen the sign.",
+        "If the driver had not been tired he would have seen the sign."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "had not been và would have seen.",
+        "en": "had not been and would have seen."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi trong mệnh đề if. Không viết tắt.",
+        "en": "Fix the one mistake in the if clause. Write the full form."
+      },
+      "text": "If she would have seen the email, she would have replied.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If she had seen the email, she would have replied.",
+        "If she had seen the email she would have replied."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau if dùng had seen.",
+        "en": "Use had seen after if."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi về dạng động từ. Chỉ thay một từ.",
+        "en": "Fix the one mistake in a verb form. Change one word only."
+      },
+      "text": "If the bus had came on time, we would not have been late.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If the bus had come on time, we would not have been late.",
+        "If the bus had come on time we would not have been late."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phân từ của come là come.",
+        "en": "The participle of come is come."
+      },
+      "error_code": "TEN-06"
+    },
+    {
+      "id": "GR-3-07-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa mệnh đề chính: kết quả ở quá khứ. Giữ “would”.",
+        "en": "Fix the main clause: the result is in the past. Keep “would”."
+      },
+      "text": "If Tom had asked me, I would help him yesterday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If Tom had asked me, I would have helped him yesterday.",
+        "If Tom had asked me I would have helped him yesterday.",
+        "If Tom had asked me, I'd have helped him yesterday.",
+        "If Tom had asked me I'd have helped him yesterday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "yesterday: would have helped.",
+        "en": "yesterday: would have helped."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi về dạng động từ. Chỉ thay một từ.",
+        "en": "Fix the one mistake in a verb form. Change one word only."
+      },
+      "text": "If the students had prepared, they would have did better.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If the students had prepared, they would have done better.",
+        "If the students had prepared they would have done better.",
+        "If the students had prepared, they'd have done better.",
+        "If the students had prepared they'd have done better."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "would have + phân từ done.",
+        "en": "would have + the participle done."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-07-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể bắt đầu bằng “If”.",
+        "en": "Put the pieces in order to make a statement that starts with “If”."
+      },
+      "text": "have arrived / had left earlier / If Lan / on time / she would",
+      "options": [],
+      "pieces": [
+        "have arrived",
+        "had left earlier",
+        "If Lan",
+        "on time",
+        "she would"
+      ],
+      "accepted": [
+        "If Lan had left earlier she would have arrived on time."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "if + had left, would have arrived.",
+        "en": "if + had left, would have arrived."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-07-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "if / would / The plants / not watered them / have died / we had",
+      "options": [],
+      "pieces": [
+        "if",
+        "would",
+        "The plants",
+        "not watered them",
+        "have died",
+        "we had"
+      ],
+      "accepted": [
+        "The plants would have died if we had not watered them.",
+        "If we had not watered them the plants would have died."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thực tế đã tưới nên cây không chết.",
+        "en": "We did water them, so they did not die."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-07-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể bắt đầu bằng “If”.",
+        "en": "Put the pieces in order to make a statement that starts with “If”."
+      },
+      "text": "he would / a car now / If Nam / have / had saved money",
+      "options": [],
+      "pieces": [
+        "he would",
+        "a car now",
+        "If Nam",
+        "have",
+        "had saved money"
+      ],
+      "accepted": [
+        "If Nam had saved money he would have a car now."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu hỗn hợp: had saved, would have (now).",
+        "en": "Mixed: had saved, would have now."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-07-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "known / I would / if / have called you / I had",
+      "options": [],
+      "pieces": [
+        "known",
+        "I would",
+        "if",
+        "have called you",
+        "I had"
+      ],
+      "accepted": [
+        "I would have called you if I had known.",
+        "If I had known I would have called you."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "would have called ở mệnh đề chính.",
+        "en": "would have called is in the main clause."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một điều bạn tiếc trong quá khứ (loại 3) và một câu hỗn hợp có now.",
+    "en": "Write 2 sentences: one about a past regret (third) and one mixed sentence with now."
+  },
+  "sources": [
+    {
+      "title": "English conditional sentences (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_conditional_sentences",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Conditional sentence (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conditional_sentence",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

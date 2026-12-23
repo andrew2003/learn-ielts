@@ -1,0 +1,435 @@
+{
+  "code": "GR-3-02",
+  "level": 3,
+  "title": {
+    "vi": "Mệnh đề chỉ thời gian và nguyên nhân",
+    "en": "Clauses of time and reason"
+  },
+  "error_codes": [
+    "CON-02",
+    "PUN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "While I was studying, the power went out.",
+      "translation_vi": "Trong khi tôi đang học thì mất điện."
+    },
+    {
+      "sentence": "We will start the meeting as soon as everyone arrives.",
+      "translation_vi": "Chúng tôi sẽ bắt đầu họp ngay khi mọi người đến."
+    },
+    {
+      "sentence": "Since the museum is free, it attracts many visitors.",
+      "translation_vi": "Vì bảo tàng miễn phí nên nó thu hút nhiều khách."
+    }
+  ],
+  "rule": {
+    "vi": "Mệnh đề thời gian hoặc nguyên nhân phụ thuộc vào mệnh đề chính. Thời gian: when (khi), while (trong khi, với việc kéo dài), as soon as (ngay khi), until (cho đến khi), since (từ khi, mệnh đề chính thường ở hiện tại hoàn thành). Nguyên nhân: because, since, as. Mệnh đề này đứng trước thì đặt phẩy sau nó: Because it was late, we left. Đứng sau thì thường không phẩy: We left because it was late. Nói về tương lai, sau when, as soon as, until dùng hiện tại: I will call when I arrive. Không dùng because cùng so. because of đi với danh từ (because of the rain); because đi với mệnh đề.",
+    "en": "A clause of time or reason depends on a main clause. Time: when, while (during, with a long action), as soon as (immediately after), until (up to that time), since (from that time; the main verb is often present perfect). Reason: because, since, as. When this clause comes first, put a comma after it: Because it was late, we left. When it comes second, there is usually no comma: We left because it was late. For the future, use the present after when, as soon as and until: I will call when I arrive. Do not use because with so. because of takes a noun (because of the rain); because takes a clause."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "While the alarm rang, I woke up.",
+      "right": "When the alarm rang, I woke up.",
+      "note": {
+        "vi": "Thức dậy vào lúc chuông reo: dùng when, không dùng while.",
+        "en": "Waking happens at the moment of the alarm: use when, not while."
+      }
+    },
+    {
+      "wrong": "I will wait until you will finish.",
+      "right": "I will wait until you finish.",
+      "note": {
+        "vi": "Sau until dùng hiện tại, không dùng will.",
+        "en": "After until, use the present, not will."
+      }
+    },
+    {
+      "wrong": "Because he was ill he stayed at home.",
+      "right": "Because he was ill, he stayed at home.",
+      "note": {
+        "vi": "Mệnh đề đứng trước cần dấu phẩy.",
+        "en": "A clause that comes first needs a comma after it."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-02-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Nobody could enter the lab ___ the safety check was finished.",
+      "options": [
+        "while",
+        "until",
+        "as soon as"
+      ],
+      "pieces": [],
+      "accepted": [
+        "until"
+      ],
+      "distractors": [
+        "while",
+        "as soon as"
+      ],
+      "explanation": {
+        "vi": "Không ai vào được cho đến khi kiểm tra xong.",
+        "en": "Entry was impossible up to the end of the check."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ I was living in Hue, I learned to cook local dishes.",
+      "options": [
+        "As soon as",
+        "While",
+        "Until"
+      ],
+      "pieces": [],
+      "accepted": [
+        "While"
+      ],
+      "distractors": [
+        "As soon as",
+        "Until"
+      ],
+      "explanation": {
+        "vi": "Học nấu ăn trong suốt thời gian sống ở đó: while.",
+        "en": "The learning happened during the stay: while."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ chỉ nguyên nhân, bắt đầu bằng “b”.",
+        "en": "Write one word that gives a reason and starts with “b”."
+      },
+      "text": "The flight was delayed ___ the weather was bad.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "because"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thời tiết xấu là nguyên nhân.",
+        "en": "The bad weather is the reason."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ có nghĩa “từ thời điểm đó đến nay”.",
+        "en": "Write one word that means “from that time until now”."
+      },
+      "text": "Air quality has improved ___ the city banned old buses.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "since"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "since đi với hiện tại hoàn thành.",
+        "en": "since goes with the present perfect."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “because”. Bắt đầu bằng “Because” và dùng đúng dấu câu.",
+        "en": "Join the sentences with “because”. Start with “Because” and punctuate correctly."
+      },
+      "text": "The streets were flooded. The school closed.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Because the streets were flooded, the school closed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề because đứng trước nên có dấu phẩy.",
+        "en": "The because clause comes first, so a comma follows it."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-02-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu với “as soon as”. Bắt đầu bằng “I will email”.",
+        "en": "Make one sentence with “as soon as”. Start with “I will email”."
+      },
+      "text": "The results will arrive. I will email you immediately after that.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I will email you as soon as the results arrive.",
+        "I will email you as soon as the results have arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau as soon as dùng hiện tại: arrive.",
+        "en": "After as soon as, use the present: arrive."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đưa mệnh đề chỉ nguyên nhân lên đầu câu. Không đổi từ nào.",
+        "en": "Move the clause of reason to the beginning. Do not change any word."
+      },
+      "text": "Many people work from home because it saves time.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Because it saves time, many people work from home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề đứng trước thì có dấu phẩy.",
+        "en": "A clause that comes first takes a comma."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-02-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành một câu, bắt đầu bằng “The shop” và dùng “until”.",
+        "en": "Rewrite as one sentence starting with “The shop” and using “until”."
+      },
+      "text": "The shop did not open. Then the owner arrived.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The shop did not open until the owner arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not ... until: trước lúc đó thì chưa mở.",
+        "en": "not ... until: it stayed shut up to that moment."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: dùng từ bốn chữ cái bắt đầu bằng “w”, nghĩa là “vào lúc”.",
+        "en": "Change one word only: use a four-letter word starting with “w” that means “at the moment”."
+      },
+      "text": "While the phone rang, she answered it.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "When the phone rang, she answered it."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trả lời vào lúc chuông reo, không phải trong suốt một việc dài.",
+        "en": "She answered at that moment, not during a long action."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm dấu câu còn thiếu. Không đổi từ nào.",
+        "en": "Add the missing punctuation. Do not change any word."
+      },
+      "text": "When the lecture ended the students left the hall.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "When the lecture ended, the students left the hall."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phẩy sau mệnh đề thời gian đứng đầu câu.",
+        "en": "A comma follows a time clause at the start."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-02-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "Because of it was raining, we stayed inside.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Because it was raining, we stayed inside."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau because of là danh từ; trước một mệnh đề dùng because.",
+        "en": "because of takes a noun; before a clause use because."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: từ chỉ thời gian bị sai.",
+        "en": "Change one word only: the wrong word of time."
+      },
+      "text": "Lan has worked at the bank when 2020.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Lan has worked at the bank since 2020."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Từ mốc 2020 đến nay: since.",
+        "en": "From 2020 until now: since."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-3-02-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "stood up / When the bell rang, / the students",
+      "options": [],
+      "pieces": [
+        "stood up",
+        "When the bell rang,",
+        "the students"
+      ],
+      "accepted": [
+        "When the bell rang, the students stood up."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề when đứng đầu, sau đó là mệnh đề chính.",
+        "en": "The when clause comes first, then the main clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-02-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "a taxi / we / Since it was late, / took",
+      "options": [],
+      "pieces": [
+        "a taxi",
+        "we",
+        "Since it was late,",
+        "took"
+      ],
+      "accepted": [
+        "Since it was late, we took a taxi."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "since ở đây chỉ nguyên nhân.",
+        "en": "since gives a reason here."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-02-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I will”.",
+        "en": "Put the pieces in order to make a statement that starts with “I will”."
+      },
+      "text": "until / I will wait / stops / the rain",
+      "options": [],
+      "pieces": [
+        "until",
+        "I will wait",
+        "stops",
+        "the rain"
+      ],
+      "accepted": [
+        "I will wait until the rain stops."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "until + hiện tại đơn.",
+        "en": "until + present simple."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-02-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She was”.",
+        "en": "Put the pieces in order to make a statement that starts with “She was”."
+      },
+      "text": "she had passed / She was happy / the test / because",
+      "options": [],
+      "pieces": [
+        "she had passed",
+        "She was happy",
+        "the test",
+        "because"
+      ],
+      "accepted": [
+        "She was happy because she had passed the test."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kết quả trước, nguyên nhân sau, không phẩy.",
+        "en": "Result first, reason second, with no comma."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về thói quen học của bạn: một câu dùng when hoặc while, một câu dùng because.",
+    "en": "Write 2 sentences about your study habits: one with when or while, one with because."
+  },
+  "sources": [
+    {
+      "title": "Adverbial clause (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Adverbial_clause",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Dependent clause (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Dependent_clause",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

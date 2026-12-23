@@ -1,0 +1,74 @@
+{
+  "code": "GR-3-10",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "57fcfa05e4d0b239",
+    "rule": "a29268529c786eb7",
+    "use_task": "6ad50060701f4ec7",
+    "sources": "fbdbe2d4a8442acc",
+    "examples[0]": "7dd852673e0af214",
+    "examples[1]": "a82f00644b46be24",
+    "examples[2]": "6fd1ce733deffcc7",
+    "common_mistakes[0]": "1fbd7ccc50d1239e",
+    "common_mistakes[1]": "50fbc008d947ff71",
+    "common_mistakes[2]": "1e72361f4117748c",
+    "GR-3-10-E01": "0908caab6f20458c",
+    "GR-3-10-E02": "34c26b3a84c48267",
+    "GR-3-10-E03": "a1f9768645622795",
+    "GR-3-10-E04": "5eaa69edcc14d7f6",
+    "GR-3-10-E05": "ca82f62311b1d863",
+    "GR-3-10-E06": "6b5331873bad3da9",
+    "GR-3-10-E07": "49bb3646195fa767",
+    "GR-3-10-E08": "1838f92989ed44f5",
+    "GR-3-10-E09": "68ad13457c9c375e",
+    "GR-3-10-E10": "71b89f70a0749633",
+    "GR-3-10-E11": "ce9977348c575153",
+    "GR-3-10-E12": "de505a5a505b424b",
+    "GR-3-10-E13": "db83232ec70b3dbf",
+    "GR-3-10-E14": "ab2f97644fcdaffa",
+    "GR-3-10-E15": "18e1c23f29b04b66",
+    "GR-3-10-E16": "8defbcee01053e80"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-10-E02",
+      "criterion": 5,
+      "problem": "The distractor 'Can' is also correct: 'Can I use your dictionary, Professor?' is good English, and the rule teaches can for permission. The instruction does not ask for the formal word.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-10-E05",
+      "criterion": 6,
+      "problem": "The English explanation defines the phrase as 'will can', a form that the rule and E11 say is impossible.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-10-E11",
+      "criterion": 4,
+      "problem": "'We will meet tomorrow.' also fixes the mistake and keeps 'will', so it follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-10-E13": [
+      "You should drink more water."
+    ],
+    "GR-3-10-E14": [
+      "Students can borrow books from the library."
+    ],
+    "GR-3-10-E15": [
+      "I will be able to drive next year."
+    ],
+    "GR-3-10-E16": [
+      "My grandmother could not use a computer."
+    ]
+  }
+}

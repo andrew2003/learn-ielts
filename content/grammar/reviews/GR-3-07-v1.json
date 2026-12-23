@@ -1,0 +1,62 @@
+{
+  "code": "GR-3-07",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "f327616fff2ca460",
+    "rule": "14a59fabb864cec5",
+    "use_task": "23b91cb345af55e0",
+    "sources": "25ee8764f0560aa7",
+    "examples[0]": "7c7ffa62756ef75b",
+    "examples[1]": "193d7cb8ac8686c4",
+    "examples[2]": "bfedc6f6f891ebc2",
+    "common_mistakes[0]": "4c64e7bf36064691",
+    "common_mistakes[1]": "0a00928237403e98",
+    "common_mistakes[2]": "c82306088df8376b",
+    "GR-3-07-E01": "cb96f5ecc9d9ed00",
+    "GR-3-07-E02": "f51f0dbe6fb96f78",
+    "GR-3-07-E03": "13f550c6f4c20202",
+    "GR-3-07-E04": "419d8f9ffaf67044",
+    "GR-3-07-E05": "e0cef2158761482c",
+    "GR-3-07-E06": "a132effcbda90125",
+    "GR-3-07-E07": "ba3524a0b3c81ed5",
+    "GR-3-07-E08": "6e4cc353ee2eb099",
+    "GR-3-07-E09": "a672560f2e2eaa71",
+    "GR-3-07-E10": "f290a95175d7ab34",
+    "GR-3-07-E11": "441bf9fdcbed92a4",
+    "GR-3-07-E12": "20ce7b656361b875",
+    "GR-3-07-E13": "df26fbb7150b2758",
+    "GR-3-07-E14": "1af20c7589b07785",
+    "GR-3-07-E15": "7af34badec094e1e",
+    "GR-3-07-E16": "9923c79c407a0349"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-07-E05",
+      "criterion": 6,
+      "problem": "The Vietnamese explanation is wrong: it says a past result, 'would have lived', but the sentence has 'now' and the answer gives 'would be living'. It also contradicts the English explanation.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-07-E14": [
+      "The plants would have died if we had not watered them.",
+      "If we had not watered them the plants would have died."
+    ],
+    "GR-3-07-E16": [
+      "I would have called you if I had known.",
+      "If I had known I would have called you."
+    ],
+    "GR-3-07-E13": [
+      "If Lan had left earlier she would have arrived on time."
+    ],
+    "GR-3-07-E15": [
+      "If Nam had saved money he would have a car now."
+    ]
+  }
+}

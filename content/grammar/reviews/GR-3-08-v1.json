@@ -1,0 +1,67 @@
+{
+  "code": "GR-3-08",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "6485a7c8b2a12066",
+    "rule": "911d6c94a7673927",
+    "use_task": "9c38b97edbd1d454",
+    "sources": "16f836164d80d75b",
+    "examples[0]": "745f3c515af3fa8d",
+    "examples[1]": "709651f9dd97818b",
+    "examples[2]": "2483900a9d6dc453",
+    "common_mistakes[0]": "ec055750c65bc50b",
+    "common_mistakes[1]": "1b6614493401091a",
+    "common_mistakes[2]": "b41f6ec3e1ca3a55",
+    "GR-3-08-E01": "1cc94ab764909e0b",
+    "GR-3-08-E02": "bd4651090756bace",
+    "GR-3-08-E03": "e17a2befeae861e7",
+    "GR-3-08-E04": "6486111a5fd54661",
+    "GR-3-08-E05": "b7220805518f9081",
+    "GR-3-08-E06": "ccfdb09fdb339e9f",
+    "GR-3-08-E07": "f38b3a2384f68324",
+    "GR-3-08-E08": "fd7cc51d2d5a776e",
+    "GR-3-08-E09": "446a90d6b5ba141e",
+    "GR-3-08-E10": "d209d3c3dba12ab2",
+    "GR-3-08-E11": "63efb8d9893c4e4c",
+    "GR-3-08-E12": "068624bc2003f62e",
+    "GR-3-08-E13": "49a1f2b5a35a25c0",
+    "GR-3-08-E14": "c645e04d03b89908",
+    "GR-3-08-E15": "811996980bc94501",
+    "GR-3-08-E16": "be4f30fdd456d337"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[2]",
+      "criterion": 6,
+      "problem": "The English note says 'A plural subject takes was', which is false and contradicts the right sentence and the Vietnamese note.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-08-E10",
+      "criterion": 9,
+      "problem": "The only mistake is agreement of be with a plural subject ('These phones is'); the passive form itself is right. PAS-01 does not name this mistake.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-08-E13": [
+      "Coffee is grown in Brazil."
+    ],
+    "GR-3-08-E14": [
+      "The bridge was built by a French company."
+    ],
+    "GR-3-08-E15": [
+      "Many trees are cut down every year."
+    ],
+    "GR-3-08-E16": [
+      "The door was not locked last night."
+    ]
+  }
+}

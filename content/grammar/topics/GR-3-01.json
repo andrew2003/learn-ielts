@@ -1,0 +1,438 @@
+{
+  "code": "GR-3-01",
+  "level": 3,
+  "title": {
+    "vi": "Câu ghép",
+    "en": "Compound sentences"
+  },
+  "error_codes": [
+    "CON-01",
+    "PUN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-15"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The course is short, but it covers a lot of material.",
+      "translation_vi": "Khóa học ngắn nhưng bao quát nhiều nội dung."
+    },
+    {
+      "sentence": "Many people live in cities, so public transport is essential.",
+      "translation_vi": "Nhiều người sống ở thành phố, nên giao thông công cộng rất cần thiết."
+    },
+    {
+      "sentence": "The experiment was simple, yet the results surprised everyone.",
+      "translation_vi": "Thí nghiệm đơn giản, vậy mà kết quả làm mọi người bất ngờ."
+    }
+  ],
+  "rule": {
+    "vi": "Câu ghép nối hai mệnh đề đầy đủ (mỗi mệnh đề có chủ ngữ và động từ). Từ nối: and (thêm ý), but (tương phản), or (lựa chọn), so (kết quả), yet (tương phản bất ngờ). Đặt dấu phẩy trước từ nối: The rent is high, so students share flats. Nếu chỉ có một chủ ngữ thì không phẩy: She works and studies. Không có từ nối thì dùng dấu chấm phẩy (;), không dùng riêng dấu phẩy. Không dùng Because cùng so, hay Although cùng but.",
+    "en": "A compound sentence joins two full clauses (each has a subject and a verb). Linkers: and (adds), but (contrast), or (choice), so (result), yet (surprising contrast). Put a comma before the linker: The rent is high, so students share flats. Do not use a comma when there is only one subject: She works and studies. Without a linker, join two related clauses with a semicolon (;), never with a comma alone. Do not use Because together with so, or Although together with but."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Because the city is crowded, so rents are high.",
+      "right": "The city is crowded, so rents are high.",
+      "note": {
+        "vi": "Chỉ dùng một từ nối: so, không kèm Because.",
+        "en": "Use one linker only: so, without Because."
+      }
+    },
+    {
+      "wrong": "The data is limited, the trend is clear.",
+      "right": "The data is limited, but the trend is clear.",
+      "note": {
+        "vi": "Một dấu phẩy không đủ để nối hai mệnh đề.",
+        "en": "A comma alone cannot join two clauses."
+      }
+    },
+    {
+      "wrong": "Cars cause pollution so governments tax them.",
+      "right": "Cars cause pollution, so governments tax them.",
+      "note": {
+        "vi": "Cần dấu phẩy trước so khi nối hai mệnh đề đầy đủ.",
+        "en": "Put a comma before so when it joins two full clauses."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-01-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Solar power is clean, ___ it is not available at night.",
+      "options": [
+        "or",
+        "but",
+        "so"
+      ],
+      "pieces": [],
+      "accepted": [
+        "but"
+      ],
+      "distractors": [
+        "or",
+        "so"
+      ],
+      "explanation": {
+        "vi": "Hai ý trái ngược nhau: but.",
+        "en": "The two ideas contrast: but."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "You can pay the fee online, ___ you can pay in cash at the office. There are two ways to pay.",
+      "options": [
+        "yet",
+        "so",
+        "or"
+      ],
+      "pieces": [],
+      "accepted": [
+        "or"
+      ],
+      "distractors": [
+        "yet",
+        "so"
+      ],
+      "explanation": {
+        "vi": "Đưa ra lựa chọn: or.",
+        "en": "It offers a choice: or."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ nối chỉ kết quả.",
+        "en": "Write one linker that shows a result."
+      },
+      "text": "The factory closed last year, ___ hundreds of workers lost their jobs.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "so"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mất việc là kết quả của việc đóng cửa: so.",
+        "en": "Losing jobs is the result of the closure: so."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ nối dùng để thêm ý.",
+        "en": "Write one linker that adds an idea."
+      },
+      "text": "The report describes the problem ___ suggests two solutions.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "and"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Báo cáo làm cả hai việc: and.",
+        "en": "The report does both things: and."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “so”. Giữ thứ tự hai câu và dùng đúng dấu câu.",
+        "en": "Join the sentences with “so”. Keep their order and use the correct punctuation."
+      },
+      "text": "The tickets were expensive. We watched the match at home.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The tickets were expensive, so we watched the match at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phẩy trước so vì có hai mệnh đề đầy đủ.",
+        "en": "A comma goes before so because there are two full clauses."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-01-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “but” hoặc “yet”. Giữ nguyên các từ và thứ tự câu, dùng đúng dấu câu.",
+        "en": "Join the sentences with “but” or “yet”. Keep the words and the order, and punctuate correctly."
+      },
+      "text": "The new phone is powerful. Its battery is weak.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The new phone is powerful, but its battery is weak.",
+        "The new phone is powerful, yet its battery is weak."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "but hoặc yet nối hai ý trái ngược.",
+        "en": "but or yet joins two contrasting ideas."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành một câu dùng “so” thay cho “because”. Bắt đầu bằng “The air”.",
+        "en": "Rewrite as one sentence with “so” instead of “because”. Start with “The air”."
+      },
+      "text": "People wear masks because the air is polluted.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The air is polluted, so people wear masks."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "so đứng trước kết quả, nguyên nhân đứng trước.",
+        "en": "The cause comes first and so introduces the result."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành một câu, thay dấu chấm bằng dấu chấm phẩy (;). Không thêm từ.",
+        "en": "Rewrite as one sentence, using a semicolon (;) instead of the full stop. Add no words."
+      },
+      "text": "Some people prefer to rent. Others want to own a home.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Some people prefer to rent; others want to own a home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Dấu chấm phẩy nối hai mệnh đề liên quan mà không cần từ nối.",
+        "en": "A semicolon joins two related clauses without a linker."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-01-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ nối để câu đúng. Giữ nguyên phần còn lại.",
+        "en": "Delete exactly one linker to fix the sentence. Keep everything else."
+      },
+      "text": "Because the library was closed, so we studied in a café.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The library was closed, so we studied in a café.",
+        "Because the library was closed, we studied in a café."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không dùng Because và so cùng lúc.",
+        "en": "Do not use Because and so together."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm “so” vào sau dấu phẩy để sửa lỗi. Không đổi gì khác.",
+        "en": "Fix the mistake by adding “so” after the comma. Change nothing else."
+      },
+      "text": "The road was icy, many drivers stayed at home.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The road was icy, so many drivers stayed at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chỉ dấu phẩy không nối được hai mệnh đề.",
+        "en": "A comma alone cannot join two clauses."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-01-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm dấu câu còn thiếu. Không đổi từ nào.",
+        "en": "Add the missing punctuation. Do not change any word."
+      },
+      "text": "The hotel is cheap but it is far from the beach.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The hotel is cheap, but it is far from the beach."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phẩy trước but khi có hai mệnh đề đầy đủ.",
+        "en": "Put a comma before but between two full clauses."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-01-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: thay từ nối sai bằng “but” hoặc “yet”.",
+        "en": "Change one word only: replace the wrong linker with “but” or “yet”."
+      },
+      "text": "She wanted to join the course, or it was already full.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She wanted to join the course, but it was already full.",
+        "She wanted to join the course, yet it was already full."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Muốn tham gia nhưng hết chỗ: tương phản.",
+        "en": "She wanted to join but there was no place: a contrast."
+      },
+      "error_code": "CON-01"
+    },
+    {
+      "id": "GR-3-01-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "many students / The rent is high, / share a flat / so",
+      "options": [],
+      "pieces": [
+        "many students",
+        "The rent is high,",
+        "share a flat",
+        "so"
+      ],
+      "accepted": [
+        "The rent is high, so many students share a flat."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nguyên nhân trước, rồi so và kết quả.",
+        "en": "The cause comes first, then so and the result."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-01-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "but / the match / It was raining, / continued",
+      "options": [],
+      "pieces": [
+        "but",
+        "the match",
+        "It was raining,",
+        "continued"
+      ],
+      "accepted": [
+        "It was raining, but the match continued."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "but nối hai mệnh đề trái ngược.",
+        "en": "but joins two contrasting clauses."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-01-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "sales / yet / did not fall / Prices rose,",
+      "options": [],
+      "pieces": [
+        "sales",
+        "yet",
+        "did not fall",
+        "Prices rose,"
+      ],
+      "accepted": [
+        "Prices rose, yet sales did not fall."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "yet chỉ điều bất ngờ.",
+        "en": "yet shows something surprising."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-01-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "you can take / You can walk there, / the bus / or",
+      "options": [],
+      "pieces": [
+        "you can take",
+        "You can walk there,",
+        "the bus",
+        "or"
+      ],
+      "accepted": [
+        "You can walk there, or you can take the bus."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "or đưa ra lựa chọn thứ hai.",
+        "en": "or gives the second choice."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu ghép về việc học của bạn, mỗi câu có dấu phẩy và một từ nối.",
+    "en": "Write 2 compound sentences about your studies, each with a comma and a linker."
+  },
+  "sources": [
+    {
+      "title": "Sentence clause structure (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Sentence_clause_structure",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Conjunction (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conjunction_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

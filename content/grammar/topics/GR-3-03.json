@@ -1,0 +1,438 @@
+{
+  "code": "GR-3-03",
+  "level": 3,
+  "title": {
+    "vi": "Mệnh đề quan hệ xác định",
+    "en": "Defining relative clauses"
+  },
+  "error_codes": [
+    "CLA-03",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Students who sleep well usually concentrate better.",
+      "translation_vi": "Những sinh viên ngủ ngon thường tập trung tốt hơn."
+    },
+    {
+      "sentence": "The city where I grew up has changed a lot.",
+      "translation_vi": "Thành phố nơi tôi lớn lên đã thay đổi nhiều."
+    },
+    {
+      "sentence": "We need a plan that everyone can understand.",
+      "translation_vi": "Chúng ta cần một kế hoạch mà ai cũng hiểu được."
+    }
+  ],
+  "rule": {
+    "vi": "Mệnh đề quan hệ xác định cho biết đang nói về người hay vật nào. Nó đứng ngay sau danh từ và không có dấu phẩy. Người: who hoặc that. Vật: which hoặc that. Sở hữu: whose. Nơi chốn: where. Ví dụ: the student who lives next door; a city where it rarely rains. Không lặp lại chủ ngữ hay tân ngữ: the book that I read (không phải that I read it). Khi đại từ là tân ngữ, có thể bỏ nó: the book I read. Không được bỏ đại từ làm chủ ngữ.",
+    "en": "A defining relative clause says which person or thing you mean. It comes right after the noun and has no commas. People: who or that. Things: which or that. Possession: whose. Places: where. For example: the student who lives next door; a city where it rarely rains. Do not repeat the subject or object: the book that I read (not that I read it). When the pronoun is the object, you may leave it out: the book I read. You cannot leave out a subject pronoun."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The man which lives next door is a doctor.",
+      "right": "The man who lives next door is a doctor.",
+      "note": {
+        "vi": "Chỉ người thì dùng who hoặc that.",
+        "en": "Use who or that for a person."
+      }
+    },
+    {
+      "wrong": "The report that I wrote it is on your desk.",
+      "right": "The report that I wrote is on your desk.",
+      "note": {
+        "vi": "that đã thay cho report nên không thêm it.",
+        "en": "that already stands for the report, so do not add it."
+      }
+    },
+    {
+      "wrong": "I know a girl her father is a pilot.",
+      "right": "I know a girl whose father is a pilot.",
+      "note": {
+        "vi": "Quan hệ sở hữu dùng whose.",
+        "en": "Use whose for possession."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-03-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "A nurse is a person ___ looks after patients.",
+      "options": [
+        "who",
+        "which",
+        "whose"
+      ],
+      "pieces": [],
+      "accepted": [
+        "who"
+      ],
+      "distractors": [
+        "which",
+        "whose"
+      ],
+      "explanation": {
+        "vi": "a person là người: who.",
+        "en": "a person is a human: who."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "This is the laboratory ___ the new vaccine was developed.",
+      "options": [
+        "whose",
+        "where",
+        "which"
+      ],
+      "pieces": [],
+      "accepted": [
+        "where"
+      ],
+      "distractors": [
+        "whose",
+        "which"
+      ],
+      "explanation": {
+        "vi": "Nơi việc đó diễn ra: where.",
+        "en": "The place where it happened: where."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ chỉ sự sở hữu.",
+        "en": "Write one word that shows possession."
+      },
+      "text": "She interviewed a farmer ___ land had been flooded.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "whose"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đất của người nông dân: whose.",
+        "en": "The farmer's land: whose."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một đại từ quan hệ cho vật, không dùng “that”.",
+        "en": "Write one relative pronoun for a thing. Do not use “that”."
+      },
+      "text": "The company makes software ___ helps doctors.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "which"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "software là vật: which.",
+        "en": "software is a thing: which."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “who”. Bắt đầu bằng “The woman who”.",
+        "en": "Join the sentences with “who”. Start with “The woman who”."
+      },
+      "text": "The woman is my teacher. She is standing by the door.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The woman who is standing by the door is my teacher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề who đứng ngay sau The woman.",
+        "en": "The who clause goes straight after The woman."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “whose”. Bắt đầu bằng “I have”.",
+        "en": "Join the sentences with “whose”. Start with “I have”."
+      },
+      "text": "I have a friend. His sister studies medicine.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a friend whose sister studies medicine."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whose thay cho His.",
+        "en": "whose replaces His."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, bỏ đại từ quan hệ.",
+        "en": "Rewrite the sentence without the relative pronoun."
+      },
+      "text": "The film that we watched last night was long.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The film we watched last night was long."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "that là tân ngữ nên có thể bỏ.",
+        "en": "that is the object, so it can be left out."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành một câu dùng “where”. Bắt đầu bằng “That is”.",
+        "en": "Rewrite as one sentence with “where”. Start with “That is”."
+      },
+      "text": "That is the school. I learned English there.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "That is the school where I learned English."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "where thay cho there.",
+        "en": "where replaces there."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The students which passed the test received a certificate.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The students who passed the test received a certificate.",
+        "The students that passed the test received a certificate."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "students là người: who hoặc that.",
+        "en": "students are people: who or that."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "The phone that I bought it yesterday does not work.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The phone that I bought yesterday does not work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "that đã là tân ngữ nên bỏ it.",
+        "en": "that is already the object, so delete it."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "He works for a firm who makes furniture.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He works for a firm which makes furniture.",
+        "He works for a firm that makes furniture."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "firm là tổ chức, dùng which hoặc that.",
+        "en": "A firm is a thing here: which or that."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "This is the village which my grandfather was born.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This is the village where my grandfather was born."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sinh ra ở ngôi làng đó: where.",
+        "en": "He was born in that village: where."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-03-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The girl” và kết thúc bằng “Japan”.",
+        "en": "Put the pieces in order to make a statement that starts with “The girl” and ends with “Japan”."
+      },
+      "text": "sits next to me / who / is from Japan / The girl",
+      "options": [],
+      "pieces": [
+        "sits next to me",
+        "who",
+        "is from Japan",
+        "The girl"
+      ],
+      "accepted": [
+        "The girl who sits next to me is from Japan."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề who đứng sau The girl.",
+        "en": "The who clause follows The girl."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-03-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I like”.",
+        "en": "Put the pieces in order to make a statement that starts with “I like”."
+      },
+      "text": "where / we first met / I like / the café",
+      "options": [],
+      "pieces": [
+        "where",
+        "we first met",
+        "I like",
+        "the café"
+      ],
+      "accepted": [
+        "I like the café where we first met."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "where đứng sau nơi chốn.",
+        "en": "where follows the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-03-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “People” và kết thúc bằng “rest”.",
+        "en": "Put the pieces in order to make a statement that starts with “People” and ends with “rest”."
+      },
+      "text": "need / People / more rest / whose jobs / are stressful",
+      "options": [],
+      "pieces": [
+        "need",
+        "People",
+        "more rest",
+        "whose jobs",
+        "are stressful"
+      ],
+      "accepted": [
+        "People whose jobs are stressful need more rest."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whose jobs are stressful nói rõ những người nào.",
+        "en": "whose jobs are stressful says which people."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-03-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The book” và kết thúc bằng “useful”.",
+        "en": "Put the pieces in order to make a statement that starts with “The book” and ends with “useful”."
+      },
+      "text": "that / was / The book / very useful / you lent me",
+      "options": [],
+      "pieces": [
+        "that",
+        "was",
+        "The book",
+        "very useful",
+        "you lent me"
+      ],
+      "accepted": [
+        "The book that you lent me was very useful."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "that you lent me đứng sau The book.",
+        "en": "that you lent me follows The book."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu dùng who, which, whose hoặc where để tả người và nơi chốn bạn biết.",
+    "en": "Write 2 sentences with who, which, whose or where about people and places you know."
+  },
+  "sources": [
+    {
+      "title": "Relative clause (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Relative_clause",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English relative clauses (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_relative_clauses",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}
