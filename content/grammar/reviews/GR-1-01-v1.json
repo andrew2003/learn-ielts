@@ -1,0 +1,58 @@
+{
+  "code": "GR-1-01",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "f0e00df831cd116c",
+    "rule": "221bbd8f353d4265",
+    "use_task": "071a42ce7615642c",
+    "sources": "fda15a675fd365ef",
+    "examples[0]": "b0816806c209b944",
+    "examples[1]": "8a1a242d145156ca",
+    "examples[2]": "cf1b2bc610a65c71",
+    "examples[3]": "998e2dabc0df1071",
+    "common_mistakes[0]": "bfaf32dbf82c480b",
+    "common_mistakes[1]": "44e8aba936fffacf",
+    "common_mistakes[2]": "1cdb36a098ed272a",
+    "GR-1-01-E01": "536e03ec46ca5c49",
+    "GR-1-01-E02": "deac48e8d46443a7",
+    "GR-1-01-E03": "0efa295ce1208ab5",
+    "GR-1-01-E04": "6694af72c0ce0d9a",
+    "GR-1-01-E05": "ae973d547ab02150",
+    "GR-1-01-E06": "bab42b720e9505a8",
+    "GR-1-01-E07": "b4f0448c464697df",
+    "GR-1-01-E08": "9335b9fff01757fa",
+    "GR-1-01-E09": "e9d3253d920a90a0",
+    "GR-1-01-E10": "31719ddf2b564635",
+    "GR-1-01-E11": "8c033ebaa6bbe345",
+    "GR-1-01-E12": "858daa3be5df3256"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says \"Put very after the word it describes (very large)\". This is false: very goes before the word. It contradicts its own example, the Vietnamese rule (\"đứng trước\") and exercise E09.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-01-E05",
+      "criterion": 13,
+      "problem": "The learner must write easily from easy, but the rule only teaches adjective + -ly (slow → slowly). It never says that final consonant + y changes to -ily, so following the rule gives \"easyly\".",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-01-E09": [
+      "The students work very hard."
+    ],
+    "GR-1-01-E10": [
+      "My city has many old buildings."
+    ]
+  }
+}

@@ -1,0 +1,289 @@
+[
+  {
+    "code": "ART-01",
+    "name": {
+      "vi": "Thiếu mạo từ",
+      "en": "Missing article"
+    }
+  },
+  {
+    "code": "ART-02",
+    "name": {
+      "vi": "Sai mạo từ",
+      "en": "Wrong article"
+    }
+  },
+  {
+    "code": "NUM-01",
+    "name": {
+      "vi": "Thiếu -s số nhiều",
+      "en": "Missing plural -s"
+    }
+  },
+  {
+    "code": "NUM-02",
+    "name": {
+      "vi": "Thêm số nhiều cho danh từ không đếm được",
+      "en": "Uncountable noun made plural"
+    }
+  },
+  {
+    "code": "SVA-01",
+    "name": {
+      "vi": "Thiếu -s ngôi thứ ba số ít",
+      "en": "Missing third-person -s"
+    }
+  },
+  {
+    "code": "SVA-02",
+    "name": {
+      "vi": "Động từ be hoặc động từ không hợp chủ ngữ",
+      "en": "Wrong agreement of be or verb with the subject"
+    }
+  },
+  {
+    "code": "TEN-01",
+    "name": {
+      "vi": "Nhầm hiện tại đơn và hiện tại tiếp diễn",
+      "en": "Present simple or present continuous confused"
+    }
+  },
+  {
+    "code": "TEN-02",
+    "name": {
+      "vi": "Sai dạng quá khứ hoặc sai thì",
+      "en": "Wrong past form or tense"
+    }
+  },
+  {
+    "code": "PRE-01",
+    "name": {
+      "vi": "Sai giới từ",
+      "en": "Wrong preposition"
+    }
+  },
+  {
+    "code": "PRE-02",
+    "name": {
+      "vi": "Thiếu hoặc thừa giới từ",
+      "en": "Missing or extra preposition"
+    }
+  },
+  {
+    "code": "WFO-01",
+    "name": {
+      "vi": "Sai dạng từ loại",
+      "en": "Wrong part of speech"
+    }
+  },
+  {
+    "code": "WOR-01",
+    "name": {
+      "vi": "Sai trật tự từ",
+      "en": "Wrong word order"
+    }
+  },
+  {
+    "code": "CLA-01",
+    "name": {
+      "vi": "Câu thiếu động từ be hoặc thừa be",
+      "en": "Missing or extra verb be"
+    }
+  },
+  {
+    "code": "ART-03",
+    "name": {
+      "vi": "Thừa mạo từ",
+      "en": "Article where none is needed"
+    }
+  },
+  {
+    "code": "NUM-03",
+    "name": {
+      "vi": "Sai từ chỉ lượng",
+      "en": "Wrong quantity word"
+    }
+  },
+  {
+    "code": "TEN-03",
+    "name": {
+      "vi": "Sai thì quá khứ tiếp diễn",
+      "en": "Wrong past continuous"
+    }
+  },
+  {
+    "code": "TEN-04",
+    "name": {
+      "vi": "Sai thì hiện tại hoàn thành",
+      "en": "Wrong present perfect"
+    }
+  },
+  {
+    "code": "TEN-05",
+    "name": {
+      "vi": "Sai cách nói tương lai",
+      "en": "Wrong future form"
+    }
+  },
+  {
+    "code": "TEN-06",
+    "name": {
+      "vi": "Sai thì quá khứ hoàn thành",
+      "en": "Wrong past perfect"
+    }
+  },
+  {
+    "code": "TEN-07",
+    "name": {
+      "vi": "Sai thì trong câu điều kiện",
+      "en": "Wrong tense in a conditional"
+    }
+  },
+  {
+    "code": "WFO-02",
+    "name": {
+      "vi": "Sai dạng đại từ hoặc sở hữu",
+      "en": "Wrong pronoun or possessive form"
+    }
+  },
+  {
+    "code": "WFO-03",
+    "name": {
+      "vi": "Sai dạng V-ing hoặc to V",
+      "en": "Wrong -ing or to-infinitive form"
+    }
+  },
+  {
+    "code": "WOR-02",
+    "name": {
+      "vi": "Sai trật tự từ trong câu hỏi",
+      "en": "Wrong word order in a question"
+    }
+  },
+  {
+    "code": "WOR-03",
+    "name": {
+      "vi": "Sai trật tự từ khi nhấn mạnh",
+      "en": "Wrong word order for emphasis"
+    }
+  },
+  {
+    "code": "CLA-02",
+    "name": {
+      "vi": "Thiếu hoặc sai trợ động từ do",
+      "en": "Missing or wrong helping verb do"
+    }
+  },
+  {
+    "code": "CLA-03",
+    "name": {
+      "vi": "Sai mệnh đề quan hệ",
+      "en": "Wrong relative clause"
+    }
+  },
+  {
+    "code": "CLA-04",
+    "name": {
+      "vi": "Sai mệnh đề danh ngữ hoặc câu tường thuật",
+      "en": "Wrong noun clause or reported speech"
+    }
+  },
+  {
+    "code": "CLA-05",
+    "name": {
+      "vi": "Câu cụt hoặc câu nối sai",
+      "en": "Sentence fragment or run-on sentence"
+    }
+  },
+  {
+    "code": "CLA-06",
+    "name": {
+      "vi": "Sai mệnh đề rút gọn",
+      "en": "Wrong reduced clause"
+    }
+  },
+  {
+    "code": "CON-01",
+    "name": {
+      "vi": "Sai từ nối (and, but, or, so)",
+      "en": "Wrong linking word (and, but, or, so)"
+    }
+  },
+  {
+    "code": "CON-02",
+    "name": {
+      "vi": "Sai từ chỉ thời gian hoặc nguyên nhân",
+      "en": "Wrong word of time or reason"
+    }
+  },
+  {
+    "code": "CON-03",
+    "name": {
+      "vi": "Sai trạng từ liên kết",
+      "en": "Wrong linking adverb"
+    }
+  },
+  {
+    "code": "CON-04",
+    "name": {
+      "vi": "Sai cấu trúc nhượng bộ",
+      "en": "Wrong structure of concession"
+    }
+  },
+  {
+    "code": "CON-05",
+    "name": {
+      "vi": "Từ thay thế không rõ (this, such, one)",
+      "en": "Unclear reference (this, such, one)"
+    }
+  },
+  {
+    "code": "CMP-01",
+    "name": {
+      "vi": "Sai dạng so sánh hơn hoặc nhất",
+      "en": "Wrong comparative or superlative form"
+    }
+  },
+  {
+    "code": "CMP-02",
+    "name": {
+      "vi": "Sai cấu trúc so sánh",
+      "en": "Wrong comparison structure"
+    }
+  },
+  {
+    "code": "PAS-01",
+    "name": {
+      "vi": "Sai dạng bị động",
+      "en": "Wrong passive form"
+    }
+  },
+  {
+    "code": "MOD-01",
+    "name": {
+      "vi": "Sai động từ khuyết thiếu hoặc dạng theo sau",
+      "en": "Wrong modal verb or form after it"
+    }
+  },
+  {
+    "code": "MOD-02",
+    "name": {
+      "vi": "Sai mức độ chắc chắn",
+      "en": "Wrong degree of certainty"
+    }
+  },
+  {
+    "code": "PUN-01",
+    "name": {
+      "vi": "Thiếu hoặc sai dấu phẩy",
+      "en": "Missing or wrong comma"
+    }
+  },
+  {
+    "code": "REG-01",
+    "name": {
+      "vi": "Văn phong không trang trọng",
+      "en": "Informal language in academic writing"
+    }
+  }
+]

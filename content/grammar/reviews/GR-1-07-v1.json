@@ -1,0 +1,81 @@
+{
+  "code": "GR-1-07",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "81c3bb6d1a30ae89",
+    "rule": "8cd04b129409bfe4",
+    "use_task": "746c14daae83927d",
+    "sources": "dbd4cae980f83582",
+    "examples[0]": "8ecb5282012f063e",
+    "examples[1]": "f1b174ce8c4edebc",
+    "examples[2]": "7c697328ae10bf6b",
+    "examples[3]": "45101bc4d5196820",
+    "common_mistakes[0]": "89b6431f685b48c7",
+    "common_mistakes[1]": "f293c773bf803464",
+    "common_mistakes[2]": "7ea7881cc301971d",
+    "GR-1-07-E01": "c4d2ab6f7f61a54c",
+    "GR-1-07-E02": "06a944c9e5080cf4",
+    "GR-1-07-E03": "468f45bce0afd80a",
+    "GR-1-07-E04": "fbcc08b57e66ed80",
+    "GR-1-07-E05": "84afc38d0e8302f9",
+    "GR-1-07-E06": "286551375da01e35",
+    "GR-1-07-E07": "13e48c7347f8364f",
+    "GR-1-07-E08": "6af872237208c829",
+    "GR-1-07-E09": "4fe5f3a08ba6de46",
+    "GR-1-07-E10": "a12c78067471139d",
+    "GR-1-07-E11": "2c6ab5cf2b41943e",
+    "GR-1-07-E12": "b3fac2ef5dbaa638",
+    "GR-1-07-E13": "538d1405b62f6f6f",
+    "GR-1-07-E14": "d23a263220c29ce1"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[3]",
+      "criterion": 8,
+      "problem": "\"Cô ấy không đang xem tivi.\" is unnatural Vietnamese; \"không đang\" + verb is a word-for-word translation.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 8,
+      "problem": "\"Không chỉ đặt not trước động từ thường\" is naturally read as \"not only put not before an ordinary verb\", so the prohibition is unclear. The English says \"Never put only not before an ordinary verb\".",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-07-E12",
+      "criterion": 2,
+      "problem": "The accepted answer \"She does not speaks Japanese.\" is wrong English and contradicts the explanation (drop the -s). The correct answer \"She does not speak Japanese.\" would be marked wrong.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-07-E14",
+      "criterion": 4,
+      "problem": "The contraction after a noun, \"The test's not difficult.\", is correct but not listed, and the app does not expand 's after a noun.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The last statement is too absolute, in both languages: it says words such as often and usually come after don't or doesn't. \"I usually don't eat breakfast\" and \"I often don't have time\" are correct and very common, so a learner would take correct sentences as wrong.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-07-E10": [
+      "My mother does not drink coffee."
+    ],
+    "GR-1-07-E11": [
+      "The rooms are not very big."
+    ]
+  }
+}

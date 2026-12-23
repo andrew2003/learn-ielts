@@ -87,6 +87,8 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --workspace
+      - name: Check the grammar content
+        run: cargo run -q -p learning --bin learning-grammar -- check content/grammar
 
   web:
     runs-on: ubuntu-24.04
@@ -126,6 +128,10 @@ jobs:
           test_backup.EncryptionTest test_backup.ManifestTest test_backup.RestoreTest
       - name: Local stack tests that need no Docker
         run: python3 -m unittest discover -s infra/local/tests -t . -p test_slot.py
+      - name: Grammar content tool tests
+        run: python3 -m unittest discover -s content/grammar/tools/tests -t content/grammar/tools
+      - name: Grammar content rules
+        run: python3 content/grammar/tools/check_content.py content/grammar
 
   e2e:
     runs-on: ubuntu-24.04

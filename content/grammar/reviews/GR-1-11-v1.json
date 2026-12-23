@@ -1,0 +1,76 @@
+{
+  "code": "GR-1-11",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "9fb6d7c70e539c10",
+    "rule": "0e996c3bb18ec789",
+    "use_task": "4f294fac7b625a03",
+    "sources": "4135c6698d1d393c",
+    "examples[0]": "5c3ec2804d11f3a4",
+    "examples[1]": "658672b5334e86e9",
+    "examples[2]": "f58f9a310027a261",
+    "examples[3]": "fa04849d46569e1e",
+    "common_mistakes[0]": "d7879d8c60942d77",
+    "common_mistakes[1]": "14c6ee07ccecd855",
+    "common_mistakes[2]": "219870d2349ffd9c",
+    "GR-1-11-E01": "383ff86a89cc74d7",
+    "GR-1-11-E02": "2e30de1db22bee0b",
+    "GR-1-11-E03": "09af541cddfa3348",
+    "GR-1-11-E04": "cbc44713a9bd195b",
+    "GR-1-11-E05": "3f491fbe3197549b",
+    "GR-1-11-E06": "b9d5ac91cdb257ac",
+    "GR-1-11-E07": "016188d8bdb8c210",
+    "GR-1-11-E08": "baca2a093f8eb0dc",
+    "GR-1-11-E09": "97787f0e215049d0",
+    "GR-1-11-E10": "67615a4269dab4f8",
+    "GR-1-11-E11": "c5792c79400e8e68",
+    "GR-1-11-E12": "a468ade40d6a1b52",
+    "GR-1-11-E13": "82e1203779948885",
+    "GR-1-11-E14": "9bdff17164bd47d4"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-11-E08",
+      "criterion": 4,
+      "problem": "The only accepted answer is \"There are much parks in this city.\", which is wrong English (much with a plural noun) and changes a second word. The correct answer \"There are many parks in this city.\" would be marked wrong.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "\"In a list, the verb agrees with the first noun\" is stated as absolute. It is the usual choice, but \"There are a desk and two chairs\" is also accepted in formal grammar.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-11-E11",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question, but the code is WOR-01; the table has WOR-02 for this.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    },
+    {
+      "pass": 1,
+      "where": "GR-1-11-E13",
+      "criterion": 9,
+      "problem": "The exercise tests word order in a question (is before there), but the code is WOR-01; the table has WOR-02 for this.",
+      "outcome": "rejected",
+      "reason": "The topic map fixes the codes of this topic; WOR-01 is the general word-order code. Question word order is the subject of GR-1-06."
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-11-E10": [
+      "There is a museum in the centre."
+    ],
+    "GR-1-11-E11": [
+      "Are there any shops near the school?"
+    ]
+  }
+}

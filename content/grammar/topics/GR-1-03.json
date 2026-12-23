@@ -1,0 +1,395 @@
+{
+  "code": "GR-1-03",
+  "level": 1,
+  "title": {
+    "vi": "Động từ to be",
+    "en": "The verb be"
+  },
+  "error_codes": [
+    "SVA-02",
+    "CLA-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I am a student.",
+      "translation_vi": "Tôi là sinh viên."
+    },
+    {
+      "sentence": "Her parents are from Hue.",
+      "translation_vi": "Bố mẹ cô ấy quê ở Huế."
+    },
+    {
+      "sentence": "The museum is not open on Mondays.",
+      "translation_vi": "Bảo tàng không mở cửa vào thứ Hai."
+    },
+    {
+      "sentence": "Are you ready for the test?",
+      "translation_vi": "Bạn đã sẵn sàng cho bài kiểm tra chưa?"
+    }
+  ],
+  "rule": {
+    "vi": "Hiện tại, be có ba dạng: I am; he, she, it và một người, vật dùng is; you, we, they và số nhiều dùng are. Dùng be trước danh từ (she is a nurse), tính từ (the room is small), nơi chốn (they are at home). Câu tiếng Anh cần động từ, đừng bỏ be: He is tall. Phủ định: thêm not sau be. Câu hỏi: đưa be lên trước chủ ngữ (Is he your brother?). Dạng ngắn: I'm, you're, he's, isn't, aren't. Không dùng be cùng động từ hiện tại đơn: nói I like tea, không nói I am like tea.",
+    "en": "The verb be has three present forms: I am; he, she, it and one person or thing take is; you, we, they and plurals take are. Use be before a noun (she is a nurse), an adjective (the room is small) or a place (they are at home). An English sentence needs a verb, so do not leave be out: He is tall. For negatives, add not after be. For questions, put be before the subject (Is he your brother?). Short forms: I'm, you're, he's, isn't, aren't. Do not use be with a present simple verb: say I like tea, not I am like tea."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "My house very big.",
+      "right": "My house is very big.",
+      "note": {
+        "vi": "Tiếng Việt nói “nhà tôi rất to” không cần “là”, nhưng tiếng Anh phải có is.",
+        "en": "Vietnamese needs no linking word before an adjective, but English needs is."
+      }
+    },
+    {
+      "wrong": "I am agree with you.",
+      "right": "I agree with you.",
+      "note": {
+        "vi": "agree là động từ, không cần thêm am.",
+        "en": "agree is a verb, so do not add am."
+      }
+    },
+    {
+      "wrong": "Where you are from?",
+      "right": "Where are you from?",
+      "note": {
+        "vi": "Trong câu hỏi, are đứng trước chủ ngữ you.",
+        "en": "In a question, are goes before the subject you."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-03-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "I ___ interested in history.",
+      "options": [
+        "am",
+        "are",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "am"
+      ],
+      "distractors": [
+        "is",
+        "are"
+      ],
+      "explanation": {
+        "vi": "Chủ ngữ I đi với am.",
+        "en": "The subject I takes am."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "The books on the desk ___ mine.",
+      "options": [
+        "am",
+        "are",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [
+        "is",
+        "am"
+      ],
+      "explanation": {
+        "vi": "Danh từ chính the books là số nhiều.",
+        "en": "The main noun, the books, is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền am, is hoặc are.",
+        "en": "Write am, is or are."
+      },
+      "text": "My hometown ___ very quiet at night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "My hometown là một nơi (it).",
+        "en": "My hometown is one place (it)."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền am, is hoặc are.",
+        "en": "Write am, is or are."
+      },
+      "text": "We ___ not ready yet.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ we đi với are.",
+        "en": "The subject we takes are."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền am, is hoặc are.",
+        "en": "Write am, is or are."
+      },
+      "text": "___ your teachers friendly?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "your teachers là số nhiều; câu hỏi bắt đầu bằng Are.",
+        "en": "your teachers is plural, and the question starts with Are."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của be ở thì hiện tại.",
+        "en": "Write the correct present form of be."
+      },
+      "text": "The tickets ___ expensive this summer. (be)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "The tickets là số nhiều.",
+        "en": "The tickets is plural."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về động từ be. Viết lại cả câu cho đúng.",
+        "en": "The sentence has a mistake with the verb be. Write the whole sentence correctly."
+      },
+      "text": "My mother a doctor.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My mother is a doctor.",
+        "My mother's a doctor."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu thiếu động từ: thêm is trước a doctor.",
+        "en": "The verb is missing: add is before a doctor."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-03-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về động từ be. Viết lại cả câu cho đúng.",
+        "en": "The sentence has a mistake with the verb be. Write the whole sentence correctly."
+      },
+      "text": "I am live in Da Nang.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I live in Da Nang.",
+        "I am living in Da Nang.",
+        "I'm living in Da Nang."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không dùng am ngay trước động từ nguyên mẫu live: bỏ am, hoặc dùng am living.",
+        "en": "Do not put am before the base verb live: delete am, or use am living."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-03-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về động từ be. Viết lại cả câu cho đúng.",
+        "en": "The sentence has a mistake with the verb be. Write the whole sentence correctly."
+      },
+      "text": "He are from Japan.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He is from Japan.",
+        "He's from Japan."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ he đi với is.",
+        "en": "The subject he takes is."
+      },
+      "error_code": "SVA-02"
+    },
+    {
+      "id": "GR-1-03-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "your school / where / is",
+      "options": [],
+      "pieces": [
+        "your school",
+        "where",
+        "is"
+      ],
+      "accepted": [
+        "Where is your school?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu hỏi: từ để hỏi, rồi is, rồi chủ ngữ.",
+        "en": "In a question: the question word, then is, then the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-03-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "not / they / at home / are",
+      "options": [],
+      "pieces": [
+        "not",
+        "they",
+        "at home",
+        "are"
+      ],
+      "accepted": [
+        "They are not at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not đứng sau are.",
+        "en": "not goes after are."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-03-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu hỏi Yes/No.",
+        "en": "Change into a yes/no question."
+      },
+      "text": "The shop is open.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Is the shop open?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đưa is lên trước chủ ngữ the shop.",
+        "en": "Move is before the subject the shop."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-03-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu phủ định.",
+        "en": "Change into a negative sentence."
+      },
+      "text": "She is tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She is not tired.",
+        "She isn't tired.",
+        "She's not tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thêm not sau is.",
+        "en": "Add not after is."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-03-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “and”, chỉ nói “Lan” một lần và “is” một lần.",
+        "en": "Join the sentences with “and”. Say “Lan” only once and “is” only once."
+      },
+      "text": "Lan is young. Lan is very kind.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Lan is young and very kind.",
+        "Lan is very kind and young."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một is đủ cho cả hai tính từ.",
+        "en": "One is serves both adjectives."
+      },
+      "error_code": "CLA-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu giới thiệu bản thân hoặc quê bạn, dùng am, is hoặc are.",
+    "en": "Write 2 sentences about yourself or your hometown with am, is or are."
+  },
+  "sources": [
+    {
+      "title": "be (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/be",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Copula (linguistics) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Copula_%28linguistics%29",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

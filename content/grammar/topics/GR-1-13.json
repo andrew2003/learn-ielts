@@ -1,0 +1,399 @@
+{
+  "code": "GR-1-13",
+  "level": 1,
+  "title": {
+    "vi": "Tính từ",
+    "en": "Adjectives"
+  },
+  "error_codes": [
+    "WFO-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "It is an interesting book.",
+      "translation_vi": "Đó là một cuốn sách thú vị."
+    },
+    {
+      "sentence": "The streets are busy in the morning.",
+      "translation_vi": "Đường phố đông đúc vào buổi sáng."
+    },
+    {
+      "sentence": "I feel tired after work.",
+      "translation_vi": "Tôi cảm thấy mệt sau giờ làm."
+    },
+    {
+      "sentence": "She has long black hair.",
+      "translation_vi": "Cô ấy có mái tóc đen dài."
+    }
+  ],
+  "rule": {
+    "vi": "Tính từ tả người, vật. Nó đứng trước danh từ (a small house) hoặc sau be, feel, look, seem (The house is small). Tính từ không đổi theo số ít, số nhiều: two small houses. Nhiều tính từ thường theo thứ tự: ý kiến, kích thước, tuổi, màu, nguồn gốc: a nice big old red Japanese car. very đứng trước tính từ: very cheap. Tính từ tận cùng -ed tả cảm xúc của người (I am bored), -ing tả vật gây ra cảm xúc (The film is boring). Với a, an: chọn theo từ đứng ngay sau: an old man. Đuôi -ful, -ous, -ive, -able, -al thường là tính từ: useful, famous, national.",
+    "en": "An adjective describes a person or thing. It goes before a noun (a small house) or after be, feel, look and seem (The house is small). It does not change in the plural: two small houses. Several adjectives usually follow the order opinion, size, age, colour, origin: a nice big old red Japanese car. very goes before the adjective: very cheap. Adjectives ending in -ed describe feelings (I am bored); -ing describes what causes the feeling (The film is boring). Choose a or an by the next word: an old man. Endings -ful, -ous, -ive, -able and -al often make adjectives: useful, famous, national."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I have two olds photos.",
+      "right": "I have two old photos.",
+      "note": {
+        "vi": "Tính từ không thêm -s.",
+        "en": "Adjectives never take -s."
+      }
+    },
+    {
+      "wrong": "He is a man very kind.",
+      "right": "He is a very kind man.",
+      "note": {
+        "vi": "Tính từ đứng trước danh từ, tiếng Việt thì ngược lại.",
+        "en": "The adjective goes before the noun; Vietnamese does the opposite."
+      }
+    },
+    {
+      "wrong": "I am very interesting in music.",
+      "right": "I am very interested in music.",
+      "note": {
+        "vi": "Cảm xúc của người dùng -ed: interested.",
+        "en": "A person's feeling takes -ed: interested."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-13-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "This exercise is very ___.",
+      "options": [
+        "use",
+        "useful",
+        "usefully"
+      ],
+      "pieces": [],
+      "accepted": [
+        "useful"
+      ],
+      "distractors": [
+        "usefully",
+        "use"
+      ],
+      "explanation": {
+        "vi": "Sau is cần tính từ useful.",
+        "en": "After is an adjective is needed: useful."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "The lesson was long and I felt ___.",
+      "options": [
+        "bore",
+        "bored",
+        "boring"
+      ],
+      "pieces": [],
+      "accepted": [
+        "bored"
+      ],
+      "distractors": [
+        "boring",
+        "bore"
+      ],
+      "explanation": {
+        "vi": "Cảm xúc của người: bored.",
+        "en": "A person's feeling: bored."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn cụm từ đúng.",
+        "en": "Choose the correct phrase."
+      },
+      "text": "Which phrase is correct?",
+      "options": [
+        "a big brown dog",
+        "a brown big dog",
+        "a dog big brown"
+      ],
+      "pieces": [],
+      "accepted": [
+        "a big brown dog"
+      ],
+      "distractors": [
+        "a brown big dog",
+        "a dog big brown"
+      ],
+      "explanation": {
+        "vi": "Kích thước đứng trước màu, và đều trước danh từ.",
+        "en": "Size comes before colour, both before the noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "Vietnam is ___ for its food. (fame)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "famous",
+        "famed"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau is cần tính từ famous.",
+        "en": "After is use the adjective famous."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "Be ___ when you cross the road. (care)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "careful"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau be cần tính từ careful.",
+        "en": "After be use the adjective careful."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "The city has a ___ museum. (nation)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "national"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước museum cần tính từ national.",
+        "en": "Before museum use the adjective national."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về tính từ. Viết lại cả câu cho đúng, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with an adjective. Write the whole sentence correctly and change only that point."
+      },
+      "text": "The film was very excited.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The film was very exciting."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phim gây ra cảm xúc: exciting.",
+        "en": "The film causes the feeling: exciting."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về tính từ. Viết lại cả câu cho đúng, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with an adjective. Write the whole sentence correctly and change only that point."
+      },
+      "text": "These are differents answers.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "These are different answers."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ không thêm -s.",
+        "en": "Adjectives take no -s."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-1-13-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về tính từ. Viết lại cả câu cho đúng, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with an adjective. Write the whole sentence correctly and change only that point."
+      },
+      "text": "She lives in a house beautiful.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She lives in a beautiful house."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "beautiful đứng trước house.",
+        "en": "beautiful goes before house."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "is / very / this phone / expensive",
+      "options": [],
+      "pieces": [
+        "is",
+        "very",
+        "this phone",
+        "expensive"
+      ],
+      "accepted": [
+        "This phone is very expensive."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "very đứng trước expensive.",
+        "en": "very goes before expensive."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể (không phải câu hỏi).",
+        "en": "Put the pieces in order to make a statement, not a question."
+      },
+      "text": "a / bought / red / my father / new / car",
+      "options": [],
+      "pieces": [
+        "a",
+        "bought",
+        "red",
+        "my father",
+        "new",
+        "car"
+      ],
+      "accepted": [
+        "My father bought a new red car."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tuổi (new) đứng trước màu (red).",
+        "en": "Age (new) comes before colour (red)."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “It is”, đặt tính từ trước danh từ.",
+        "en": "Rewrite starting with “It is”, with the adjective before the noun."
+      },
+      "text": "The test is difficult.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is a difficult test."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a + tính từ + danh từ.",
+        "en": "a + adjective + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E13",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, đặt cả hai tính từ trước danh từ. Bắt đầu bằng “I have a”.",
+        "en": "Join into one sentence with both adjectives before the noun. Start with “I have a”."
+      },
+      "text": "I have a cat. It is small. It is black.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a small black cat.",
+        "I have a small, black cat."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kích thước đứng trước màu.",
+        "en": "Size comes before colour."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-13-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu dùng tính từ dạng -ed. Bắt đầu bằng “I was”, kết thúc bằng “by the news”.",
+        "en": "Join into one sentence with an -ed adjective. Start with “I was” and end with “by the news”."
+      },
+      "text": "I heard the news. It surprised me.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I was surprised by the news."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Người cảm thấy: surprised.",
+        "en": "The person feels surprised."
+      },
+      "error_code": "WFO-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả một người hoặc một nơi bạn thích, dùng ít nhất hai tính từ.",
+    "en": "Write 2 sentences about a person or place that you like, with at least two adjectives."
+  },
+  "sources": [
+    {
+      "title": "Adjective (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Adjective",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English adjectives (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_adjectives",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

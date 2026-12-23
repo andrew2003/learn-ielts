@@ -1,0 +1,50 @@
+{
+  "code": "GR-1-04",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "43bd0cad89b22fda",
+    "rule": "7568e47e117fba87",
+    "use_task": "ed7c4fb703a80338",
+    "sources": "ae9bc74063cfc31b",
+    "examples[0]": "1b358148516ef024",
+    "examples[1]": "b22d474cdd0c1f00",
+    "examples[2]": "998fe78c56ab0453",
+    "examples[3]": "ba306565fc2a03cf",
+    "common_mistakes[0]": "4266ae53c9552510",
+    "common_mistakes[1]": "6c34e2ff5690ee32",
+    "common_mistakes[2]": "6728cbfe9a104f93",
+    "GR-1-04-E01": "150794347463f609",
+    "GR-1-04-E02": "67d616299d4e525f",
+    "GR-1-04-E03": "3724db3b91f716e8",
+    "GR-1-04-E04": "40034368df00789d",
+    "GR-1-04-E05": "ab8150f9751d3a5a",
+    "GR-1-04-E06": "39a2d5c094190f06",
+    "GR-1-04-E07": "e567325ca95a3ee0",
+    "GR-1-04-E08": "f6fe87847b633732",
+    "GR-1-04-E09": "2d61b19072211da5",
+    "GR-1-04-E10": "25b050498ed4a99c",
+    "GR-1-04-E11": "5f990f9ee61e374e",
+    "GR-1-04-E12": "1c8889138500a2a2",
+    "GR-1-04-E13": "414ebba0af5ec585"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-1-04-E07",
+      "criterion": 6,
+      "problem": "The Vietnamese explanation says \"furniture không đếm được nên phải thêm -s\" (so it must take -s). This is false and contradicts the accepted answer furniture and the English explanation.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-1-04-E11": [
+      "There are many factories in my town.",
+      "In my town there are many factories."
+    ]
+  }
+}

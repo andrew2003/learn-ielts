@@ -1,0 +1,44 @@
+{
+  "code": "GR-1-02",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 2,
+  "reviewed_at": "2026-12-23",
+  "passes": 2,
+  "parts": {
+    "title": "314500c399724e1e",
+    "rule": "73c103b92e6ece30",
+    "use_task": "10208fcedf0a9b0a",
+    "sources": "5e2b0a2f767a91c1",
+    "examples[0]": "059b8735e782fc55",
+    "examples[1]": "35b36a210409a095",
+    "examples[2]": "cf56b5ed2698c012",
+    "examples[3]": "4d1fec5ade83301a",
+    "common_mistakes[0]": "0a867215dc0e49f6",
+    "common_mistakes[1]": "d68de252fdbb4c00",
+    "common_mistakes[2]": "92f1394263140254",
+    "GR-1-02-E01": "7a6fccfbddb7e459",
+    "GR-1-02-E02": "3157032418c3e5e7",
+    "GR-1-02-E03": "466ec001821f650a",
+    "GR-1-02-E04": "02ca9e5ee2fd68cf",
+    "GR-1-02-E05": "93752971152a1cee",
+    "GR-1-02-E06": "a40afb17a6324416",
+    "GR-1-02-E07": "5c3ed36dc79764e4",
+    "GR-1-02-E08": "4cb843bf05d4a614",
+    "GR-1-02-E09": "c29b4636c1e4b266",
+    "GR-1-02-E10": "50db5a0d40e29b35",
+    "GR-1-02-E11": "e00520bcda881160",
+    "GR-1-02-E12": "50c7827e53321cc4",
+    "GR-1-02-E13": "b3a23ac3d5b325e1",
+    "GR-1-02-E14": "f56f26e18bc0b917"
+  },
+  "findings": [],
+  "reorder_orders": {
+    "GR-1-02-E14": [
+      "The water in this river is very clean.",
+      "In this river the water is very clean.",
+      "The water is very clean in this river."
+    ]
+  }
+}

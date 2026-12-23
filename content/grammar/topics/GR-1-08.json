@@ -1,0 +1,408 @@
+{
+  "code": "GR-1-08",
+  "level": 1,
+  "title": {
+    "vi": "Trật tự từ trong câu kể",
+    "en": "Word order in a statement"
+  },
+  "error_codes": [
+    "WOR-01",
+    "CLA-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "My sister reads English books every night.",
+      "translation_vi": "Chị tôi đọc sách tiếng Anh mỗi tối."
+    },
+    {
+      "sentence": "The students are in the library.",
+      "translation_vi": "Các sinh viên đang ở trong thư viện."
+    },
+    {
+      "sentence": "We play football in the park on Sundays.",
+      "translation_vi": "Chúng tôi chơi bóng đá ở công viên vào Chủ nhật."
+    },
+    {
+      "sentence": "It is very hot today.",
+      "translation_vi": "Hôm nay trời rất nóng."
+    }
+  ],
+  "rule": {
+    "vi": "Câu kể tiếng Anh theo thứ tự: chủ ngữ, động từ, tân ngữ, nơi chốn, thời gian: I / study / English / at home / every day. Không chen trạng từ hay cụm từ giữa động từ và tân ngữ: I like music very much (không nói I like very much music). Cụm chỉ thời gian có thể lên đầu câu: Every day, I study English. Tính từ đứng trước danh từ: a red bag. Mỗi câu cần chủ ngữ và động từ. Không bỏ chủ ngữ it: It is raining. Không bỏ be trước tính từ hay nơi chốn: The food is good. Không lặp chủ ngữ: My father is a doctor (không nói My father he is).",
+    "en": "An English statement follows this order: subject, verb, object, place, time: I / study / English / at home / every day. Do not put an adverb or phrase between a verb and its object: I like music very much (not I like very much music). A time phrase can start the sentence: Every day, I study English. An adjective goes before its noun: a red bag. Every sentence needs a subject and a verb. Do not leave out the subject it: It is raining. Do not leave out be before an adjective or place: The food is good. Do not repeat the subject: My father is a doctor (not My father he is)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I like very much music.",
+      "right": "I like music very much.",
+      "note": {
+        "vi": "very much đứng sau tân ngữ music, không chen giữa like và music.",
+        "en": "very much goes after the object music, not between like and music."
+      }
+    },
+    {
+      "wrong": "Today very hot.",
+      "right": "Today it is very hot.",
+      "note": {
+        "vi": "Tiếng Anh cần chủ ngữ it và động từ is, dù tiếng Việt chỉ nói “hôm nay rất nóng”.",
+        "en": "English needs the subject it and the verb is, although Vietnamese has neither here."
+      }
+    },
+    {
+      "wrong": "I have a car red.",
+      "right": "I have a red car.",
+      "note": {
+        "vi": "Tính từ red đứng trước danh từ car.",
+        "en": "The adjective red goes before the noun car."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-08-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn câu đúng.",
+        "en": "Choose the correct sentence."
+      },
+      "text": "Which sentence is correct?",
+      "options": [
+        "She speaks English well.",
+        "She speaks well English.",
+        "She well speaks English."
+      ],
+      "pieces": [],
+      "accepted": [
+        "She speaks English well."
+      ],
+      "distractors": [
+        "She speaks well English.",
+        "She well speaks English."
+      ],
+      "explanation": {
+        "vi": "Tân ngữ English đứng ngay sau động từ.",
+        "en": "The object English comes right after the verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "My bedroom ___ small but comfortable.",
+      "options": [
+        "does",
+        "has",
+        "is"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [
+        "has",
+        "does"
+      ],
+      "explanation": {
+        "vi": "small là tính từ nên cần be.",
+        "en": "small is an adjective, so the sentence needs be."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-08-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "___ is cold in winter here.",
+      "options": [
+        "Is",
+        "It",
+        "There"
+      ],
+      "pieces": [],
+      "accepted": [
+        "It"
+      ],
+      "distractors": [
+        "There",
+        "Is"
+      ],
+      "explanation": {
+        "vi": "Nói về thời tiết dùng chủ ngữ it.",
+        "en": "Use the subject it to talk about the weather."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-08-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền am, is hoặc are.",
+        "en": "Write am, is or are."
+      },
+      "text": "My parents ___ at home now.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "at home là nơi chốn, cần be: my parents are.",
+        "en": "at home is a place, so be is needed: my parents are."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-08-E05",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu sai trật tự từ. Viết lại cả câu cho đúng, không thêm hay bớt từ.",
+        "en": "The word order is wrong. Write the whole sentence correctly without adding or removing words."
+      },
+      "text": "He plays every day tennis.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He plays tennis every day.",
+        "Every day he plays tennis.",
+        "Every day, he plays tennis."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "tennis đứng ngay sau plays; every day ở cuối hoặc đầu câu.",
+        "en": "tennis comes right after plays; every day goes at the end or the start."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E06",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu sai trật tự từ. Viết lại cả câu cho đúng, không thêm hay bớt từ.",
+        "en": "The word order is wrong. Write the whole sentence correctly without adding or removing words."
+      },
+      "text": "I have a friend new.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have a new friend."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ new đứng trước friend.",
+        "en": "The adjective new goes before friend."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E07",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu thiếu chủ ngữ và động từ. Thêm vào rồi viết lại cả câu.",
+        "en": "The subject and the verb are missing. Add them and write the whole sentence."
+      },
+      "text": "Raining now.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is raining now.",
+        "It's raining now."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thiếu chủ ngữ và be: It is. It's là dạng viết tắt của It is.",
+        "en": "The subject and be are missing: It is. It's is the short form of It is."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-08-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu thiếu động từ be. Thêm am, is hoặc are rồi viết lại cả câu.",
+        "en": "The verb be is missing. Add am, is or are and write the whole sentence."
+      },
+      "text": "The library near my house.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The library is near my house.",
+        "The library's near my house."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cần động từ is.",
+        "en": "The verb is is needed."
+      },
+      "error_code": "CLA-01"
+    },
+    {
+      "id": "GR-1-08-E09",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng chủ ngữ.",
+        "en": "Put the pieces in order to make a statement that starts with the subject."
+      },
+      "text": "a letter / my grandmother / writes",
+      "options": [],
+      "pieces": [
+        "a letter",
+        "my grandmother",
+        "writes"
+      ],
+      "accepted": [
+        "My grandmother writes a letter."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, tân ngữ.",
+        "en": "Subject, verb, object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E10",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng chủ ngữ và kết thúc bằng nơi chốn.",
+        "en": "Put the pieces in order to make a statement that starts with the subject and ends with the place."
+      },
+      "text": "in the park / the children / football / play",
+      "options": [],
+      "pieces": [
+        "in the park",
+        "the children",
+        "football",
+        "play"
+      ],
+      "accepted": [
+        "The children play football in the park."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, tân ngữ, rồi nơi chốn.",
+        "en": "Subject, verb, object, then place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "very much / likes / her job / Hoa",
+      "options": [],
+      "pieces": [
+        "very much",
+        "likes",
+        "her job",
+        "Hoa"
+      ],
+      "accepted": [
+        "Hoa likes her job very much.",
+        "Hoa very much likes her job."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không chen very much giữa likes và her job.",
+        "en": "Do not put very much between likes and her job."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đưa cụm chỉ thời gian lên đầu câu.",
+        "en": "Move the time phrase to the start of the sentence."
+      },
+      "text": "We have an English class on Fridays.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "On Fridays we have an English class.",
+        "On Fridays, we have an English class."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cụm thời gian lên đầu, phần còn lại giữ nguyên.",
+        "en": "The time phrase moves to the start; the rest stays."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E13",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, đặt tính từ trước danh từ. Bắt đầu bằng “She has”.",
+        "en": "Join into one sentence with the adjective before the noun. Start with “She has”."
+      },
+      "text": "She has a bag. The bag is black.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She has a black bag."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "black đứng trước bag.",
+        "en": "black goes before bag."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-08-E14",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “and”, chỉ nói “The room” một lần và “is” một lần.",
+        "en": "Join with “and”. Say “The room” once and “is” once."
+      },
+      "text": "The room is clean. The room is quiet.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The room is clean and quiet.",
+        "The room is quiet and clean.",
+        "The room's clean and quiet.",
+        "The room's quiet and clean."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một is dùng cho cả hai tính từ.",
+        "en": "One is serves both adjectives."
+      },
+      "error_code": "CLA-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu kể về một ngày của bạn, mỗi câu có chủ ngữ, động từ, và nơi chốn hoặc thời gian.",
+    "en": "Write 2 statements about your day, each with a subject, a verb and a place or time."
+  },
+  "sources": [
+    {
+      "title": "English clause syntax (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_clause_syntax",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Word order (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Word_order",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

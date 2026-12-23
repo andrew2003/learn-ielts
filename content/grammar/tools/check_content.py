@@ -1,0 +1,169 @@
+"""Rules for a grammar content folder that the lesson loader does not have.
+
+Usage: check_content.py <grammar folder>
+Exit 0 clean, 1 with one line `file: where: message` per problem, 2 wrong usage.
+"""
+
+import hashlib
+import json
+import sys
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+LEVELS = 4
+TOPICS_PER_LEVEL = 15
+MIN_FIX_ERROR = 2
+OUTCOMES = ("fixed", "rejected", "seeded")
+LESSON_PARTS = ("title", "rule", "use_task", "sources")
+LISTED_PARTS = ("examples", "common_mistakes")
+
+
+def normalise(text):
+    text = unicodedata.normalize("NFC", text).replace("\u2019", "'")
+    return " ".join(text.split()).casefold().rstrip(".!? ")
+
+
+def part_values(lesson):
+    """The reviewed parts of a lesson, named as the rubric's `where`."""
+    values = {name: lesson[name] for name in LESSON_PARTS}
+    for name in LISTED_PARTS:
+        values.update({f"{name}[{index}]": item for index, item in enumerate(lesson[name])})
+    values.update({item["id"]: item for item in lesson["exercises"]})
+    return values
+
+
+def part_hashes(lesson):
+    def digest(value):
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+    return {name: digest(value) for name, value in part_values(lesson).items()}
+
+
+def record_name(lesson):
+    return f"{lesson['code']}-v{lesson['version']}.json"
+
+
+def load(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def map_problems(root):
+    topics = load(root / "topic-map.json")["topics"]
+    levels = Counter(topic["code"].split("-")[1] for topic in topics)
+    expected = {str(level): TOPICS_PER_LEVEL for level in range(1, LEVELS + 1)}
+    if len({topic["code"] for topic in topics}) != LEVELS * TOPICS_PER_LEVEL or levels != expected:
+        total = LEVELS * TOPICS_PER_LEVEL
+        yield "topics", f"needs {total} different topics, {TOPICS_PER_LEVEL} in each level"
+
+
+def lesson_problems(lesson):
+    exercises = lesson["exercises"]
+    codes = lesson["error_codes"]
+    for item in exercises:
+        if item["error_code"] not in codes:
+            yield item["id"], f"{item['error_code']} is not an error code of the lesson"
+        if item["kind"] != "reorder":
+            continue
+        if not item["error_code"].startswith("WOR-"):
+            yield item["id"], "a reorder exercise needs a WOR- error code"
+        accepted = {normalise(answer) for answer in item["accepted"]}
+        for answer in item["accepted"]:
+            if normalise(answer.replace(",", "")) not in accepted:
+                yield item["id"], f"the comma-free form of {answer!r} is not accepted"
+    kinds = Counter(item["kind"] for item in exercises)
+    if any(code.startswith("WOR-") for code in codes) and not kinds["reorder"]:
+        yield "exercises", "a topic with a WOR- code needs a reorder exercise"
+    if kinds["fix_error"] < MIN_FIX_ERROR:
+        yield "exercises", f"needs at least {MIN_FIX_ERROR} fix_error exercises"
+
+
+def stale_parts(lesson, record):
+    """The parts whose current text is not the one the record holds."""
+    current = part_hashes(lesson)
+    recorded = record.get("parts", {})
+    names = list(current) + [name for name in recorded if name not in current]
+    return [name for name in names if current.get(name) != recorded.get(name)]
+
+
+def finding_problems(record):
+    for index, finding in enumerate(record["findings"]):
+        where = f"findings[{index}]"
+        outcome = finding.get("outcome")
+        if outcome not in OUTCOMES:
+            yield where, f"outcome must be one of {', '.join(OUTCOMES)}"
+        elif outcome == "rejected" and not str(finding.get("reason", "")).strip():
+            yield where, "a rejected finding needs a reason"
+
+
+def order_problems(lesson, record):
+    for item in lesson["exercises"]:
+        if item["kind"] != "reorder":
+            continue
+        orders = record["reorder_orders"].get(item["id"])
+        if not orders:
+            yield item["id"], "has no list of reorder orders"
+            continue
+        accepted = {normalise(answer) for answer in item["accepted"]}
+        for order in orders:
+            if isinstance(order, dict):
+                if not str(order.get("not_accepted_reason", "")).strip():
+                    yield item["id"], "an order that is not accepted needs a reason"
+            elif normalise(order) not in accepted:
+                yield item["id"], f"listed order is not accepted: {order!r}"
+
+
+def check_lesson(root, path):
+    """Every problem of one lesson and of its record, as (file, where, message)."""
+    name = f"topics/{path.name}"
+    lesson = load(path)
+    for where, message in lesson_problems(lesson):
+        yield name, where, message
+    record_file = f"reviews/{record_name(lesson)}"
+    if not (root / record_file).is_file():
+        yield record_file, "(file)", "the lesson has no review record"
+        return
+    record = load(root / record_file)
+    for key in ("code", "version"):
+        if record.get(key) != lesson[key]:
+            yield record_file, key, "differs from the lesson"
+    for part in stale_parts(lesson, record):
+        yield name, part, "differs from the text that was reviewed"
+    for where, message in finding_problems(record):
+        yield record_file, where, message
+    for where, message in order_problems(lesson, record):
+        yield record_file, where, message
+
+
+def check(root):
+    root = Path(root)
+    problems = []
+
+    def collect(name, found):
+        try:
+            problems.extend(f"{file}: {where}: {message}" for file, where, message in found())
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            problems.append(f"{name}: (file): cannot be read: {error!r}")
+
+    collect(
+        "topic-map.json",
+        lambda: [("topic-map.json", *problem) for problem in map_problems(root)],
+    )
+    for path in sorted((root / "topics").glob("*.json")):
+        collect(f"topics/{path.name}", lambda path=path: list(check_lesson(root, path)))
+    return problems
+
+
+def main(arguments):
+    if len(arguments) != 1 or not Path(arguments[0], "topics").is_dir():
+        print(__doc__)
+        return 2
+    problems = check(arguments[0])
+    for problem in problems:
+        print(problem)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

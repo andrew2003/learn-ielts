@@ -1,0 +1,45 @@
+"""Answers a learner can type for the real lessons must not be marked wrong."""
+
+import re
+import unittest
+
+import check_content
+
+from tests import support
+
+
+def exercises():
+    for path in sorted((support.GRAMMAR / "topics").glob("*.json")):
+        yield from support.load_json(path)["exercises"]
+
+
+class OtherGoodAnswersTest(unittest.TestCase):
+    def test_f08_r02_other_good_orders_are_ruled_out_by_the_instruction(self):
+        by_id = {item["id"]: item for item in exercises()}
+        cases = [
+            ("GR-1-06-E11", "From where is your teacher?", "Start with “Where”",
+             "bắt đầu bằng “Where”", lambda text: text.startswith("Where")),
+            ("GR-1-08-E10", "The children in the park play football.", "ends with the place",
+             "kết thúc bằng nơi chốn", lambda text: text.endswith("in the park.")),
+            ("GR-1-14-E13", "How do you often exercise?", "starts with “How often”",
+             "bắt đầu bằng “How often”", lambda text: text.startswith("How often")),
+        ]
+        for name, other, en, vi, allowed in cases:
+            with self.subTest(name):
+                item = by_id[name]
+                self.assertFalse(allowed(other))
+                self.assertEqual([text for text in item["accepted"] if not allowed(text)], [])
+                self.assertIn(en, item["instruction"]["en"])
+                self.assertIn(vi, item["instruction"]["vi"])
+
+    def test_f08_r02_the_corrected_sentence_alone_is_accepted(self):
+        for item in exercises():
+            parts = re.split(r"(?<=[.!?])\s+", item["text"])
+            if item["kind"] != "fix_error" or len(parts) != 2:
+                continue
+            accepted = {check_content.normalise(text) for text in item["accepted"]}
+            for text in item["accepted"]:
+                if text.startswith(parts[0] + " "):
+                    with self.subTest(item["id"], answer=text):
+                        alone = text.removeprefix(parts[0] + " ")
+                        self.assertIn(check_content.normalise(alone), accepted)

@@ -1,0 +1,376 @@
+{
+  "code": "GR-1-04",
+  "level": 1,
+  "title": {
+    "vi": "Danh từ số ít và số nhiều",
+    "en": "Singular and plural nouns"
+  },
+  "error_codes": [
+    "NUM-01",
+    "NUM-02",
+    "ART-01",
+    "ART-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I have two brothers.",
+      "translation_vi": "Tôi có hai anh em trai."
+    },
+    {
+      "sentence": "There are many factories near the river.",
+      "translation_vi": "Có nhiều nhà máy gần con sông."
+    },
+    {
+      "sentence": "Children learn languages quickly.",
+      "translation_vi": "Trẻ em học ngôn ngữ nhanh."
+    },
+    {
+      "sentence": "She gave me some useful advice.",
+      "translation_vi": "Cô ấy cho tôi vài lời khuyên hữu ích."
+    }
+  ],
+  "rule": {
+    "vi": "Danh từ đếm được có số ít và số nhiều. Một cái: thêm a, hoặc an trước âm nguyên âm (a book, an apple). Nhiều cái: thêm -s (two books); -es sau -s, -sh, -ch, -x (boxes) và một số từ tận cùng -o (tomatoes); phụ âm + y đổi thành -ies (cities). Bất quy tắc: man → men, woman → women, child → children, person → people, foot → feet. Dùng số nhiều sau số lớn hơn một, many, a few, one of (one of my friends). Danh từ không đếm được (water, information, advice, homework, furniture) không có số nhiều, không đi với a, an.",
+    "en": "Countable nouns have a singular and a plural. For one, use a, or an before a vowel sound (a book, an apple). For more than one, add -s (two books); add -es after -s, -sh, -ch, -x (boxes) and to some words ending in -o (tomatoes); change consonant + y to -ies (cities). Some are irregular: man → men, woman → women, child → children, person → people, foot → feet. Use a plural after numbers above one, many, a few and one of (one of my friends). Uncountable nouns (water, information, advice, homework, furniture) have no plural and no a or an."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I have many book.",
+      "right": "I have many books.",
+      "note": {
+        "vi": "Sau many danh từ đếm được phải ở số nhiều. Tiếng Việt không thêm gì nên hay quên -s.",
+        "en": "After many, a countable noun is plural. Vietnamese adds no ending, so -s is often forgotten."
+      }
+    },
+    {
+      "wrong": "She gave me an advice.",
+      "right": "She gave me some advice.",
+      "note": {
+        "vi": "advice không đếm được: dùng some advice hoặc a piece of advice.",
+        "en": "advice is uncountable: say some advice or a piece of advice."
+      }
+    },
+    {
+      "wrong": "One of my friend is a pilot.",
+      "right": "One of my friends is a pilot.",
+      "note": {
+        "vi": "Sau one of là danh từ số nhiều, còn động từ vẫn số ít.",
+        "en": "one of is followed by a plural noun, but the verb stays singular."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-04-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "They have three ___.",
+      "options": [
+        "child",
+        "children",
+        "childs"
+      ],
+      "pieces": [],
+      "accepted": [
+        "children"
+      ],
+      "distractors": [
+        "child",
+        "childs"
+      ],
+      "explanation": {
+        "vi": "child có số nhiều bất quy tắc là children.",
+        "en": "child has the irregular plural children."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "Can you give me some ___ about the course?",
+      "options": [
+        "an information",
+        "information",
+        "informations"
+      ],
+      "pieces": [],
+      "accepted": [
+        "information"
+      ],
+      "distractors": [
+        "informations",
+        "an information"
+      ],
+      "explanation": {
+        "vi": "information không đếm được, không có -s.",
+        "en": "information is uncountable and takes no -s."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-04-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "It is raining, so I need ___ umbrella.",
+      "options": [
+        "a",
+        "an",
+        "two"
+      ],
+      "pieces": [],
+      "accepted": [
+        "an"
+      ],
+      "distractors": [
+        "a",
+        "two"
+      ],
+      "explanation": {
+        "vi": "umbrella bắt đầu bằng âm nguyên âm nên dùng an.",
+        "en": "umbrella starts with a vowel sound, so use an."
+      },
+      "error_code": "ART-02"
+    },
+    {
+      "id": "GR-1-04-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng số nhiều của từ trong ngoặc.",
+        "en": "Write the plural of the word in brackets."
+      },
+      "text": "London and Paris are big ___. (city)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "cities"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phụ âm + y đổi thành -ies.",
+        "en": "Consonant + y becomes -ies."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng số nhiều của từ trong ngoặc.",
+        "en": "Write the plural of the word in brackets."
+      },
+      "text": "He washes a lot of ___ every night. (dish)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "dishes"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Từ tận cùng -sh thêm -es.",
+        "en": "A word ending in -sh takes -es."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết dạng số nhiều của từ trong ngoặc.",
+        "en": "Write the plural of the word in brackets."
+      },
+      "text": "Three ___ are waiting outside. (woman)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "women"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "woman có số nhiều là women.",
+        "en": "The plural of woman is women."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E07",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết đúng dạng của từ trong ngoặc (thêm -s hoặc giữ nguyên).",
+        "en": "Write the correct form of the word in brackets (add -s or keep it)."
+      },
+      "text": "The new flat does not have much ___. (furniture)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "furniture"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "furniture không đếm được nên không thêm -s.",
+        "en": "furniture is uncountable, so it takes no -s."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-04-E08",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu thiếu một từ. Viết lại cả câu cho đúng.",
+        "en": "One word is missing. Write the whole sentence correctly."
+      },
+      "text": "My sister is nurse.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My sister is a nurse.",
+        "My sister's a nurse."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ đếm được số ít cần a.",
+        "en": "A singular countable noun needs a."
+      },
+      "error_code": "ART-01"
+    },
+    {
+      "id": "GR-1-04-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa danh từ sai và viết lại cả câu.",
+        "en": "Correct the noun and write the whole sentence."
+      },
+      "text": "We have a lot of homeworks today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We have a lot of homework today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "homework không đếm được.",
+        "en": "homework is uncountable."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-04-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa danh từ sai và viết lại cả câu.",
+        "en": "Correct the noun and write the whole sentence."
+      },
+      "text": "One of my cousin lives in Canada.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "One of my cousins lives in Canada."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau one of dùng danh từ số nhiều.",
+        "en": "Use a plural noun after one of."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E11",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu đúng.",
+        "en": "Put the pieces in order to make a correct sentence."
+      },
+      "text": "in my town / many / factories / there are",
+      "options": [],
+      "pieces": [
+        "in my town",
+        "many",
+        "factories",
+        "there are"
+      ],
+      "accepted": [
+        "There are many factories in my town.",
+        "In my town, there are many factories.",
+        "In my town there are many factories."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ tự: there are, rồi many + danh từ số nhiều; cụm chỉ nơi chốn in my town đứng cuối hoặc đầu câu.",
+        "en": "The order is there are, then many + a plural noun; the place phrase in my town goes at the end or the start."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-1-04-E12",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi câu sang số nhiều.",
+        "en": "Change the sentence into the plural."
+      },
+      "text": "The box is heavy.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The boxes are heavy."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "box thêm -es, và is đổi thành are.",
+        "en": "box takes -es, and is becomes are."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-1-04-E13",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu, bắt đầu bằng “My sister and I” và dùng số “two”.",
+        "en": "Join the sentences. Start with “My sister and I” and use the number “two”."
+      },
+      "text": "I have a cat. My sister has a cat, too.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My sister and I have two cats."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau two dùng số nhiều cats.",
+        "en": "Use the plural cats after two."
+      },
+      "error_code": "NUM-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về đồ vật trong phòng bạn. Dùng một danh từ số nhiều và một danh từ không đếm được.",
+    "en": "Write 2 sentences about the things in your room. Use one plural noun and one uncountable noun."
+  },
+  "sources": [
+    {
+      "title": "English plurals (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_plurals",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Mass noun (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Mass_noun",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

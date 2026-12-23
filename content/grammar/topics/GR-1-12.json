@@ -1,0 +1,397 @@
+{
+  "code": "GR-1-12",
+  "level": 1,
+  "title": {
+    "vi": "Danh từ đếm được và không đếm được",
+    "en": "Countable and uncountable nouns"
+  },
+  "error_codes": [
+    "NUM-02",
+    "NUM-03"
+  ],
+  "prerequisites": [
+    "GR-1-04"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I need some information about the course.",
+      "translation_vi": "Tôi cần một ít thông tin về khóa học."
+    },
+    {
+      "sentence": "How much water do you drink every day?",
+      "translation_vi": "Mỗi ngày bạn uống bao nhiêu nước?"
+    },
+    {
+      "sentence": "We have a few exams this month.",
+      "translation_vi": "Tháng này chúng tôi có vài kỳ thi."
+    },
+    {
+      "sentence": "There is very little time left.",
+      "translation_vi": "Còn rất ít thời gian."
+    }
+  ],
+  "rule": {
+    "vi": "Danh từ đếm được (book, chair) có số nhiều. Danh từ không đếm được (water, money, information, advice, homework, furniture, traffic, luggage) không thêm -s và dùng động từ số ít. many, a few, few, How many đi với đếm được số nhiều; much, a little, little, How much đi với không đếm được. some, any, a lot of dùng cho cả hai. a few, a little nghĩa là “một ít, đủ dùng”; few, little nghĩa là “rất ít, gần như không”. much, many thường dùng trong câu phủ định và câu hỏi; câu khẳng định hay dùng a lot of. Muốn đếm thì thêm đơn vị: a piece of advice, a bottle of water.",
+    "en": "Countable nouns (book, chair) have a plural. Uncountable nouns (water, money, information, advice, homework, furniture, traffic, luggage) take no -s and a singular verb. many, a few, few and How many go with plural countable nouns; much, a little, little and How much go with uncountable nouns. some, any and a lot of go with both. a few and a little mean “some, enough”; few and little mean “very few, almost none”. much and many are common in negatives and questions; positive sentences often use a lot of. To count, add a unit: a piece of advice, a bottle of water."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I have many homeworks.",
+      "right": "I have a lot of homework.",
+      "note": {
+        "vi": "homework không đếm được: không thêm -s, không dùng many.",
+        "en": "homework is uncountable: no -s and no many."
+      }
+    },
+    {
+      "wrong": "How many money do you have?",
+      "right": "How much money do you have?",
+      "note": {
+        "vi": "money không đếm được nên dùng How much.",
+        "en": "money is uncountable, so use How much."
+      }
+    },
+    {
+      "wrong": "She gave me a good advice.",
+      "right": "She gave me some good advice.",
+      "note": {
+        "vi": "advice không đếm được, không đi với a.",
+        "en": "advice is uncountable and takes no a."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-1-12-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "How ___ brothers do you have?",
+      "options": [
+        "little",
+        "many",
+        "much"
+      ],
+      "pieces": [],
+      "accepted": [
+        "many"
+      ],
+      "distractors": [
+        "much",
+        "little"
+      ],
+      "explanation": {
+        "vi": "brothers đếm được.",
+        "en": "brothers is countable."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "We do not have ___ time.",
+      "options": [
+        "few",
+        "many",
+        "much"
+      ],
+      "pieces": [],
+      "accepted": [
+        "much"
+      ],
+      "distractors": [
+        "many",
+        "few"
+      ],
+      "explanation": {
+        "vi": "time (thời gian) không đếm được.",
+        "en": "time is uncountable here."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "I have ___ friends here, so I am not lonely.",
+      "options": [
+        "a few",
+        "a little",
+        "much"
+      ],
+      "pieces": [],
+      "accepted": [
+        "a few"
+      ],
+      "distractors": [
+        "a little",
+        "much"
+      ],
+      "explanation": {
+        "vi": "friends đếm được; a few nghĩa là có vài người.",
+        "en": "friends is countable; a few means there are some."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E04",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ đúng để điền vào chỗ trống.",
+        "en": "Choose the correct word for the gap."
+      },
+      "text": "He needs some new ___ for his flat.",
+      "options": [
+        "a furniture",
+        "furniture",
+        "furnitures"
+      ],
+      "pieces": [],
+      "accepted": [
+        "furniture"
+      ],
+      "distractors": [
+        "furnitures",
+        "a furniture"
+      ],
+      "explanation": {
+        "vi": "furniture không đếm được.",
+        "en": "furniture is uncountable."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-12-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền much hoặc many.",
+        "en": "Write much or many."
+      },
+      "text": "How ___ luggage do you have?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "much"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "luggage không đếm được.",
+        "en": "luggage is uncountable."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền much hoặc many.",
+        "en": "Write much or many."
+      },
+      "text": "There are not ___ chairs in the room.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "many"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "chairs đếm được số nhiều.",
+        "en": "chairs is a plural countable noun."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E07",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền few hoặc little.",
+        "en": "Write few or little."
+      },
+      "text": "Hurry up! We have very ___ time.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "little"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "time không đếm được: very little.",
+        "en": "time is uncountable: very little."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E08",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Viết đúng dạng của từ trong ngoặc (thêm -s hoặc giữ nguyên).",
+        "en": "Write the correct form of the word in brackets (add -s or keep it)."
+      },
+      "text": "The news is good: there is a lot of new ___. (information)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "information"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "information không đếm được.",
+        "en": "information is uncountable."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-12-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về từ chỉ số lượng hoặc danh từ. Viết lại cả câu, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a quantity word or a noun. Write the whole sentence and change only that point."
+      },
+      "text": "My teacher gives us a lot of advices.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My teacher gives us a lot of advice."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "advice không thêm -s.",
+        "en": "advice takes no -s."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-12-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về từ chỉ số lượng hoặc danh từ. Viết lại cả câu, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a quantity word or a noun. Write the whole sentence and change only that point."
+      },
+      "text": "There are too much cars on this road.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There are too many cars on this road."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "cars đếm được nên dùng many.",
+        "en": "cars is countable, so use many."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về từ chỉ số lượng hoặc danh từ. Viết lại cả câu, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a quantity word or a noun. Write the whole sentence and change only that point."
+      },
+      "text": "The traffics in my city is terrible.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The traffic in my city is terrible."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "traffic không đếm được.",
+        "en": "traffic is uncountable."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-12-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu có một lỗi về từ chỉ số lượng hoặc danh từ. Viết lại cả câu, chỉ sửa chỗ đó.",
+        "en": "There is one mistake with a quantity word or a noun. Write the whole sentence and change only that point."
+      },
+      "text": "I only have a few money today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I only have a little money today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "money không đếm được: a little.",
+        "en": "money is uncountable: a little."
+      },
+      "error_code": "NUM-03"
+    },
+    {
+      "id": "GR-1-12-E13",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “a piece of”.",
+        "en": "Rewrite the sentence with “a piece of”."
+      },
+      "text": "She gave me some advice.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She gave me a piece of advice."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a piece of + advice (không thêm -s).",
+        "en": "a piece of + advice (no -s)."
+      },
+      "error_code": "NUM-02"
+    },
+    {
+      "id": "GR-1-12-E14",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đổi thành câu hỏi về số lượng, bắt đầu bằng “How”.",
+        "en": "Change into a question about quantity. Start with “How”."
+      },
+      "text": "You drink (some) water every day.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "How much water do you drink every day?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "water không đếm được nên dùng How much.",
+        "en": "water is uncountable, so use How much."
+      },
+      "error_code": "NUM-03"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về bếp nhà bạn: một câu dùng a few, một câu dùng a little hoặc much.",
+    "en": "Write 2 sentences about your kitchen: one with a few and one with a little or much."
+  },
+  "sources": [
+    {
+      "title": "Mass noun (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Mass_noun",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Count noun (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Count_noun",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English determiners (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_determiners",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}
