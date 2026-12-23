@@ -1,0 +1,440 @@
+{
+  "code": "GR-3-05",
+  "level": 3,
+  "title": {
+    "vi": "Câu điều kiện loại 0 và 1",
+    "en": "Zero and first conditionals"
+  },
+  "error_codes": [
+    "TEN-07",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "If you mix blue and yellow, you get green.",
+      "translation_vi": "Nếu trộn màu xanh dương và màu vàng, bạn được màu xanh lá."
+    },
+    {
+      "sentence": "If the city buys more buses, fewer people will drive.",
+      "translation_vi": "Nếu thành phố mua thêm xe buýt, sẽ ít người lái xe hơn."
+    },
+    {
+      "sentence": "Unless we act now, the problem will get worse.",
+      "translation_vi": "Nếu chúng ta không hành động ngay, vấn đề sẽ tệ hơn."
+    }
+  ],
+  "rule": {
+    "vi": "Loại 0, cho sự thật: if + hiện tại đơn, hiện tại đơn: If you heat ice, it melts. Loại 1, cho khả năng có thật ở tương lai: if + hiện tại đơn, will + động từ: If it rains, we will cancel the trip. Không dùng will sau if hay unless trong hai loại này. unless nghĩa là “nếu không”: Unless you hurry, you will be late. Mệnh đề if đứng trước thì thường có dấu phẩy sau nó; đứng sau thì không.",
+    "en": "Zero conditional, for facts: if + present simple, present simple: If you heat ice, it melts. First conditional, for a real future possibility: if + present simple, will + verb: If it rains, we will cancel the trip. In these two types, do not use will after if or unless. unless means “if not”: Unless you hurry, you will be late. When the if clause comes first, a comma usually follows it; when it comes second, there is no comma."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "If it will rain, we will stay inside.",
+      "right": "If it rains, we will stay inside.",
+      "note": {
+        "vi": "Sau if dùng hiện tại đơn, không dùng will.",
+        "en": "After if, use the present simple, not will."
+      }
+    },
+    {
+      "wrong": "Unless you do not study, you will fail.",
+      "right": "Unless you study, you will fail.",
+      "note": {
+        "vi": "unless đã mang nghĩa phủ định.",
+        "en": "unless is already negative."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-05-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "If you ___ metal, it expands.",
+      "options": [
+        "will heat",
+        "heated",
+        "heat"
+      ],
+      "pieces": [],
+      "accepted": [
+        "heat"
+      ],
+      "distractors": [
+        "will heat",
+        "heated"
+      ],
+      "explanation": {
+        "vi": "Sự thật chung: hiện tại đơn sau if.",
+        "en": "A general fact: present simple after if."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "If the team finishes early, we ___ the results today.",
+      "options": [
+        "published",
+        "publishing",
+        "will publish"
+      ],
+      "pieces": [],
+      "accepted": [
+        "will publish"
+      ],
+      "distractors": [
+        "published",
+        "publishing"
+      ],
+      "explanation": {
+        "vi": "Khả năng ở tương lai: will ở mệnh đề chính.",
+        "en": "A future possibility: will in the main clause."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "If she ___ (study) hard, she will get a good score.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "studies"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "if + hiện tại đơn, she cần -s.",
+        "en": "if + present simple; she takes -s."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Đây là sự thật chung. Dùng hiện tại đơn của động từ trong ngoặc.",
+        "en": "This is a general fact. Use the present simple of the verb in brackets."
+      },
+      "text": "If the sun shines, the panels ___ (produce) electricity.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "produce"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Loại 0: hiện tại đơn ở cả hai vế.",
+        "en": "Zero conditional: present simple in both clauses."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ có nghĩa “nếu không”.",
+        "en": "Write one word that means “if not”."
+      },
+      "text": "___ we protect forests, many species will disappear.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "unless"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "unless = if not.",
+        "en": "unless means if not."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành câu điều kiện loại 1. Bắt đầu bằng “If” và không thêm “then”.",
+        "en": "Make a first conditional. Start with “If” and do not add “then”."
+      },
+      "text": "Maybe the price will fall. In that case, I will buy the laptop.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If the price falls, I will buy the laptop.",
+        "If the price falls I will buy the laptop."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "if + falls, mệnh đề chính will buy.",
+        "en": "if + falls, and will buy in the main clause."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng “unless”. Bắt đầu bằng “Unless”.",
+        "en": "Rewrite with “unless”. Start with “Unless”."
+      },
+      "text": "If you do not book early, you will not get a seat.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Unless you book early, you will not get a seat.",
+        "Unless you book early you will not get a seat."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "unless thay cho if ... not.",
+        "en": "unless replaces if ... not."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng câu điều kiện loại 0, bắt đầu bằng “If”. Không thêm “then”.",
+        "en": "Rewrite as a zero conditional starting with “If”. Do not add “then”."
+      },
+      "text": "Water freezes when the temperature is below zero.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If the temperature is below zero, water freezes.",
+        "If the temperature is below zero water freezes."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sự thật chung: hiện tại đơn ở cả hai vế.",
+        "en": "A general fact: present simple in both clauses."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi về thì. Giữ nguyên các từ khác và thứ tự.",
+        "en": "Fix the one tense mistake. Keep the other words and their order."
+      },
+      "text": "If he will miss the bus, he will walk to work.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If he misses the bus, he will walk to work.",
+        "If he misses the bus he will walk to work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau if dùng misses.",
+        "en": "After if, use misses."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi. Giữ nguyên ý của câu.",
+        "en": "Fix the one mistake. Keep the meaning of the sentence."
+      },
+      "text": "Unless it does not stop raining, the match will be cancelled.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Unless it stops raining, the match will be cancelled.",
+        "Unless it stops raining the match will be cancelled.",
+        "If it does not stop raining, the match will be cancelled.",
+        "If it does not stop raining the match will be cancelled."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "unless không đi với not.",
+        "en": "unless does not go with not."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi, dùng hiện tại đơn vì đây là sự thật chung.",
+        "en": "Fix the one mistake with the present simple, because this is a general fact."
+      },
+      "text": "If plants do not get water, they died.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If plants do not get water, they die.",
+        "If plants do not get water they die."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Loại 0 dùng die, không dùng quá khứ.",
+        "en": "The zero conditional takes die, not the past."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi, dùng “will”. Giữ nguyên các từ khác.",
+        "en": "Fix the one mistake using “will”. Keep the other words."
+      },
+      "text": "If I have time tonight, I help you with your homework.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If I have time tonight, I will help you with your homework.",
+        "If I have time tonight I will help you with your homework."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lời hứa về tương lai: will help.",
+        "en": "A promise about the future: will help."
+      },
+      "error_code": "TEN-07"
+    },
+    {
+      "id": "GR-3-05-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "if / We will / it rains / stay at home",
+      "options": [],
+      "pieces": [
+        "if",
+        "We will",
+        "it rains",
+        "stay at home"
+      ],
+      "accepted": [
+        "We will stay at home if it rains.",
+        "If it rains we will stay at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "if + hiện tại, mệnh đề chính dùng will.",
+        "en": "if + present, and will in the main clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-05-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “If”.",
+        "en": "Put the pieces in order to make a statement that starts with “If”."
+      },
+      "text": "practise / you will / If / improve / you",
+      "options": [],
+      "pieces": [
+        "practise",
+        "you will",
+        "If",
+        "improve",
+        "you"
+      ],
+      "accepted": [
+        "If you practise you will improve."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau if là practise, không có will.",
+        "en": "practise follows if, with no will."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-05-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "hurries / he will / Unless / miss the train / he",
+      "options": [],
+      "pieces": [
+        "hurries",
+        "he will",
+        "Unless",
+        "miss the train",
+        "he"
+      ],
+      "accepted": [
+        "Unless he hurries he will miss the train.",
+        "He will miss the train unless he hurries."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "unless + hiện tại đơn.",
+        "en": "unless + present simple."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-05-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “If”.",
+        "en": "Put the pieces in order to make a statement that starts with “If”."
+      },
+      "text": "it / heat ice / If / melts / you",
+      "options": [],
+      "pieces": [
+        "it",
+        "heat ice",
+        "If",
+        "melts",
+        "you"
+      ],
+      "accepted": [
+        "If you heat ice it melts."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sự thật chung: hiện tại đơn ở hai vế.",
+        "en": "A general fact: present simple in both parts."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu điều kiện: một sự thật (loại 0) và một kế hoạch có thể xảy ra (loại 1).",
+    "en": "Write 2 conditional sentences: one fact (zero) and one possible plan (first)."
+  },
+  "sources": [
+    {
+      "title": "English conditional sentences (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_conditional_sentences",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Conditional sentence (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Conditional_sentence",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

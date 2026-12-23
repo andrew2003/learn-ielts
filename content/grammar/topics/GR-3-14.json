@@ -1,0 +1,437 @@
+{
+  "code": "GR-3-14",
+  "level": 3,
+  "title": {
+    "vi": "Câu cụt và câu nối sai",
+    "en": "Fragments and run-on sentences"
+  },
+  "error_codes": [
+    "CLA-05",
+    "PUN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-02"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Because the road was closed, we took another route.",
+      "translation_vi": "Vì đường bị đóng nên chúng tôi đi đường khác."
+    },
+    {
+      "sentence": "The course is free; many people want to join.",
+      "translation_vi": "Khóa học miễn phí; nhiều người muốn tham gia."
+    },
+    {
+      "sentence": "I was tired, so I went to bed early.",
+      "translation_vi": "Tôi mệt nên đi ngủ sớm."
+    }
+  ],
+  "rule": {
+    "vi": "Một câu cần chủ ngữ, động từ và ý trọn vẹn. Câu cụt thiếu một trong ba: Because I was tired. Sửa: thêm phần thiếu hoặc nối vào mệnh đề chính. Câu dính liền (run-on): hai câu đặt cạnh nhau không có gì nối. Nối bằng dấu phẩy (comma splice) cũng sai. Sửa bằng: dấu chấm, dấu chấm phẩy (;), dấu phẩy + and/but/so, hoặc because, when, if. Mệnh đề phụ đứng đầu thì có dấu phẩy; because đứng sau thì không phẩy.",
+    "en": "A sentence needs a subject, a verb and a complete idea. A fragment lacks one of these: Because I was tired. Fix it by adding the missing part or joining it to a main clause. A run-on puts two sentences together with nothing between them. Using only a comma (a comma splice) is also wrong. Repair with a full stop, a semicolon (;), a comma + and/but/so, or because, when, if. A dependent clause that comes first takes a comma; because in second place takes none."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Because the library was closed.",
+      "right": "I studied at home because the library was closed.",
+      "note": {
+        "vi": "Mệnh đề because không đứng một mình.",
+        "en": "A because clause cannot stand alone."
+      }
+    },
+    {
+      "wrong": "The city is crowded, traffic is terrible.",
+      "right": "The city is crowded, so traffic is terrible.",
+      "note": {
+        "vi": "Chỉ dấu phẩy không nối được hai câu.",
+        "en": "A comma alone cannot join two sentences."
+      }
+    },
+    {
+      "wrong": "My brother a student at this university.",
+      "right": "My brother is a student at this university.",
+      "note": {
+        "vi": "Câu thiếu động từ is.",
+        "en": "The verb is was missing."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-14-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The city is noisy, ___ many people still love it.",
+      "options": [
+        "however",
+        "then",
+        "but"
+      ],
+      "pieces": [],
+      "accepted": [
+        "but"
+      ],
+      "distractors": [
+        "however",
+        "then"
+      ],
+      "explanation": {
+        "vi": "but nối được hai mệnh đề sau dấu phẩy.",
+        "en": "but can join two clauses after a comma."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___, the match was cancelled.",
+      "options": [
+        "It rained a lot",
+        "Because it rained",
+        "It rained"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Because it rained"
+      ],
+      "distractors": [
+        "It rained a lot",
+        "It rained"
+      ],
+      "explanation": {
+        "vi": "Mệnh đề because + mệnh đề chính là câu đúng.",
+        "en": "A because clause plus a main clause is a correct sentence."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ chỉ nguyên nhân.",
+        "en": "Write one word that gives a reason."
+      },
+      "text": "___ the museum was closed, we went to the park.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Because",
+        "Since",
+        "As"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Từ này biến mệnh đề đầu thành mệnh đề phụ.",
+        "en": "The word makes the first clause dependent."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một đại từ làm chủ ngữ để câu đủ.",
+        "en": "Write one subject pronoun so that the sentence is complete."
+      },
+      "text": "My sister works in a hospital. ___ is a nurse.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu thứ hai cần chủ ngữ.",
+        "en": "The second sentence needs a subject."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép bằng dấu chấm phẩy (;). Không thêm từ.",
+        "en": "Join with a semicolon (;). Add no words."
+      },
+      "text": "The first plan was cheap. The second was safer.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The first plan was cheap; the second was safer."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "; nối hai câu liên quan.",
+        "en": "; joins two related sentences."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép bằng “when”. Bắt đầu bằng “When” và dùng đúng dấu câu.",
+        "en": "Join with “when”. Start with “When” and punctuate correctly."
+      },
+      "text": "The power went off. We lit candles.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "When the power went off, we lit candles."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề when đứng đầu nên có phẩy.",
+        "en": "The when clause comes first, so it takes a comma."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Sửa câu cụt bằng cách nối nó vào câu trước thành một câu, không dùng dấu phẩy.",
+        "en": "Fix the fragment by joining it to the sentence before, with no comma."
+      },
+      "text": "I stayed at home. Because I had a cold.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I stayed at home because I had a cold."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "because đứng sau thì không phẩy.",
+        "en": "because in second place takes no comma."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Sửa câu dính liền bằng dấu chấm, thành hai câu.",
+        "en": "Fix the run-on with a full stop: write two sentences."
+      },
+      "text": "The library opens at eight it closes at six.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The library opens at eight. It closes at six."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mỗi ý trọn vẹn là một câu.",
+        "en": "Each complete idea is its own sentence."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm “so” sau dấu phẩy. Không đổi gì khác.",
+        "en": "Add “so” after the comma. Change nothing else."
+      },
+      "text": "The weather was bad, we stayed inside.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The weather was bad, so we stayed inside."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sửa lỗi nối bằng phẩy bằng so.",
+        "en": "so repairs the comma splice."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa để thành một câu, dùng dấu phẩy. Không đổi từ nào.",
+        "en": "Make it one sentence with a comma. Do not change any word."
+      },
+      "text": "If you need help. You can ask me.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "If you need help, you can ask me."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề if không đứng một mình.",
+        "en": "An if clause cannot stand alone."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-14-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm dạng hiện tại của “be” còn thiếu.",
+        "en": "Add the missing present form of “be”."
+      },
+      "text": "My hometown small but very beautiful.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My hometown is small but very beautiful."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu cần động từ is.",
+        "en": "The sentence needs the verb is."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm “because” vào giữa hai mệnh đề, không dùng dấu phẩy.",
+        "en": "Add “because” between the two clauses, with no comma."
+      },
+      "text": "Tourists love the old town it has many cafés.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Tourists love the old town because it has many cafés."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "because nối nguyên nhân vào câu.",
+        "en": "because joins the reason to the sentence."
+      },
+      "error_code": "CLA-05"
+    },
+    {
+      "id": "GR-3-14-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "we / out / When the rain stopped, / went",
+      "options": [],
+      "pieces": [
+        "we",
+        "out",
+        "When the rain stopped,",
+        "went"
+      ],
+      "accepted": [
+        "When the rain stopped, we went out."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề phụ đứng đầu, rồi mệnh đề chính.",
+        "en": "The dependent clause comes first, then the main clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-14-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "I made / so / a sandwich / I was hungry,",
+      "options": [],
+      "pieces": [
+        "I made",
+        "so",
+        "a sandwich",
+        "I was hungry,"
+      ],
+      "accepted": [
+        "I was hungry, so I made a sandwich."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "phẩy + so.",
+        "en": "comma + so."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-14-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We left”.",
+        "en": "Put the pieces in order to make a statement that starts with “We left”."
+      },
+      "text": "because / was closing / We left early / the office",
+      "options": [],
+      "pieces": [
+        "because",
+        "was closing",
+        "We left early",
+        "the office"
+      ],
+      "accepted": [
+        "We left early because the office was closing."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nguyên nhân đứng sau, không phẩy.",
+        "en": "The reason comes second, with no comma."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-14-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The course” và kết thúc bằng “students”.",
+        "en": "Put the pieces in order to make a statement that starts with “The course” and ends with “students”."
+      },
+      "text": "very popular / The course / with students / is",
+      "options": [],
+      "pieces": [
+        "very popular",
+        "The course",
+        "with students",
+        "is"
+      ],
+      "accepted": [
+        "The course is very popular with students."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ + động từ + ý trọn vẹn.",
+        "en": "Subject + verb + complete idea."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu dài về việc học, rồi kiểm tra: mỗi câu có chủ ngữ, động từ và dấu nối đúng.",
+    "en": "Write 2 long sentences about studying and check that each has a subject, a verb and a correct join."
+  },
+  "sources": [
+    {
+      "title": "Comma splice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Comma_splice",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Sentence clause structure (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Sentence_clause_structure",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

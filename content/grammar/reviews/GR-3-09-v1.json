@@ -1,0 +1,102 @@
+{
+  "code": "GR-3-09",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "89dc3afc0e36c206",
+    "rule": "b59fe317c1768061",
+    "use_task": "9eafd5b906cc0449",
+    "sources": "e8b1256e45e118fc",
+    "examples[0]": "1982b135993ecc08",
+    "examples[1]": "2730abbcc2ffe7a6",
+    "examples[2]": "e98f2ef6430bc506",
+    "common_mistakes[0]": "47c67632bee46cf8",
+    "common_mistakes[1]": "cc46f263b583d8de",
+    "common_mistakes[2]": "58a1f09d4828f996",
+    "GR-3-09-E01": "7c838dc4198aa0c7",
+    "GR-3-09-E02": "ccead96165f37dca",
+    "GR-3-09-E03": "1879a27df2620a1b",
+    "GR-3-09-E04": "60f3b0e73110af93",
+    "GR-3-09-E05": "d498d1f8bed08788",
+    "GR-3-09-E06": "5e7be78d2cc50d4c",
+    "GR-3-09-E07": "a3ef8247e1e0ca74",
+    "GR-3-09-E08": "d443524ebee3c12a",
+    "GR-3-09-E09": "dc282f022ade3c59",
+    "GR-3-09-E10": "4911098fb1a46299",
+    "GR-3-09-E11": "3ca97b334034823a",
+    "GR-3-09-E12": "715965d9cc59e9d8",
+    "GR-3-09-E13": "e9edb4819c0eca17",
+    "GR-3-09-E14": "b9943c8d3d7b08e4",
+    "GR-3-09-E15": "8ee50472995d64bf",
+    "GR-3-09-E16": "7eb4de6259ff91e8"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 7,
+      "problem": "The Vietnamese says 'không dùng is hay to' (not is or to), while the English says 'not is or to be'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-09-E03",
+      "criterion": 4,
+      "problem": "'have been cleaned already' is also correct and natural in this gap and follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-09-E06",
+      "criterion": 4,
+      "problem": "'The form can be downloaded on our website.' is also correct and natural; the source text gives no preposition, so the learner cannot know that only 'from' is accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-09-E10",
+      "criterion": 4,
+      "problem": "Changing one word also gives 'The invitation is being sent.', which is correct and follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-09-E12",
+      "criterion": 4,
+      "problem": "Changing the verb form also gives 'The library will be closing on Sunday for repairs.', which is correct, but it is not accepted. The instruction does not ask for the passive.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-09-E16",
+      "criterion": 4,
+      "problem": "'Bags at the door should be left.' is also a grammatical statement that starts with 'Bags' and uses each piece once, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-3-09-E06",
+      "criterion": 4,
+      "problem": "The text never gives the preposition (\"The place to do it is our website.\"), so the learner has to choose one. \"The form can be downloaded via our website.\" and \"The form can be downloaded through our website.\" are correct, follow the instruction and are marked wrong.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-09-E13": [
+      "The museum will be opened next month."
+    ],
+    "GR-3-09-E14": [
+      "Our school is being repaired."
+    ],
+    "GR-3-09-E15": [
+      "The money has already been paid."
+    ],
+    "GR-3-09-E16": [
+      "Bags should be left at the door."
+    ]
+  }
+}

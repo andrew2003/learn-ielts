@@ -1,0 +1,437 @@
+{
+  "code": "GR-3-04",
+  "level": 3,
+  "title": {
+    "vi": "Mệnh đề quan hệ không xác định",
+    "en": "Non-defining relative clauses"
+  },
+  "error_codes": [
+    "CLA-03",
+    "PUN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-03"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Hanoi, which is the capital of Vietnam, has many lakes.",
+      "translation_vi": "Hà Nội, thủ đô của Việt Nam, có nhiều hồ."
+    },
+    {
+      "sentence": "Dr Lan, who teaches biology, has written two books.",
+      "translation_vi": "Tiến sĩ Lan, người dạy sinh học, đã viết hai cuốn sách."
+    },
+    {
+      "sentence": "We stayed in Da Lat, where the weather is cool.",
+      "translation_vi": "Chúng tôi ở Đà Lạt, nơi thời tiết mát mẻ."
+    }
+  ],
+  "rule": {
+    "vi": "Mệnh đề quan hệ không xác định thêm thông tin phụ về người hay vật đã rõ. Đặt dấu phẩy ở hai đầu; nếu nó ở cuối câu thì chỉ cần phẩy phía trước. Dùng who (người), which (vật), whose (sở hữu), where (nơi chốn). Không bao giờ dùng that và không được bỏ đại từ. Ví dụ: My brother, who lives in Hue, is a chef (tôi chỉ có một anh trai). Tên riêng và vật duy nhất thường đi với loại này: Paris, which I visited last year, was lovely.",
+    "en": "A non-defining relative clause adds extra information about a person or thing that is already clear. Put commas around it; at the end of a sentence, one comma before it is enough. Use who (people), which (things), whose (possession) and where (places). Never use that, and never leave the pronoun out. For example: My brother, who lives in Hue, is a chef (I have only one brother). Names and unique things usually take this kind of clause: Paris, which I visited last year, was lovely."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "My mother, that is a nurse, works at night.",
+      "right": "My mother, who is a nurse, works at night.",
+      "note": {
+        "vi": "Không dùng that sau dấu phẩy.",
+        "en": "Do not use that after the comma."
+      }
+    },
+    {
+      "wrong": "The Mekong River which flows through six countries is very long.",
+      "right": "The Mekong River, which flows through six countries, is very long.",
+      "note": {
+        "vi": "Sông Mekong đã rõ nên thông tin thêm cần hai dấu phẩy.",
+        "en": "The river is already clear, so the extra information needs two commas."
+      }
+    },
+    {
+      "wrong": "He gave me his old laptop, it still works well.",
+      "right": "He gave me his old laptop, which still works well.",
+      "note": {
+        "vi": "Nối mệnh đề phụ bằng which, không dùng it.",
+        "en": "Add the extra clause with which, not it."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-04-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Mr Nam, ___ car is red, lives opposite us.",
+      "options": [
+        "whose",
+        "who",
+        "which"
+      ],
+      "pieces": [],
+      "accepted": [
+        "whose"
+      ],
+      "distractors": [
+        "who",
+        "which"
+      ],
+      "explanation": {
+        "vi": "Xe của ông Nam: whose.",
+        "en": "Mr Nam's car: whose."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Our office, ___ was built in 1990, needs repairs.",
+      "options": [
+        "which",
+        "that",
+        "where"
+      ],
+      "pieces": [],
+      "accepted": [
+        "which"
+      ],
+      "distractors": [
+        "that",
+        "where"
+      ],
+      "explanation": {
+        "vi": "Sau dấu phẩy không dùng that.",
+        "en": "that cannot follow the comma."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ chỉ nơi chốn.",
+        "en": "Write one word for a place."
+      },
+      "text": "She moved to Singapore, ___ she found a job in a bank.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "where"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tìm được việc ở Singapore: where.",
+        "en": "She found the job there: where."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ chỉ người.",
+        "en": "Write one word for a person."
+      },
+      "text": "My uncle, ___ is a farmer, grows rice.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "who"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "uncle là người, sau phẩy dùng who.",
+        "en": "An uncle is a person: who after the comma."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E05",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Đưa câu thứ hai vào giữa câu thứ nhất bằng “which”. Bắt đầu bằng “The Eiffel Tower”.",
+        "en": "Put the second sentence inside the first with “which”. Start with “The Eiffel Tower”."
+      },
+      "text": "The Eiffel Tower is in Paris. It attracts millions of visitors.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The Eiffel Tower, which attracts millions of visitors, is in Paris."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề which nằm giữa hai dấu phẩy.",
+        "en": "The which clause sits between two commas."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-04-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Đưa câu thứ hai vào giữa câu thứ nhất bằng “who”. Bắt đầu bằng “My sister”.",
+        "en": "Put the second sentence inside the first with “who”. Start with “My sister”."
+      },
+      "text": "My sister is an engineer. She lives in Hue.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My sister, who lives in Hue, is an engineer."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "who thay cho She.",
+        "en": "who replaces She."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành một câu kết thúc bằng mệnh đề “where”. Bắt đầu bằng “Last summer we visited Hoi An”.",
+        "en": "Rewrite as one sentence ending with a “where” clause. Start with “Last summer we visited Hoi An”."
+      },
+      "text": "Last summer we visited Hoi An. We bought some lanterns there.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Last summer we visited Hoi An, where we bought some lanterns."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một dấu phẩy đứng trước mệnh đề ở cuối câu.",
+        "en": "One comma goes before the clause at the end."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-04-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Đưa câu thứ hai vào giữa câu thứ nhất bằng “whose”. Bắt đầu bằng “Professor Minh”.",
+        "en": "Put the second sentence inside the first with “whose”. Start with “Professor Minh”."
+      },
+      "text": "Professor Minh will speak today. His research is well known.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Professor Minh, whose research is well known, will speak today.",
+        "Professor Minh, whose research is well-known, will speak today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whose thay cho His.",
+        "en": "whose replaces His."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "Vietnam, that has a long coastline, exports a lot of seafood.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Vietnam, which has a long coastline, exports a lot of seafood."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau dấu phẩy dùng which, không dùng that.",
+        "en": "After the comma use which, not that."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm dấu câu còn thiếu. Không đổi từ nào. Người nói chỉ có một người cha.",
+        "en": "Add the missing punctuation. Do not change any word. The speaker has only one father."
+      },
+      "text": "My father who is sixty still cycles to work.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My father, who is sixty, still cycles to work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thông tin thêm cần hai dấu phẩy.",
+        "en": "Extra information needs two commas."
+      },
+      "error_code": "PUN-01"
+    },
+    {
+      "id": "GR-3-04-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "We met Ms Hoa, which runs the local library.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We met Ms Hoa, who runs the local library."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ms Hoa là người: who.",
+        "en": "Ms Hoa is a person: who."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "The Red River, which it flows through Hanoi, is important for farming.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The Red River, which flows through Hanoi, is important for farming."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "which đã là chủ ngữ nên bỏ it.",
+        "en": "which is already the subject, so delete it."
+      },
+      "error_code": "CLA-03"
+    },
+    {
+      "id": "GR-3-04-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My sister”.",
+        "en": "Put the pieces in order to make a statement that starts with “My sister”."
+      },
+      "text": "works / who is a nurse, / My sister, / at night",
+      "options": [],
+      "pieces": [
+        "works",
+        "who is a nurse,",
+        "My sister,",
+        "at night"
+      ],
+      "accepted": [
+        "My sister, who is a nurse, works at night."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề phụ đứng ngay sau My sister.",
+        "en": "The extra clause follows My sister."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-04-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Da Lat”.",
+        "en": "Put the pieces in order to make a statement that starts with “Da Lat”."
+      },
+      "text": "very cool / where I was born, / is / Da Lat,",
+      "options": [],
+      "pieces": [
+        "very cool",
+        "where I was born,",
+        "is",
+        "Da Lat,"
+      ],
+      "accepted": [
+        "Da Lat, where I was born, is very cool."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "where thêm thông tin về Đà Lạt.",
+        "en": "where adds information about Da Lat."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-04-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Our teacher”.",
+        "en": "Put the pieces in order to make a statement that starts with “Our teacher”."
+      },
+      "text": "comes / Our teacher, / from Hue / whose name is Linh,",
+      "options": [],
+      "pieces": [
+        "comes",
+        "Our teacher,",
+        "from Hue",
+        "whose name is Linh,"
+      ],
+      "accepted": [
+        "Our teacher, whose name is Linh, comes from Hue."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whose name is Linh là thông tin phụ.",
+        "en": "whose name is Linh is extra information."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-04-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I love”.",
+        "en": "Put the pieces in order to make a statement that starts with “I love”."
+      },
+      "text": "which / I love / a present / my old bike, / was",
+      "options": [],
+      "pieces": [
+        "which",
+        "I love",
+        "a present",
+        "my old bike,",
+        "was"
+      ],
+      "accepted": [
+        "I love my old bike, which was a present."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề which đứng ở cuối, sau dấu phẩy.",
+        "en": "The which clause comes last, after the comma."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu thêm thông tin phụ về một người thân và một thành phố, dùng dấu phẩy.",
+    "en": "Write 2 sentences that add extra information about a relative and a city, with commas."
+  },
+  "sources": [
+    {
+      "title": "Relative clause (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Relative_clause",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English relative clauses (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_relative_clauses",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

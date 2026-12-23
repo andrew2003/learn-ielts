@@ -1,0 +1,60 @@
+{
+  "code": "GR-3-13",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "e0f7a99ff40a762b",
+    "rule": "a48919deae157fa1",
+    "use_task": "f0fea12414f444d2",
+    "sources": "01077f85dffd4afa",
+    "examples[0]": "3111f825ca5c4dc1",
+    "examples[1]": "094cb5c7bf34a3a0",
+    "examples[2]": "2514fd0e4b23b1e7",
+    "common_mistakes[0]": "00d928d47d7ea8fb",
+    "common_mistakes[1]": "720022ba96a40ced",
+    "common_mistakes[2]": "05e5f1da449a64c7",
+    "GR-3-13-E01": "24005b06f2e50806",
+    "GR-3-13-E02": "aef5b3f8a7a1b3b6",
+    "GR-3-13-E03": "f9eb132d06bac21b",
+    "GR-3-13-E04": "f726a0a1480482ad",
+    "GR-3-13-E05": "302dfb7d5b0b6a46",
+    "GR-3-13-E06": "bd08e6d4a4ff792e",
+    "GR-3-13-E07": "aafc64b0106eee53",
+    "GR-3-13-E08": "33a6d84c1906390b",
+    "GR-3-13-E09": "bc6d3b2e5a29daab",
+    "GR-3-13-E10": "2e5595c2106b240f",
+    "GR-3-13-E11": "25bf083b42c8a81e",
+    "GR-3-13-E12": "401189453f7bbd7e",
+    "GR-3-13-E13": "676fde92d3c72076",
+    "GR-3-13-E14": "89a691543b0ed73a",
+    "GR-3-13-E15": "12564faf02c6847f",
+    "GR-3-13-E16": "5d01201cc02c692a"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[1]",
+      "criterion": 6,
+      "problem": "The Vietnamese note is reversed: 'say + người; tell không đi thẳng với người' says that say takes a person and tell does not. It contradicts the correction, the rule and the English note.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-13-E13": [
+      "I know where the station is."
+    ],
+    "GR-3-13-E14": [
+      "We think that the plan is good."
+    ],
+    "GR-3-13-E15": [
+      "My teacher told me that I was improving."
+    ],
+    "GR-3-13-E16": [
+      "She asked what my name was."
+    ]
+  }
+}

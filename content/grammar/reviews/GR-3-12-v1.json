@@ -1,0 +1,67 @@
+{
+  "code": "GR-3-12",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "83138620165a1965",
+    "rule": "4d8ab2fd7fec32cd",
+    "use_task": "79991e90e3d495fb",
+    "sources": "a5bd2f2e38e496d4",
+    "examples[0]": "57f182ca63389e69",
+    "examples[1]": "f2490565f31ebab2",
+    "examples[2]": "9621a8261832ab22",
+    "common_mistakes[0]": "4a7a69298f87f05d",
+    "common_mistakes[1]": "0d5a0089dbe66e45",
+    "common_mistakes[2]": "98c8779c2919be24",
+    "GR-3-12-E01": "2ce8d3ad72bdee66",
+    "GR-3-12-E02": "54f0ce99516cfbd4",
+    "GR-3-12-E03": "31fa878ed49e21ac",
+    "GR-3-12-E04": "5c8723f7d37e152e",
+    "GR-3-12-E05": "8b4ba81496f4ba35",
+    "GR-3-12-E06": "fe3bd119cf60f869",
+    "GR-3-12-E07": "2bfceaf0e1cf0eb0",
+    "GR-3-12-E08": "e0a192635da04d8e",
+    "GR-3-12-E09": "563b6064b2834b16",
+    "GR-3-12-E10": "cb723954bc37144c",
+    "GR-3-12-E11": "1f43f581845bd494",
+    "GR-3-12-E12": "2704940216081530",
+    "GR-3-12-E13": "3bee8b33a428c25f",
+    "GR-3-12-E14": "76cadb96280508f6",
+    "GR-3-12-E15": "b7357988ed93e011",
+    "GR-3-12-E16": "859a63b8dcd45a5d"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says 'mustn't also works for this' (a sure negative deduction). This is wrong for the standard usage taught here, contradicts the Vietnamese rule ('không dùng mustn't cho suy đoán') and contradicts E01, where mustn't is a wrong option.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "examples[2]",
+      "criterion": 8,
+      "problem": "'Cô ấy không thể đã thấy tin nhắn' is a word-for-word translation that sounds unnatural in Vietnamese.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-12-E13": [
+      "The results may be ready tomorrow."
+    ],
+    "GR-3-12-E14": [
+      "She might have missed the bus."
+    ],
+    "GR-3-12-E15": [
+      "That story cannot be true."
+    ],
+    "GR-3-12-E16": [
+      "The keys could be in the kitchen."
+    ]
+  }
+}

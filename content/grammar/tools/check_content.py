@@ -16,18 +16,19 @@ LEVELS = 4
 TOPICS_PER_LEVEL = 15
 MIN_FIX_ERROR = 2
 # Levels whose lessons feed both grammar games; a round needs this many exercises of its kind.
-GAME_READY_LEVELS = (2,)
+GAME_READY_LEVELS = (2, 3)
 MIN_GAME_EXERCISES = 4
 # `he's` is graded as `he is`, so it can never stand for `he has`.
 IS_SUBJECTS = "he|she|it|there|here|that|what|who|where|how"
 HAD_SUBJECTS = "i|you|we|they|he|she|it|there"
-ADVERBS = "(?:(?:already|just|never|ever|also|recently|finally) )*"
+ADVERBS = "(?:(?:already|just|never|ever|also|recently|finally|yet|always|still) )*"
 PARTICIPLES = frozenset(
     """been got gone done seen made left found lost met read come become begun taught bought
     brought thought felt kept slept spent sent built paid said told sold heard held won put cut
     taken written eaten given spoken broken chosen driven forgotten fallen ridden risen stolen
     hidden woken frozen bitten known grown flown thrown shown drawn worn sung swum drunk rung
-    sat stood understood run had""".split()
+    sat stood understood run had caught cost dealt fought hit hurt led lent let meant set shut
+    sought""".split()
 )
 FULL_FORM_WORDS = {"en": "full form", "vi": "không viết tắt"}
 SHORT_FORM_CODES = ("TEN-04", "TEN-06")
@@ -81,13 +82,22 @@ def is_participle(word):
 
 
 def perfect_matches(sentence, subjects, verb):
-    """Each `<subject><verb> [adverbs] <participle>` of a normalised sentence."""
+    """Each `<subject><verb> [adverbs] <participle>` of a normalised sentence; `verb` is a pattern."""
     pattern = rf"\b({subjects}){verb} {ADVERBS}([a-z]+)"
     return [found for found in re.finditer(pattern, sentence) if is_participle(found[2])]
 
 
+def short_form_places(sentence):
+    """Where `had` or `would` follows a pronoun and could be typed as `'d`, as (start, end)."""
+    had = [found.end(1) for found in perfect_matches(sentence, HAD_SUBJECTS, " had")]
+    places = [(start, start + len(" had")) for start in had]
+    would = rf"\b(?:{HAD_SUBJECTS})( would)(?= )(?! not\b)"
+    places += [found.span(1) for found in re.finditer(would, sentence)]
+    return sorted(places)
+
+
 def perfect_problems(item, codes):
-    """Perfect-tense answers that the grader would mark wrong, or wrongly accept."""
+    """Perfect-tense and conditional answers that the grader would mark wrong, or wrongly accept."""
     accepted = {normalise(answer) for answer in item["accepted"]}
     asks_full_form = all(
         words in normalise(item["instruction"][language])
@@ -95,15 +105,47 @@ def perfect_problems(item, codes):
     )
     for answer in item["accepted"]:
         sentence = normalise(answer)
-        if not asks_full_form and perfect_matches(sentence, IS_SUBJECTS, " has"):
+        if not asks_full_form and perfect_matches(sentence, IS_SUBJECTS, " has(?: not|n't)?"):
             yield f"{answer!r} uses has: the instruction must ask for the full form in vi and en"
-        if set(codes) & set(SHORT_FORM_CODES) and perfect_matches(sentence, IS_SUBJECTS, "'s"):
+        before_been = re.search(rf"\b(?:{IS_SUBJECTS})'s (?:not )?{ADVERBS}been\b", sentence)
+        short_has = set(codes) & set(SHORT_FORM_CODES) and perfect_matches(
+            sentence, IS_SUBJECTS, "'s"
+        )
+        if before_been or short_has:
             yield f"{answer!r} is graded as `is`, it cannot stand for `has`"
-        for found in perfect_matches(sentence, HAD_SUBJECTS, " had"):
-            start, end = found.end(1), found.end(1) + len(" had")
+        places = [] if asks_full_form else short_form_places(sentence)
+        if len(places) > 1:
+            yield f"{answer!r} has two short forms: the instruction must ask for the full form"
+        elif places:
+            start, end = places[0]
             short = f"{sentence[:start]}'d{sentence[end:]}"
             if short not in accepted:
                 yield f"the short form {short!r} is not accepted"
+
+
+def is_order_of(text, pieces):
+    """Whether `text` is all of `pieces` in some order, punctuation included."""
+    if not pieces:
+        return not text
+    return any(
+        (text == piece or text.startswith(f"{piece} "))
+        and is_order_of(text[len(piece) + 1 :], pieces[:index] + pieces[index + 1 :])
+        for index, piece in enumerate(pieces)
+    )
+
+
+def reorder_problems(item):
+    """Accepted orders that the pieces cannot build, or that a learner could not type."""
+    if any("," in piece for piece in item["pieces"]):
+        pieces = [normalise(piece) for piece in item["pieces"]]
+        for answer in item["accepted"]:
+            if not is_order_of(normalise(answer), pieces):
+                yield f"the pieces cannot build {answer!r} with its punctuation"
+        return
+    accepted = {normalise(answer) for answer in item["accepted"]}
+    for answer in item["accepted"]:
+        if normalise(answer.replace(",", "")) not in accepted:
+            yield f"the comma-free form of {answer!r} is not accepted"
 
 
 def lesson_problems(lesson):
@@ -119,10 +161,8 @@ def lesson_problems(lesson):
             continue
         if not item["error_code"].startswith("WOR-"):
             yield item["id"], "a reorder exercise needs a WOR- error code"
-        accepted = {normalise(answer) for answer in item["accepted"]}
-        for answer in item["accepted"]:
-            if normalise(answer.replace(",", "")) not in accepted:
-                yield item["id"], f"the comma-free form of {answer!r} is not accepted"
+        for message in reorder_problems(item):
+            yield item["id"], message
     kinds = Counter(item["kind"] for item in exercises)
     if any(code.startswith("WOR-") for code in codes) and not kinds["reorder"]:
         yield "exercises", "a topic with a WOR- code needs a reorder exercise"

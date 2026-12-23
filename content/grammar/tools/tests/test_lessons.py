@@ -31,6 +31,10 @@ class OtherGoodAnswersTest(unittest.TestCase):
              "kết thúc bằng “health”", lambda text: text.endswith("health.")),
             ("GR-2-15-E13", "The bus had left already.", "ends with “left”",
              "kết thúc bằng “left”", lambda text: text.endswith("left.")),
+            ("GR-3-07-E13", "She would have arrived on time if Lan had left earlier.",
+             "starts with “If”", "bắt đầu bằng “If”", lambda text: text.startswith("If")),
+            ("GR-3-07-E15", "He would have a car now if Nam had saved money.",
+             "starts with “If”", "bắt đầu bằng “If”", lambda text: text.startswith("If")),
         ]
         for name, other, en, vi, allowed in cases:
             with self.subTest(name):
@@ -39,6 +43,29 @@ class OtherGoodAnswersTest(unittest.TestCase):
                 self.assertEqual([text for text in item["accepted"] if not allowed(text)], [])
                 self.assertIn(en, item["instruction"]["en"])
                 self.assertIn(vi, item["instruction"]["vi"])
+
+    def test_f08_r02_other_good_modals_are_ruled_out_by_the_instruction(self):
+        by_id = {item["id"]: item for item in exercises()}
+        cases = [
+            ("GR-3-06-E10", "If the city had a metro, people could drive less.",
+             "with “would”", "bằng “would”"),
+            ("GR-3-07-E06", "If Minh had set an alarm, he might not have overslept.",
+             "use “would”", "dùng “would”"),
+        ]
+        for name, other, en, vi in cases:
+            with self.subTest(name):
+                item = by_id[name]
+                self.assertNotIn("would", other)
+                self.assertEqual([text for text in item["accepted"] if "would" not in text], [])
+                self.assertIn(en, item["instruction"]["en"])
+                self.assertIn(vi, item["instruction"]["vi"])
+
+    def test_f08_r01_the_linking_adverb_rule_finishes_its_sentences(self):
+        lesson = support.load_json(support.GRAMMAR / "topics" / "GR-3-15.json")
+        for language, rule in lesson["rule"].items():
+            with self.subTest(language):
+                self.assertNotIn("...", rule)
+                self.assertIn("Moreover, it is free.", rule)
 
     def test_f08_r02_the_corrected_sentence_alone_is_accepted(self):
         for item in exercises():

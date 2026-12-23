@@ -68,6 +68,24 @@ class GameReadyTest(Lessons):
         self.assertEqual(rule_lines(self.folder), [])
 
 
+class LevelThreeGameTest(Lessons):
+    def test_f08_r09_level_3_needs_four_of_each_game_kind(self):
+        original = self.folder.lesson.read_text(encoding="utf-8")
+        cases = [((3, 4), 3, ["fix_error"]), ((4, 3), 3, ["reorder"]), ((4, 4), 3, []),
+                 ((2, 1), 4, [])]
+        for counts, level, missing in cases:
+            with self.subTest(counts=counts, level=level):
+                self.folder.lesson.write_text(original, encoding="utf-8")
+                self.folder.change(with_games(*counts, level=level))
+                self.assertEqual(
+                    rule_lines(self.folder),
+                    [
+                        f"topics/GR-1-01.json: exercises: needs at least 4 {kind} exercises"
+                        for kind in missing
+                    ],
+                )
+
+
 class PerfectTenseTest(Lessons):
     def setUp(self):
         super().setUp()
@@ -104,6 +122,70 @@ class PerfectTenseTest(Lessons):
         self.assertEqual(self.lines_for("rewrite", ["I had breakfast."]), [])
         self.assertEqual(self.lines_for("rewrite", ["Lan had left."]), [])
         self.assertEqual(self.lines_for("fill_blank", ["had left"]), [])
+
+    def test_f08_r02_has_not_asks_for_the_full_form(self):
+        for answer in ("He has not finished.", "He hasn't finished."):
+            with self.subTest(answer):
+                self.assertTrue(self.lines_for("rewrite", [answer]))
+                self.assertEqual(self.lines_for("rewrite", [answer], FULL), [])
+        self.assertEqual(self.lines_for("rewrite", ["They had not finished."]), [])
+
+    def test_f08_r02_is_is_never_listed_before_been(self):
+        codes = ("PAS-01", "WOR-01")
+        for answer in ("It's been built.", "There\u2019s not yet been a test.",
+                       "He's already been told."):
+            with self.subTest(answer):
+                self.assertTrue(self.lines_for("rewrite", [answer], FULL, codes))
+        self.assertEqual(self.lines_for("rewrite", ["It's made of wood."], codes=codes), [])
+        self.assertEqual(self.lines_for("rewrite", ["Lan's been told."], codes=codes), [])
+
+    def test_f08_r02_would_needs_its_short_form(self):
+        self.assertTrue(self.lines_for("rewrite", ["I would go."]))
+        self.assertEqual(self.lines_for("rewrite", ["I would go.", "I\u2019d go."]), [])
+        self.assertEqual(self.lines_for("rewrite", ["I would go."], FULL), [])
+        for answer in ("I would not go.", "I wouldn't go.", "Lan would go."):
+            with self.subTest(answer):
+                self.assertEqual(self.lines_for("rewrite", [answer]), [])
+        self.assertEqual(self.lines_for("fill_blank", ["would go"]), [])
+
+    def test_f08_r02_two_short_forms_need_the_full_form(self):
+        answers = [
+            "If I had known I would have gone.",
+            "If I'd known I would have gone.",
+            "If I had known I'd have gone.",
+        ]
+        lines = self.lines_for("rewrite", answers)
+        self.assertTrue(any("must ask for the full form" in line for line in lines))
+        self.assertEqual(self.lines_for("rewrite", answers, FULL), [])
+
+
+class CommaPieceTest(Lessons):
+    def setUp(self):
+        super().setUp()
+        self.original = self.folder.lesson.read_text(encoding="utf-8")
+
+    def reorder_lines(self, pieces, accepted):
+        def mutate(lesson):
+            lesson["exercises"][1].update(pieces=pieces, accepted=accepted)
+
+        self.folder.lesson.write_text(self.original, encoding="utf-8")
+        self.folder.change(mutate)
+        return [line for line in rule_lines(self.folder) if "GR-1-01-E02" in line]
+
+    def test_f08_r08_comma_pieces_build_every_accepted_answer(self):
+        pieces = ["my sister,", "who is a nurse,", "lives in Hue"]
+        good = "My sister, who is a nurse, lives in Hue."
+        self.assertEqual(self.reorder_lines(pieces, [good]), [])
+        bare = "My sister who is a nurse lives in Hue."
+        self.assertEqual(len(self.reorder_lines(pieces, [good, bare])), 1)
+        self.assertTrue(self.reorder_lines(pieces, ["My sister, who is a nurse, lives."]))
+        self.assertEqual(
+            self.reorder_lines(["at night", "I", "read"], ["At night, I read."]),
+            [
+                "topics/GR-1-01.json: GR-1-01-E02: "
+                "the comma-free form of 'At night, I read.' is not accepted"
+            ],
+        )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,88 @@
+{
+  "code": "GR-3-02",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "4f59135b63633f17",
+    "rule": "7caf44a28672ab1e",
+    "use_task": "e8912196da24fe61",
+    "sources": "87b6b0f2d9e0f3c1",
+    "examples[0]": "1903a174714e3a47",
+    "examples[1]": "1e3b6fdd22efe5f7",
+    "examples[2]": "f939ad67bd949af8",
+    "common_mistakes[0]": "ffffae233e62cba4",
+    "common_mistakes[1]": "17647e635f9c9ad6",
+    "common_mistakes[2]": "50c26b136240365f",
+    "GR-3-02-E01": "21ea869702e441bb",
+    "GR-3-02-E02": "bc30b80e7fc82e53",
+    "GR-3-02-E03": "88bc56a325776964",
+    "GR-3-02-E04": "e1987527b550fe7d",
+    "GR-3-02-E05": "6f73e854e5c63861",
+    "GR-3-02-E06": "fb45685cbcdb8d68",
+    "GR-3-02-E07": "ae8efcec4a40c5cf",
+    "GR-3-02-E08": "9f6097d23bea649a",
+    "GR-3-02-E09": "36f2ae0972d09754",
+    "GR-3-02-E10": "320db52706c002ad",
+    "GR-3-02-E11": "d4d6a74280086fc8",
+    "GR-3-02-E12": "9031fa06c5a35745",
+    "GR-3-02-E13": "6af9354c3acd776f",
+    "GR-3-02-E14": "257f3b45f3962857",
+    "GR-3-02-E15": "a6927ebcfcbc50ca",
+    "GR-3-02-E16": "dc5fa5170526d651"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says 'When it comes second, put a comma before it'. This is false: it contradicts its own example 'We left because it was late', the Vietnamese rule ('thường không phẩy') and the explanation of E16.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-02-E09",
+      "criterion": 4,
+      "problem": "'Whenever the phone rang, she answered it.' changes only the wrong time word and is correct, natural English, but it is not in accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-02-E06",
+      "criterion": 4,
+      "problem": "The learner has to choose the verb form, and the present perfect is also correct after 'as soon as': 'I will email you as soon as the results have arrived.' It is not in accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-3-02-E11",
+      "criterion": 13,
+      "problem": "The exercise tests 'because of' + noun against 'because' + clause, but the rule never mentions 'because of'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-3-02-E09",
+      "criterion": 4,
+      "problem": "The instruction only says to change the wrong word of time. \"Once the phone rang, she answered it.\" and \"After the phone rang, she answered it.\" change that one word and are correct, but they are not accepted, although As and Whenever are.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-02-E13": [
+      "When the bell rang, the students stood up."
+    ],
+    "GR-3-02-E14": [
+      "Since it was late, we took a taxi."
+    ],
+    "GR-3-02-E15": [
+      "I will wait until the rain stops."
+    ],
+    "GR-3-02-E16": [
+      "She was happy because she had passed the test."
+    ]
+  }
+}

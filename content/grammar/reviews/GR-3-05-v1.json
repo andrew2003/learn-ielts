@@ -1,0 +1,61 @@
+{
+  "code": "GR-3-05",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "7fd81ad884c38a74",
+    "rule": "7e1236a2a20dde6e",
+    "use_task": "e76b2501167cd464",
+    "sources": "25ee8764f0560aa7",
+    "examples[0]": "beaf9f062bfac6e0",
+    "examples[1]": "b0b9f910713ccf3b",
+    "examples[2]": "a247823a4bd211b4",
+    "common_mistakes[0]": "abda454b562ebf72",
+    "common_mistakes[1]": "a052335088bebd58",
+    "GR-3-05-E01": "7f4b6f0becc48f45",
+    "GR-3-05-E02": "7174ea2bc4772eec",
+    "GR-3-05-E03": "431b5b6a820ce681",
+    "GR-3-05-E04": "165086e1181f50c7",
+    "GR-3-05-E05": "1e249da8098e0861",
+    "GR-3-05-E06": "2bc156dbed86d3c2",
+    "GR-3-05-E07": "4967f7d4602b04b0",
+    "GR-3-05-E08": "5a2e25d32990555f",
+    "GR-3-05-E09": "6d2f6ded415e0640",
+    "GR-3-05-E10": "bb84868572b44105",
+    "GR-3-05-E11": "31cc2cd1ed0d7823",
+    "GR-3-05-E12": "d68f3c9150056d58",
+    "GR-3-05-E13": "531e01df7027dd69",
+    "GR-3-05-E14": "6ecc45b3ff75c853",
+    "GR-3-05-E15": "09a17d6bdec37064",
+    "GR-3-05-E16": "1d154a971fa0706a"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[2]",
+      "criterion": 7,
+      "problem": "The Vietnamese translation leaves out the negative meaning of 'unless': 'Nếu chúng ta hành động ngay, vấn đề sẽ tệ hơn' means 'If we act now, the problem will get worse', the opposite of the English.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-05-E13": [
+      "We will stay at home if it rains.",
+      "If it rains we will stay at home."
+    ],
+    "GR-3-05-E14": [
+      "If you practise you will improve."
+    ],
+    "GR-3-05-E15": [
+      "Unless he hurries he will miss the train.",
+      "He will miss the train unless he hurries."
+    ],
+    "GR-3-05-E16": [
+      "If you heat ice it melts."
+    ]
+  }
+}

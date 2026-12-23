@@ -1,0 +1,60 @@
+{
+  "code": "GR-3-03",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "6102b0203d079500",
+    "rule": "85a42d4a46bb8a64",
+    "use_task": "fe3aff90370e9482",
+    "sources": "46877c22a760449b",
+    "examples[0]": "f8084b773d81535c",
+    "examples[1]": "24cc5daeda3c4e1a",
+    "examples[2]": "06f6bcb233c4abc7",
+    "common_mistakes[0]": "77299229bedc4ed7",
+    "common_mistakes[1]": "06fc7bd41369512d",
+    "common_mistakes[2]": "0ae3f049bd74b274",
+    "GR-3-03-E01": "bc17cd6e8ba2e812",
+    "GR-3-03-E02": "d5d598a33cd26ebd",
+    "GR-3-03-E03": "54bb93be60e383fc",
+    "GR-3-03-E04": "7318e9f4c9ac7673",
+    "GR-3-03-E05": "59962d99aa658eee",
+    "GR-3-03-E06": "4a30defb0f5a5c21",
+    "GR-3-03-E07": "8fbdaf59442ddd8d",
+    "GR-3-03-E08": "920a3b9a0ab9f8e8",
+    "GR-3-03-E09": "a5266d62552b1ce6",
+    "GR-3-03-E10": "dcee9e51b3d46b7d",
+    "GR-3-03-E11": "1ac736d08cbec6ab",
+    "GR-3-03-E12": "a9efe3926d083a44",
+    "GR-3-03-E13": "ed69a5a21a6c347f",
+    "GR-3-03-E14": "e12de5f00b29da27",
+    "GR-3-03-E15": "3ac2e284eacc4030",
+    "GR-3-03-E16": "64d9acb1a4a25402"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-03-E01",
+      "criterion": 6,
+      "problem": "The English explanation says 'a person is a thing: which.' This is false and contradicts the accepted answer 'who' and the Vietnamese explanation.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-03-E13": [
+      "The girl who sits next to me is from Japan."
+    ],
+    "GR-3-03-E14": [
+      "I like the café where we first met."
+    ],
+    "GR-3-03-E15": [
+      "People whose jobs are stressful need more rest."
+    ],
+    "GR-3-03-E16": [
+      "The book that you lent me was very useful."
+    ]
+  }
+}

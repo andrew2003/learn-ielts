@@ -1,0 +1,439 @@
+{
+  "code": "GR-3-12",
+  "level": 3,
+  "title": {
+    "vi": "Khuyết thiếu: khả năng xảy ra và suy đoán",
+    "en": "Modals: possibility and deduction"
+  },
+  "error_codes": [
+    "MOD-02",
+    "MOD-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-10"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The keys might be in the kitchen.",
+      "translation_vi": "Chìa khóa có thể ở trong bếp."
+    },
+    {
+      "sentence": "You have walked all day, so you must be tired.",
+      "translation_vi": "Bạn đã đi bộ cả ngày nên chắc là mệt rồi."
+    },
+    {
+      "sentence": "She can't have seen the message; her phone was off.",
+      "translation_vi": "Chắc chắn cô ấy chưa thấy tin nhắn, vì điện thoại của cô ấy đã tắt."
+    }
+  ],
+  "rule": {
+    "vi": "may, might, could + động từ: có thể (chưa chắc). might not, may not: có thể không. must + động từ: chắc chắn đúng (suy đoán từ bằng chứng). can't + động từ: chắc chắn không đúng; không dùng mustn't cho suy đoán. Nói về quá khứ: modal + have + quá khứ phân từ: She must have left. They can't have seen it. It might have rained. Sau modal dùng be, have; không dùng has, to.",
+    "en": "may, might, could + verb: it is possible. may not, might not: possibly not. must + verb: I am sure it is true, from the evidence. can't + verb: I am sure it is not true; do not use mustn't for this. For the past use modal + have + past participle: She must have left. They can't have seen it. It might have rained. After a modal use be or have, never has, and no to."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She has been studying all night. She mustn't be tired now.",
+      "right": "She has been studying all night. She must be tired now.",
+      "note": {
+        "vi": "Suy đoán chắc chắn đúng dùng must.",
+        "en": "For a sure deduction use must."
+      }
+    },
+    {
+      "wrong": "He must has gone home.",
+      "right": "He must have gone home.",
+      "note": {
+        "vi": "Sau must dùng have.",
+        "en": "Use have after must."
+      }
+    },
+    {
+      "wrong": "It might to rain later.",
+      "right": "It might rain later.",
+      "note": {
+        "vi": "Không có to sau might.",
+        "en": "No to after might."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-12-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The lights are off and their car has gone. They ___ be at home.",
+      "options": [
+        "must",
+        "can't",
+        "mustn't"
+      ],
+      "pieces": [],
+      "accepted": [
+        "can't"
+      ],
+      "distractors": [
+        "must",
+        "mustn't"
+      ],
+      "explanation": {
+        "vi": "Bằng chứng cho thấy chắc chắn không: can't.",
+        "en": "The evidence rules it out: can't."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Ms Ha has worked in this lab for ten years, so she ___ know how to use the microscope.",
+      "options": [
+        "mustn't",
+        "must",
+        "can't"
+      ],
+      "pieces": [],
+      "accepted": [
+        "must"
+      ],
+      "distractors": [
+        "mustn't",
+        "can't"
+      ],
+      "explanation": {
+        "vi": "Gần như chắc chắn: must.",
+        "en": "Almost certain: must."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng đúng của động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "I am not sure where Lan is. She might ___ (be) in the library.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "be"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "might + nguyên mẫu.",
+        "en": "might + base verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng đúng của động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "The ground is wet. It must have ___ (rain) last night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "rained"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "must have + quá khứ phân từ.",
+        "en": "must have + past participle."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ bắt đầu bằng “c”: chắc chắn không đúng.",
+        "en": "Write one word that starts with “c”: it is certainly not true."
+      },
+      "text": "That man ___ be Mr Hung. Mr Hung is in Japan this week.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "can't",
+        "couldn't"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chắc chắn không phải: can't.",
+        "en": "It is impossible: can't."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu dùng “so” và “must”. Bắt đầu bằng “His eyes”.",
+        "en": "Make one sentence with “so” and “must”. Start with “His eyes”."
+      },
+      "text": "His eyes are red. I am sure he is tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "His eyes are red, so he must be tired.",
+        "His eyes are red so he must be tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Suy đoán chắc chắn: must be.",
+        "en": "A sure deduction: must be."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “might”. Bắt đầu bằng “It”.",
+        "en": "Rewrite with “might”. Start with “It”."
+      },
+      "text": "Perhaps it will snow tonight.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It might snow tonight."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Perhaps = might.",
+        "en": "Perhaps becomes might."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “must have”. Bắt đầu bằng “Someone”.",
+        "en": "Rewrite with “must have”. Start with “Someone”."
+      },
+      "text": "I am sure someone took my umbrella.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Someone must have taken my umbrella."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Quá khứ: must have taken.",
+        "en": "Past: must have taken."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "She must has forgotten the meeting.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She must have forgotten the meeting."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau must dùng have.",
+        "en": "Use have after must."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "He might to come later.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He might come later."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không có to sau might.",
+        "en": "No to after might."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ: dạng động từ sai.",
+        "en": "Change one word only: the wrong verb form."
+      },
+      "text": "They can't have saw the email.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They can't have seen the email."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have + phân từ seen.",
+        "en": "have + the participle seen."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-12-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ bằng một modal bắt đầu bằng “m” để nói bạn chắc chắn.",
+        "en": "Change one word only, using a modal that starts with “m” to show you are sure."
+      },
+      "text": "Nam has just run ten kilometres, so he can't be tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Nam has just run ten kilometres, so he must be tired.",
+        "Nam has just run ten kilometres so he must be tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chạy xa thì chắc chắn mệt: must.",
+        "en": "After such a run he is surely tired: must."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-3-12-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The results” và kết thúc bằng “tomorrow”.",
+        "en": "Put the pieces in order to make a statement that starts with “The results” and ends with “tomorrow”."
+      },
+      "text": "may / The results / tomorrow / be ready",
+      "options": [],
+      "pieces": [
+        "may",
+        "The results",
+        "tomorrow",
+        "be ready"
+      ],
+      "accepted": [
+        "The results may be ready tomorrow."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "may + be: có thể.",
+        "en": "may + be: it is possible."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-12-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "have / the bus / She / missed / might",
+      "options": [],
+      "pieces": [
+        "have",
+        "the bus",
+        "She",
+        "missed",
+        "might"
+      ],
+      "accepted": [
+        "She might have missed the bus."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "might have + phân từ.",
+        "en": "might have + participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-12-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "be / That story / true / cannot",
+      "options": [],
+      "pieces": [
+        "be",
+        "That story",
+        "true",
+        "cannot"
+      ],
+      "accepted": [
+        "That story cannot be true."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "cannot be: chắc chắn không.",
+        "en": "cannot be: it is impossible."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-12-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The keys”.",
+        "en": "Put the pieces in order to make a statement that starts with “The keys”."
+      },
+      "text": "in the kitchen / could / The keys / be",
+      "options": [],
+      "pieces": [
+        "in the kitchen",
+        "could",
+        "The keys",
+        "be"
+      ],
+      "accepted": [
+        "The keys could be in the kitchen."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "could be + nơi chốn.",
+        "en": "could be + place."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu suy đoán: một về hiện tại (must, might, can't) và một về quá khứ (have + phân từ).",
+    "en": "Write 2 guesses: one about now (must, might, can't) and one about the past (have + participle)."
+  },
+  "sources": [
+    {
+      "title": "English modal verbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_modal_verbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Epistemic modality (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Epistemic_modality",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "code": "GR-3-10",
+  "level": 3,
+  "title": {
+    "vi": "Khuyết thiếu: khả năng, cho phép, khuyên",
+    "en": "Modals: ability, permission, advice"
+  },
+  "error_codes": [
+    "MOD-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-07"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "My brother could read when he was four.",
+      "translation_vi": "Em trai tôi biết đọc khi mới bốn tuổi."
+    },
+    {
+      "sentence": "May I leave the room, please?",
+      "translation_vi": "Em xin phép ra ngoài được không ạ?"
+    },
+    {
+      "sentence": "You should revise a little every day.",
+      "translation_vi": "Bạn nên ôn một ít mỗi ngày."
+    }
+  ],
+  "rule": {
+    "vi": "Sau động từ khuyết thiếu là động từ nguyên mẫu, không có to, không thêm -s: She can swim. Khả năng: can (hiện tại), could (quá khứ), be able to (mọi thì: will be able to). Cho phép: can (thân mật), may (trang trọng): May I leave early? Lời khuyên: should: You should rest. Phủ định: cannot (can't), could not, may not, should not. Câu hỏi: đưa khuyết thiếu lên đầu. Không dùng hai khuyết thiếu liền nhau: không nói will can.",
+    "en": "A modal verb is followed by the base verb, with no to and no -s: She can swim. Ability: can (now), could (past), be able to (any tense: will be able to). Permission: can (informal), may (formal): May I leave early? Advice: should: You should rest. Negatives: cannot (can't), could not, may not, should not. Questions put the modal first. Do not use two modals together: never will can."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "He can plays the guitar.",
+      "right": "He can play the guitar.",
+      "note": {
+        "vi": "Sau can dùng động từ nguyên mẫu.",
+        "en": "Use the base verb after can."
+      }
+    },
+    {
+      "wrong": "You should to see a doctor.",
+      "right": "You should see a doctor.",
+      "note": {
+        "vi": "Không có to sau should.",
+        "en": "No to after should."
+      }
+    },
+    {
+      "wrong": "I will can help you tomorrow.",
+      "right": "I will be able to help you tomorrow.",
+      "note": {
+        "vi": "Sau will dùng be able to.",
+        "en": "After will, use be able to."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-3-10-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My brother ___ read when he was four.",
+      "options": [
+        "can",
+        "is able to",
+        "could"
+      ],
+      "pieces": [],
+      "accepted": [
+        "could"
+      ],
+      "distractors": [
+        "can",
+        "is able to"
+      ],
+      "explanation": {
+        "vi": "Khả năng trong quá khứ: could.",
+        "en": "Past ability: could."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ I use your dictionary, Professor?",
+      "options": [
+        "May",
+        "Am",
+        "Able"
+      ],
+      "pieces": [],
+      "accepted": [
+        "May"
+      ],
+      "distractors": [
+        "Am",
+        "Able"
+      ],
+      "explanation": {
+        "vi": "Xin phép trang trọng: May I.",
+        "en": "Formal permission: May I."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng đúng của động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "Our new classmate can ___ (speak) three languages.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "speak"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "can + nguyên mẫu.",
+        "en": "can + base verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng dạng đúng của động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "That cough sounds bad. You should ___ (see) a doctor.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "see"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "should + nguyên mẫu.",
+        "en": "should + base verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ để hoàn thành cụm chỉ khả năng.",
+        "en": "Write one word to complete the phrase of ability."
+      },
+      "text": "After this course, you will be ___ to write a report.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "able"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will be able to là cách nói “có thể” ở tương lai.",
+        "en": "will be able to is how we say can in the future."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai ý thành một câu dùng “so” và “should”. Bắt đầu bằng “You look tired”.",
+        "en": "Make one sentence with “so” and “should”. Start with “You look tired”."
+      },
+      "text": "You look tired. My advice is to take a break.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "You look tired, so you should take a break.",
+        "You look tired so you should take a break."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lời khuyên: should + take.",
+        "en": "Advice: should + take."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu dùng “could”.",
+        "en": "Rewrite the sentence with “could”."
+      },
+      "text": "Tuan was able to ride a bike at five.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Tuan could ride a bike at five."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "could thay cho was able to.",
+        "en": "could replaces was able to."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành lời khuyên dùng “should”. Bắt đầu bằng “You”.",
+        "en": "Rewrite as advice with “should”. Start with “You”."
+      },
+      "text": "It is a good idea for you to check your answers.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "You should check your answers."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "should = nên.",
+        "en": "should gives advice."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "She can sings very well.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She can sing very well."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau can không thêm -s.",
+        "en": "No -s after can."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "You should to practise every day.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "You should practise every day."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "should đi thẳng với động từ.",
+        "en": "should goes straight before the verb."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa lỗi, giữ “will” và ý chỉ khả năng (dùng “able”).",
+        "en": "Fix the mistake, keeping “will” and the idea of ability (use “able”)."
+      },
+      "text": "We will can meet tomorrow.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We will be able to meet tomorrow."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không dùng will can.",
+        "en": "will can is not possible."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Xóa đúng một từ để câu đúng.",
+        "en": "Delete exactly one word to fix the sentence."
+      },
+      "text": "May I to leave the room?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "May I leave the room?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không có to sau may.",
+        "en": "No to after may."
+      },
+      "error_code": "MOD-01"
+    },
+    {
+      "id": "GR-3-10-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "drink / You / more water / should",
+      "options": [],
+      "pieces": [
+        "drink",
+        "You",
+        "more water",
+        "should"
+      ],
+      "accepted": [
+        "You should drink more water."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "should + động từ + tân ngữ.",
+        "en": "should + verb + object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-10-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Students” và kết thúc bằng “library”.",
+        "en": "Put the pieces in order to make a statement that starts with “Students” and ends with “library”."
+      },
+      "text": "borrow books / from the library / can / Students",
+      "options": [],
+      "pieces": [
+        "borrow books",
+        "from the library",
+        "can",
+        "Students"
+      ],
+      "accepted": [
+        "Students can borrow books from the library."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "can + borrow, nơi chốn ở cuối.",
+        "en": "can + borrow, with the place at the end."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-10-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I will” và kết thúc bằng “year”.",
+        "en": "Put the pieces in order to make a statement that starts with “I will” and ends with “year”."
+      },
+      "text": "able to drive / next year / I will / be",
+      "options": [],
+      "pieces": [
+        "able to drive",
+        "next year",
+        "I will",
+        "be"
+      ],
+      "accepted": [
+        "I will be able to drive next year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will be able to + động từ.",
+        "en": "will be able to + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-3-10-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "a computer / could not / My grandmother / use",
+      "options": [],
+      "pieces": [
+        "a computer",
+        "could not",
+        "My grandmother",
+        "use"
+      ],
+      "accepted": [
+        "My grandmother could not use a computer."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "could not + nguyên mẫu.",
+        "en": "could not + base verb."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một điều bạn làm được và một lời khuyên cho bạn cùng lớp.",
+    "en": "Write 2 sentences: one thing you can do and one piece of advice for a classmate."
+  },
+  "sources": [
+    {
+      "title": "English modal verbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_modal_verbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Modal verb (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Modal_verb",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

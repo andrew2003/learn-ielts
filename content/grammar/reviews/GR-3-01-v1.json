@@ -1,0 +1,67 @@
+{
+  "code": "GR-3-01",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "a980737915aefb54",
+    "rule": "726da26e94e17b64",
+    "use_task": "cfd6bb37a44813e8",
+    "sources": "3cbd32d0124c425a",
+    "examples[0]": "eafc28f183b56d51",
+    "examples[1]": "daba772288ff6ffd",
+    "examples[2]": "bca7008cf0f398a7",
+    "common_mistakes[0]": "939dedd075e63a87",
+    "common_mistakes[1]": "098d2db238e18ffa",
+    "common_mistakes[2]": "b6b5664276a763e2",
+    "GR-3-01-E01": "1e3f09eb83474c56",
+    "GR-3-01-E02": "8840db8213a6a060",
+    "GR-3-01-E03": "6031cbd58581d979",
+    "GR-3-01-E04": "1c5fcdc3bc1c69cf",
+    "GR-3-01-E05": "72b8a59502da4925",
+    "GR-3-01-E06": "138a70d530a2170a",
+    "GR-3-01-E07": "49e471dc7282f1cb",
+    "GR-3-01-E08": "77167b033364c378",
+    "GR-3-01-E09": "6bce1d98af337cef",
+    "GR-3-01-E10": "7e60d79355dd10ac",
+    "GR-3-01-E11": "8f667264a0fc15ae",
+    "GR-3-01-E12": "7a678d30df25f390",
+    "GR-3-01-E13": "e90e2848ae0ed684",
+    "GR-3-01-E14": "4128d62491919c5c",
+    "GR-3-01-E15": "6b3f816de84d9eb4",
+    "GR-3-01-E16": "e4684eea7fada660"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-3-01-E06",
+      "criterion": 4,
+      "problem": "The instruction allows any one contrast linker and the explanation says 'but or yet', but the correct answer with 'yet' is not in accepted.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 2,
+      "where": "GR-3-01-E06",
+      "criterion": 4,
+      "problem": "The instruction allows any one linker that shows contrast, so \"The new phone is powerful, although its battery is weak.\" and \"The new phone is powerful, though its battery is weak.\" also follow it (same words, same order, one contrast linker), but they are not accepted. The rule itself mentions Although as a contrast linker.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-3-01-E13": [
+      "The rent is high, so many students share a flat."
+    ],
+    "GR-3-01-E14": [
+      "It was raining, but the match continued."
+    ],
+    "GR-3-01-E15": [
+      "Prices rose, yet sales did not fall."
+    ],
+    "GR-3-01-E16": [
+      "You can walk there, or you can take the bus."
+    ]
+  }
+}

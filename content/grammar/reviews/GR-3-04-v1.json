@@ -1,0 +1,52 @@
+{
+  "code": "GR-3-04",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 4,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "6ec63675910fcf64",
+    "rule": "8790927a9bd32e5e",
+    "use_task": "d23d777003667d9b",
+    "sources": "46877c22a760449b",
+    "examples[0]": "bfe08a49b67ca7f8",
+    "examples[1]": "fc00730f9b88e870",
+    "examples[2]": "2329be1fa944e9d6",
+    "common_mistakes[0]": "b535edc1b17e4461",
+    "common_mistakes[1]": "b37caa081291fbe0",
+    "common_mistakes[2]": "044e0ed1f917d2a4",
+    "GR-3-04-E01": "b28d41480501482e",
+    "GR-3-04-E02": "be83b2354151cead",
+    "GR-3-04-E03": "e7c6f41b65d5db7f",
+    "GR-3-04-E04": "db4a569b649dc1c7",
+    "GR-3-04-E05": "595010023f5f6c7c",
+    "GR-3-04-E06": "daa8b0f216cc200f",
+    "GR-3-04-E07": "d5c2470347e82371",
+    "GR-3-04-E08": "c97c2942351bc5d6",
+    "GR-3-04-E09": "22617a7854b30681",
+    "GR-3-04-E10": "e0e939229d313e67",
+    "GR-3-04-E11": "bb96e7284401cbd5",
+    "GR-3-04-E12": "244ad94a982a787a",
+    "GR-3-04-E13": "7e0331abdadf1ef0",
+    "GR-3-04-E14": "28af7202cd080c64",
+    "GR-3-04-E15": "8a12d42b0c33dbd3",
+    "GR-3-04-E16": "fa1489d204aeff9f"
+  },
+  "findings": [],
+  "reorder_orders": {
+    "GR-3-04-E13": [
+      "My sister, who is a nurse, works at night."
+    ],
+    "GR-3-04-E14": [
+      "Da Lat, where I was born, is very cool."
+    ],
+    "GR-3-04-E15": [
+      "Our teacher, whose name is Linh, comes from Hue."
+    ],
+    "GR-3-04-E16": [
+      "I love my old bike, which was a present."
+    ]
+  }
+}
