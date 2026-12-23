@@ -1,0 +1,95 @@
+{
+  "code": "GR-4-10",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "7971d48ea67a14c9",
+    "rule": "30c1e6515e103c1e",
+    "use_task": "a962378118d627ef",
+    "sources": "1fdae8bc80f65fb2",
+    "examples[0]": "ea54ad0eb3068c86",
+    "examples[1]": "190128882d3d5c33",
+    "examples[2]": "6762edb3a61f2b14",
+    "common_mistakes[0]": "80075d87aeaba4df",
+    "common_mistakes[1]": "8bd2fb1d9abedaf8",
+    "common_mistakes[2]": "8f3f5f69c36f32c5",
+    "GR-4-10-E01": "b480b7e142c7eb3c",
+    "GR-4-10-E02": "a405ee3e8277f2fa",
+    "GR-4-10-E03": "c180df4b53ce4c48",
+    "GR-4-10-E04": "109fbfdd20478c28",
+    "GR-4-10-E05": "9cc1ae511e6ddd6b",
+    "GR-4-10-E06": "6341368a004b6b45",
+    "GR-4-10-E07": "785d96fe4c91c25c",
+    "GR-4-10-E08": "c16ebdb4d75744aa",
+    "GR-4-10-E09": "ae4cbc642d36eca0",
+    "GR-4-10-E10": "e5e1251e4ce2ee5e",
+    "GR-4-10-E11": "eefdf00fb6fd98e3",
+    "GR-4-10-E12": "245fb9c7ef819fbf",
+    "GR-4-10-E13": "04d50c45b8e991d3",
+    "GR-4-10-E14": "09a7624364a8a21e",
+    "GR-4-10-E15": "33a4b2f14292e611",
+    "GR-4-10-E16": "9738c6cf0a3e32ea"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says 'Passive meaning: use the -ing form', but the passive meaning takes the past participle, as its own example 'the goods made here' and the Vietnamese version ('quá khứ phân từ') show.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "common_mistakes[2]",
+      "criterion": 3,
+      "problem": "'Cars which parked here will be removed.' is not really wrong: park is also used without an object, so 'which parked here' can be a normal active past clause. The rule's '(which parked is wrong)' has the same problem.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-10-E11",
+      "criterion": 15,
+      "problem": "'Cars which parked here will be removed.' can be read as a correct sentence (cars that parked here in the past), so there is no certain mistake to fix.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-10-E09",
+      "criterion": 4,
+      "problem": "'Change one word only' also allows 'The woman in a red coat is my teacher.' (wear → in), which is correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-10-E10",
+      "criterion": 4,
+      "problem": "'Change one word only' also allows other participles, for example 'The letters posted yesterday have not arrived.' or 'mailed', which are correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-10-E14",
+      "criterion": 4,
+      "problem": "The pieces also make 'Goods popular here are made in Vietnam.', a correct sentence that starts with 'Goods' and is not accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-10-E13": [
+      "The girl singing on stage is my sister."
+    ],
+    "GR-4-10-E15": [
+      "The road linking the two towns is closed."
+    ],
+    "GR-4-10-E16": [
+      "Lan, born in Hue, now lives in Da Lat."
+    ],
+    "GR-4-10-E14": [
+      "Goods made in Vietnam are popular here."
+    ]
+  }
+}

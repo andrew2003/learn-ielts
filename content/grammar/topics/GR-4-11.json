@@ -1,0 +1,447 @@
+{
+  "code": "GR-4-11",
+  "level": 4,
+  "title": {
+    "vi": "Mệnh đề phân từ",
+    "en": "Participle clauses"
+  },
+  "error_codes": [
+    "CLA-06",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-4-10"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Walking home, I saw an old friend.",
+      "translation_vi": "Đang đi bộ về nhà, tôi thấy một người bạn cũ."
+    },
+    {
+      "sentence": "Written in simple English, the book is easy to read.",
+      "translation_vi": "Được viết bằng tiếng Anh đơn giản, cuốn sách rất dễ đọc."
+    },
+    {
+      "sentence": "Having finished the report, she sent it to her manager.",
+      "translation_vi": "Làm xong báo cáo, cô ấy gửi nó cho quản lý."
+    },
+    {
+      "sentence": "The boy sat by the window, reading a book.",
+      "translation_vi": "Cậu bé ngồi bên cửa sổ, đọc sách."
+    }
+  ],
+  "rule": {
+    "vi": "Mệnh đề phân từ rút gọn một mệnh đề có cùng chủ ngữ với mệnh đề chính. V-ing: chủ động, cùng lúc hoặc nguyên nhân: Feeling tired, I went home. Quá khứ phân từ: bị động: Built in 1900, the station is old. Having + phân từ: việc xảy ra trước: Having eaten, we left. Chủ ngữ của mệnh đề chính phải là người hoặc vật làm (hoặc chịu) hành động đó. Mệnh đề đứng đầu câu có dấu phẩy sau nó.",
+    "en": "A participle clause shortens a clause that has the same subject as the main clause. -ing: active, same time or reason: Feeling tired, I went home. Past participle: passive: Built in 1900, the station is old. Having + participle: an earlier action: Having eaten, we left. The subject of the main clause must be the one that does (or receives) the action. A clause at the start of the sentence is followed by a comma."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Walking home, the rain started.",
+      "right": "Walking home, I got caught in the rain.",
+      "note": {
+        "vi": "Chủ ngữ phải là người đang đi.",
+        "en": "The subject must be the one who is walking."
+      }
+    },
+    {
+      "wrong": "Building in 1900, the station is old.",
+      "right": "Built in 1900, the station is old.",
+      "note": {
+        "vi": "Nhà ga được xây: dùng phân từ.",
+        "en": "The station was built: use the participle."
+      }
+    },
+    {
+      "wrong": "Having finish dinner, we left.",
+      "right": "Having finished dinner, we left.",
+      "note": {
+        "vi": "Sau having dùng quá khứ phân từ.",
+        "en": "Use a past participle after having."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-11-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ home, I saw an accident.",
+      "options": [
+        "Walked",
+        "Walking",
+        "Walk"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Walking"
+      ],
+      "distractors": [
+        "Walked",
+        "Walk"
+      ],
+      "explanation": {
+        "vi": "Chủ động, cùng lúc: V-ing.",
+        "en": "Active, same time: -ing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ in simple English, the book is easy to read.",
+      "options": [
+        "Writing",
+        "Wrote",
+        "Written"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Written"
+      ],
+      "distractors": [
+        "Writing",
+        "Wrote"
+      ],
+      "explanation": {
+        "vi": "Sách được viết: phân từ.",
+        "en": "The book was written: participle."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ finished the report, she sent it.",
+      "options": [
+        "Having",
+        "Have",
+        "Had"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Having"
+      ],
+      "distractors": [
+        "Have",
+        "Had"
+      ],
+      "explanation": {
+        "vi": "Having + phân từ: việc xảy ra trước.",
+        "en": "Having + participle: an earlier action."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của động từ trong ngoặc.",
+        "en": "Write the correct form of the verb in brackets."
+      },
+      "text": "___ (see) from the hill, the city looks small.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Seen"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thành phố được nhìn: Seen.",
+        "en": "The city is seen: Seen."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của động từ trong ngoặc.",
+        "en": "Write the correct form of the verb in brackets."
+      },
+      "text": "___ (feel) tired, he went to bed early.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Feeling"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nguyên nhân, chủ động: Feeling.",
+        "en": "Reason, active: Feeling."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng “having” + phân từ.",
+        "en": "Use “having” + participle."
+      },
+      "text": "___ (complete) the course, Nam found a job.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Having completed"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Xong khóa học trước: Having completed.",
+        "en": "The course ended first: Having completed."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “Wanting”.",
+        "en": "Rewrite, starting with “Wanting”."
+      },
+      "text": "Because she wanted to save money, she cooked at home.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Wanting to save money, she cooked at home.",
+        "Wanting to save money she cooked at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cùng chủ ngữ: bỏ because she, dùng V-ing.",
+        "en": "Same subject: drop because she, use -ing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, bắt đầu bằng “Having read”.",
+        "en": "Make one sentence that starts with “Having read”."
+      },
+      "text": "He had read the news.\nHe called his mother.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Having read the news, he called his mother.",
+        "Having read the news he called his mother."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Having + phân từ cho việc trước.",
+        "en": "Having + participle for the earlier action."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “finish”.",
+        "en": "Change one word only, using a form of “finish”."
+      },
+      "text": "Having finish dinner, we went for a walk.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Having finished dinner, we went for a walk.",
+        "Having finished dinner we went for a walk."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Having + finished.",
+        "en": "Having + finished."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “build”.",
+        "en": "Change one word only, using a form of “build”."
+      },
+      "text": "Building in 1900, the station is still in use.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Built in 1900, the station is still in use.",
+        "Built in 1900 the station is still in use."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nhà ga được xây: Built.",
+        "en": "The station was built: Built."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “open”.",
+        "en": "Change one word only, using a form of “open”."
+      },
+      "text": "Opened the door, she heard a strange noise.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Opening the door, she heard a strange noise.",
+        "Opening the door she heard a strange noise."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cô ấy mở cửa: Opening.",
+        "en": "She opens the door: Opening."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “see”.",
+        "en": "Change one word only, using a form of “see”."
+      },
+      "text": "Looking from the plane, the fields seemed tiny.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Seen from the plane, the fields seemed tiny.",
+        "Seen from the plane the fields seemed tiny."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cánh đồng được nhìn: Seen.",
+        "en": "The fields are seen: Seen."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-11-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Feeling”.",
+        "en": "Put the pieces in order to make a statement that starts with “Feeling”."
+      },
+      "text": "a café / we / Feeling hungry, / stopped at",
+      "options": [],
+      "pieces": [
+        "a café",
+        "we",
+        "Feeling hungry,",
+        "stopped at"
+      ],
+      "accepted": [
+        "Feeling hungry, we stopped at a café."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề V-ing, dấu phẩy, mệnh đề chính.",
+        "en": "-ing clause, comma, main clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-11-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Having lost”.",
+        "en": "Put the pieces in order to make a statement that starts with “Having lost”."
+      },
+      "text": "the key, / could not / Having lost / get in / Mai",
+      "options": [],
+      "pieces": [
+        "the key,",
+        "could not",
+        "Having lost",
+        "get in",
+        "Mai"
+      ],
+      "accepted": [
+        "Having lost the key, Mai could not get in."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Having + phân từ đứng trước chủ ngữ.",
+        "en": "Having + participle comes before the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-11-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Surrounded”.",
+        "en": "Put the pieces in order to make a statement that starts with “Surrounded”."
+      },
+      "text": "the village / by hills, / is quiet / Surrounded",
+      "options": [],
+      "pieces": [
+        "the village",
+        "by hills,",
+        "is quiet",
+        "Surrounded"
+      ],
+      "accepted": [
+        "Surrounded by hills, the village is quiet."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phân từ bị động đứng đầu câu.",
+        "en": "A passive participle opens the sentence."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-11-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The girl”.",
+        "en": "Put the pieces in order to make a statement that starts with “The girl”."
+      },
+      "text": "reading / The girl / a book / sat by the window,",
+      "options": [],
+      "pieces": [
+        "reading",
+        "The girl",
+        "a book",
+        "sat by the window,"
+      ],
+      "accepted": [
+        "The girl sat by the window, reading a book."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mệnh đề V-ing cuối câu chỉ việc cùng lúc.",
+        "en": "A final -ing clause shows a second action at the same time."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu có mệnh đề phân từ về một ngày của bạn.",
+    "en": "Write 2 sentences with participle clauses about your day."
+  },
+  "sources": [
+    {
+      "title": "Participle (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Participle",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

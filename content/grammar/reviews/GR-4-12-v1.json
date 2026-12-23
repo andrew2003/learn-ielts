@@ -1,0 +1,61 @@
+{
+  "code": "GR-4-12",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "0778a23220e3d8dc",
+    "rule": "eba8fd253716f0d7",
+    "use_task": "2f66cab1c763542a",
+    "sources": "f286be0cfa97253b",
+    "examples[0]": "ed91a2e8005d2e56",
+    "examples[1]": "ca04c9febfa7290a",
+    "examples[2]": "9410a12812b55019",
+    "examples[3]": "f0f8b1c1e94da37b",
+    "common_mistakes[0]": "e678fe5790bba546",
+    "common_mistakes[1]": "3b099fe8193a48bf",
+    "common_mistakes[2]": "72919069e609cb2c",
+    "GR-4-12-E01": "dae4e4a8abeddeb1",
+    "GR-4-12-E02": "e50577c0e871e531",
+    "GR-4-12-E03": "3c26a60d0884775f",
+    "GR-4-12-E04": "24c7726f01557ef0",
+    "GR-4-12-E05": "31760822bbe772f1",
+    "GR-4-12-E06": "6d5d2eb41363b732",
+    "GR-4-12-E07": "d583c4dd4382859e",
+    "GR-4-12-E08": "ac1a2f1b54efdbd6",
+    "GR-4-12-E09": "79d6254e420f80da",
+    "GR-4-12-E10": "1f1a4ba387e00698",
+    "GR-4-12-E11": "c1fcc8d5750aec2a",
+    "GR-4-12-E12": "55fcea0f40f2ea95",
+    "GR-4-12-E13": "d08c917c537250a0",
+    "GR-4-12-E14": "2149b382bbd0a910",
+    "GR-4-12-E15": "69b1a22acf18cf8b",
+    "GR-4-12-E16": "a6db2e38366b0e9b"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[1]",
+      "criterion": 7,
+      "problem": "The translation “Giá đã giảm mạnh” means prices fell sharply, the opposite of “a sharp rise in prices”.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-12-E14": [
+      "There was a fall in sales."
+    ],
+    "GR-4-12-E15": [
+      "The use of phones has increased."
+    ],
+    "GR-4-12-E13": [
+      "The growth of cities causes problems."
+    ],
+    "GR-4-12-E16": [
+      "An improvement in diet can reduce illness."
+    ]
+  }
+}

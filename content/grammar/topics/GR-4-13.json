@@ -1,0 +1,442 @@
+{
+  "code": "GR-4-13",
+  "level": 4,
+  "title": {
+    "vi": "Mở rộng cụm danh từ",
+    "en": "Longer noun phrases"
+  },
+  "error_codes": [
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-4-12"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The government has a five-year plan.",
+      "translation_vi": "Chính phủ có một kế hoạch năm năm."
+    },
+    {
+      "sentence": "They are building a new bus station.",
+      "translation_vi": "Họ đang xây một bến xe buýt mới."
+    },
+    {
+      "sentence": "The rising cost of living worries many families.",
+      "translation_vi": "Chi phí sinh hoạt tăng làm nhiều gia đình lo lắng."
+    },
+    {
+      "sentence": "A new report on water quality was published.",
+      "translation_vi": "Một báo cáo mới về chất lượng nước đã được công bố."
+    }
+  ],
+  "rule": {
+    "vi": "Trật tự trong cụm danh từ: từ hạn định + tính từ + danh từ bổ nghĩa + danh từ chính + cụm đứng sau: a new bus station; a long government report. Danh từ bổ nghĩa đứng trước danh từ chính và thường ở số ít: a book shop. Số + danh từ làm tính từ: có gạch nối, không thêm -s: a five-year plan. Cụm of hoặc giới từ đứng sau: the cost of the project; a report on water quality.",
+    "en": "Order in a noun phrase: determiner + adjective + noun that describes + main noun + phrase after it: a new bus station; a long government report. A describing noun comes before the main noun and is usually singular: a book shop. A number + noun used as an adjective takes a hyphen and no -s: a five-year plan. A phrase with of or another preposition comes after: the cost of the project; a report on water quality."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "They have a plan five-year.",
+      "right": "They have a five-year plan.",
+      "note": {
+        "vi": "Cụm số đứng trước danh từ.",
+        "en": "The number phrase comes before the noun."
+      }
+    },
+    {
+      "wrong": "We need a station bus new.",
+      "right": "We need a new bus station.",
+      "note": {
+        "vi": "Tính từ, danh từ bổ nghĩa, danh từ chính.",
+        "en": "Adjective, describing noun, main noun."
+      }
+    },
+    {
+      "wrong": "We discussed the of the project cost.",
+      "right": "We discussed the cost of the project.",
+      "note": {
+        "vi": "Danh từ chính đứng trước of.",
+        "en": "The main noun comes before of."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-13-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The government has a ___ plan.",
+      "options": [
+        "year-five",
+        "five-year",
+        "five years"
+      ],
+      "pieces": [],
+      "accepted": [
+        "five-year"
+      ],
+      "distractors": [
+        "year-five",
+        "five years"
+      ],
+      "explanation": {
+        "vi": "Số + danh từ số ít, có gạch nối.",
+        "en": "Number + singular noun with a hyphen."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "They want to build ___.",
+      "options": [
+        "a bus new station",
+        "a station new bus",
+        "a new bus station"
+      ],
+      "pieces": [],
+      "accepted": [
+        "a new bus station"
+      ],
+      "distractors": [
+        "a bus new station",
+        "a station new bus"
+      ],
+      "explanation": {
+        "vi": "Tính từ + danh từ bổ nghĩa + danh từ chính.",
+        "en": "Adjective + describing noun + main noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The article is about ___.",
+      "options": [
+        "the cost of city housing",
+        "the cost of housing city",
+        "cost the of city housing"
+      ],
+      "pieces": [],
+      "accepted": [
+        "the cost of city housing"
+      ],
+      "distractors": [
+        "the cost of housing city",
+        "cost the of city housing"
+      ],
+      "explanation": {
+        "vi": "city bổ nghĩa cho housing, đứng trước nó.",
+        "en": "city describes housing and comes before it."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Sắp các từ trong ngoặc thành đúng thứ tự.",
+        "en": "Put the words in brackets in the right order."
+      },
+      "text": "They live near the ___. (station / new / train)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "new train station"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "new + train + station.",
+        "en": "new + train + station."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Sắp các từ trong ngoặc thành đúng thứ tự.",
+        "en": "Put the words in brackets in the right order."
+      },
+      "text": "We read a ___. (report / government / long)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "long government report"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ trước danh từ bổ nghĩa.",
+        "en": "The adjective comes before the describing noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Sắp các từ trong ngoặc thành đúng thứ tự.",
+        "en": "Put the words in brackets in the right order."
+      },
+      "text": "There was a rise in the ___. (of / price / houses)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "price of houses"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ chính + of + danh từ.",
+        "en": "Main noun + of + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “It is a” và dùng “five-year”.",
+        "en": "Rewrite, starting with “It is a” and using “five-year”."
+      },
+      "text": "The plan lasts five years.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is a five-year plan."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "five-year đứng trước plan.",
+        "en": "five-year goes before plan."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, bắt đầu bằng “There is a” và kết thúc bằng “fish market”.",
+        "en": "Make one sentence that starts with “There is a” and ends with “fish market”."
+      },
+      "text": "There is a market.\nIt is small and it sells fresh fish.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There is a small fresh fish market.",
+        "There is a small fresh-fish market."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "small đứng trước fresh fish market.",
+        "en": "small goes before fresh fish market."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Viết lại câu, đặt các từ sau “has” đúng thứ tự.",
+        "en": "Rewrite the sentence with the words after “has” in the right order."
+      },
+      "text": "The city has a system transport modern.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The city has a modern transport system."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "modern + transport + system.",
+        "en": "modern + transport + system."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Viết lại câu, đặt các từ sau “discussed” đúng thứ tự.",
+        "en": "Rewrite the sentence with the words after “discussed” in the right order."
+      },
+      "text": "We discussed the of the project cost.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We discussed the cost of the project."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the cost of the project.",
+        "en": "the cost of the project."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Viết lại câu, đặt các từ sau “wrote” đúng thứ tự.",
+        "en": "Rewrite the sentence with the words after “wrote” in the right order."
+      },
+      "text": "She wrote a research new report.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She wrote a new research report."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "new + research + report.",
+        "en": "new + research + report."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ đổi vị trí của “young” để câu đúng.",
+        "en": "Move only “young” to fix the sentence."
+      },
+      "text": "The workers young in the factory are tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The young workers in the factory are tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ đứng trước danh từ.",
+        "en": "The adjective comes before the noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The rising”.",
+        "en": "Put the pieces in order to make a statement that starts with “The rising”."
+      },
+      "text": "of living / many families / The rising / worries / cost",
+      "options": [],
+      "pieces": [
+        "of living",
+        "many families",
+        "The rising",
+        "worries",
+        "cost"
+      ],
+      "accepted": [
+        "The rising cost of living worries many families."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "The + tính từ + danh từ + of.",
+        "en": "The + adjective + noun + of."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “A new” và kết thúc bằng “was published”.",
+        "en": "Put the pieces in order to make a statement that starts with “A new” and ends with “was published”."
+      },
+      "text": "on water quality / A new / was published / report",
+      "options": [],
+      "pieces": [
+        "on water quality",
+        "A new",
+        "was published",
+        "report"
+      ],
+      "accepted": [
+        "A new report on water quality was published."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cụm giới từ đứng sau danh từ chính.",
+        "en": "The preposition phrase follows the main noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The first”.",
+        "en": "Put the pieces in order to make a statement that starts with “The first”."
+      },
+      "text": "The first / of the course / were easy / three weeks",
+      "options": [],
+      "pieces": [
+        "The first",
+        "of the course",
+        "were easy",
+        "three weeks"
+      ],
+      "accepted": [
+        "The first three weeks of the course were easy."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "first đứng trước số đếm.",
+        "en": "first comes before the number."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-13-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “He works” và kết thúc bằng “bank”.",
+        "en": "Put the pieces in order to make a statement that starts with “He works” and ends with “bank”."
+      },
+      "text": "a large / for / bank / He works / international",
+      "options": [],
+      "pieces": [
+        "a large",
+        "for",
+        "bank",
+        "He works",
+        "international"
+      ],
+      "accepted": [
+        "He works for a large international bank."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "large đứng trước international.",
+        "en": "large goes before international."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu có cụm danh từ dài về nơi bạn sống.",
+    "en": "Write 2 sentences with long noun phrases about where you live."
+  },
+  "sources": [
+    {
+      "title": "Noun phrase (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Noun_phrase",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

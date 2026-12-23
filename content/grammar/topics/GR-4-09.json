@@ -1,0 +1,439 @@
+{
+  "code": "GR-4-09",
+  "level": 4,
+  "title": {
+    "vi": "Văn phong học thuật",
+    "en": "Academic register"
+  },
+  "error_codes": [
+    "REG-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Many children receive a great deal of homework.",
+      "translation_vi": "Nhiều trẻ em được giao rất nhiều bài tập về nhà."
+    },
+    {
+      "sentence": "There was a considerable rise in costs.",
+      "translation_vi": "Chi phí tăng đáng kể."
+    },
+    {
+      "sentence": "Several factors affect public health.",
+      "translation_vi": "Một số yếu tố ảnh hưởng đến sức khỏe cộng đồng."
+    },
+    {
+      "sentence": "Pollution is a major problem in large cities.",
+      "translation_vi": "Ô nhiễm là một vấn đề lớn ở các thành phố lớn."
+    }
+  ],
+  "rule": {
+    "vi": "Văn viết học thuật dùng từ trang trọng: a lot of → many (đếm được), a great deal of (không đếm được); kids → children; get → receive, obtain; things → factors, items; really big → major (vấn đề), considerable (mức tăng); cụm động từ thân mật → một động từ (come up with → produce). Không viết etc.: dùng such as ... and .... Không hỏi người đọc: thay câu hỏi bằng câu kể. Không viết tắt (dùng do not, it is).",
+    "en": "Academic writing uses formal words: a lot of → many (countable), a great deal of (uncountable); kids → children; get → receive, obtain; things → factors, items; really big → major (a problem), considerable (a rise); one verb for an informal phrasal verb (come up with → produce). Do not write etc.: use such as ... and .... Do not ask the reader questions: use a statement. Do not use contractions (write do not, it is)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Kids get a lot of homework.",
+      "right": "Children receive a great deal of homework.",
+      "note": {
+        "vi": "Từ thân mật không hợp văn học thuật.",
+        "en": "Informal words do not suit academic writing."
+      }
+    },
+    {
+      "wrong": "Why is this important? It saves money.",
+      "right": "This is important because it saves money.",
+      "note": {
+        "vi": "Không đặt câu hỏi cho người đọc.",
+        "en": "Do not put questions to the reader."
+      }
+    },
+    {
+      "wrong": "It isn't fair, etc.",
+      "right": "It is not fair.",
+      "note": {
+        "vi": "Tránh viết tắt và etc.",
+        "en": "Avoid contractions and etc."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-09-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ trang trọng cho chỗ trống.",
+        "en": "Choose the formal word for the gap."
+      },
+      "text": "Many ___ start school at six.",
+      "options": [
+        "kids",
+        "children",
+        "little ones"
+      ],
+      "pieces": [],
+      "accepted": [
+        "children"
+      ],
+      "distractors": [
+        "kids",
+        "little ones"
+      ],
+      "explanation": {
+        "vi": "children là từ trang trọng.",
+        "en": "children is the formal word."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ hoặc cụm từ trang trọng cho chỗ trống.",
+        "en": "Choose the formal word or phrase for the gap."
+      },
+      "text": "The study ___ interesting results.",
+      "options": [
+        "came up with",
+        "got hold of",
+        "produced"
+      ],
+      "pieces": [],
+      "accepted": [
+        "produced"
+      ],
+      "distractors": [
+        "came up with",
+        "got hold of"
+      ],
+      "explanation": {
+        "vi": "produced trang trọng hơn.",
+        "en": "produced is more formal."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn từ hoặc cụm từ trang trọng cho chỗ trống.",
+        "en": "Choose the formal word or phrase for the gap."
+      },
+      "text": "There was a ___ rise in costs.",
+      "options": [
+        "considerable",
+        "really big",
+        "super big"
+      ],
+      "pieces": [],
+      "accepted": [
+        "considerable"
+      ],
+      "distractors": [
+        "really big",
+        "super big"
+      ],
+      "explanation": {
+        "vi": "considerable là từ trang trọng.",
+        "en": "considerable is formal."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Thay “a lot of” bằng một từ trang trọng bắt đầu bằng “m”.",
+        "en": "Write one formal word for “a lot of” that begins with “m”."
+      },
+      "text": "___ students live far from the campus.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Many"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "students đếm được: many.",
+        "en": "students is countable: many."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết một từ trang trọng cho “get”, bắt đầu bằng “re”, ở dạng đúng.",
+        "en": "Write a formal word for “get” that begins with “re”, in the right form."
+      },
+      "text": "Skilled workers ___ (get) a higher salary.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "receive"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "receive thay cho get.",
+        "en": "receive replaces get."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại: “Kids” thành “Children”, “get” thành “receive”, “a lot of” thành “a great deal of”.",
+        "en": "Rewrite with “Children” for “Kids”, “receive” for “get” and “a great deal of” for “a lot of”."
+      },
+      "text": "Kids get a lot of homework.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Children receive a great deal of homework."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ba từ trang trọng.",
+        "en": "Three formal words."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Bỏ câu hỏi, viết một câu bắt đầu bằng “This is important because”.",
+        "en": "Remove the question and write one sentence that starts with “This is important because”."
+      },
+      "text": "Why is this important? It saves money.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This is important because it saves money."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu kể thay cho câu hỏi.",
+        "en": "A statement instead of a question."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại với “items such as” và bỏ “etc.”, giữ “pens” rồi “books”.",
+        "en": "Rewrite with “items such as” and no “etc.”, keeping “pens” then “books”."
+      },
+      "text": "The shop sells pens, books, etc.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The shop sells items such as pens and books."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "such as thay cho etc.",
+        "en": "such as replaces etc."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “things” bằng một từ bắt đầu bằng “f”.",
+        "en": "Replace “things” with one word that begins with “f”."
+      },
+      "text": "There are many things that affect health.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There are many factors that affect health."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "factors rõ nghĩa và trang trọng.",
+        "en": "factors is clear and formal."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “kids” bằng một từ trang trọng bắt đầu bằng “ch”.",
+        "en": "Replace “kids” with a formal word that begins with “ch”."
+      },
+      "text": "The number of kids in the class rose.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The number of children in the class rose."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "children thay cho kids.",
+        "en": "children replaces kids."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “really big” bằng một từ trang trọng bắt đầu bằng “maj”.",
+        "en": "Replace “really big” with a formal word that begins with “maj”."
+      },
+      "text": "Pollution is a really big problem.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Pollution is a major problem."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "major là từ trang trọng.",
+        "en": "major is formal."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “get” bằng một từ trang trọng bắt đầu bằng “ob”.",
+        "en": "Replace “get” with a formal word that begins with “ob”."
+      },
+      "text": "The government should get more data.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The government should obtain more data."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "obtain thay cho get.",
+        "en": "obtain replaces get."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-09-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Many children”.",
+        "en": "Put the pieces in order to make a statement that starts with “Many children”."
+      },
+      "text": "have / Many children / free time / little",
+      "options": [],
+      "pieces": [
+        "have",
+        "Many children",
+        "free time",
+        "little"
+      ],
+      "accepted": [
+        "Many children have little free time."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, tân ngữ.",
+        "en": "Subject, verb, object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-09-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The results”.",
+        "en": "Put the pieces in order to make a statement that starts with “The results”."
+      },
+      "text": "are / considerably / The results / higher",
+      "options": [],
+      "pieces": [
+        "are",
+        "considerably",
+        "The results",
+        "higher"
+      ],
+      "accepted": [
+        "The results are considerably higher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "considerably đứng trước higher.",
+        "en": "considerably goes before higher."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-09-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “A large number”.",
+        "en": "Put the pieces in order to make a statement that starts with “A large number”."
+      },
+      "text": "work / A large number / from home / of people",
+      "options": [],
+      "pieces": [
+        "work",
+        "A large number",
+        "from home",
+        "of people"
+      ],
+      "accepted": [
+        "A large number of people work from home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a large number of + số nhiều.",
+        "en": "a large number of + plural."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-09-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “This factor”.",
+        "en": "Put the pieces in order to make a statement that starts with “This factor”."
+      },
+      "text": "affects / public health / This factor",
+      "options": [],
+      "pieces": [
+        "affects",
+        "public health",
+        "This factor"
+      ],
+      "accepted": [
+        "This factor affects public health."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, tân ngữ.",
+        "en": "Subject, verb, object."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu trang trọng về một vấn đề xã hội, không viết tắt và không dùng a lot of.",
+    "en": "Write 2 formal sentences about a social issue, with no contractions and no a lot of."
+  },
+  "sources": [
+    {
+      "title": "Register (sociolinguistics) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Register_(sociolinguistics)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

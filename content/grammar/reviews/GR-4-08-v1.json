@@ -1,0 +1,110 @@
+{
+  "code": "GR-4-08",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 5,
+  "parts": {
+    "title": "56d5f51d40c6360e",
+    "rule": "3cef7accad874fc6",
+    "use_task": "23f467bedd777977",
+    "sources": "b160161560190b0f",
+    "examples[0]": "288f57b57dae6c64",
+    "examples[1]": "ace1d925dc7eb287",
+    "examples[2]": "b980b0a6549a1610",
+    "examples[3]": "e70a953a634dad49",
+    "common_mistakes[0]": "c7f52727da68beef",
+    "common_mistakes[1]": "f431bfb2c66a2562",
+    "common_mistakes[2]": "2a05fa856ebc64c2",
+    "GR-4-08-E01": "4cfd1fb1d932350b",
+    "GR-4-08-E02": "d4f041141d9d1b1f",
+    "GR-4-08-E03": "3c21c787724a6f94",
+    "GR-4-08-E04": "506bcf228c8bd65d",
+    "GR-4-08-E05": "a69432375637e91a",
+    "GR-4-08-E06": "6313e8f994bb285e",
+    "GR-4-08-E07": "0b24ec69e4e8fe8a",
+    "GR-4-08-E08": "c4873c1bcc1812d6",
+    "GR-4-08-E09": "dfa546b7f4979928",
+    "GR-4-08-E10": "066b91b0475705ce",
+    "GR-4-08-E11": "721564886fdde893",
+    "GR-4-08-E12": "86eb598001324947",
+    "GR-4-08-E13": "05961f139fe3398f",
+    "GR-4-08-E14": "30707ce5dc9581da",
+    "GR-4-08-E15": "d1ad2a68c835ef23",
+    "GR-4-08-E16": "12b622d7ca6ec986"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[0]",
+      "criterion": 2,
+      "problem": "The 'right' sentence 'This may shows a trend.' is wrong: may is followed by the base verb. It also contradicts the rule.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 8,
+      "problem": "The Vietnamese 'Từ giảm mức độ trang trọng: fairly, somewhat' reads as 'words that reduce the level of formality', the opposite of the English 'Formal words that soften'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-08-E05",
+      "criterion": 9,
+      "problem": "The verb seem is given, so the learner only decides between seem and seems; the explanation is also about the plural subject. This is agreement, not degree of certainty (MOD-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-08-E09",
+      "criterion": 9,
+      "problem": "The mistake 'may to show' is a wrong form after a modal verb, which is MOD-01, not a wrong degree of certainty (MOD-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-08-E10",
+      "criterion": 9,
+      "problem": "The mistake 'tend being' is a wrong -ing or to-infinitive form (WFO-03), not a wrong degree of certainty (MOD-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-08-E11",
+      "criterion": 9,
+      "problem": "The mistake 'appears be' is a wrong infinitive form (WFO-03), not a wrong degree of certainty (MOD-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-4-08-E10",
+      "criterion": 2,
+      "problem": "The corrected sentence \"We have only one small study, so coffee may improve memory.\" is illogical: having only one small study is not a reason why coffee may improve memory. \"so\" joins two ideas that are not cause and result, which is a poor model in a lesson on careful academic claims.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 3,
+      "where": "GR-4-08-E10",
+      "criterion": 4,
+      "problem": "The instruction fixes only the first of the two words (“may”). It does not say that the verb “improve” must stay, so “may help memory”, “may boost memory” or “may enhance memory” also follow the instruction and are correct, but only “may improve” is accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-08-E13": [
+      "Prices are likely to rise."
+    ],
+    "GR-4-08-E14": [
+      "Children may copy their parents."
+    ],
+    "GR-4-08-E15": [
+      "The new method seems to save time."
+    ],
+    "GR-4-08-E16": [
+      "This could be one reason."
+    ]
+  }
+}

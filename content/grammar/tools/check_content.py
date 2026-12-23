@@ -16,7 +16,7 @@ LEVELS = 4
 TOPICS_PER_LEVEL = 15
 MIN_FIX_ERROR = 2
 # Levels whose lessons feed both grammar games; a round needs this many exercises of its kind.
-GAME_READY_LEVELS = (2, 3)
+GAME_READY_LEVELS = (2, 3, 4)
 MIN_GAME_EXERCISES = 4
 # `he's` is graded as `he is`, so it can never stand for `he has`.
 IS_SUBJECTS = "he|she|it|there|here|that|what|who|where|how"
@@ -33,6 +33,21 @@ PARTICIPLES = frozenset(
 FULL_FORM_WORDS = {"en": "full form", "vi": "không viết tắt"}
 SHORT_FORM_CODES = ("TEN-04", "TEN-06")
 TYPED_SENTENCE_KINDS = ("fix_error", "combine", "rewrite")
+PERCENTAGE = re.compile(r"(?<=\d)(?: ?%| per cent\b| percent\b)")
+PERCENT_SPELLINGS = ("%", " per cent", " percent")
+PERCENT_KINDS = ("fill_blank", "verb_form", "fix_error", "combine", "rewrite")
+# A copy of the expansions of `services/learning/src/grammar/grade.rs`: a change goes to both.
+FORMS = {
+    "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+    "don't": "do not", "doesn't": "does not", "didn't": "did not", "haven't": "have not",
+    "hasn't": "has not", "hadn't": "had not", "won't": "will not", "wouldn't": "would not",
+    "shouldn't": "should not", "couldn't": "could not", "mustn't": "must not",
+    "needn't": "need not", "shan't": "shall not", "can't": "cannot", "let's": "let us",
+    "i'm": "i am",
+}
+IS_BASES = frozenset(IS_SUBJECTS.split("|"))
+SUFFIXES = (("'re", "are"), ("'ve", "have"), ("'ll", "will"), ("'m", "am"))
+MARKS = ",;:.!?"
 OUTCOMES = ("fixed", "rejected", "seeded")
 LESSON_PARTS = ("title", "rule", "use_task", "sources")
 LISTED_PARTS = ("examples", "common_mistakes")
@@ -41,6 +56,64 @@ LISTED_PARTS = ("examples", "common_mistakes")
 def normalise(text):
     text = unicodedata.normalize("NFC", text).replace("\u2019", "'")
     return " ".join(text.split()).casefold().rstrip(".!? ")
+
+
+def expand_word(word):
+    if word in FORMS:
+        return FORMS[word]
+    if word.endswith("'s") and word[:-2] in IS_BASES:
+        return f"{word[:-2]} is"
+    for suffix, long in SUFFIXES:
+        if word.endswith(suffix) and len(word) > len(suffix):
+            return f"{word.removesuffix(suffix)} {long}"
+    return word
+
+
+def expand_token(token):
+    core = token.rstrip(MARKS)
+    tail = token[len(core) :]
+    letters = core.removesuffix(".").split(".")
+    if len(letters) >= 2 and all(len(letter) == 1 and letter.isalpha() for letter in letters):
+        return "".join(letters) + tail.removeprefix(".")
+    return expand_word(core) + tail
+
+
+def graded(text):
+    """The form the grader compares two answers in."""
+    words = []
+    for word in " ".join(expand_token(token) for token in normalise(text).split()).split():
+        if words and not word.strip(MARKS):
+            words[-1] += word
+        elif words and words[-1] == "can" and word.rstrip(MARKS) == "not":
+            words[-1] = f"cannot{word[len('not') :]}"
+        else:
+            words.append(word)
+    return " ".join(words)
+
+
+def missing_spellings(item):
+    """Accepted answers with a percentage that are not listed in one of its spellings."""
+    accepted = {normalise(answer) for answer in item["accepted"]}
+    missing = []
+    for answer in sorted(accepted):
+        if not PERCENTAGE.search(answer):
+            continue
+        for spelling in PERCENT_SPELLINGS:
+            other = PERCENTAGE.sub(spelling, answer)
+            if other not in accepted and other not in missing:
+                missing.append(other)
+    return missing
+
+
+def graded_problems(item):
+    """Wrong options and wrong sentences that the grader would take as a right answer."""
+    accepted = {graded(answer) for answer in item["accepted"]}
+    wrong = list(item["distractors"])
+    if item["kind"] == "fix_error":
+        wrong.append(item["text"])
+    for text in wrong:
+        if graded(text) in accepted:
+            yield f"{text!r} is graded as an accepted answer"
 
 
 def part_values(lesson):
@@ -157,6 +230,11 @@ def lesson_problems(lesson):
         if item["kind"] in TYPED_SENTENCE_KINDS:
             for message in perfect_problems(item, codes):
                 yield item["id"], message
+        if item["kind"] in PERCENT_KINDS:
+            for answer in missing_spellings(item):
+                yield item["id"], f"the percentage spelling {answer!r} is not accepted"
+        for message in graded_problems(item):
+            yield item["id"], message
         if item["kind"] != "reorder":
             continue
         if not item["error_code"].startswith("WOR-"):

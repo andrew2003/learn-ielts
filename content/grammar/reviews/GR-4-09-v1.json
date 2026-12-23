@@ -1,0 +1,75 @@
+{
+  "code": "GR-4-09",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 5,
+  "parts": {
+    "title": "39dafe0ec693802c",
+    "rule": "c4ebf7d890aaea23",
+    "use_task": "dc5130a6b5189df1",
+    "sources": "b0d4dce4bf926271",
+    "examples[0]": "a09c408c627a2ac5",
+    "examples[1]": "898e2185f3e065db",
+    "examples[2]": "b1af9fcefea58c44",
+    "examples[3]": "8fd78c4b1153d298",
+    "common_mistakes[0]": "11c2795ed7a23824",
+    "common_mistakes[1]": "dabb78f394c9978a",
+    "common_mistakes[2]": "e587697e401e6994",
+    "GR-4-09-E01": "3bc6fe750c7a7733",
+    "GR-4-09-E02": "99f1b5ec03e214ad",
+    "GR-4-09-E03": "160012e61d42d77d",
+    "GR-4-09-E04": "fb595abf223b2b1c",
+    "GR-4-09-E05": "7767114e94157310",
+    "GR-4-09-E06": "a9b903d7c77e930e",
+    "GR-4-09-E07": "80ff053c6ac89b81",
+    "GR-4-09-E08": "3c71449ee1d1337b",
+    "GR-4-09-E09": "3846739f3d48d3d4",
+    "GR-4-09-E10": "e7d9218df622db96",
+    "GR-4-09-E11": "e37a57eb26a90025",
+    "GR-4-09-E12": "0dea2394611bd789",
+    "GR-4-09-E13": "4235e498fa3c48f7",
+    "GR-4-09-E14": "7043c181185594e9",
+    "GR-4-09-E15": "a5e90b74d897cac3",
+    "GR-4-09-E16": "e441e717c1f35a3f"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-09-E01",
+      "criterion": 5,
+      "problem": "The distractor 'pupils' is not wrong: 'Many pupils start school at six.' is correct and formal.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-09-E02",
+      "criterion": 13,
+      "problem": "The exercise needs the learner to know that phrasal and informal verbs such as 'came up with' and 'got hold of' are replaced by 'produced', but the rule does not mention this.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-4-09-E01",
+      "criterion": 11,
+      "problem": "The instruction only says \"Choose the correct answer\", but \"Many kids start school at six.\" is also correct English; it is only less formal. Nothing in the instruction or the text says that a formal word is wanted, so the distractors are not wrong as the exercise is written.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-09-E13": [
+      "Many children have little free time."
+    ],
+    "GR-4-09-E14": [
+      "The results are considerably higher."
+    ],
+    "GR-4-09-E15": [
+      "A large number of people work from home."
+    ],
+    "GR-4-09-E16": [
+      "This factor affects public health."
+    ]
+  }
+}

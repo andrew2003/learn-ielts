@@ -31,11 +31,31 @@ One JSON file per topic, `topics/<code>.json`. The code is `GR-<level>-<number>`
   lesson may assume level 1.
 - Level 3, complex sentences: study and academic vocabulary (B2), IELTS topics. The lesson may assume levels
   1 and 2.
+- Level 4, IELTS Academic writing: describing data and processes, building an argument (B2 to C1). The lesson
+  may assume levels 1 to 3.
 
 ## Games
-A level 2 or 3 lesson needs at least 4 `fix_error` and at least 4 `reorder`, because a game round takes 4 of
+A lesson of level 2, 3 or 4 needs at least 4 `fix_error` and at least 4 `reorder`, because a game round takes 4 of
 one kind. A `reorder` sentence at these levels is a statement, not a question. Aim for 16 exercises: 4 and 4
 of these, 8 of at least 3 other kinds that use every other code of the topic at least once.
+
+## Data and figures
+- Figures are invented and about unnamed places or groups. There is no chart: state every figure in the
+  sentence itself.
+- Figures must add up: a rise from 20% to 40% is `doubled` or `by 20 percentage points`, not `by 20%`.
+- Write figures as digits, and say so when the learner could type words.
+- A typed answer with a percentage lists `25%`, `25 per cent` and `25 percent`. Never gap the `%` alone.
+
+## Level 4 answer traps
+- Name the verb, noun, linker or hedge to use (`rise`, `increase`, `grow` and `climb` are all right
+  otherwise).
+- A time phrase can open or close a sentence: `In 2010, ...` and `... in 2010`.
+- `the data show` and `the data shows` are both used.
+- `although`, `though` and `even though` replace one another.
+- List the British and the American spelling (`analyse`, `analyze`), or avoid such words in typed answers.
+- A hyphen counts: the rule teaches it or the text already has it.
+- For `it would`, ask for the full form instead of listing `it'd` in an academic sentence.
+- No dotted abbreviation in the text of a `combine` exercise: it splits the sentences.
 
 ## Has and had
 These hold for the whole sentences of `fix_error`, `combine` and `rewrite`.
@@ -92,6 +112,8 @@ Fields: `id` (`<code>-E01`), `kind`, `instruction`, `text`, `options`, `pieces`,
 - Every `error_code` of an exercise is one of the lesson's `error_codes`.
 - `explanation` says why the answer is right, matches the answer, and says the same in both languages.
 - `error_code` names the mistake a learner makes when answering this exercise wrongly.
+
+- No exercise tests a contraction or a capital letter: the app cannot grade either.
 
 ## Language
 `vi` is natural Vietnamese, not word-for-word translation. `en` is plain English. Both say the same.

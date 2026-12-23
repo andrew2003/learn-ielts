@@ -661,7 +661,8 @@
       },
       "error_codes": [
         "WFO-01",
-        "PRE-01"
+        "PRE-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-09"
@@ -675,7 +676,8 @@
       },
       "error_codes": [
         "CMP-01",
-        "CMP-02"
+        "CMP-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-13"
@@ -689,7 +691,8 @@
       },
       "error_codes": [
         "NUM-01",
-        "PRE-01"
+        "PRE-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-4-01"
@@ -703,7 +706,8 @@
       },
       "error_codes": [
         "TEN-02",
-        "TEN-04"
+        "TEN-04",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-04"
@@ -716,7 +720,8 @@
         "en": "Describing processes with the passive"
       },
       "error_codes": [
-        "PAS-01"
+        "PAS-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-09"
@@ -729,7 +734,8 @@
         "en": "Concession: although, despite, whereas"
       },
       "error_codes": [
-        "CON-04"
+        "CON-04",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-02"
@@ -743,7 +749,8 @@
       },
       "error_codes": [
         "CON-02",
-        "PRE-02"
+        "PRE-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-02"
@@ -757,7 +764,8 @@
       },
       "error_codes": [
         "MOD-02",
-        "REG-01"
+        "REG-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-12"
@@ -770,7 +778,8 @@
         "en": "Academic register"
       },
       "error_codes": [
-        "REG-01"
+        "REG-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-01"
@@ -783,7 +792,8 @@
         "en": "Reduced relative clauses"
       },
       "error_codes": [
-        "CLA-06"
+        "CLA-06",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-3-04"
@@ -796,7 +806,8 @@
         "en": "Participle clauses"
       },
       "error_codes": [
-        "CLA-06"
+        "CLA-06",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-4-10"
@@ -809,7 +820,8 @@
         "en": "Nominalisation"
       },
       "error_codes": [
-        "WFO-01"
+        "WFO-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-01"
@@ -848,7 +860,8 @@
         "en": "Referring back: this, such, one"
       },
       "error_codes": [
-        "CON-05"
+        "CON-05",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-09"

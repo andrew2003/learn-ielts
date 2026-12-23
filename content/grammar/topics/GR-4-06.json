@@ -1,0 +1,454 @@
+{
+  "code": "GR-4-06",
+  "level": 4,
+  "title": {
+    "vi": "Nhượng bộ: although, despite, whereas",
+    "en": "Concession: although, despite, whereas"
+  },
+  "error_codes": [
+    "CON-04",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-02"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Although the city is small, it has three universities.",
+      "translation_vi": "Tuy thành phố nhỏ, nó có ba trường đại học."
+    },
+    {
+      "sentence": "Despite the rain, the match continued.",
+      "translation_vi": "Bất chấp mưa, trận đấu vẫn tiếp tục."
+    },
+    {
+      "sentence": "In spite of being tired, she finished the report.",
+      "translation_vi": "Dù mệt, cô ấy vẫn làm xong báo cáo."
+    },
+    {
+      "sentence": "The north is dry, whereas the south is wet.",
+      "translation_vi": "Miền Bắc khô, trong khi miền Nam ẩm ướt."
+    }
+  ],
+  "rule": {
+    "vi": "although, even though + mệnh đề (chủ ngữ + động từ): Although it rained, we went. despite, in spite of + danh từ hoặc V-ing: Despite the rain, in spite of being tired. Muốn dùng mệnh đề sau despite, thêm the fact that: despite the fact that it rained. whereas, while nối hai ý trái ngược: The north is dry, whereas the south is wet. Không dùng but cùng với although. Hai vế có thể đổi chỗ; vế phụ đứng trước thì thêm dấu phẩy.",
+    "en": "although, even though + clause (subject + verb): Although it rained, we went. despite, in spite of + noun or -ing form: despite the rain, in spite of being tired. To use a clause after despite, add the fact that: despite the fact that it rained. whereas, while join two contrasting facts: The north is dry, whereas the south is wet. Do not use but together with although. The two parts can change places; put a comma when the dependent part comes first."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Despite the weather was bad, we went out.",
+      "right": "Although the weather was bad, we went out.",
+      "note": {
+        "vi": "despite không đứng trước một mệnh đề.",
+        "en": "despite cannot come before a clause."
+      }
+    },
+    {
+      "wrong": "Although it was long, but it was good.",
+      "right": "Although it was long, it was good.",
+      "note": {
+        "vi": "Không dùng but cùng although.",
+        "en": "Do not use but with although."
+      }
+    },
+    {
+      "wrong": "In spite of she was ill, she worked.",
+      "right": "In spite of being ill, she worked.",
+      "note": {
+        "vi": "Sau in spite of dùng V-ing.",
+        "en": "Use an -ing form after in spite of."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-06-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ the rain was heavy, the match continued.",
+      "options": [
+        "Despite",
+        "Although",
+        "In spite"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Although"
+      ],
+      "distractors": [
+        "Despite",
+        "In spite"
+      ],
+      "explanation": {
+        "vi": "Sau là một mệnh đề: although.",
+        "en": "A clause follows: although."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ the high price, the course is popular.",
+      "options": [
+        "Although",
+        "Even though",
+        "Despite"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Despite"
+      ],
+      "distractors": [
+        "Although",
+        "Even though"
+      ],
+      "explanation": {
+        "vi": "Sau là danh từ: despite.",
+        "en": "A noun follows: despite."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E03",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "Despite the ___ that it is small, the library is busy.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "fact"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "despite the fact that + mệnh đề.",
+        "en": "despite the fact that + clause."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "In spite ___ the cost, many people fly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "of"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "in spite of.",
+        "en": "in spite of."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết một từ: dạng đúng của động từ trong ngoặc.",
+        "en": "Write one word: the correct form of the verb in brackets."
+      },
+      "text": "Despite ___ (study) hard, he did not pass.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "studying"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "despite + V-ing.",
+        "en": "despite + -ing."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E06",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu với “although”, bắt đầu bằng “Although”.",
+        "en": "Make one sentence with “although”, starting with “Although”."
+      },
+      "text": "The city is small.\nIt has three universities.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Although the city is small, it has three universities.",
+        "Although the city is small it has three universities.",
+        "Although it is small, the city has three universities.",
+        "Although it is small the city has three universities."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "although + mệnh đề, rồi mệnh đề chính.",
+        "en": "although + clause, then the main clause."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E07",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, đặt “whereas” ở giữa. Vế nào đứng trước cũng được.",
+        "en": "Make one sentence with “whereas” in the middle. Either part may come first."
+      },
+      "text": "Buses are slow.\nTrains are fast.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Buses are slow, whereas trains are fast.",
+        "Buses are slow whereas trains are fast.",
+        "Trains are fast, whereas buses are slow.",
+        "Trains are fast whereas buses are slow."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whereas nối hai ý trái ngược.",
+        "en": "whereas joins two contrasting facts."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu có “despite the noise”, giữ nguyên “she slept well”.",
+        "en": "Make one sentence with “despite the noise” and keep “she slept well”."
+      },
+      "text": "There was a lot of noise.\nShe slept well.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Despite the noise, she slept well.",
+        "Despite the noise she slept well.",
+        "She slept well despite the noise.",
+        "She slept well, despite the noise."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "despite + danh từ.",
+        "en": "despite + noun."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay từ đầu tiên bằng một từ bắt đầu bằng “Al”.",
+        "en": "Replace the first word with one word that begins with “Al”."
+      },
+      "text": "Despite the weather was bad, we enjoyed the trip.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Although the weather was bad, we enjoyed the trip.",
+        "Although the weather was bad we enjoyed the trip."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau là mệnh đề nên dùng although.",
+        "en": "A clause follows, so use although."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm đúng một từ.",
+        "en": "Add exactly one word."
+      },
+      "text": "In spite the traffic, we arrived early.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "In spite of the traffic, we arrived early.",
+        "In spite of the traffic we arrived early."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "in spite of.",
+        "en": "in spite of."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ, giữ “Although”.",
+        "en": "Delete exactly one word and keep “Although”."
+      },
+      "text": "Although the film was long, but it was not boring.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Although the film was long, it was not boring.",
+        "Although the film was long it was not boring."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không dùng but cùng although.",
+        "en": "No but with although."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “to work” bằng một từ.",
+        "en": "Replace “to work” with one word."
+      },
+      "text": "Despite to work late, she is never tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Despite working late, she is never tired.",
+        "Despite working late she is never tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "despite + V-ing.",
+        "en": "despite + -ing."
+      },
+      "error_code": "CON-04"
+    },
+    {
+      "id": "GR-4-06-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Although”.",
+        "en": "Put the pieces in order to make a statement that starts with “Although”."
+      },
+      "text": "the hotel is cheap, / very clean / Although / it is",
+      "options": [],
+      "pieces": [
+        "the hotel is cheap,",
+        "very clean",
+        "Although",
+        "it is"
+      ],
+      "accepted": [
+        "Although the hotel is cheap, it is very clean."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Although + mệnh đề, dấu phẩy, mệnh đề chính.",
+        "en": "Although + clause, comma, main clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-06-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Despite”.",
+        "en": "Put the pieces in order to make a statement that starts with “Despite”."
+      },
+      "text": "swam / the cold, / in the lake / Despite / people",
+      "options": [],
+      "pieces": [
+        "swam",
+        "the cold,",
+        "in the lake",
+        "Despite",
+        "people"
+      ],
+      "accepted": [
+        "Despite the cold, people swam in the lake."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Despite + danh từ, rồi mệnh đề.",
+        "en": "Despite + noun, then the clause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-06-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The north”.",
+        "en": "Put the pieces in order to make a statement that starts with “The north”."
+      },
+      "text": "is wet / The north / the south / is dry, / whereas",
+      "options": [],
+      "pieces": [
+        "is wet",
+        "The north",
+        "the south",
+        "is dry,",
+        "whereas"
+      ],
+      "accepted": [
+        "The north is dry, whereas the south is wet."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "whereas đứng giữa hai mệnh đề.",
+        "en": "whereas stands between the two clauses."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-06-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She”.",
+        "en": "Put the pieces in order to make a statement that starts with “She”."
+      },
+      "text": "her nerves / passed the test / of / She / in spite",
+      "options": [],
+      "pieces": [
+        "her nerves",
+        "passed the test",
+        "of",
+        "She",
+        "in spite"
+      ],
+      "accepted": [
+        "She passed the test in spite of her nerves."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "in spite of + danh từ ở cuối câu.",
+        "en": "in spite of + noun at the end."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về một sự trái ngược: một câu dùng although và một câu dùng despite.",
+    "en": "Write 2 sentences about a contrast: one with although and one with despite."
+  },
+  "sources": [
+    {
+      "title": "although (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/although",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "despite (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/despite",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "code": "GR-4-02",
+  "level": 4,
+  "title": {
+    "vi": "So sánh số liệu",
+    "en": "Comparing figures"
+  },
+  "error_codes": [
+    "CMP-01",
+    "CMP-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-13"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The north has twice as many factories as the south.",
+      "translation_vi": "Miền Bắc có số nhà máy gấp đôi miền Nam."
+    },
+    {
+      "sentence": "Tea was far more popular than coffee in this group.",
+      "translation_vi": "Trong nhóm này, trà được ưa chuộng hơn cà phê rất nhiều."
+    },
+    {
+      "sentence": "Town A had the second highest rainfall of the five towns.",
+      "translation_vi": "Thị trấn A có lượng mưa cao thứ hai trong năm thị trấn."
+    },
+    {
+      "sentence": "Compared with 2000, sales were slightly higher.",
+      "translation_vi": "So với năm 2000, doanh số cao hơn một chút."
+    }
+  ],
+  "rule": {
+    "vi": "Gấp mấy lần: twice / three times as many + danh từ đếm được + as; as much + danh từ không đếm được + as. Mức chênh: far / much more ... than (nhiều), slightly more ... than (chút ít). far higher, far more expensive (không dùng more higher). the same + danh từ + as: the same amount of water as. Xếp hạng: the highest, the second highest, the second cheapest. Compared with 2000, ...: so với năm 2000.",
+    "en": "Multiples: twice / three times as many + countable noun + as; as much + uncountable noun + as. Size of a difference: far / much more ... than (big), slightly more ... than (small). Say far higher or far more expensive, never more higher. the same + noun + as: the same amount of water as. Rank: the highest, the second highest, the second cheapest. Compared with 2000, ... sets the thing you compare with."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Town A has twice as much buses as Town B.",
+      "right": "Town A has twice as many buses as Town B.",
+      "note": {
+        "vi": "buses đếm được nên dùng many.",
+        "en": "buses is countable, so use many."
+      }
+    },
+    {
+      "wrong": "This price is far more higher.",
+      "right": "This price is far higher.",
+      "note": {
+        "vi": "higher đã là so sánh hơn.",
+        "en": "higher is already a comparative."
+      }
+    },
+    {
+      "wrong": "My result is the same like yours.",
+      "right": "My result is the same as yours.",
+      "note": {
+        "vi": "the same đi với as.",
+        "en": "the same goes with as."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-02-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "City A has twice as ___ buses as City B.",
+      "options": [
+        "much",
+        "many",
+        "more"
+      ],
+      "pieces": [],
+      "accepted": [
+        "many"
+      ],
+      "distractors": [
+        "much",
+        "more"
+      ],
+      "explanation": {
+        "vi": "buses đếm được: as many ... as.",
+        "en": "buses is countable: as many ... as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Meat is ___ than rice in this market: it costs five times as much.",
+      "options": [
+        "far expensive",
+        "more far expensive",
+        "far more expensive"
+      ],
+      "pieces": [],
+      "accepted": [
+        "far more expensive"
+      ],
+      "distractors": [
+        "far expensive",
+        "more far expensive"
+      ],
+      "explanation": {
+        "vi": "far đứng trước more expensive.",
+        "en": "far goes before more expensive."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-4-02-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The region's figure was the second ___ of the six.",
+      "options": [
+        "highest",
+        "higher",
+        "most high"
+      ],
+      "pieces": [],
+      "accepted": [
+        "highest"
+      ],
+      "distractors": [
+        "higher",
+        "most high"
+      ],
+      "explanation": {
+        "vi": "the second + so sánh nhất.",
+        "en": "the second + superlative."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-4-02-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "The north used the same amount of water ___ the south.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "as"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the same ... as.",
+        "en": "the same ... as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "Men spent slightly more on sport ___ women did.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "than"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "more ... than.",
+        "en": "more ... than."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh hơn của tính từ trong ngoặc.",
+        "en": "Write the comparative form of the adjective in brackets."
+      },
+      "text": "Coal was far ___ (cheap) than gas.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "cheaper"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tính từ ngắn thêm -er.",
+        "en": "A short adjective takes -er."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-4-02-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng “twice as many ... as”, bắt đầu bằng “Town A”.",
+        "en": "Rewrite with “twice as many ... as”, starting with “Town A”."
+      },
+      "text": "Town A has 200 shops and Town B has 100 shops.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Town A has twice as many shops as Town B.",
+        "Town A has twice as many shops as Town B does.",
+        "Town A has twice as many shops as Town B has."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "200 gấp đôi 100: twice as many shops as.",
+        "en": "200 is double 100: twice as many shops as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu với “three times as much ... as”, bắt đầu bằng “Group A”.",
+        "en": "Make one sentence with “three times as much ... as”, starting with “Group A”."
+      },
+      "text": "Group A drank 30 litres of milk.\nGroup B drank 10 litres of milk.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Group A drank three times as much milk as Group B.",
+        "Group A drank three times as much milk as Group B did.",
+        "Group A drank three times as much milk as Group B drank."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "milk không đếm được: as much milk as.",
+        "en": "milk is uncountable: as much milk as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, giữ cấu trúc “as ... as”.",
+        "en": "Change one word only and keep “as ... as”."
+      },
+      "text": "The east has three times as many water as the west.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The east has three times as much water as the west."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "water không đếm được: as much.",
+        "en": "water is uncountable: as much."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ, giữ “higher”.",
+        "en": "Delete exactly one word and keep “higher”."
+      },
+      "text": "This figure was far more higher than the figure for 2000.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This figure was far higher than the figure for 2000."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "higher đã là so sánh hơn nên bỏ more.",
+        "en": "higher is already comparative, so delete more."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-4-02-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The rent in this town is the same like the rent in that village.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The rent in this town is the same as the rent in that village."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the same ... as.",
+        "en": "the same ... as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-4-02-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “most cheap” bằng một từ.",
+        "en": "Replace “most cheap” with one word."
+      },
+      "text": "Buses were the second most cheap way to travel.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Buses were the second cheapest way to travel."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "cheap là tính từ ngắn: cheapest.",
+        "en": "cheap is a short adjective: cheapest."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-4-02-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Town A”.",
+        "en": "Put the pieces in order to make a statement that starts with “Town A”."
+      },
+      "text": "shops / Town A / as Town B / twice as many / has",
+      "options": [],
+      "pieces": [
+        "shops",
+        "Town A",
+        "as Town B",
+        "twice as many",
+        "has"
+      ],
+      "accepted": [
+        "Town A has twice as many shops as Town B."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "twice as many + danh từ + as.",
+        "en": "twice as many + noun + as."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-02-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Tea”.",
+        "en": "Put the pieces in order to make a statement that starts with “Tea”."
+      },
+      "text": "more popular / than coffee / was / far / Tea",
+      "options": [],
+      "pieces": [
+        "more popular",
+        "than coffee",
+        "was",
+        "far",
+        "Tea"
+      ],
+      "accepted": [
+        "Tea was far more popular than coffee."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "far đứng trước more popular.",
+        "en": "far goes before more popular."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-02-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The north”.",
+        "en": "Put the pieces in order to make a statement that starts with “The north”."
+      },
+      "text": "highest / The north / rainfall / the second / had",
+      "options": [],
+      "pieces": [
+        "highest",
+        "The north",
+        "rainfall",
+        "the second",
+        "had"
+      ],
+      "accepted": [
+        "The north had the second highest rainfall."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the second + so sánh nhất + danh từ.",
+        "en": "the second + superlative + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-02-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "were / much higher / Compared with 2000, / sales",
+      "options": [],
+      "pieces": [
+        "were",
+        "much higher",
+        "Compared with 2000,",
+        "sales"
+      ],
+      "accepted": [
+        "Compared with 2000, sales were much higher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cụm Compared with đứng đầu, có dấu phẩy.",
+        "en": "The Compared with phrase comes first, with a comma."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu so sánh số liệu do bạn tự đặt, một câu dùng “as ... as” và một câu dùng “than”.",
+    "en": "Write 2 sentences that compare figures you make up: one with “as ... as” and one with “than”."
+  },
+  "sources": [
+    {
+      "title": "Comparison (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Comparison_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

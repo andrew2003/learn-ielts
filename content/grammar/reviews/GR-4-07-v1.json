@@ -1,0 +1,82 @@
+{
+  "code": "GR-4-07",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "fa5400a10b1e4476",
+    "rule": "d741ff60d2509675",
+    "use_task": "1788152d1da1a44f",
+    "sources": "88888f27c2bdde4a",
+    "examples[0]": "41a5202f0f748a5b",
+    "examples[1]": "bbdd849f59de2d8e",
+    "examples[2]": "5d58de20f2b31963",
+    "examples[3]": "587a0cc2dc300077",
+    "common_mistakes[0]": "572c46a1c02aff8d",
+    "common_mistakes[1]": "f4bed079159d1ab4",
+    "common_mistakes[2]": "5a31e6e6db3ff778",
+    "GR-4-07-E01": "a5c1c314f43e2e21",
+    "GR-4-07-E02": "4b4fbf551ea4eabb",
+    "GR-4-07-E03": "b7c4691c618a9732",
+    "GR-4-07-E04": "37c166dad4109480",
+    "GR-4-07-E05": "bde5e1eb5291b499",
+    "GR-4-07-E06": "5eeca3a312efefa5",
+    "GR-4-07-E07": "8ceb3ba7373d82c9",
+    "GR-4-07-E08": "765b0ccb5df99ec1",
+    "GR-4-07-E09": "8af475060560705a",
+    "GR-4-07-E10": "9903f3d700e28e06",
+    "GR-4-07-E11": "979b3be6054dbe14",
+    "GR-4-07-E12": "e26f12d038eda88d",
+    "GR-4-07-E13": "ea0762804dedcd77",
+    "GR-4-07-E14": "e5b466d9b0897d4c",
+    "GR-4-07-E15": "c84a4803459d4a81",
+    "GR-4-07-E16": "e5d0ffbe092dd764"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-07-E12",
+      "criterion": 4,
+      "problem": "'Add exactly one word' also allows a verb at the end, for example 'The crops died because the drought continued.', which is correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-07-E02",
+      "criterion": 9,
+      "problem": "The learner chooses between three prepositions (in, of, to), so the mistake tested is a wrong preposition, not a missing or extra one (PRE-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-07-E03",
+      "criterion": 9,
+      "problem": "The learner chooses between three prepositions (in, to, of), so the mistake tested is a wrong preposition, not a missing or extra one (PRE-02).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-07-E10",
+      "criterion": 9,
+      "problem": "The mistake is 'resulted to' for 'resulted in': a wrong preposition, not a missing or extra one (PRE-02).",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-07-E13": [
+      "The delay was due to a strike."
+    ],
+    "GR-4-07-E14": [
+      "Stress can lead to poor sleep."
+    ],
+    "GR-4-07-E15": [
+      "As a result of the rain, the river rose."
+    ],
+    "GR-4-07-E16": [
+      "The rise in prices resulted from higher costs."
+    ]
+  }
+}

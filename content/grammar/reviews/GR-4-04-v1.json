@@ -1,0 +1,61 @@
+{
+  "code": "GR-4-04",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "5595bf4c27ca17aa",
+    "rule": "f33f53c9f3ea09d1",
+    "use_task": "fca2d909a374fc31",
+    "sources": "3860c22fe4df16e4",
+    "examples[0]": "bf0eb81f76009a12",
+    "examples[1]": "52cfc8b342816e3f",
+    "examples[2]": "a2da19b615d8ee39",
+    "examples[3]": "033d8c596844c62a",
+    "common_mistakes[0]": "b621a1e5d50622d8",
+    "common_mistakes[1]": "db3e85978cdc864a",
+    "common_mistakes[2]": "6a047d36bb293512",
+    "GR-4-04-E01": "1107fcdab6f3c402",
+    "GR-4-04-E02": "222216de5b22e89a",
+    "GR-4-04-E03": "b4f7991cebba1617",
+    "GR-4-04-E04": "0cc3a2c247e01387",
+    "GR-4-04-E05": "b4c7c8c9ea26c9be",
+    "GR-4-04-E06": "33209b4ad00f1a9d",
+    "GR-4-04-E07": "fd0b4b5c76a38971",
+    "GR-4-04-E08": "516b364ef10c6c66",
+    "GR-4-04-E09": "f29ff1827ff390b9",
+    "GR-4-04-E10": "93b3e9b613c5b717",
+    "GR-4-04-E11": "56d5835b20c4b69b",
+    "GR-4-04-E12": "b72c9116befbdec5",
+    "GR-4-04-E13": "3d37fd48fdab7017",
+    "GR-4-04-E14": "c7a5a648795b70f1",
+    "GR-4-04-E15": "6042ce69d2295c60",
+    "GR-4-04-E16": "91dc84891df3be61"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 7,
+      "problem": "The English rule calls \"since 2015\" \"the finishing point\". This is false (since gives the starting point) and contradicts the Vietnamese \"mốc bắt đầu\".",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-04-E13": [
+      "The population doubled between 1980 and 2010."
+    ],
+    "GR-4-04-E14": [
+      "Sales have risen since 2015."
+    ],
+    "GR-4-04-E15": [
+      "Oil use fell in the 1990s."
+    ],
+    "GR-4-04-E16": [
+      "Prices have not changed over the last year."
+    ]
+  }
+}

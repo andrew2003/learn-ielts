@@ -1,5 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { useBlocker, useNavigate } from "react-router";
 
 import { useApi } from "../../api/context";
@@ -374,7 +382,8 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
   );
 
   // Flush on tab hide, page hide and when the network returns.
-  useEffect(() => {
+  // Layout effects: the listeners go in the commit that shows a lost room, and this one stays before the leave call.
+  useLayoutEffect(() => {
     if (!holding) {
       return undefined;
     }
@@ -403,7 +412,7 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
   const leavesOnClose =
     holding &&
     (phase === "exam" || phase === "review" || phase === "interrupted" || phase === "practice");
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!leavesOnClose) {
       return undefined;
     }

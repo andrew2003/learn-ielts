@@ -1,0 +1,53 @@
+{
+  "code": "GR-4-02",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "097ac7897afc036c",
+    "rule": "1f285eb8b790a598",
+    "use_task": "4c2f13cd089a665d",
+    "sources": "7a7b68b552fd5693",
+    "examples[0]": "54aca7c27d413090",
+    "examples[1]": "5ee4eb99c37290f8",
+    "examples[2]": "da2ee1517402b359",
+    "examples[3]": "6a30b84fbdb62921",
+    "common_mistakes[0]": "ac90f6446059615d",
+    "common_mistakes[1]": "b318ed3f1640e460",
+    "common_mistakes[2]": "66c941b71114d1d4",
+    "GR-4-02-E01": "8e11bf1e6b3d884f",
+    "GR-4-02-E02": "9654fcb788ffc187",
+    "GR-4-02-E03": "d8915aea1ffaeb3d",
+    "GR-4-02-E04": "76d11bd9b771c4c3",
+    "GR-4-02-E05": "e60edde615607420",
+    "GR-4-02-E06": "ba81c37fe0a7e829",
+    "GR-4-02-E07": "02188dfeaa04d019",
+    "GR-4-02-E08": "97e52dc1f4f249e0",
+    "GR-4-02-E09": "59f3a4359c05a430",
+    "GR-4-02-E10": "82eb5f24de7a38f1",
+    "GR-4-02-E11": "9b4b5912a29d44be",
+    "GR-4-02-E12": "1aa11d6a036e58a1",
+    "GR-4-02-E13": "32068a5a1853201f",
+    "GR-4-02-E14": "6564ac2d42daac8c",
+    "GR-4-02-E15": "2022134307cdb805",
+    "GR-4-02-E16": "6e8e009a7a9d0e25"
+  },
+  "findings": [],
+  "reorder_orders": {
+    "GR-4-02-E13": [
+      "Town A has twice as many shops as Town B."
+    ],
+    "GR-4-02-E14": [
+      "Tea was far more popular than coffee."
+    ],
+    "GR-4-02-E15": [
+      "The north had the second highest rainfall."
+    ],
+    "GR-4-02-E16": [
+      "Compared with 2000, sales were much higher."
+    ]
+  }
+}

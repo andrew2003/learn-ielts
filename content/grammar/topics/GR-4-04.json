@@ -1,0 +1,445 @@
+{
+  "code": "GR-4-04",
+  "level": 4,
+  "title": {
+    "vi": "Thì dùng khi tả số liệu theo thời gian",
+    "en": "Tenses for data and time periods"
+  },
+  "error_codes": [
+    "TEN-02",
+    "TEN-04",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-04"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "In 2005, the town built three new schools.",
+      "translation_vi": "Năm 2005, thị trấn xây ba trường mới."
+    },
+    {
+      "sentence": "Since 2010, the population has grown by 20%.",
+      "translation_vi": "Từ năm 2010, dân số đã tăng 20%."
+    },
+    {
+      "sentence": "Between 1990 and 2000, sales rose every year.",
+      "translation_vi": "Từ 1990 đến 2000, năm nào doanh số cũng tăng."
+    },
+    {
+      "sentence": "Over the last five years, prices have fallen.",
+      "translation_vi": "Trong năm năm qua, giá đã giảm."
+    }
+  ],
+  "rule": {
+    "vi": "Giai đoạn đã kết thúc dùng quá khứ đơn: in 2010, last year, from 2000 to 2010, between 1990 and 2000. Sales rose. Giai đoạn kéo dài đến hiện tại dùng hiện tại hoàn thành (have/has + quá khứ phân từ): since 2015 (mốc bắt đầu), over the last ten years. Sales have risen. Chú ý dạng bất quy tắc: rise, rose, risen; fall, fell, fallen; grow, grew, grown.",
+    "en": "A finished period takes the past simple: in 2010, last year, from 2000 to 2010, between 1990 and 2000. Sales rose. A period that reaches the present takes the present perfect (have/has + past participle): since 2015 (the starting point), over the last ten years. Sales have risen. Learn the irregular forms: rise, rose, risen; fall, fell, fallen; grow, grew, grown."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "In 2018, the firm has sold 500 cars.",
+      "right": "In 2018, the firm sold 500 cars.",
+      "note": {
+        "vi": "2018 đã qua nên dùng quá khứ đơn.",
+        "en": "2018 is over, so use the past simple."
+      }
+    },
+    {
+      "wrong": "Since 2000, the town grows fast.",
+      "right": "Since 2000, the town has grown fast.",
+      "note": {
+        "vi": "since đi với hiện tại hoàn thành.",
+        "en": "since takes the present perfect."
+      }
+    },
+    {
+      "wrong": "Rents have rose.",
+      "right": "Rents have risen.",
+      "note": {
+        "vi": "Sau have dùng quá khứ phân từ risen.",
+        "en": "After have use the past participle risen."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-04-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "In 2005, the city ___ 50 new schools.",
+      "options": [
+        "has built",
+        "built",
+        "builds"
+      ],
+      "pieces": [],
+      "accepted": [
+        "built"
+      ],
+      "distractors": [
+        "has built",
+        "builds"
+      ],
+      "explanation": {
+        "vi": "in 2005 đã kết thúc: quá khứ đơn.",
+        "en": "2005 is finished: past simple."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Since 2010, the population ___ by 20%.",
+      "options": [
+        "is growing",
+        "grows",
+        "has grown"
+      ],
+      "pieces": [],
+      "accepted": [
+        "has grown"
+      ],
+      "distractors": [
+        "is growing",
+        "grows"
+      ],
+      "explanation": {
+        "vi": "since: hiện tại hoàn thành.",
+        "en": "since: present perfect."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở quá khứ đơn.",
+        "en": "Use the past simple of the verb."
+      },
+      "text": "Between 1990 and 2000, sales ___ (rise) every year.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "rose"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Giai đoạn đã kết thúc: rose.",
+        "en": "A finished period: rose."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở hiện tại hoàn thành đơn (không dùng dạng tiếp diễn).",
+        "en": "Use the present perfect simple, not the continuous."
+      },
+      "text": "Over the last five years, prices ___ (fall).",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "have fallen"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "over the last: have fallen.",
+        "en": "over the last: have fallen."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở quá khứ đơn.",
+        "en": "Use the past simple of the verb."
+      },
+      "text": "From 2015 to 2018, the figure ___ (remain) stable.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "remained"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "2015 đến 2018 đã qua.",
+        "en": "2015 to 2018 is finished."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở hiện tại hoàn thành đơn (không dùng dạng tiếp diễn).",
+        "en": "Use the present perfect simple, not the continuous."
+      },
+      "text": "Since 2019, the number of users ___ (double).",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "has doubled"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "since 2019: has doubled.",
+        "en": "since 2019: has doubled."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại về năm 2012, bắt đầu bằng “In 2012” và giữ “car use”.",
+        "en": "Rewrite about the year 2012, starting with “In 2012” and keeping “car use”."
+      },
+      "text": "Car use rises.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "In 2012, car use rose.",
+        "In 2012 car use rose."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Năm đã qua: rose.",
+        "en": "A past year: rose."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết một câu dùng “have grown” và “since”.",
+        "en": "Write one sentence with “have grown” and “since”."
+      },
+      "text": "Exports started to grow in 2016 and are still growing.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Exports have grown since 2016.",
+        "Since 2016, exports have grown.",
+        "Since 2016 exports have grown."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bắt đầu từ 2016 đến nay: have grown since 2016.",
+        "en": "From 2016 to now: have grown since 2016."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Giữ “In 2018” và sửa động từ.",
+        "en": "Keep “In 2018” and fix the verb."
+      },
+      "text": "In 2018, the company has sold 500 cars.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "In 2018, the company sold 500 cars.",
+        "In 2018 the company sold 500 cars."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "2018 đã qua: sold.",
+        "en": "2018 is over: sold."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa động từ sang hiện tại hoàn thành đơn (không dùng dạng tiếp diễn).",
+        "en": "Change the verb to the present perfect simple, not the continuous."
+      },
+      "text": "Since 2000, the town grows quickly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Since 2000, the town has grown quickly.",
+        "Since 2000 the town has grown quickly."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "since 2000: has grown.",
+        "en": "since 2000: has grown."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “rise”.",
+        "en": "Change one word only, using a form of “rise”."
+      },
+      "text": "Over the last decade, rents have rose.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Over the last decade, rents have risen.",
+        "Over the last decade rents have risen."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have + risen.",
+        "en": "have + risen."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-4-04-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “fall”.",
+        "en": "Change one word only, using a form of “fall”."
+      },
+      "text": "Last year, the birth rate fall slightly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Last year, the birth rate fell slightly.",
+        "Last year the birth rate fell slightly."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "last year: fell.",
+        "en": "last year: fell."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-4-04-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The population” và kết thúc bằng “2010”.",
+        "en": "Put the pieces in order to make a statement that starts with “The population” and ends with “2010”."
+      },
+      "text": "between 1980 / doubled / and 2010 / The population",
+      "options": [],
+      "pieces": [
+        "between 1980",
+        "doubled",
+        "and 2010",
+        "The population"
+      ],
+      "accepted": [
+        "The population doubled between 1980 and 2010."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, rồi between ... and.",
+        "en": "Subject, verb, then between ... and."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-04-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Sales” và kết thúc bằng “2015”.",
+        "en": "Put the pieces in order to make a statement that starts with “Sales” and ends with “2015”."
+      },
+      "text": "have / since 2015 / Sales / risen",
+      "options": [],
+      "pieces": [
+        "have",
+        "since 2015",
+        "Sales",
+        "risen"
+      ],
+      "accepted": [
+        "Sales have risen since 2015."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have + phân từ, rồi since.",
+        "en": "have + participle, then since."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-04-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Oil use” và kết thúc bằng “1990s”.",
+        "en": "Put the pieces in order to make a statement that starts with “Oil use” and ends with “1990s”."
+      },
+      "text": "in the 1990s / fell / Oil use",
+      "options": [],
+      "pieces": [
+        "in the 1990s",
+        "fell",
+        "Oil use"
+      ],
+      "accepted": [
+        "Oil use fell in the 1990s."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ quá khứ, thời gian.",
+        "en": "Subject, past verb, time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-04-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Prices” và kết thúc bằng “year”.",
+        "en": "Put the pieces in order to make a statement that starts with “Prices” and ends with “year”."
+      },
+      "text": "have / over the last year / not changed / Prices",
+      "options": [],
+      "pieces": [
+        "have",
+        "over the last year",
+        "not changed",
+        "Prices"
+      ],
+      "accepted": [
+        "Prices have not changed over the last year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have not + phân từ, rồi cụm thời gian.",
+        "en": "have not + participle, then the time phrase."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về số liệu do bạn tự đặt: một câu về một năm đã qua và một câu dùng “since”.",
+    "en": "Write 2 sentences about figures you make up: one about a past year and one with “since”."
+  },
+  "sources": [
+    {
+      "title": "Simple past (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Simple_past",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Present perfect (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Present_perfect",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

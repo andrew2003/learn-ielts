@@ -1,0 +1,102 @@
+{
+  "code": "GR-4-15",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "671a973bacc1eef3",
+    "rule": "a166f047490d2087",
+    "use_task": "bf615b93d9ef1144",
+    "sources": "c446d1880cdf63e5",
+    "examples[0]": "044cc46396ce1874",
+    "examples[1]": "b6f2798a08c0181a",
+    "examples[2]": "8625d52c813a32ea",
+    "common_mistakes[0]": "affc69d5a1e51947",
+    "common_mistakes[1]": "f6c9c4c64eb89e5c",
+    "common_mistakes[2]": "368827efd7b2c3ed",
+    "GR-4-15-E01": "a96a45cf9f806c51",
+    "GR-4-15-E02": "b4cb79c59943a64e",
+    "GR-4-15-E03": "66a2f5eec793a5e6",
+    "GR-4-15-E04": "17936166d8aff87e",
+    "GR-4-15-E05": "5e0b03732695648c",
+    "GR-4-15-E06": "101e5b116038c2ff",
+    "GR-4-15-E07": "435d84b199f719a0",
+    "GR-4-15-E08": "3a38a62dc5acd937",
+    "GR-4-15-E09": "99a18008de5b301b",
+    "GR-4-15-E10": "00a7d26191a8b461",
+    "GR-4-15-E11": "eb1c5587ee9d2f00",
+    "GR-4-15-E12": "c1b2bd9dbeb54b14",
+    "GR-4-15-E13": "0a47c69300903a0f",
+    "GR-4-15-E14": "92e735a49b126415",
+    "GR-4-15-E15": "8f406bf5a4b584aa",
+    "GR-4-15-E16": "db2154fd9f6284b4"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says one / ones replace an “uncountable” noun. This is false (they replace countable nouns) and contradicts the Vietnamese “danh từ đếm được”.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-15-E04",
+      "criterion": 4,
+      "problem": "“Write one word” is open: “phones” or “models” (“I prefer the cheaper phones.”) is also correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-15-E06",
+      "criterion": 4,
+      "problem": "“inflation” also begins with “in” and fits: “Prices doubled in a year. This inflation shocked buyers.” It is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-15-E09",
+      "criterion": 4,
+      "problem": "“These” can also be replaced by “That” or “The”: “That action cooled the streets.” is correct, changes one word and keeps “action”, but is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-15-E10",
+      "criterion": 4,
+      "problem": "Changing “a” to “some” gives a correct sentence, “I lost my pen, so I bought some new ones.”, and “a new pen” is correct too. Neither is accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-15-E12",
+      "criterion": 4,
+      "problem": "Other one-word changes are correct but not accepted: “That fall pleased farmers.”, “The fall pleased farmers.”, “These falls pleased farmers.”",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-4-15-E04",
+      "criterion": 4,
+      "problem": "“one” is also grammatical and natural: “These phones are expensive. I prefer the cheaper one.” (one cheaper phone, or the cheaper of two). Nothing in the second sentence forces the plural, but only “ones” is accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-15-E13": [
+      "This trend is likely to continue."
+    ],
+    "GR-4-15-E14": [
+      "Such a rise was not expected."
+    ],
+    "GR-4-15-E15": [
+      "The cheaper ones sell very well."
+    ],
+    "GR-4-15-E16": [
+      "She chose the one on the left."
+    ]
+  }
+}
