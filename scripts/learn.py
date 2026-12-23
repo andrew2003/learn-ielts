@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import learn_accept  # noqa: E402
 import learn_backup  # noqa: E402
+import learn_lessons  # noqa: E402
+import learn_sample_test  # noqa: E402
 import learn_samples  # noqa: E402
 import learn_suggestions  # noqa: E402
 from learn_slot import slot  # noqa: E402
@@ -125,6 +127,10 @@ USAGE = """Usage: python3 scripts/learn.py <command>
   suggestions             [--slot N] [--email ADDRESS] [--include-test-accounts]
                           how often the suggested cause of a mistake was accepted
   samples                 [--slot N] load the sample dictionary into the sources that have no import
+  lessons                 [--slot N] [--batch NAME] load content/grammar and publish the checked lessons
+                          (batch slice-4 when none is named)
+  sample-test             --email ADDRESS [--slot N] put the AI-written Listening test into the library
+                          of one local account (a second run adds a second copy)
 The slot comes from LEARN_IELTS_SLOT (default 0)."""
 
 
@@ -466,6 +472,47 @@ def cmd_samples(arguments: list[str], deps: Deps) -> int:
     return load_samples(learn_samples.slot_of(arguments, deps.backup_deps()), deps)
 
 
+def load_lessons(number: int, deps: Deps, batch: str = learn_lessons.DEFAULT_BATCH) -> int:
+    """The grammar lessons of a running slot, released as the `learning` service's own account."""
+    env = service_environment(number, deps.environ)
+    env.update(service_database_environment("learning", env))
+    try:
+        learn_lessons.release(
+            deps.backup_deps(),
+            number,
+            deps.runner,
+            binary_path("learning-grammar", deps),
+            env,
+            deps.root / "content" / "grammar",
+            batch,
+        )
+    except Failure as problem:
+        print(str(problem), file=deps.err)
+        return 1
+    return 0
+
+
+def cmd_lessons(arguments: list[str], deps: Deps) -> int:
+    number, batch = learn_lessons.parse(arguments, deps.backup_deps())
+    return load_lessons(number, deps, batch)
+
+
+def cmd_sample_test(arguments: list[str], deps: Deps) -> int:
+    number, email = learn_sample_test.parse(arguments, deps.backup_deps())
+    user_id = learn_sample_test.find_user(deps.backup_deps(), number, email)
+    env = service_environment(number, deps.environ)
+    env.update(service_database_environment("content", env))
+    learn_sample_test.seed(
+        deps.backup_deps(),
+        deps.runner,
+        binary_path("content-seed", deps),
+        env,
+        deps.root / "tests" / "fixtures",
+        user_id,
+    )
+    return 0
+
+
 def cmd_e2e(arguments: list[str], deps: Deps) -> int:
     number = slot_from_environment(deps, DEV_SLOTS)
     log_dir = deps.log_dir or Path(tempfile.mkdtemp(prefix=f"learn-ielts-e2e-s{number}-"))
@@ -475,9 +522,10 @@ def cmd_e2e(arguments: list[str], deps: Deps) -> int:
     child = deps.spawn([sys.executable, str(deps.root / "scripts" / "learn.py"), "dev"], dev_env, deps.root, log_path)
     try:
         wait_for_ready_line(child, log_path, deps)
-        loaded = load_samples(number, deps)
-        if loaded != 0:
-            return loaded
+        for load in (load_samples, load_lessons):
+            loaded = load(number, deps)
+            if loaded != 0:
+                return loaded
         command = ["pnpm", "--filter", "@learn-ielts/e2e", "e2e", *arguments]
         print(f"Running: {' '.join(command)}", file=deps.out)
         try:
@@ -613,6 +661,10 @@ def dispatch(argv: list[str], deps: Deps) -> int:
         return cmd_e2e(rest, deps)
     if command in learn_samples.COMMANDS:
         return cmd_samples(rest, deps)
+    if command in learn_lessons.COMMANDS:
+        return cmd_lessons(rest, deps)
+    if command in learn_sample_test.COMMANDS:
+        return cmd_sample_test(rest, deps)
     if command in learn_accept.COMMANDS:
         return learn_accept.main(argv, deps.accept_deps())
     if command in learn_backup.COMMANDS:

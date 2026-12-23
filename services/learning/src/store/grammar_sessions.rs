@@ -603,6 +603,26 @@ pub async fn counted_totals(
     Ok((row.try_get("answered")?, row.try_get("right")?))
 }
 
+/// The score of a game round: the exercises answered, and how many were right at the first try.
+pub async fn first_answer_totals(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    session_id: Uuid,
+) -> Result<(i64, i64), StoreError> {
+    let row = sqlx::query(concat!(
+        "SELECT count(*) AS answered, count(*) FILTER (WHERE f.correct) AS right FROM (\
+         SELECT DISTINCT ON (a.exercise_id) a.correct FROM grammar_answers a \
+         WHERE a.user_id = $1 AND a.session_id = $2 AND ",
+        not_reported!(),
+        " ORDER BY a.exercise_id, a.created_at, a.answer_id) f"
+    ))
+    .bind(user_id)
+    .bind(session_id)
+    .fetch_one(conn)
+    .await?;
+    Ok((row.try_get("answered")?, row.try_get("right")?))
+}
+
 /// An own sentence whose comment is not yet written, claimed for a short time.
 #[derive(Debug, Clone)]
 pub struct Pending {

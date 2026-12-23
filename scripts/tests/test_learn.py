@@ -631,6 +631,31 @@ class E2eTest(unittest.TestCase):
         self.assertEqual(failing.steps, [])
         self.assertIn("terminate", failing.children[0].events)
 
+    def test_f08_r12_e2e_releases_the_lessons_before_playwright(self):
+        h = self.prepare(ready_after_sleeps=2)
+        order = []
+
+        def samples(number, deps):
+            order.append(("samples", number, len(h.steps)))
+            return 0
+
+        def lessons(number, deps, batch="slice-4"):
+            order.append(("lessons", number, len(h.steps)))
+            return 0
+
+        with mock.patch.object(learn, "load_samples", samples), mock.patch.object(learn, "load_lessons", lessons):
+            code, _, _ = h.run("e2e")
+        self.assertEqual(code, 0)
+        self.assertEqual(order, [("samples", 2, 0), ("lessons", 2, 0)])
+        self.assertEqual(len(h.steps), 1)
+
+        failing = self.prepare()
+        with mock.patch.object(learn, "load_lessons", lambda number, deps, batch="slice-4": 1):
+            code, _, _ = failing.run("e2e")
+        self.assertEqual(code, 1)
+        self.assertEqual(failing.steps, [])
+        self.assertIn("terminate", failing.children[0].events)
+
     def test_e2e_stops_dev_when_the_tests_fail(self):
         h = self.prepare(step_codes={0: 1})
         code, _, _ = h.run("e2e")

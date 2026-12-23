@@ -518,7 +518,7 @@ async fn f08_r01_idempotency_key_is_required_and_replays() {
     assert_eq!(sessions, 1);
 
     for bad in [
-        json!({"topic_code": TOPIC, "mode": "game_reorder"}),
+        json!({"topic_code": TOPIC, "mode": "game_puzzle"}),
         json!({"topic_code": "GR-2-4", "mode": "lesson"}),
         json!({"topic_code": TOPIC}),
         json!({"topic_code": TOPIC, "mode": "lesson", "user_id": Uuid::now_v7()}),

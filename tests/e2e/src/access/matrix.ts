@@ -238,14 +238,45 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "POST /api/v1/collocations/sessions/{session_id}/answers",
     test: "f07_r01_r14_user_b_cannot_reach_user_a_vocabulary",
   },
-  { operation: "GET /api/v1/grammar/topics/{topic_code}/lesson", deferred: "T-4-04" },
-  { operation: "GET /api/v1/grammar/sessions/{session_id}", deferred: "T-4-04" },
-  { operation: "PATCH /api/v1/grammar/sessions/{session_id}", deferred: "T-4-04" },
-  { operation: "POST /api/v1/grammar/sessions/{session_id}/answers", deferred: "T-4-04" },
-  { operation: "POST /api/v1/grammar/answers/{answer_id}/dispute", deferred: "T-4-07" },
-  { operation: "DELETE /api/v1/grammar/answers/{answer_id}/dispute", deferred: "T-4-07" },
-  { operation: "POST /api/v1/grammar/exercises/{exercise_id}/report", deferred: "T-4-15" },
-  { operation: "POST /api/v1/daily-session/items/{item_id}/progress", deferred: "T-4-18" },
-  { operation: "GET /api/v1/guided-sessions/{session_id}", deferred: "T-4-21" },
-  { operation: "PATCH /api/v1/guided-sessions/{session_id}", deferred: "T-4-21" },
+  // A lesson and a report act on shared content: there only an unknown id is a `404`.
+  {
+    operation: "GET /api/v1/grammar/topics/{topic_code}/lesson",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "GET /api/v1/grammar/sessions/{session_id}",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "PATCH /api/v1/grammar/sessions/{session_id}",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "POST /api/v1/grammar/sessions/{session_id}/answers",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "POST /api/v1/grammar/answers/{answer_id}/dispute",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "DELETE /api/v1/grammar/answers/{answer_id}/dispute",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "POST /api/v1/grammar/exercises/{exercise_id}/report",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "POST /api/v1/daily-session/items/{item_id}/progress",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "GET /api/v1/guided-sessions/{session_id}",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
+  {
+    operation: "PATCH /api/v1/guided-sessions/{session_id}",
+    test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
+  },
 ];
