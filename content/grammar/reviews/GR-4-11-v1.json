@@ -1,0 +1,61 @@
+{
+  "code": "GR-4-11",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "65a975a7f249c9f0",
+    "rule": "565d41d0e05a5a08",
+    "use_task": "f8f3e21093377e39",
+    "sources": "7e4cafe35a3be2de",
+    "examples[0]": "51299c41b35bc15d",
+    "examples[1]": "5dfde92e7a2b9150",
+    "examples[2]": "c251f638320034d3",
+    "examples[3]": "6a870d068fe13d92",
+    "common_mistakes[0]": "77e5357525ade73a",
+    "common_mistakes[1]": "e881d15f79614552",
+    "common_mistakes[2]": "cda97e55a5935a87",
+    "GR-4-11-E01": "9591bf8f19b34fce",
+    "GR-4-11-E02": "6854e7c8938bcc5e",
+    "GR-4-11-E03": "e1049f562edc4c3f",
+    "GR-4-11-E04": "4f004651db705d0d",
+    "GR-4-11-E05": "add044406b0d128c",
+    "GR-4-11-E06": "2c0663903dffb531",
+    "GR-4-11-E07": "e36846bb7ad58558",
+    "GR-4-11-E08": "9fde918a9c284a20",
+    "GR-4-11-E09": "1fc36e5b1ee70b88",
+    "GR-4-11-E10": "bce30e04b0eefd2c",
+    "GR-4-11-E11": "2ff21ad43e32568f",
+    "GR-4-11-E12": "ab582391ecc34e20",
+    "GR-4-11-E13": "270ba0d5e87c3c1a",
+    "GR-4-11-E14": "fad6b83ef4a9aa63",
+    "GR-4-11-E15": "733ed5f2957c8bc1",
+    "GR-4-11-E16": "17b5485112f4643b"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-11-E04",
+      "criterion": 6,
+      "problem": "The English explanation says “The city sees: Seen.” That is active and false: the city does not see, it is seen. It also contradicts the Vietnamese (“Thành phố được nhìn”).",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-11-E13": [
+      "Feeling hungry, we stopped at a café."
+    ],
+    "GR-4-11-E14": [
+      "Having lost the key, Mai could not get in."
+    ],
+    "GR-4-11-E15": [
+      "Surrounded by hills, the village is quiet."
+    ],
+    "GR-4-11-E16": [
+      "The girl sat by the window, reading a book."
+    ]
+  }
+}

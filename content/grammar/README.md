@@ -27,7 +27,9 @@ Original lessons of the grammar map, written by AI and reviewed by a different A
 
        python3 content/grammar/tools/check_content.py content/grammar
 
-   It also asks a level 2 or 3 lesson for at least 4 `fix_error` and 4 `reorder`, so both games have a round.
+   It also asks a lesson of level 2, 3 or 4 for at least 4 `fix_error` and 4 `reorder`, so both games have a
+   round. It asks a typed answer with a percentage to be listed as `%`, `per cent` and `percent`, and refuses
+   a wrong option or a `fix_error` text that would be graded as an accepted answer.
    It refuses a typed answer whose `has`, `had` or `would` would be graded wrongly, and a `reorder` answer
    whose commas the pieces cannot give (see the writing guide).
 

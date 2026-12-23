@@ -1,0 +1,70 @@
+{
+  "code": "GR-4-01",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "6e8e526da6b7fe73",
+    "rule": "c8dbf32870a82319",
+    "use_task": "ab714f249bc26058",
+    "sources": "233b72b57c9306a7",
+    "examples[0]": "aaf228ec361141c4",
+    "examples[1]": "b483a6c73dc3b458",
+    "examples[2]": "abfc1e62ffedd9d3",
+    "examples[3]": "803aec8cc8b8b288",
+    "common_mistakes[0]": "d8604b3b5b55befb",
+    "common_mistakes[1]": "355f0e35b06741bc",
+    "common_mistakes[2]": "a6d31007f37edb73",
+    "GR-4-01-E01": "45ea3e33826f8b43",
+    "GR-4-01-E02": "e6589d4825b2185c",
+    "GR-4-01-E03": "a32cb4b7bfd20abd",
+    "GR-4-01-E04": "91d564c9e4af8709",
+    "GR-4-01-E05": "dea7e47ba8155732",
+    "GR-4-01-E06": "49768dd069d32570",
+    "GR-4-01-E07": "f3c46a0fd93dd435",
+    "GR-4-01-E08": "e847f941060831ae",
+    "GR-4-01-E09": "8f8208826c35272a",
+    "GR-4-01-E10": "c06907b4d0cb78d0",
+    "GR-4-01-E11": "109533389b3b6caa",
+    "GR-4-01-E12": "334a8961a707530e",
+    "GR-4-01-E13": "a282166ea61fe741",
+    "GR-4-01-E14": "5c32a9f10d7603fa",
+    "GR-4-01-E15": "ab323948c0669b09",
+    "GR-4-01-E16": "2e8cfe454d357228"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-01-E03",
+      "criterion": 5,
+      "problem": "The distractor \"by\" is also correct: \"The price of a ticket rose by 10 dollars to 12 dollars\" (from 2 to 12) is good English, and examples[2] uses the same pattern (\"increased by 2 dollars, to 12 dollars\").",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-01-E07",
+      "criterion": 4,
+      "problem": "\"Sales sharply increased.\" follows the instruction and is not accepted, although E13 accepts the same order (\"Sales sharply rose in 2015.\").",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-01-E13": [
+      "Sales rose sharply in 2015.",
+      "Sales sharply rose in 2015."
+    ],
+    "GR-4-01-E14": [
+      "There was a steady increase in car use."
+    ],
+    "GR-4-01-E15": [
+      "The number of visitors fell from 900 to 600.",
+      "The number of visitors fell to 600 from 900."
+    ],
+    "GR-4-01-E16": [
+      "Water use dropped by a third last year."
+    ]
+  }
+}

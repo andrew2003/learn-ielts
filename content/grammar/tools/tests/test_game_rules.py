@@ -71,8 +71,7 @@ class GameReadyTest(Lessons):
 class LevelThreeGameTest(Lessons):
     def test_f08_r09_level_3_needs_four_of_each_game_kind(self):
         original = self.folder.lesson.read_text(encoding="utf-8")
-        cases = [((3, 4), 3, ["fix_error"]), ((4, 3), 3, ["reorder"]), ((4, 4), 3, []),
-                 ((2, 1), 4, [])]
+        cases = [((3, 4), 3, ["fix_error"]), ((4, 3), 3, ["reorder"]), ((4, 4), 3, [])]
         for counts, level, missing in cases:
             with self.subTest(counts=counts, level=level):
                 self.folder.lesson.write_text(original, encoding="utf-8")
@@ -157,6 +156,68 @@ class PerfectTenseTest(Lessons):
         lines = self.lines_for("rewrite", answers)
         self.assertTrue(any("must ask for the full form" in line for line in lines))
         self.assertEqual(self.lines_for("rewrite", answers, FULL), [])
+
+
+class LevelFourGameTest(Lessons):
+    def test_f08_r09_level_4_needs_four_of_each_game_kind(self):
+        original = self.folder.lesson.read_text(encoding="utf-8")
+        cases = [((3, 4), ["fix_error"]), ((4, 3), ["reorder"]), ((4, 4), [])]
+        for counts, missing in cases:
+            with self.subTest(counts=counts):
+                self.folder.lesson.write_text(original, encoding="utf-8")
+                self.folder.change(with_games(*counts, level=4))
+                self.assertEqual(
+                    rule_lines(self.folder),
+                    [
+                        f"topics/GR-1-01.json: exercises: needs at least 4 {kind} exercises"
+                        for kind in missing
+                    ],
+                )
+
+
+class GradedTextTest(Lessons):
+    def setUp(self):
+        super().setUp()
+        self.original = self.folder.lesson.read_text(encoding="utf-8")
+
+    def test_f08_r08_a_percentage_is_listed_in_every_spelling(self):
+        lines = self.lines_for("rewrite", ["It rose to 25%."])
+        self.assertEqual(len(lines), 2, lines)
+        every = ["It rose to 25%.", "It rose to 25 per cent.", "It rose to 25 percent."]
+        self.assertEqual(self.lines_for("rewrite", every), [])
+        self.assertEqual(len(self.lines_for("fill_blank", ["25 percent"])), 2)
+        self.assertEqual(self.lines_for("rewrite", ["The percentage rose."]), [])
+        self.assertEqual(self.lines_for("choose_answer", ["25%"]), [])
+
+    def graded_lines(self, position, **changes):
+        def mutate(lesson):
+            lesson["exercises"][position].update(changes)
+
+        self.folder.lesson.write_text(self.original, encoding="utf-8")
+        self.folder.change(mutate)
+        name = f"GR-1-01-E{position + 1:02d}"
+        return [line for line in rule_lines(self.folder) if name in line]
+
+    def test_f08_r02_a_contracted_distractor_is_not_wrong(self):
+        def lines(distractor):
+            return self.graded_lines(
+                0, accepted=["does not"], distractors=[distractor],
+                options=["does not", distractor],
+            )
+
+        self.assertEqual(len(lines("doesn't")), 1)
+        self.assertEqual(len(lines("Doesn\u2019t")), 1)
+        self.assertEqual(lines("do not"), [])
+
+    def test_f08_r02_a_fix_error_text_the_grader_accepts_is_refused(self):
+        def lines(text, accepted):
+            return self.graded_lines(2, text=text, accepted=[accepted])
+
+        self.assertEqual(len(lines("It's big.", "It is big.")), 1)
+        self.assertEqual(len(lines("We can not go.", "We cannot go.")), 1)
+        self.assertEqual(len(lines("Yes, they're, here.", "Yes, they are, here.")), 1)
+        self.assertEqual(len(lines("We met at 8 a.m.", "We met at 8 am.")), 1)
+        self.assertEqual(lines("It are big.", "It is big."), [])
 
 
 class CommaPieceTest(Lessons):

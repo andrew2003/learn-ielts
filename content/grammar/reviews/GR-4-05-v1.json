@@ -1,0 +1,89 @@
+{
+  "code": "GR-4-05",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "a20349d5c8075e0d",
+    "rule": "41446d3329b1ce53",
+    "use_task": "4449a751ddc3cfa2",
+    "sources": "00e3dbc264276335",
+    "examples[0]": "de9f1e1e12a35583",
+    "examples[1]": "a0bbd4484847c48c",
+    "examples[2]": "8dea66a66e44bdb2",
+    "examples[3]": "7bc95068121b8c11",
+    "common_mistakes[0]": "f1d321248b6685fd",
+    "common_mistakes[1]": "7721b3bc458c3301",
+    "common_mistakes[2]": "61947b59a4277247",
+    "GR-4-05-E01": "63dacf8ba8106d83",
+    "GR-4-05-E02": "d39a02a123568c7d",
+    "GR-4-05-E03": "bf6bd1730c2bbfd8",
+    "GR-4-05-E04": "714c84ff7cdd33dd",
+    "GR-4-05-E05": "9ce05991f743c0de",
+    "GR-4-05-E06": "0fa507bb7ef1f993",
+    "GR-4-05-E07": "8667f51e8d40f33c",
+    "GR-4-05-E08": "51593ac8b8481982",
+    "GR-4-05-E09": "b6cf24feeaa1bb0e",
+    "GR-4-05-E10": "0982b633bfa306f0",
+    "GR-4-05-E11": "379edaa8277b1695",
+    "GR-4-05-E12": "57231f4b2ab6c6b1",
+    "GR-4-05-E13": "ac19585b84883ae3",
+    "GR-4-05-E14": "97b742b53a0e7765",
+    "GR-4-05-E15": "cef88d8af0b8221a",
+    "GR-4-05-E16": "e5e57ff9416c690f"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-05-E01",
+      "criterion": 5,
+      "problem": "The distractor \"get\" is also correct: \"First, the olives get picked by hand\" is a grammatical get-passive.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-05-E02",
+      "criterion": 5,
+      "problem": "The distractor \"heating\" is possible: heat is also intransitive, so \"The milk is heating to 72 degrees\" can be read as a correct present continuous.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-05-E09",
+      "criterion": 4,
+      "problem": "The instruction only says to change one word, so \"The beans were roasted for ten minutes.\" is also a correct answer but is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-4-05-E09",
+      "criterion": 4,
+      "problem": "Changing one word can also give \"The bean is roasted for ten minutes.\", which is grammatical, keeps the present tense and follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-4-05-E09",
+      "criterion": 7,
+      "problem": "The Vietnamese instruction says to change one word so that the sentence is correct (\"để câu đúng\"); the English instruction leaves out this goal and only says to change one word and keep the present tense.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-05-E13": [
+      "First, the fruit is washed."
+    ],
+    "GR-4-05-E14": [
+      "The mixture is then poured into moulds."
+    ],
+    "GR-4-05-E15": [
+      "The tea is packed into small bags."
+    ],
+    "GR-4-05-E16": [
+      "The bricks are dried before being baked."
+    ]
+  }
+}

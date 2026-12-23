@@ -1,0 +1,75 @@
+{
+  "code": "GR-4-06",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "21ec0832f5f444e0",
+    "rule": "5e0688bfd150024c",
+    "use_task": "3ba7fb64410b245b",
+    "sources": "dfa6f7d414af4c48",
+    "examples[0]": "9ce520cd4b0c27a8",
+    "examples[1]": "4d20d1aca7d68dd4",
+    "examples[2]": "be6cbb62685902a1",
+    "examples[3]": "7643334dbd1192f4",
+    "common_mistakes[0]": "b727003fa86cd6bd",
+    "common_mistakes[1]": "c7b7f1ed64750e91",
+    "common_mistakes[2]": "012a3f8182ecaadc",
+    "GR-4-06-E01": "f6ce2e176a462c74",
+    "GR-4-06-E02": "087b356e0032bcf9",
+    "GR-4-06-E03": "d3c85c6d2ff6d0a7",
+    "GR-4-06-E04": "4dc93f5b69356219",
+    "GR-4-06-E05": "7c0d867efd0ecc08",
+    "GR-4-06-E06": "0ff138fbe548dcce",
+    "GR-4-06-E07": "1ec28901429747f0",
+    "GR-4-06-E08": "29cbfc936388bf62",
+    "GR-4-06-E09": "ee8ac20e3c3f720b",
+    "GR-4-06-E10": "f3d0b80e6eb8d563",
+    "GR-4-06-E11": "d70f762e584eae17",
+    "GR-4-06-E12": "8221ccaec49095aa",
+    "GR-4-06-E13": "01447493c41312c7",
+    "GR-4-06-E14": "10a178a21a0563e8",
+    "GR-4-06-E15": "3b133e5085a1f1ac",
+    "GR-4-06-E16": "234cbec1aa182d03"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-06-E07",
+      "criterion": 4,
+      "problem": "The accepted list has 'Buses are slow, whereas trains are fast.' with and without the comma, but for the other order only the form without the comma. 'Trains are fast, whereas buses are slow.' is correct and would be marked wrong.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-06-E05",
+      "criterion": 4,
+      "problem": "'Despite having studied hard, he did not pass.' is also a correct form of the verb and follows the instruction, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-06-E11",
+      "criterion": 4,
+      "problem": "Deleting 'Although' is also deleting exactly one word and gives a correct sentence: 'The film was long, but it was not boring.' It is not accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-06-E13": [
+      "Although the hotel is cheap, it is very clean."
+    ],
+    "GR-4-06-E14": [
+      "Despite the cold, people swam in the lake."
+    ],
+    "GR-4-06-E15": [
+      "The north is dry, whereas the south is wet."
+    ],
+    "GR-4-06-E16": [
+      "She passed the test in spite of her nerves."
+    ]
+  }
+}

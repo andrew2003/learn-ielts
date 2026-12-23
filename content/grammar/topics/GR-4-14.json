@@ -1,0 +1,449 @@
+{
+  "code": "GR-4-14",
+  "level": 4,
+  "title": {
+    "vi": "Câu chẻ và đảo ngữ",
+    "en": "Cleft sentences and inversion"
+  },
+  "error_codes": [
+    "WOR-03"
+  ],
+  "prerequisites": [
+    "GR-3-03"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "It was Lan who found the mistake.",
+      "translation_vi": "Chính Lan là người tìm ra lỗi."
+    },
+    {
+      "sentence": "What I need is more time.",
+      "translation_vi": "Điều tôi cần là thêm thời gian."
+    },
+    {
+      "sentence": "Never have I seen such a busy market.",
+      "translation_vi": "Chưa bao giờ tôi thấy một khu chợ đông đến thế."
+    },
+    {
+      "sentence": "Had I known the time, I would have come.",
+      "translation_vi": "Giá mà biết giờ, tôi đã đến."
+    }
+  ],
+  "rule": {
+    "vi": "Câu chẻ: It + be + phần nhấn mạnh + who (người) / that (người, vật, nơi, lúc): It was in Hue that we met. What + mệnh đề + be: What I need is time. Đảo ngữ, trợ động từ đứng trước chủ ngữ: Never have I seen ...; Not only is it cheap, but it is also good; Not only does she sing, but she also dances; Only when / Only later ... did we leave. Had I known = If I had known. Sau did dùng động từ nguyên mẫu.",
+    "en": "Cleft sentences: It + be + the stressed part + who (people) / that (people, things, places, times): It was in Hue that we met. What + clause + be: What I need is time. Inversion puts the helping verb before the subject: Never have I seen ...; Not only is it cheap, but it is also good; Not only does she sing, but she also dances; Only when / Only later ... did we leave. Had I known = If I had known. After did use the base verb."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Never I have seen this.",
+      "right": "Never have I seen this.",
+      "note": {
+        "vi": "Sau Never đảo trợ động từ.",
+        "en": "Put the helping verb first after Never."
+      }
+    },
+    {
+      "wrong": "It is the price what worries me.",
+      "right": "It is the price that worries me.",
+      "note": {
+        "vi": "Câu chẻ dùng that, không dùng what.",
+        "en": "A cleft takes that, not what."
+      }
+    },
+    {
+      "wrong": "Only then I understood.",
+      "right": "Only then did I understand.",
+      "note": {
+        "vi": "Only đứng đầu: đảo ngữ với did.",
+        "en": "Only at the start needs inversion with did."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-14-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "It was Lan ___ found the mistake.",
+      "options": [
+        "which",
+        "who",
+        "what"
+      ],
+      "pieces": [],
+      "accepted": [
+        "who"
+      ],
+      "distractors": [
+        "which",
+        "what"
+      ],
+      "explanation": {
+        "vi": "Người: who.",
+        "en": "A person: who."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ I need is more time.",
+      "options": [
+        "That",
+        "It",
+        "What"
+      ],
+      "pieces": [],
+      "accepted": [
+        "What"
+      ],
+      "distractors": [
+        "That",
+        "It"
+      ],
+      "explanation": {
+        "vi": "What + mệnh đề + be.",
+        "en": "What + clause + be."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Never ___ such a busy market.",
+      "options": [
+        "have I seen",
+        "I have seen",
+        "I saw"
+      ],
+      "pieces": [],
+      "accepted": [
+        "have I seen"
+      ],
+      "distractors": [
+        "I have seen",
+        "I saw"
+      ],
+      "explanation": {
+        "vi": "Sau Never đảo ngữ.",
+        "en": "Invert after Never."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một dạng hiện tại của “be”.",
+        "en": "Write one present form of “be”."
+      },
+      "text": "Not only ___ the plan cheap, but it is also simple.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đảo be lên trước chủ ngữ.",
+        "en": "be moves before the subject."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền dạng quá khứ của “do”.",
+        "en": "Write the past form of “do”."
+      },
+      "text": "Only when the rain stopped ___ we go out.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "did"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Only when ... did + chủ ngữ + động từ.",
+        "en": "Only when ... did + subject + verb."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “What I need”.",
+        "en": "Rewrite, starting with “What I need”."
+      },
+      "text": "I need a holiday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "What I need is a holiday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "What + mệnh đề + is.",
+        "en": "What + clause + is."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “It was Nam” và dùng “who”.",
+        "en": "Rewrite, starting with “It was Nam” and using “who”."
+      },
+      "text": "Nam broke the window.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It was Nam who broke the window."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nhấn mạnh người làm.",
+        "en": "This stresses the person."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “Had I”, không viết tắt.",
+        "en": "Rewrite, starting with “Had I”. Write the full form."
+      },
+      "text": "If I had known the time, I would have come.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Had I known the time, I would have come.",
+        "Had I known the time I would have come."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ if, đưa had lên trước I.",
+        "en": "Drop if and put had before I."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ đổi vị trí của “have” để câu đúng.",
+        "en": "Move only “have” to fix the sentence."
+      },
+      "text": "Never I have been so tired.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Never have I been so tired."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have đứng trước I.",
+        "en": "have goes before I."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa vế đầu, dùng “does”.",
+        "en": "Fix the first part, using “does”."
+      },
+      "text": "Not only she sings, but she also dances.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Not only does she sing, but she also dances.",
+        "Not only does she sing but she also dances."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "does + chủ ngữ + động từ nguyên mẫu.",
+        "en": "does + subject + base verb."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa vế sau, dùng “did”.",
+        "en": "Fix the second part, using “did”."
+      },
+      "text": "Only when the bell rang the students left.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Only when the bell rang did the students leave."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "did + chủ ngữ + leave.",
+        "en": "did + subject + leave."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "It is the price what worries me.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is the price that worries me.",
+        "It is the price which worries me."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Câu chẻ dùng that hoặc which cho vật.",
+        "en": "A cleft takes that or which for a thing."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “It was” và kết thúc bằng “met”.",
+        "en": "Put the pieces in order to make a statement that starts with “It was” and ends with “met”."
+      },
+      "text": "that / in Hue / we met / It was",
+      "options": [],
+      "pieces": [
+        "that",
+        "in Hue",
+        "we met",
+        "It was"
+      ],
+      "accepted": [
+        "It was in Hue that we met."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "It was + nơi chốn + that.",
+        "en": "It was + place + that."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “What” và kết thúc bằng “cost”.",
+        "en": "Put the pieces in order to make a statement that starts with “What” and ends with “cost”."
+      },
+      "text": "was / surprised me / What / the cost",
+      "options": [],
+      "pieces": [
+        "was",
+        "surprised me",
+        "What",
+        "the cost"
+      ],
+      "accepted": [
+        "What surprised me was the cost."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "What + mệnh đề + was.",
+        "en": "What + clause + was."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Never”.",
+        "en": "Put the pieces in order to make a statement that starts with “Never”."
+      },
+      "text": "had / Never / we / have / so much rain",
+      "options": [],
+      "pieces": [
+        "had",
+        "Never",
+        "we",
+        "have",
+        "so much rain"
+      ],
+      "accepted": [
+        "Never have we had so much rain."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Never + have + chủ ngữ + phân từ.",
+        "en": "Never + have + subject + participle."
+      },
+      "error_code": "WOR-03"
+    },
+    {
+      "id": "GR-4-14-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Only later”.",
+        "en": "Put the pieces in order to make a statement that starts with “Only later”."
+      },
+      "text": "did / Only later / I / the problem / understand",
+      "options": [],
+      "pieces": [
+        "did",
+        "Only later",
+        "I",
+        "the problem",
+        "understand"
+      ],
+      "accepted": [
+        "Only later did I understand the problem."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Only later + did + chủ ngữ.",
+        "en": "Only later + did + subject."
+      },
+      "error_code": "WOR-03"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu nhấn mạnh: một câu chẻ và một câu đảo ngữ.",
+    "en": "Write 2 sentences for emphasis: one cleft sentence and one with inversion."
+  },
+  "sources": [
+    {
+      "title": "Cleft sentence (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Cleft_sentence",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Subject–auxiliary inversion (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Subject%E2%80%93auxiliary_inversion",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

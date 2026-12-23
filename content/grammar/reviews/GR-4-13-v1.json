@@ -1,0 +1,61 @@
+{
+  "code": "GR-4-13",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "8aef7f7c401e016d",
+    "rule": "1b7ecc71cb4206fb",
+    "use_task": "13888088b7814f15",
+    "sources": "9804223733745a4b",
+    "examples[0]": "4fe82cd7c01d4559",
+    "examples[1]": "f0753b9614b4ac4a",
+    "examples[2]": "4d6ea17a24d48a0f",
+    "examples[3]": "3c9c654519fc2bea",
+    "common_mistakes[0]": "0bb57e9d91fdf5db",
+    "common_mistakes[1]": "99573facb8b6cfeb",
+    "common_mistakes[2]": "7af5603d8ee8e162",
+    "GR-4-13-E01": "9e930e9fb52e252a",
+    "GR-4-13-E02": "db0ef4a53f77812b",
+    "GR-4-13-E03": "cfebed88dd2633d6",
+    "GR-4-13-E04": "2502d40d4c67c4ba",
+    "GR-4-13-E05": "0cb0cbda814570eb",
+    "GR-4-13-E06": "ff4d81d5646e5436",
+    "GR-4-13-E07": "226fada8ab8941c1",
+    "GR-4-13-E08": "3564dcc38522eff6",
+    "GR-4-13-E09": "235610aa49ff5fe5",
+    "GR-4-13-E10": "541b634393973419",
+    "GR-4-13-E11": "162492a6e0e0a09f",
+    "GR-4-13-E12": "cfd5242ec759fd14",
+    "GR-4-13-E13": "cc6147a176cc1d81",
+    "GR-4-13-E14": "49e22c2ffbdb87cb",
+    "GR-4-13-E15": "cca1a53b76a9f8dc",
+    "GR-4-13-E16": "2c1e0ada1c70ae5d"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-13-E14",
+      "criterion": 14,
+      "problem": "The accepted order “A new report was published on water quality.” does not build the long noun phrase the exercise tests, and the explanation (the preposition phrase follows the main noun) is not true of it.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-13-E13": [
+      "The rising cost of living worries many families."
+    ],
+    "GR-4-13-E15": [
+      "The first three weeks of the course were easy."
+    ],
+    "GR-4-13-E16": [
+      "He works for a large international bank."
+    ],
+    "GR-4-13-E14": [
+      "A new report on water quality was published."
+    ]
+  }
+}

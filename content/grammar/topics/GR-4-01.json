@@ -1,0 +1,451 @@
+{
+  "code": "GR-4-01",
+  "level": 4,
+  "title": {
+    "vi": "Mô tả xu hướng",
+    "en": "Describing trends"
+  },
+  "error_codes": [
+    "WFO-01",
+    "PRE-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-09"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Bicycle sales rose sharply from 200 to 500 in one town.",
+      "translation_vi": "Doanh số xe đạp ở một thị trấn tăng mạnh từ 200 lên 500."
+    },
+    {
+      "sentence": "There was a steady fall in the number of visitors.",
+      "translation_vi": "Số khách tham quan giảm đều."
+    },
+    {
+      "sentence": "The price of a ticket increased by 2 dollars, to 12 dollars.",
+      "translation_vi": "Giá vé tăng thêm 2 đô la, lên 12 đô la."
+    },
+    {
+      "sentence": "The city saw a slight increase in traffic.",
+      "translation_vi": "Thành phố ghi nhận lượng xe tăng nhẹ."
+    }
+  ],
+  "rule": {
+    "vi": "Tả xu hướng bằng động từ (rise, increase, grow, climb; fall, drop, decrease, decline) hoặc danh từ (a rise, an increase, a fall, a drop). Trạng từ đi với động từ: rose sharply, fell slightly. Tính từ đi với danh từ: a sharp rise, a slight fall. from A to B: từ A đến B. to: mức cuối (rose to 30). by: mức thay đổi (rose by 5). an increase in + thứ thay đổi (an increase in sales). an increase of / a rise of + mức thay đổi (an increase of 50).",
+    "en": "Describe a trend with a verb (rise, increase, grow, climb; fall, drop, decrease, decline) or a noun (a rise, an increase, a fall, a drop). An adverb goes with the verb: rose sharply, fell slightly. An adjective goes with the noun: a sharp rise, a slight fall. from A to B gives the start and the end. to gives the final level (rose to 30). by gives the size of the change (rose by 5). an increase in + the thing that changed (an increase in sales). an increase of / a rise of + the size (an increase of 50)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Sales rose sharp.",
+      "right": "Sales rose sharply.",
+      "note": {
+        "vi": "Sau động từ rose dùng trạng từ sharply.",
+        "en": "After the verb rose use the adverb sharply."
+      }
+    },
+    {
+      "wrong": "There was a sharply rise.",
+      "right": "There was a sharp rise.",
+      "note": {
+        "vi": "Trước danh từ rise dùng tính từ sharp.",
+        "en": "Before the noun rise use the adjective sharp."
+      }
+    },
+    {
+      "wrong": "There was an increase of car sales.",
+      "right": "There was an increase in car sales.",
+      "note": {
+        "vi": "Thứ thay đổi đi sau in, không phải of.",
+        "en": "The thing that changed follows in, not of."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-01-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Car sales rose ___ from 2010 to 2015.",
+      "options": [
+        "sharp",
+        "sharply",
+        "sharpness"
+      ],
+      "pieces": [],
+      "accepted": [
+        "sharply"
+      ],
+      "distractors": [
+        "sharp",
+        "sharpness"
+      ],
+      "explanation": {
+        "vi": "Bổ nghĩa cho động từ rose cần trạng từ.",
+        "en": "The verb rose needs an adverb."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "There was a ___ fall in the number of visitors.",
+      "options": [
+        "steadily",
+        "steadiness",
+        "steady"
+      ],
+      "pieces": [],
+      "accepted": [
+        "steady"
+      ],
+      "distractors": [
+        "steadily",
+        "steadiness"
+      ],
+      "explanation": {
+        "vi": "Trước danh từ fall cần tính từ.",
+        "en": "The noun fall needs an adjective."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The price of a ticket rose ___ 10 dollars to 12 dollars.",
+      "options": [
+        "from",
+        "of",
+        "at"
+      ],
+      "pieces": [],
+      "accepted": [
+        "from"
+      ],
+      "distractors": [
+        "of",
+        "at"
+      ],
+      "explanation": {
+        "vi": "from ... to: từ mức đầu đến mức cuối.",
+        "en": "from ... to gives the start and the end."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-01-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "The number of members climbed from 200 to 250, an increase ___ 50.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "of"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "an increase of + mức thay đổi.",
+        "en": "an increase of + the size of the change."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-01-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "The report shows an increase ___ car ownership.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "in"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "an increase in + thứ thay đổi.",
+        "en": "an increase in + the thing that changed."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-01-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "The number of students rose ___ (steady) during the decade.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "steadily"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trạng từ steadily bổ nghĩa cho rose.",
+        "en": "The adverb steadily describes rose."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “Sales” và dùng động từ “increased”.",
+        "en": "Rewrite, starting with “Sales” and using the verb “increased”."
+      },
+      "text": "There was a sharp increase in sales.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Sales increased sharply.",
+        "Sales sharply increased."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ + tính từ thành động từ + trạng từ: increased sharply.",
+        "en": "Adjective + noun becomes verb + adverb: increased sharply."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “There was” và dùng danh từ “fall”.",
+        "en": "Rewrite, starting with “There was” and using the noun “fall”."
+      },
+      "text": "Prices fell slightly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There was a slight fall in prices."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a slight fall in + thứ thay đổi.",
+        "en": "a slight fall in + the thing that changed."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “sharp”.",
+        "en": "Change one word only, using a form of “sharp”."
+      },
+      "text": "The price of rice increased sharp last year.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The price of rice increased sharply last year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau increased dùng trạng từ sharply.",
+        "en": "Use the adverb sharply after increased."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Giữ nguyên các con số, chỉ thay một từ để câu khớp với số liệu.",
+        "en": "Keep the figures and change one word only so that the sentence matches them."
+      },
+      "text": "The temperature rose to 5 degrees, from 20 to 25 degrees.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The temperature rose by 5 degrees, from 20 to 25 degrees."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "5 độ là mức thay đổi nên dùng by.",
+        "en": "5 degrees is the size of the change, so use by."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-01-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "There was a rise of the number of tourists.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There was a rise in the number of tourists."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ thay đổi đi sau a rise in.",
+        "en": "The thing that changed follows a rise in."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-01-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “dramatic”.",
+        "en": "Change one word only, using a form of “dramatic”."
+      },
+      "text": "The city saw a dramatically growth in traffic.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The city saw a dramatic growth in traffic."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước danh từ growth dùng tính từ dramatic.",
+        "en": "Use the adjective dramatic before the noun growth."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-01-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Sales” và kết thúc bằng “2015”.",
+        "en": "Put the pieces in order to make a statement that starts with “Sales” and ends with “2015”."
+      },
+      "text": "rose / in 2015 / Sales / sharply",
+      "options": [],
+      "pieces": [
+        "rose",
+        "in 2015",
+        "Sales",
+        "sharply"
+      ],
+      "accepted": [
+        "Sales rose sharply in 2015.",
+        "Sales sharply rose in 2015."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ và trạng từ, rồi thời gian.",
+        "en": "Subject, verb with its adverb, then the time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-01-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “There”.",
+        "en": "Put the pieces in order to make a statement that starts with “There”."
+      },
+      "text": "steady / in car use / There was / increase / a",
+      "options": [],
+      "pieces": [
+        "steady",
+        "in car use",
+        "There was",
+        "increase",
+        "a"
+      ],
+      "accepted": [
+        "There was a steady increase in car use."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a + tính từ + danh từ + in.",
+        "en": "a + adjective + noun + in."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-01-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The number”.",
+        "en": "Put the pieces in order to make a statement that starts with “The number”."
+      },
+      "text": "from 900 / the number / fell / to 600 / of visitors",
+      "options": [],
+      "pieces": [
+        "from 900",
+        "the number",
+        "fell",
+        "to 600",
+        "of visitors"
+      ],
+      "accepted": [
+        "The number of visitors fell from 900 to 600.",
+        "The number of visitors fell to 600 from 900."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cụm chủ ngữ đứng trước động từ fell.",
+        "en": "The whole subject comes before the verb fell."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-01-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Water use” và kết thúc bằng “year”.",
+        "en": "Put the pieces in order to make a statement that starts with “Water use” and ends with “year”."
+      },
+      "text": "by a third / Water use / last year / dropped",
+      "options": [],
+      "pieces": [
+        "by a third",
+        "Water use",
+        "last year",
+        "dropped"
+      ],
+      "accepted": [
+        "Water use dropped by a third last year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, mức thay đổi, thời gian.",
+        "en": "Subject, verb, size of the change, time."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả xu hướng với số liệu do bạn tự đặt, một câu dùng động từ và một câu dùng danh từ.",
+    "en": "Write 2 sentences that describe a trend with figures you make up: one with a verb and one with a noun."
+  },
+  "sources": [
+    {
+      "title": "English adverbs (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_adverbs",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English prepositions (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_prepositions",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

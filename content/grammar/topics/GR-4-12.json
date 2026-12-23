@@ -1,0 +1,440 @@
+{
+  "code": "GR-4-12",
+  "level": 4,
+  "title": {
+    "vi": "Danh từ hóa",
+    "en": "Nominalisation"
+  },
+  "error_codes": [
+    "WFO-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The growth of the city has been fast.",
+      "translation_vi": "Sự phát triển của thành phố diễn ra nhanh."
+    },
+    {
+      "sentence": "There has been a sharp rise in prices.",
+      "translation_vi": "Giá đã tăng mạnh."
+    },
+    {
+      "sentence": "The introduction of the tax was unpopular.",
+      "translation_vi": "Việc áp thuế không được ủng hộ."
+    },
+    {
+      "sentence": "The production of rice fell last year.",
+      "translation_vi": "Sản lượng gạo năm ngoái giảm."
+    }
+  ],
+  "rule": {
+    "vi": "Danh từ hóa biến động từ hoặc tính từ thành danh từ, giúp văn trang trọng: grow → growth, rise → a rise, decrease → a decrease, improve → improvement, develop → development, expand → expansion, pollute → pollution, produce → production, introduce → introduction, reduce → reduction, discover → discovery. Mẫu: the + danh từ + of + sự vật: the growth of tourism. There has been a rise in + sự vật.",
+    "en": "Nominalisation turns a verb or an adjective into a noun and sounds formal: grow → growth, rise → a rise, decrease → a decrease, improve → improvement, develop → development, expand → expansion, pollute → pollution, produce → production, introduce → introduction, reduce → reduction, discover → discovery. Patterns: the + noun + of + thing: the growth of tourism. There has been a rise in + thing."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The grow of tourism helps people.",
+      "right": "The growth of tourism helps people.",
+      "note": {
+        "vi": "Sau the cần danh từ growth.",
+        "en": "After the use the noun growth."
+      }
+    },
+    {
+      "wrong": "There has been a decreased in crime.",
+      "right": "There has been a decrease in crime.",
+      "note": {
+        "vi": "Sau a dùng danh từ decrease.",
+        "en": "After a use the noun decrease."
+      }
+    },
+    {
+      "wrong": "The government announced the reduce of taxes.",
+      "right": "The government announced the reduction of taxes.",
+      "note": {
+        "vi": "reduce là động từ; danh từ là reduction.",
+        "en": "reduce is a verb; the noun is reduction."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-12-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The ___ of the city has been fast.",
+      "options": [
+        "grow",
+        "growth",
+        "grown"
+      ],
+      "pieces": [],
+      "accepted": [
+        "growth"
+      ],
+      "distractors": [
+        "grow",
+        "grown"
+      ],
+      "explanation": {
+        "vi": "Sau the cần danh từ.",
+        "en": "A noun follows the."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "There was an ___ in air quality.",
+      "options": [
+        "improve",
+        "improved",
+        "improvement"
+      ],
+      "pieces": [],
+      "accepted": [
+        "improvement"
+      ],
+      "distractors": [
+        "improve",
+        "improved"
+      ],
+      "explanation": {
+        "vi": "Sau an cần danh từ.",
+        "en": "A noun follows an."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The ___ of new technology changes jobs.",
+      "options": [
+        "development",
+        "develop",
+        "developed"
+      ],
+      "pieces": [],
+      "accepted": [
+        "development"
+      ],
+      "distractors": [
+        "develop",
+        "developed"
+      ],
+      "explanation": {
+        "vi": "Danh từ của develop là development.",
+        "en": "The noun of develop is development."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết danh từ của động từ trong ngoặc.",
+        "en": "Write the noun of the verb in brackets."
+      },
+      "text": "The ___ (produce) of rice fell.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "production"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "produce → production.",
+        "en": "produce → production."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết danh từ của động từ trong ngoặc.",
+        "en": "Write the noun of the verb in brackets."
+      },
+      "text": "Air ___ (pollute) is a serious problem.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "pollution"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "pollute → pollution.",
+        "en": "pollute → pollution."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết danh từ của động từ trong ngoặc.",
+        "en": "Write the noun of the verb in brackets."
+      },
+      "text": "The ___ (introduce) of the new tax was unpopular.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "introduction"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "introduce → introduction.",
+        "en": "introduce → introduction."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “There has been”, dùng danh từ “rise”, không viết tắt.",
+        "en": "Rewrite, starting with “There has been” and using the noun “rise”. Write the full form."
+      },
+      "text": "Prices have risen sharply.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There has been a sharp rise in prices."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "risen sharply → a sharp rise.",
+        "en": "risen sharply → a sharp rise."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “There was a rapid expansion” và dùng “of”.",
+        "en": "Rewrite, starting with “There was a rapid expansion” and using “of”."
+      },
+      "text": "The company expanded rapidly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There was a rapid expansion of the company."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "expanded rapidly → a rapid expansion.",
+        "en": "expanded rapidly → a rapid expansion."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “grow”.",
+        "en": "Change one word only, using a form of “grow”."
+      },
+      "text": "The grow of tourism helps local people.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The growth of tourism helps local people."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ: growth.",
+        "en": "Noun: growth."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “decrease”, không viết tắt.",
+        "en": "Change one word only, using a form of “decrease” and write the full form."
+      },
+      "text": "There has been a decreased in crime.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "There has been a decrease in crime."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau a dùng danh từ.",
+        "en": "A noun follows a."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “reduce”.",
+        "en": "Change one word only, using a form of “reduce”."
+      },
+      "text": "The government announced the reduce of taxes.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The government announced the reduction of taxes."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "reduction.",
+        "en": "reduction."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “discover”.",
+        "en": "Change one word only, using a form of “discover”."
+      },
+      "text": "The discover of oil changed the region.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The discovery of oil changed the region."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "discovery.",
+        "en": "discovery."
+      },
+      "error_code": "WFO-01"
+    },
+    {
+      "id": "GR-4-12-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The growth” và kết thúc bằng “problems”.",
+        "en": "Put the pieces in order to make a statement that starts with “The growth” and ends with “problems”."
+      },
+      "text": "causes / The growth / problems / of cities",
+      "options": [],
+      "pieces": [
+        "causes",
+        "The growth",
+        "problems",
+        "of cities"
+      ],
+      "accepted": [
+        "The growth of cities causes problems."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the + danh từ + of là chủ ngữ.",
+        "en": "the + noun + of is the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-12-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “There”.",
+        "en": "Put the pieces in order to make a statement that starts with “There”."
+      },
+      "text": "a fall / There / in sales / was",
+      "options": [],
+      "pieces": [
+        "a fall",
+        "There",
+        "in sales",
+        "was"
+      ],
+      "accepted": [
+        "There was a fall in sales."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "There was a + danh từ + in.",
+        "en": "There was a + noun + in."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-12-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The use”.",
+        "en": "Put the pieces in order to make a statement that starts with “The use”."
+      },
+      "text": "of phones / has / The use / increased",
+      "options": [],
+      "pieces": [
+        "of phones",
+        "has",
+        "The use",
+        "increased"
+      ],
+      "accepted": [
+        "The use of phones has increased."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Cụm danh từ làm chủ ngữ.",
+        "en": "The noun phrase is the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-12-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “An improvement” và kết thúc bằng “illness”.",
+        "en": "Put the pieces in order to make a statement that starts with “An improvement” and ends with “illness”."
+      },
+      "text": "in diet / can reduce / An improvement / illness",
+      "options": [],
+      "pieces": [
+        "in diet",
+        "can reduce",
+        "An improvement",
+        "illness"
+      ],
+      "accepted": [
+        "An improvement in diet can reduce illness."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "an improvement in + sự vật.",
+        "en": "an improvement in + thing."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu trang trọng về một thay đổi ở thành phố bạn, dùng danh từ thay cho động từ.",
+    "en": "Write 2 formal sentences about a change in your city, with nouns instead of verbs."
+  },
+  "sources": [
+    {
+      "title": "Nominalization (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Nominalization",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

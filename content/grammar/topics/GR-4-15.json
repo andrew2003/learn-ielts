@@ -1,0 +1,437 @@
+{
+  "code": "GR-4-15",
+  "level": 4,
+  "title": {
+    "vi": "Từ thay thế this, such, one",
+    "en": "Referring back: this, such, one"
+  },
+  "error_codes": [
+    "CON-05",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-09"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Sales fell by half. This fall worried the owners.",
+      "translation_vi": "Doanh số giảm một nửa. Sự sụt giảm này làm các chủ tiệm lo."
+    },
+    {
+      "sentence": "Some children skip breakfast. Such a habit can harm health.",
+      "translation_vi": "Một số trẻ bỏ bữa sáng. Thói quen như vậy có thể hại sức khỏe."
+    },
+    {
+      "sentence": "These phones are expensive, so I prefer the cheaper ones.",
+      "translation_vi": "Mấy chiếc điện thoại này đắt nên tôi thích những chiếc rẻ hơn."
+    }
+  ],
+  "rule": {
+    "vi": "Nhắc lại ý trước cho rõ: this + danh từ tóm tắt (this fall, this trend, this increase); tránh this hoặc it đứng một mình khi khó hiểu. such + danh từ: loại như vậy: such a habit (số ít đếm được), such behaviour (không đếm được), such actions (số nhiều). one / ones thay cho danh từ đếm được đã nói: the red one, the cheaper ones. these + danh từ số nhiều.",
+    "en": "Refer back clearly: this + a summary noun (this fall, this trend, this increase); avoid this or it alone when it is unclear. such + noun means of that kind: such a habit (singular countable), such behaviour (uncountable), such actions (plural). one / ones replace a countable noun already named: the red one, the cheaper ones. these + plural noun."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Sales fell. These fall worried us.",
+      "right": "Sales fell. This fall worried us.",
+      "note": {
+        "vi": "fall số ít dùng this.",
+        "en": "A singular fall takes this."
+      }
+    },
+    {
+      "wrong": "Such a behaviour is rude.",
+      "right": "Such behaviour is rude.",
+      "note": {
+        "vi": "behaviour không đếm được, bỏ a.",
+        "en": "behaviour is uncountable: no a."
+      }
+    },
+    {
+      "wrong": "I have two pens. The red ones is mine.",
+      "right": "I have two pens. The red one is mine.",
+      "note": {
+        "vi": "Một cái thì dùng one.",
+        "en": "For one thing use one."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-15-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Sales fell by half. ___ worried the owners.",
+      "options": [
+        "This growth",
+        "This fall",
+        "These fall"
+      ],
+      "pieces": [],
+      "accepted": [
+        "This fall"
+      ],
+      "distractors": [
+        "This growth",
+        "These fall"
+      ],
+      "explanation": {
+        "vi": "Doanh số giảm: this fall.",
+        "en": "Sales went down: this fall."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Many people now work at home. ___ has changed city life.",
+      "options": [
+        "These trend",
+        "Such ones",
+        "This trend"
+      ],
+      "pieces": [],
+      "accepted": [
+        "This trend"
+      ],
+      "distractors": [
+        "These trend",
+        "Such ones"
+      ],
+      "explanation": {
+        "vi": "Tóm ý trước bằng this trend.",
+        "en": "this trend sums up the idea."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The old bus is slow, but the new ___ is fast.",
+      "options": [
+        "one",
+        "ones",
+        "it"
+      ],
+      "pieces": [],
+      "accepted": [
+        "one"
+      ],
+      "distractors": [
+        "ones",
+        "it"
+      ],
+      "explanation": {
+        "vi": "Một xe: one.",
+        "en": "One bus: one."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền “one” hoặc “ones”.",
+        "en": "Write “one” or “ones”."
+      },
+      "text": "These phones are expensive. I prefer the cheaper ___, which are on the left.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "ones"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Số nhiều: ones.",
+        "en": "Plural: ones."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ.",
+        "en": "Write one word."
+      },
+      "text": "Some children skip breakfast. ___ a habit can harm health.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Such"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "such a + danh từ.",
+        "en": "such a + noun."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền danh từ tóm tắt bắt đầu bằng “incr”.",
+        "en": "Write the summary noun that begins with “incr”."
+      },
+      "text": "Prices doubled in a year. This ___ shocked buyers.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "increase"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "doubled là sự tăng: increase.",
+        "en": "doubled is an increase."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu thứ hai, thay “It” bằng “This situation”.",
+        "en": "Rewrite the second sentence with “This situation” for “It”."
+      },
+      "text": "Rents are high. It is a problem for students.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This situation is a problem for students."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ tóm tắt rõ hơn It.",
+        "en": "The summary noun is clearer than It."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu thứ hai, thay “bag” bằng “one”.",
+        "en": "Rewrite the second sentence, replacing “bag” with “one”."
+      },
+      "text": "I have two bags. The red bag is mine.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The red one is mine."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "one thay cho bag.",
+        "en": "one replaces bag."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ bằng “this” để câu đúng, giữ “action”.",
+        "en": "Change one word only, using “this”, and keep “action”."
+      },
+      "text": "The city planted trees. These action cooled the streets.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The city planted trees. This action cooled the streets.",
+        "This action cooled the streets."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "action số ít: this.",
+        "en": "action is singular: this."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “ones” bằng một từ, không lặp lại “pen”.",
+        "en": "Replace “ones” with one word, without repeating “pen”."
+      },
+      "text": "I lost my pen, so I bought a new ones.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I lost my pen, so I bought a new one.",
+        "I lost my pen so I bought a new one."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một cái bút: one.",
+        "en": "One pen: one."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ.",
+        "en": "Delete exactly one word."
+      },
+      "text": "Some people drop litter. Such an actions harm the park.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Some people drop litter. Such actions harm the park.",
+        "Such actions harm the park."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "actions số nhiều: không có an.",
+        "en": "actions is plural: no an."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ bằng “this” để câu đúng.",
+        "en": "Change one word only, using “this”, to fix the sentence."
+      },
+      "text": "Costs fell last year. These fall pleased farmers.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Costs fell last year. This fall pleased farmers.",
+        "This fall pleased farmers."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "fall số ít: this.",
+        "en": "fall is singular: this."
+      },
+      "error_code": "CON-05"
+    },
+    {
+      "id": "GR-4-15-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “This trend”.",
+        "en": "Put the pieces in order to make a statement that starts with “This trend”."
+      },
+      "text": "is likely / This trend / to continue",
+      "options": [],
+      "pieces": [
+        "is likely",
+        "This trend",
+        "to continue"
+      ],
+      "accepted": [
+        "This trend is likely to continue."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "This + danh từ tóm tắt làm chủ ngữ.",
+        "en": "This + summary noun is the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-15-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Such a rise”.",
+        "en": "Put the pieces in order to make a statement that starts with “Such a rise”."
+      },
+      "text": "was not / Such a rise / expected",
+      "options": [],
+      "pieces": [
+        "was not",
+        "Such a rise",
+        "expected"
+      ],
+      "accepted": [
+        "Such a rise was not expected."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Such a + danh từ.",
+        "en": "Such a + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-15-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The cheaper”.",
+        "en": "Put the pieces in order to make a statement that starts with “The cheaper”."
+      },
+      "text": "sell / ones / The cheaper / very well",
+      "options": [],
+      "pieces": [
+        "sell",
+        "ones",
+        "The cheaper",
+        "very well"
+      ],
+      "accepted": [
+        "The cheaper ones sell very well."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "The + tính từ + ones.",
+        "en": "The + adjective + ones."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-15-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She chose”.",
+        "en": "Put the pieces in order to make a statement that starts with “She chose”."
+      },
+      "text": "on the left / She chose / the one",
+      "options": [],
+      "pieces": [
+        "on the left",
+        "She chose",
+        "the one"
+      ],
+      "accepted": [
+        "She chose the one on the left."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the one + cụm chỉ vị trí.",
+        "en": "the one + a phrase of place."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 cặp câu, trong câu thứ hai dùng this hoặc such cùng một danh từ tóm tắt.",
+    "en": "Write 2 pairs of sentences and use this or such with a summary noun in each second sentence."
+  },
+  "sources": [
+    {
+      "title": "Anaphora (linguistics) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Anaphora_(linguistics)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "code": "GR-4-10",
+  "level": 4,
+  "title": {
+    "vi": "Rút gọn mệnh đề quan hệ",
+    "en": "Reduced relative clauses"
+  },
+  "error_codes": [
+    "CLA-06",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-04"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The man sitting next to me is a doctor.",
+      "translation_vi": "Người đàn ông ngồi cạnh tôi là bác sĩ."
+    },
+    {
+      "sentence": "Products made in this factory are sold abroad.",
+      "translation_vi": "Sản phẩm làm ở nhà máy này được bán ra nước ngoài."
+    },
+    {
+      "sentence": "Hanoi, located in the north, is a large city.",
+      "translation_vi": "Hà Nội, nằm ở miền Bắc, là một thành phố lớn."
+    }
+  ],
+  "rule": {
+    "vi": "Rút gọn mệnh đề quan hệ: bỏ who/which/that và trợ động từ. Chủ động: dùng V-ing: the man who sits there → the man sitting there. Bị động: dùng quá khứ phân từ: the goods which are made here → the goods made here. Mệnh đề không xác định (bổ sung thông tin) giữ dấu phẩy: Hanoi, located in the north, is large. Không để lại who/which trước phân từ (which made in Japan sai).",
+    "en": "To shorten a relative clause, drop who/which/that and the helping verb. Active meaning: use the -ing form: the man who sits there → the man sitting there. Passive meaning: use the past participle: the goods which are made here → the goods made here. A non-defining clause (extra information) keeps its commas: Hanoi, located in the north, is large. Do not keep who/which before the participle (which made in Japan is wrong)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The woman wear a red coat is my teacher.",
+      "right": "The woman wearing a red coat is my teacher.",
+      "note": {
+        "vi": "Nghĩa chủ động: dùng V-ing.",
+        "en": "Active meaning: use the -ing form."
+      }
+    },
+    {
+      "wrong": "The letters sending yesterday have not arrived.",
+      "right": "The letters sent yesterday have not arrived.",
+      "note": {
+        "vi": "Thư được gửi: dùng phân từ.",
+        "en": "The letters are sent: use the participle."
+      }
+    },
+    {
+      "wrong": "Cars which made in Japan are popular.",
+      "right": "Cars made in Japan are popular.",
+      "note": {
+        "vi": "Bỏ which.",
+        "en": "Drop which."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-10-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The man ___ next to me is a doctor.",
+      "options": [
+        "sits",
+        "sitting",
+        "sit"
+      ],
+      "pieces": [],
+      "accepted": [
+        "sitting"
+      ],
+      "distractors": [
+        "sits",
+        "sit"
+      ],
+      "explanation": {
+        "vi": "Chủ động: V-ing.",
+        "en": "Active: -ing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Products ___ in this factory are sold abroad.",
+      "options": [
+        "making",
+        "make",
+        "made"
+      ],
+      "pieces": [],
+      "accepted": [
+        "made"
+      ],
+      "distractors": [
+        "making",
+        "make"
+      ],
+      "explanation": {
+        "vi": "Sản phẩm được làm ra: made.",
+        "en": "Products are made: made."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Anyone ___ to join must sign the form.",
+      "options": [
+        "wishing",
+        "wishes",
+        "wished"
+      ],
+      "pieces": [],
+      "accepted": [
+        "wishing"
+      ],
+      "distractors": [
+        "wishes",
+        "wished"
+      ],
+      "explanation": {
+        "vi": "anyone who wishes → anyone wishing.",
+        "en": "anyone who wishes → anyone wishing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng rút gọn của động từ trong ngoặc.",
+        "en": "Write the reduced form of the verb in brackets."
+      },
+      "text": "The report ___ (publish) last week is very long.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "published"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Báo cáo được công bố: published.",
+        "en": "The report was published: published."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng rút gọn của động từ trong ngoặc.",
+        "en": "Write the reduced form of the verb in brackets."
+      },
+      "text": "Students ___ (live) on campus save money.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "living"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ động: living.",
+        "en": "Active: living."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, rút gọn mệnh đề “which was built in 1990”.",
+        "en": "Rewrite, shortening the clause “which was built in 1990”."
+      },
+      "text": "The bridge which was built in 1990 is still safe.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The bridge built in 1990 is still safe."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bị động: bỏ which was.",
+        "en": "Passive: drop which was."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, rút gọn mệnh đề “who work at night”.",
+        "en": "Rewrite, shortening the clause “who work at night”."
+      },
+      "text": "People who work at night often sleep badly.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "People working at night often sleep badly."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ động: working.",
+        "en": "Active: working."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép thành một câu, bắt đầu bằng “Hue, located” và giữ “is a popular city”.",
+        "en": "Make one sentence that starts with “Hue, located” and keeps “is a popular city”."
+      },
+      "text": "Hue is a popular city.\nIt is located in the centre.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Hue, located in the centre, is a popular city."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thông tin bổ sung đặt giữa hai dấu phẩy.",
+        "en": "Extra information goes between two commas."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ sửa dạng của động từ “wear”.",
+        "en": "Put only the verb “wear” in the correct form."
+      },
+      "text": "The woman wear a red coat is my teacher.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The woman wearing a red coat is my teacher."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "wearing.",
+        "en": "wearing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ sửa dạng của động từ “send”.",
+        "en": "Put only the verb “send” in the correct form."
+      },
+      "text": "The letters sending yesterday have not arrived.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The letters sent yesterday have not arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "sent.",
+        "en": "sent."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ.",
+        "en": "Delete exactly one word."
+      },
+      "text": "Cars which made in Japan are popular.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Cars made in Japan are popular."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ which.",
+        "en": "Drop which."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ.",
+        "en": "Delete exactly one word."
+      },
+      "text": "The boy is standing by the door is my brother.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The boy standing by the door is my brother."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ is trước standing.",
+        "en": "Drop is before standing."
+      },
+      "error_code": "CLA-06"
+    },
+    {
+      "id": "GR-4-10-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The girl” và kết thúc bằng “sister”.",
+        "en": "Put the pieces in order to make a statement that starts with “The girl” and ends with “sister”."
+      },
+      "text": "is / singing / The girl / on stage / my sister",
+      "options": [],
+      "pieces": [
+        "is",
+        "singing",
+        "The girl",
+        "on stage",
+        "my sister"
+      ],
+      "accepted": [
+        "The girl singing on stage is my sister."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ + V-ing + nơi chốn + is.",
+        "en": "Noun + -ing + place + is."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-10-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Goods” và kết thúc bằng “popular here”.",
+        "en": "Put the pieces in order to make a statement that starts with “Goods” and ends with “popular here”."
+      },
+      "text": "made in Vietnam / are / Goods / popular here",
+      "options": [],
+      "pieces": [
+        "made in Vietnam",
+        "are",
+        "Goods",
+        "popular here"
+      ],
+      "accepted": [
+        "Goods made in Vietnam are popular here."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ + phân từ.",
+        "en": "Noun + participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-10-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The road”.",
+        "en": "Put the pieces in order to make a statement that starts with “The road”."
+      },
+      "text": "linking / The road / is closed / the two towns",
+      "options": [],
+      "pieces": [
+        "linking",
+        "The road",
+        "is closed",
+        "the two towns"
+      ],
+      "accepted": [
+        "The road linking the two towns is closed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ + V-ing + tân ngữ.",
+        "en": "Noun + -ing + object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-10-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Lan”.",
+        "en": "Put the pieces in order to make a statement that starts with “Lan”."
+      },
+      "text": "born in Hue, / Lan, / in Da Lat / now lives",
+      "options": [],
+      "pieces": [
+        "born in Hue,",
+        "Lan,",
+        "in Da Lat",
+        "now lives"
+      ],
+      "accepted": [
+        "Lan, born in Hue, now lives in Da Lat."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thông tin bổ sung nằm giữa hai dấu phẩy.",
+        "en": "Extra information sits between two commas."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả người hoặc đồ vật bằng mệnh đề quan hệ rút gọn.",
+    "en": "Write 2 sentences that describe people or things with reduced relative clauses."
+  },
+  "sources": [
+    {
+      "title": "English relative clauses (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_relative_clauses",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "code": "GR-4-03",
+  "level": 4,
+  "title": {
+    "vi": "Số, phần trăm và ước lượng",
+    "en": "Numbers, percentages and estimates"
+  },
+  "error_codes": [
+    "NUM-01",
+    "PRE-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-4-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The number of cars in the town has doubled.",
+      "translation_vi": "Số ô tô trong thị trấn đã tăng gấp đôi."
+    },
+    {
+      "sentence": "Just over a quarter of the homes have a garden.",
+      "translation_vi": "Nhỉnh hơn một phần tư số nhà có vườn."
+    },
+    {
+      "sentence": "About five million people use this service.",
+      "translation_vi": "Khoảng năm triệu người dùng dịch vụ này."
+    },
+    {
+      "sentence": "Thousands of visitors come here every summer.",
+      "translation_vi": "Mỗi mùa hè có hàng nghìn du khách đến đây."
+    }
+  ],
+  "rule": {
+    "vi": "the number of + danh từ số nhiều + động từ số ít: the number of cars is. a number of (một số) + danh từ số nhiều + động từ số nhiều. Sau con số: five million people (million không thêm -s, không có of). Không có con số: millions of people, thousands of visitors. Phân số: half of, a quarter of, a third of, two thirds of. Ước lượng: about, just over, just under, nearly. Nêu mức: stood at 40%.",
+    "en": "the number of + plural noun + singular verb: the number of cars is. a number of (some) + plural noun + plural verb. After a figure: five million people (no -s on million, no of). With no figure: millions of people, thousands of visitors. Fractions: half of, a quarter of, a third of, two thirds of. Estimates: about, just over, just under, nearly. To state a level: stood at 40%."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The number of student rose.",
+      "right": "The number of students rose.",
+      "note": {
+        "vi": "Sau the number of dùng danh từ số nhiều.",
+        "en": "Use a plural noun after the number of."
+      }
+    },
+    {
+      "wrong": "Five millions people live there.",
+      "right": "Five million people live there.",
+      "note": {
+        "vi": "Sau con số, million không thêm -s.",
+        "en": "After a figure, million takes no -s."
+      }
+    },
+    {
+      "wrong": "A quarter the land is forest.",
+      "right": "A quarter of the land is forest.",
+      "note": {
+        "vi": "a quarter cần of.",
+        "en": "a quarter needs of."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-03-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The city has five ___ people.",
+      "options": [
+        "millions",
+        "million",
+        "million of"
+      ],
+      "pieces": [],
+      "accepted": [
+        "million"
+      ],
+      "distractors": [
+        "millions",
+        "million of"
+      ],
+      "explanation": {
+        "vi": "Sau con số: million, không -s, không of.",
+        "en": "After a figure: million, with no -s and no of."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ of tourists visit the coast each year.",
+      "options": [
+        "Thousand",
+        "A thousands",
+        "Thousands"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Thousands"
+      ],
+      "distractors": [
+        "Thousand",
+        "A thousands"
+      ],
+      "explanation": {
+        "vi": "Không có con số: thousands of.",
+        "en": "With no figure: thousands of."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "A quarter ___ the students walk to school.",
+      "options": [
+        "of",
+        "from",
+        "in"
+      ],
+      "pieces": [],
+      "accepted": [
+        "of"
+      ],
+      "distractors": [
+        "from",
+        "in"
+      ],
+      "explanation": {
+        "vi": "a quarter of.",
+        "en": "a quarter of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền giới từ đi với “stood” để nêu đúng con số.",
+        "en": "Write the preposition that goes with “stood” to give an exact figure."
+      },
+      "text": "The share of renters stood ___ 40% in 2010.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "at"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "stood at + con số.",
+        "en": "stood at + figure."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "A number of ___ (student) work part-time.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "students"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a number of + danh từ số nhiều.",
+        "en": "a number of + plural noun."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng đúng của từ trong ngoặc.",
+        "en": "Write the correct form of the word in brackets."
+      },
+      "text": "Two ___ (third) of the land is farmland.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "thirds"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Hai phần ba: two thirds.",
+        "en": "2/3 is two thirds."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, bắt đầu bằng “Just over a quarter”.",
+        "en": "Rewrite, starting with “Just over a quarter”."
+      },
+      "text": "26% of homes have solar panels.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Just over a quarter of homes have solar panels.",
+        "Just over a quarter of the homes have solar panels."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "26% hơi lớn hơn một phần tư: just over a quarter of.",
+        "en": "26% is a little more than a quarter: just over a quarter of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, bắt đầu bằng “About a third” và kết thúc bằng “used by farms”.",
+        "en": "Rewrite, starting with “About a third” and ending with “used by farms”."
+      },
+      "text": "Farms use 33% of the water.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "About a third of the water is used by farms."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "33% gần bằng một phần ba: about a third of.",
+        "en": "33% is close to one third: about a third of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The number of car has doubled.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The number of cars has doubled."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the number of + số nhiều.",
+        "en": "the number of + plural."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "Nearly two thirds in the land is forest.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Nearly two thirds of the land is forest."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "two thirds of.",
+        "en": "two thirds of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "Half from the budget goes to schools.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Half of the budget goes to schools."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "half of.",
+        "en": "half of."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-4-03-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The museum gets thousand of visitors a month.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The museum gets thousands of visitors a month."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "thousands of khi không có con số.",
+        "en": "thousands of when there is no figure."
+      },
+      "error_code": "NUM-01"
+    },
+    {
+      "id": "GR-4-03-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The number”.",
+        "en": "Put the pieces in order to make a statement that starts with “The number”."
+      },
+      "text": "of shops / has / The number / fallen",
+      "options": [],
+      "pieces": [
+        "of shops",
+        "has",
+        "The number",
+        "fallen"
+      ],
+      "accepted": [
+        "The number of shops has fallen."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the number of + danh từ + động từ số ít.",
+        "en": "the number of + noun + singular verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-03-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Just over”.",
+        "en": "Put the pieces in order to make a statement that starts with “Just over”."
+      },
+      "text": "of the workers / use / Just over / buses / half",
+      "options": [],
+      "pieces": [
+        "of the workers",
+        "use",
+        "Just over",
+        "buses",
+        "half"
+      ],
+      "accepted": [
+        "Just over half of the workers use buses."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Từ ước lượng đứng trước half of.",
+        "en": "The estimate word goes before half of."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-03-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Nearly”.",
+        "en": "Put the pieces in order to make a statement that starts with “Nearly”."
+      },
+      "text": "is wasted / a quarter / Nearly / of the water",
+      "options": [],
+      "pieces": [
+        "is wasted",
+        "a quarter",
+        "Nearly",
+        "of the water"
+      ],
+      "accepted": [
+        "Nearly a quarter of the water is wasted."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "nearly + a quarter of + danh từ.",
+        "en": "nearly + a quarter of + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-03-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “A number”.",
+        "en": "Put the pieces in order to make a statement that starts with “A number”."
+      },
+      "text": "new schools / have / A number of / opened",
+      "options": [],
+      "pieces": [
+        "new schools",
+        "have",
+        "A number of",
+        "opened"
+      ],
+      "accepted": [
+        "A number of new schools have opened."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "a number of + số nhiều + động từ số nhiều.",
+        "en": "a number of + plural + plural verb."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về số liệu do bạn tự đặt, dùng một phân số và một từ ước lượng.",
+    "en": "Write 2 sentences about figures you make up, with a fraction and an estimate word."
+  },
+  "sources": [
+    {
+      "title": "English numerals (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_numerals",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "code": "GR-4-03",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "b84d6f4b9e6271df",
+    "rule": "56b618edfc5db8ba",
+    "use_task": "7446e16fb6bdc060",
+    "sources": "2680ce53d2317599",
+    "examples[0]": "231d0022b614d7d7",
+    "examples[1]": "059b4e35c2a4ee61",
+    "examples[2]": "d64047a3a62d3972",
+    "examples[3]": "d9be095d2602c687",
+    "common_mistakes[0]": "ce45a0f1af50125b",
+    "common_mistakes[1]": "ac786c2808bb2d4b",
+    "common_mistakes[2]": "4ca2b87173cdb470",
+    "GR-4-03-E01": "ee8c6cda464d45f2",
+    "GR-4-03-E02": "592a3a27fa98c3df",
+    "GR-4-03-E03": "678cd1c7b642232f",
+    "GR-4-03-E04": "3296329887e65ed1",
+    "GR-4-03-E05": "89b1fecd1042e959",
+    "GR-4-03-E06": "062cf0e287173684",
+    "GR-4-03-E07": "413e652de5556e23",
+    "GR-4-03-E08": "77e92adca85e4022",
+    "GR-4-03-E09": "bef4a7a1f0d70998",
+    "GR-4-03-E10": "12d3a76335a830dd",
+    "GR-4-03-E11": "d4eee461fc8e34e3",
+    "GR-4-03-E12": "58200ed25ccff1d5",
+    "GR-4-03-E13": "5358ed17bf87b0e0",
+    "GR-4-03-E14": "aedb13bb96a59ec1",
+    "GR-4-03-E15": "7f06ebd478ff76f7",
+    "GR-4-03-E16": "d9f8831da10f4e54"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[0]",
+      "criterion": 7,
+      "problem": "The sentence says the number of cars \"has doubled\", but the Vietnamese translation says it has fallen by half (\"đã giảm một nửa\").",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "examples[1]",
+      "criterion": 8,
+      "problem": "\"Hơn một phần tư số nhà một chút có vườn\" is unnatural: \"một chút\" is separated from the fraction it belongs to and is hard to parse.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-03-E07",
+      "criterion": 9,
+      "problem": "The code is PRE-01 (wrong preposition), but the learner never chooses a preposition: \"of homes\" is already in the text and \"Just over 25%\" is given in the instruction. The explanation is about the estimate phrase.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-03-E10",
+      "criterion": 9,
+      "problem": "The mistake is an extra preposition (\"three million of people\"), which is PRE-02 (missing or extra preposition), not PRE-01 (wrong preposition).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "examples[1]",
+      "criterion": 8,
+      "problem": "The Vietnamese translation \"Hơn một phần tư một chút số nhà có vườn.\" has an unnatural word order: \"một chút\" stands between the fraction and its noun, so the phrase is hard to read.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-03-E13": [
+      "The number of shops has fallen."
+    ],
+    "GR-4-03-E14": [
+      "Just over half of the workers use buses."
+    ],
+    "GR-4-03-E15": [
+      "Nearly a quarter of the water is wasted."
+    ],
+    "GR-4-03-E16": [
+      "A number of new schools have opened."
+    ]
+  }
+}

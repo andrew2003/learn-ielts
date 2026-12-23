@@ -1,0 +1,68 @@
+{
+  "code": "GR-4-14",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 5,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "0fd63aea182b103e",
+    "rule": "f55c1642b155e312",
+    "use_task": "2599f92e3028b3cf",
+    "sources": "022dd044c35ce7ea",
+    "examples[0]": "74ed49c2968718cc",
+    "examples[1]": "5a6a84846f4fb60c",
+    "examples[2]": "ae7a66f84319a164",
+    "examples[3]": "301240e77689a630",
+    "common_mistakes[0]": "fe671d66201c8f3d",
+    "common_mistakes[1]": "816d7e7f4c0cbf0b",
+    "common_mistakes[2]": "fd9cf8240e6f7e4e",
+    "GR-4-14-E01": "4728c0dce9f2c8bb",
+    "GR-4-14-E02": "8b5cbde2d5dc82ce",
+    "GR-4-14-E03": "9934670106e1fff5",
+    "GR-4-14-E04": "d389c8942fdd4ea6",
+    "GR-4-14-E05": "e35d3d990c423f22",
+    "GR-4-14-E06": "1c11ee78c2401fec",
+    "GR-4-14-E07": "f48fe8027851c261",
+    "GR-4-14-E08": "d0e067e385f381c0",
+    "GR-4-14-E09": "db8f9495e28b1c16",
+    "GR-4-14-E10": "824c2e316bd3ee9b",
+    "GR-4-14-E11": "509d22a39517bd9e",
+    "GR-4-14-E12": "f4e3d7087c9ec4ce",
+    "GR-4-14-E13": "b21ee85eb6718e53",
+    "GR-4-14-E14": "ccfa8646ca92c622",
+    "GR-4-14-E15": "d62d98885726a9b6",
+    "GR-4-14-E16": "31a44173be03000c"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-4-14-E09",
+      "criterion": 4,
+      "problem": "The instruction “Move one word” also allows moving “Never”: “I have never been so tired.” is correct but not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-4-14-E12",
+      "criterion": 4,
+      "problem": "“It is the price which worries me.” changes one word and is correct, and the explanation itself says that “which” is possible, but it is not accepted.",
+      "outcome": "seeded"
+    }
+  ],
+  "reorder_orders": {
+    "GR-4-14-E15": [
+      "Never have we had so much rain."
+    ],
+    "GR-4-14-E16": [
+      "Only later did I understand the problem."
+    ],
+    "GR-4-14-E13": [
+      "It was in Hue that we met."
+    ],
+    "GR-4-14-E14": [
+      "What surprised me was the cost."
+    ]
+  }
+}

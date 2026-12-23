@@ -1,0 +1,448 @@
+{
+  "code": "GR-4-07",
+  "level": 4,
+  "title": {
+    "vi": "Nguyên nhân và kết quả",
+    "en": "Cause and effect"
+  },
+  "error_codes": [
+    "CON-02",
+    "PRE-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-02"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The flight was late because of fog.",
+      "translation_vi": "Chuyến bay bị trễ vì sương mù."
+    },
+    {
+      "sentence": "Poor sleep can lead to health problems.",
+      "translation_vi": "Ngủ kém có thể dẫn đến các vấn đề sức khỏe."
+    },
+    {
+      "sentence": "The new law resulted in cleaner air.",
+      "translation_vi": "Luật mới đã đem lại không khí sạch hơn."
+    },
+    {
+      "sentence": "Many floods result from heavy rain.",
+      "translation_vi": "Nhiều trận lụt là do mưa lớn."
+    }
+  ],
+  "rule": {
+    "vi": "Nguyên nhân + danh từ: because of, due to, as a result of: The game stopped because of rain. because + mệnh đề: because it rained (because of không đi với mệnh đề). Nguyên nhân làm chủ ngữ: lead to / result in + kết quả: Smoking leads to illness. Kết quả làm chủ ngữ: result from + nguyên nhân: The flood resulted from heavy rain.",
+    "en": "Cause + noun: because of, due to, as a result of: The game stopped because of rain. because + clause: because it rained (because of does not take a clause). When the cause is the subject: lead to / result in + effect: Smoking leads to illness. When the effect is the subject: result from + cause: The flood resulted from heavy rain."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The game stopped because of it rained.",
+      "right": "The game stopped because it rained.",
+      "note": {
+        "vi": "Trước mệnh đề dùng because.",
+        "en": "Use because before a clause."
+      }
+    },
+    {
+      "wrong": "This leads problems.",
+      "right": "This leads to problems.",
+      "note": {
+        "vi": "lead cần to.",
+        "en": "lead needs to."
+      }
+    },
+    {
+      "wrong": "The flood resulted of heavy rain.",
+      "right": "The flood resulted from heavy rain.",
+      "note": {
+        "vi": "Nguyên nhân đi sau result from.",
+        "en": "The cause follows result from."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-07-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The flight was late ___ fog.",
+      "options": [
+        "because",
+        "because of",
+        "since"
+      ],
+      "pieces": [],
+      "accepted": [
+        "because of"
+      ],
+      "distractors": [
+        "because",
+        "since"
+      ],
+      "explanation": {
+        "vi": "fog là danh từ: because of.",
+        "en": "fog is a noun: because of."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-4-07-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Poor sleep can ___ health problems.",
+      "options": [
+        "lead",
+        "lead to of",
+        "lead to"
+      ],
+      "pieces": [],
+      "accepted": [
+        "lead to"
+      ],
+      "distractors": [
+        "lead",
+        "lead to of"
+      ],
+      "explanation": {
+        "vi": "lead cần đúng một giới từ to.",
+        "en": "lead needs exactly one preposition, to."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The new law ___ cleaner air.",
+      "options": [
+        "resulted in",
+        "resulted",
+        "resulted in of"
+      ],
+      "pieces": [],
+      "accepted": [
+        "resulted in"
+      ],
+      "distractors": [
+        "resulted",
+        "resulted in of"
+      ],
+      "explanation": {
+        "vi": "result in + kết quả.",
+        "en": "result in + effect."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "Many floods result ___ heavy rain.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "from"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "result from + nguyên nhân.",
+        "en": "result from + cause."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "The match was cancelled as a result ___ the storm.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "of"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "as a result of.",
+        "en": "as a result of."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ.",
+        "en": "Write one preposition."
+      },
+      "text": "Due ___ the high rent, many students share flats.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "to"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "due to.",
+        "en": "due to."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại, bắt đầu bằng “The road” và dùng “because of an accident”.",
+        "en": "Rewrite, starting with “The road” and using “because of an accident”."
+      },
+      "text": "The road was closed because there was an accident.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The road was closed because of an accident."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "because of + danh từ.",
+        "en": "because of + noun."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-4-07-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại ở hiện tại đơn (không dùng can, may), bắt đầu bằng “Smoking” và dùng “lead to”.",
+        "en": "Rewrite in the present simple (no can or may), starting with “Smoking” and using “lead to”."
+      },
+      "text": "Smoking causes many diseases.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Smoking leads to many diseases."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "lead to + kết quả.",
+        "en": "lead to + effect."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ.",
+        "en": "Delete exactly one word."
+      },
+      "text": "The game stopped because of it was dark.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The game stopped because it was dark."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước mệnh đề dùng because.",
+        "en": "Use because before a clause."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-4-07-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Bỏ đúng một từ.",
+        "en": "Delete exactly one word."
+      },
+      "text": "The fire led to of serious damage.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The fire led to serious damage."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "lead chỉ cần giới từ to.",
+        "en": "lead needs only the preposition to."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm đúng một từ.",
+        "en": "Add exactly one word."
+      },
+      "text": "Due the snow, the schools were closed.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Due to the snow, the schools were closed.",
+        "Due to the snow the schools were closed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "due to.",
+        "en": "due to."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-4-07-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm đúng một giới từ.",
+        "en": "Add exactly one preposition."
+      },
+      "text": "The crops died because the drought.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The crops died because of the drought."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "drought là danh từ: because of.",
+        "en": "drought is a noun: because of."
+      },
+      "error_code": "CON-02"
+    },
+    {
+      "id": "GR-4-07-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The delay”.",
+        "en": "Put the pieces in order to make a statement that starts with “The delay”."
+      },
+      "text": "to / a strike / was / due / The delay",
+      "options": [],
+      "pieces": [
+        "to",
+        "a strike",
+        "was",
+        "due",
+        "The delay"
+      ],
+      "accepted": [
+        "The delay was due to a strike."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "be + due to + nguyên nhân.",
+        "en": "be + due to + cause."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-07-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Stress”.",
+        "en": "Put the pieces in order to make a statement that starts with “Stress”."
+      },
+      "text": "lead to / poor sleep / can / Stress",
+      "options": [],
+      "pieces": [
+        "lead to",
+        "poor sleep",
+        "can",
+        "Stress"
+      ],
+      "accepted": [
+        "Stress can lead to poor sleep."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nguyên nhân + can lead to + kết quả.",
+        "en": "Cause + can lead to + effect."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-07-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “As a result”.",
+        "en": "Put the pieces in order to make a statement that starts with “As a result”."
+      },
+      "text": "the river / As a result / rose / of the rain,",
+      "options": [],
+      "pieces": [
+        "the river",
+        "As a result",
+        "rose",
+        "of the rain,"
+      ],
+      "accepted": [
+        "As a result of the rain, the river rose."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "As a result of + danh từ, dấu phẩy.",
+        "en": "As a result of + noun, comma."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-07-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The rise”.",
+        "en": "Put the pieces in order to make a statement that starts with “The rise”."
+      },
+      "text": "resulted / from / The rise in prices / higher costs",
+      "options": [],
+      "pieces": [
+        "resulted",
+        "from",
+        "The rise in prices",
+        "higher costs"
+      ],
+      "accepted": [
+        "The rise in prices resulted from higher costs."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kết quả + resulted from + nguyên nhân.",
+        "en": "Effect + resulted from + cause."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về nguyên nhân và kết quả của một vấn đề ở nơi bạn sống.",
+    "en": "Write 2 sentences about the cause and effect of a problem where you live."
+  },
+  "sources": [
+    {
+      "title": "due to (Wiktionary)",
+      "url": "https://en.wiktionary.org/wiki/due_to",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "English prepositions (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_prepositions",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

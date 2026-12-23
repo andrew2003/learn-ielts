@@ -1,0 +1,445 @@
+{
+  "code": "GR-4-08",
+  "level": 4,
+  "title": {
+    "vi": "Nói giảm mức độ chắc chắn",
+    "en": "Hedging"
+  },
+  "error_codes": [
+    "MOD-02",
+    "REG-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-12"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "This change may explain the result.",
+      "translation_vi": "Thay đổi này có thể giải thích kết quả."
+    },
+    {
+      "sentence": "Young people tend to spend more time online.",
+      "translation_vi": "Người trẻ có xu hướng dành nhiều thời gian trên mạng hơn."
+    },
+    {
+      "sentence": "Prices are likely to rise next year.",
+      "translation_vi": "Giá có khả năng tăng vào năm sau."
+    },
+    {
+      "sentence": "The data appear to support this view.",
+      "translation_vi": "Dữ liệu có vẻ ủng hộ quan điểm này."
+    }
+  ],
+  "rule": {
+    "vi": "Trong bài học thuật, đừng khẳng định quá mạnh khi chưa có bằng chứng: tránh always, prove, obviously, everybody knows. Dùng: may, might, could + động từ nguyên mẫu (may rise); tend to, appear to, seem to + động từ (tend to be); be likely to + động từ (is likely to rise); suggest thay cho prove. Mở đầu cẩn trọng: It appears that ... Từ trang trọng dùng để nói giảm mức độ: fairly, somewhat.",
+    "en": "In academic writing do not claim more than the evidence shows: avoid always, prove, obviously, everybody knows. Use may, might, could + base verb (may rise); tend to, appear to, seem to + verb (tend to be); be likely to + verb (is likely to rise); suggest instead of prove. A careful opening: It appears that ... Formal words that soften: fairly, somewhat."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "This may to show a trend.",
+      "right": "This may show a trend.",
+      "note": {
+        "vi": "Sau may không có to.",
+        "en": "No to after may."
+      }
+    },
+    {
+      "wrong": "Prices are likely rise.",
+      "right": "Prices are likely to rise.",
+      "note": {
+        "vi": "likely cần to.",
+        "en": "likely needs to."
+      }
+    },
+    {
+      "wrong": "This obviously proves that the plan works.",
+      "right": "This suggests that the plan may work.",
+      "note": {
+        "vi": "Một nghiên cứu nhỏ không chứng minh được.",
+        "en": "One small study does not prove it."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-08-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn động từ thận trọng cho chỗ trống.",
+        "en": "Choose the careful verb for the gap."
+      },
+      "text": "This ___ explain the result, but we are not sure.",
+      "options": [
+        "must",
+        "may",
+        "will"
+      ],
+      "pieces": [],
+      "accepted": [
+        "may"
+      ],
+      "distractors": [
+        "must",
+        "will"
+      ],
+      "explanation": {
+        "vi": "Không chắc chắn: may.",
+        "en": "Not sure: may."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn động từ thận trọng cho chỗ trống.",
+        "en": "Choose the careful verb for the gap."
+      },
+      "text": "This small survey ___ that sleep may help memory.",
+      "options": [
+        "proves",
+        "guarantees",
+        "suggests"
+      ],
+      "pieces": [],
+      "accepted": [
+        "suggests"
+      ],
+      "distractors": [
+        "proves",
+        "guarantees"
+      ],
+      "explanation": {
+        "vi": "Một khảo sát nhỏ chỉ gợi ý.",
+        "en": "A small survey only suggests."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Young people ___ to spend more time online than older people.",
+      "options": [
+        "tend",
+        "may",
+        "can"
+      ],
+      "pieces": [],
+      "accepted": [
+        "tend"
+      ],
+      "distractors": [
+        "may",
+        "can"
+      ],
+      "explanation": {
+        "vi": "tend to + động từ; may và can không có to.",
+        "en": "tend to + verb; may and can take no to."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ bắt đầu bằng “lik”.",
+        "en": "Write one word that begins with “lik”."
+      },
+      "text": "Prices are ___ to rise next year, although nobody can be sure.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "likely"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "be likely to.",
+        "en": "be likely to."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ bắt đầu bằng “m”.",
+        "en": "Write one word that begins with “m”."
+      },
+      "text": "Nobody has tested it yet, but the new road ___ reduce traffic.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "may",
+        "might"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chưa chắc chắn: may hoặc might.",
+        "en": "Not certain: may or might."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu cẩn trọng hơn, dùng “may” và giữ nguyên các từ còn lại.",
+        "en": "Make the sentence more careful with “may”, keeping the other words."
+      },
+      "text": "Exercise improves mood.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Exercise may improve mood."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "may + động từ nguyên mẫu.",
+        "en": "may + base verb."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Bỏ “Of course,” và thêm “can” để câu trang trọng và cẩn trọng.",
+        "en": "Remove “Of course,” and add “can” to make it formal and careful."
+      },
+      "text": "Of course, traffic causes stress.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Traffic can cause stress."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ từ quá chắc chắn, thêm can.",
+        "en": "Drop the overconfident phrase and add can."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-08-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Thay “Everybody knows that” bằng “It appears that”.",
+        "en": "Replace “Everybody knows that” with “It appears that”."
+      },
+      "text": "Everybody knows that prices will rise.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It appears that prices will rise."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mở đầu cẩn trọng, trang trọng.",
+        "en": "A careful, formal opening."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-08-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “proves” bằng một từ bắt đầu bằng “sug”.",
+        "en": "Replace “proves” with a word that begins with “sug”."
+      },
+      "text": "This small survey proves that teenagers may sleep too little.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This small survey suggests that teenagers may sleep too little."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Một khảo sát nhỏ chỉ gợi ý, không chứng minh.",
+        "en": "A small survey suggests; it does not prove."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “definitely improves” bằng “may” và dạng đúng của “improve”.",
+        "en": "Replace “definitely improves” with “may” and the right form of “improve”."
+      },
+      "text": "This is only an early result: coffee definitely improves memory.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This is only an early result: coffee may improve memory."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bằng chứng yếu: may improve.",
+        "en": "Weak evidence: may improve."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “will” bằng một từ bắt đầu bằng “m”.",
+        "en": "Replace “will” with a word that begins with “m”."
+      },
+      "text": "We are not certain, but the new shop will attract more visitors.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We are not certain, but the new shop may attract more visitors.",
+        "We are not certain but the new shop may attract more visitors.",
+        "We are not certain, but the new shop might attract more visitors.",
+        "We are not certain but the new shop might attract more visitors."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Không chắc thì không dùng will.",
+        "en": "Do not use will when you are not certain."
+      },
+      "error_code": "MOD-02"
+    },
+    {
+      "id": "GR-4-08-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay “pretty” bằng một từ trang trọng bắt đầu bằng “f”.",
+        "en": "Replace “pretty” with a formal word that begins with “f”."
+      },
+      "text": "The plan might work pretty well.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The plan might work fairly well."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "pretty là từ thân mật; dùng fairly.",
+        "en": "pretty is informal; use fairly."
+      },
+      "error_code": "REG-01"
+    },
+    {
+      "id": "GR-4-08-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Prices”.",
+        "en": "Put the pieces in order to make a statement that starts with “Prices”."
+      },
+      "text": "are / likely / Prices / to rise",
+      "options": [],
+      "pieces": [
+        "are",
+        "likely",
+        "Prices",
+        "to rise"
+      ],
+      "accepted": [
+        "Prices are likely to rise."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "be likely to + động từ.",
+        "en": "be likely to + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-08-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Children” và kết thúc bằng “parents”.",
+        "en": "Put the pieces in order to make a statement that starts with “Children” and ends with “parents”."
+      },
+      "text": "may / Children / their parents / copy",
+      "options": [],
+      "pieces": [
+        "may",
+        "Children",
+        "their parents",
+        "copy"
+      ],
+      "accepted": [
+        "Children may copy their parents."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "may + động từ nguyên mẫu.",
+        "en": "may + base verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-08-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The new method”.",
+        "en": "Put the pieces in order to make a statement that starts with “The new method”."
+      },
+      "text": "seems / to save / The new method / time",
+      "options": [],
+      "pieces": [
+        "seems",
+        "to save",
+        "The new method",
+        "time"
+      ],
+      "accepted": [
+        "The new method seems to save time."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "seem to + động từ.",
+        "en": "seem to + verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-08-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “This”.",
+        "en": "Put the pieces in order to make a statement that starts with “This”."
+      },
+      "text": "could / one reason / This / be",
+      "options": [],
+      "pieces": [
+        "could",
+        "one reason",
+        "This",
+        "be"
+      ],
+      "accepted": [
+        "This could be one reason."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "could + be.",
+        "en": "could + be."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu cẩn trọng nêu ý kiến của bạn về thói quen của người trẻ.",
+    "en": "Write 2 careful sentences with your view on the habits of young people."
+  },
+  "sources": [
+    {
+      "title": "Hedge (linguistics) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Hedge_(linguistics)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

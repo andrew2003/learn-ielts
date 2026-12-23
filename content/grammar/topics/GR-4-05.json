@@ -1,0 +1,443 @@
+{
+  "code": "GR-4-05",
+  "level": 4,
+  "title": {
+    "vi": "Tả quy trình bằng câu bị động",
+    "en": "Describing processes with the passive"
+  },
+  "error_codes": [
+    "PAS-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-3-09"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "First, the olives are picked by hand.",
+      "translation_vi": "Đầu tiên, ô liu được hái bằng tay."
+    },
+    {
+      "sentence": "Then the oil is filtered.",
+      "translation_vi": "Sau đó dầu được lọc."
+    },
+    {
+      "sentence": "The bottles are washed before being filled.",
+      "translation_vi": "Chai được rửa trước khi được rót đầy."
+    },
+    {
+      "sentence": "Finally, the boxes are sent to shops.",
+      "translation_vi": "Cuối cùng, các thùng được gửi đến cửa hàng."
+    }
+  ],
+  "rule": {
+    "vi": "Tả quy trình bằng bị động hiện tại đơn: is / are + quá khứ phân từ: The milk is heated. The boxes are sent. Không cần nói ai làm. Từ chỉ trình tự: first, then, after that, finally (có thể thêm dấu phẩy sau từ này). Khi việc A làm với vật xảy ra trước việc B: A + before being + phân từ của B: The leaves are dried before being packed (phơi trước, đóng gói sau). Trạng từ như then có thể đứng giữa is và phân từ: is then poured.",
+    "en": "Describe a process with the present simple passive: is / are + past participle: The milk is heated. The boxes are sent. You do not need to say who does it. Sequence words: first, then, after that, finally (a comma may follow them). When step A comes before step B: A happens before being + participle (the later step B): The leaves are dried before being packed. An adverb such as then can stand between is and the participle: is then poured."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "The beans is roasted.",
+      "right": "The beans are roasted.",
+      "note": {
+        "vi": "Chủ ngữ số nhiều dùng are.",
+        "en": "A plural subject takes are."
+      }
+    },
+    {
+      "wrong": "The paper is press into sheets.",
+      "right": "The paper is pressed into sheets.",
+      "note": {
+        "vi": "Sau is dùng quá khứ phân từ.",
+        "en": "Use the past participle after is."
+      }
+    },
+    {
+      "wrong": "The water is cleaned before be stored.",
+      "right": "The water is cleaned before being stored.",
+      "note": {
+        "vi": "Sau before dùng being.",
+        "en": "Use being after before."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-4-05-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "First, the olives ___ picked by hand.",
+      "options": [
+        "is",
+        "are",
+        "be"
+      ],
+      "pieces": [],
+      "accepted": [
+        "are"
+      ],
+      "distractors": [
+        "is",
+        "be"
+      ],
+      "explanation": {
+        "vi": "olives số nhiều: are.",
+        "en": "olives is plural: are."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The milk is ___ to 72 degrees.",
+      "options": [
+        "heats",
+        "heat",
+        "heated"
+      ],
+      "pieces": [],
+      "accepted": [
+        "heated"
+      ],
+      "distractors": [
+        "heats",
+        "heat"
+      ],
+      "explanation": {
+        "vi": "is + quá khứ phân từ.",
+        "en": "is + past participle."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The bottles are washed before being ___.",
+      "options": [
+        "filled",
+        "fill",
+        "filling"
+      ],
+      "pieces": [],
+      "accepted": [
+        "filled"
+      ],
+      "distractors": [
+        "fill",
+        "filling"
+      ],
+      "explanation": {
+        "vi": "before being + phân từ.",
+        "en": "before being + participle."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng bị động hiện tại đơn.",
+        "en": "Use the present simple passive."
+      },
+      "text": "Then the juice ___ (filter) to remove the seeds.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is filtered"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "juice số ít: is filtered.",
+        "en": "juice is singular: is filtered."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng bị động hiện tại đơn.",
+        "en": "Use the present simple passive."
+      },
+      "text": "Finally, the boxes ___ (send) to shops.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "are sent"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "boxes số nhiều: are sent.",
+        "en": "boxes is plural: are sent."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng bị động với “being”.",
+        "en": "Use the passive form with “being”."
+      },
+      "text": "The leaves are dried before ___ (pack).",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "being packed"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lá được đóng gói: being packed.",
+        "en": "The leaves are packed by someone: being packed."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động, bắt đầu bằng “First” và không nói ai làm.",
+        "en": "Rewrite in the passive, starting with “First” and not saying who."
+      },
+      "text": "First, workers collect the cans.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "First, the cans are collected.",
+        "First the cans are collected."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "cans số nhiều: are collected.",
+        "en": "cans is plural: are collected."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu bị động, bắt đầu bằng “After that” và không nói ai làm.",
+        "en": "Rewrite in the passive, starting with “After that” and not saying who."
+      },
+      "text": "After that, a machine crushes the glass.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "After that, the glass is crushed.",
+        "After that the glass is crushed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "glass không đếm được: is crushed.",
+        "en": "glass is uncountable here: is crushed."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Giữ “The beans” và chỉ thay một từ để câu đúng, giữ thì hiện tại.",
+        "en": "Keep “The beans” and change one word only to fix the sentence, in the present tense."
+      },
+      "text": "The beans is roasted for ten minutes.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The beans are roasted for ten minutes."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "beans số nhiều: are.",
+        "en": "beans is plural: are."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng, dùng một dạng của “press”.",
+        "en": "Change one word only, using a form of “press”."
+      },
+      "text": "Then the paper is press into thin sheets.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Then the paper is pressed into thin sheets."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is + pressed.",
+        "en": "is + pressed."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ thay một từ để câu đúng.",
+        "en": "Change one word only to fix the sentence."
+      },
+      "text": "The water is cleaned before be stored.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The water is cleaned before being stored."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "before being + phân từ.",
+        "en": "before being + participle."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thêm một dạng hiện tại của “be”.",
+        "en": "Add one present form of “be”."
+      },
+      "text": "Finally, the cheese sold in local markets.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Finally, the cheese is sold in local markets.",
+        "Finally the cheese is sold in local markets."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bị động cần be: is sold.",
+        "en": "The passive needs be: is sold."
+      },
+      "error_code": "PAS-01"
+    },
+    {
+      "id": "GR-4-05-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể.",
+        "en": "Put the pieces in order to make a statement."
+      },
+      "text": "is / the fruit / First, / washed",
+      "options": [],
+      "pieces": [
+        "is",
+        "the fruit",
+        "First,",
+        "washed"
+      ],
+      "accepted": [
+        "First, the fruit is washed."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Từ chỉ trình tự, chủ ngữ, is, phân từ.",
+        "en": "Sequence word, subject, is, participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-05-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The mixture”.",
+        "en": "Put the pieces in order to make a statement that starts with “The mixture”."
+      },
+      "text": "is then / The mixture / into moulds / poured",
+      "options": [],
+      "pieces": [
+        "is then",
+        "The mixture",
+        "into moulds",
+        "poured"
+      ],
+      "accepted": [
+        "The mixture is then poured into moulds."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "then đứng giữa is và phân từ.",
+        "en": "then goes between is and the participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-05-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The tea”.",
+        "en": "Put the pieces in order to make a statement that starts with “The tea”."
+      },
+      "text": "into small bags / packed / is / The tea",
+      "options": [],
+      "pieces": [
+        "into small bags",
+        "packed",
+        "is",
+        "The tea"
+      ],
+      "accepted": [
+        "The tea is packed into small bags."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is + phân từ + nơi đến.",
+        "en": "is + participle + where it goes."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-4-05-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The bricks”.",
+        "en": "Put the pieces in order to make a statement that starts with “The bricks”."
+      },
+      "text": "before being / are dried / baked / The bricks",
+      "options": [],
+      "pieces": [
+        "before being",
+        "are dried",
+        "baked",
+        "The bricks"
+      ],
+      "accepted": [
+        "The bricks are dried before being baked."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "before being + phân từ đứng sau bước trước.",
+        "en": "before being + participle follows the earlier step."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả hai bước của một quy trình bạn biết, dùng bị động và từ chỉ trình tự.",
+    "en": "Write 2 sentences that describe two steps of a process you know, with the passive and sequence words."
+  },
+  "sources": [
+    {
+      "title": "English passive voice (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_passive_voice",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

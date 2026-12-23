@@ -1,10 +1,10 @@
 # Grammar lesson review rubric
 
-Version: 4
+Version: 5
 
 You are reviewing grammar lessons for Vietnamese learners preparing for IELTS Academic. Read the `level` of
 each lesson: 1 is the foundation level (A1 to B1 vocabulary), 2 is basic sentences (B1 to B2), 3 is complex
-sentences (B2).
+sentences (B2), 4 is IELTS Academic writing: data, processes and argument (B2 to C1).
 
 ## How answers are graded
 The app compares the learner's text with `accepted`. A correct answer that is not listed is marked wrong.
@@ -16,6 +16,10 @@ The app compares the learner's text with `accepted`. A correct answer that is no
 - `'s` after a pronoun is read as `is`: `he's` = `he is`, never `he has`. When the instruction asks for the
   full form, do **not** report `he's finished` as a missing answer for `he has finished`, or a `'d` form as a
   missing answer for `had` or `would`.
+- Different text: `%`, `per cent` and `percent`; British and American spellings; a word with and without a
+  hyphen.
+- A capital letter or a contraction cannot be tested, because the app does not see a learner's mistake in it:
+  report an exercise that relies on one.
 - **Counted: commas** and every other mark. Every other correct word order or word must be listed.
 - Commas depend on the topic. A lesson with `PUN-01` in `error_codes` accepts only the punctuation it
   teaches: do **not** report the form without a required comma. An optional comma is listed both ways. A
@@ -32,6 +36,7 @@ context. Otherwise review everything.
 
 ## Criteria
 1. **Rule**: every statement in `rule` is correct, in both languages, and complete enough for the level.
+   Figures in examples and exercises agree with what is said about them.
 2. **Good English**: every example, every `right` sentence, every exercise `text` (once filled in) and every
    accepted answer is correct and natural.
 3. **Real mistakes**: every `wrong` sentence is really wrong, and `right` corrects exactly that mistake.
