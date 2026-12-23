@@ -1,0 +1,442 @@
+{
+  "code": "GR-2-01",
+  "level": 2,
+  "title": {
+    "vi": "Quá khứ đơn",
+    "en": "Past simple"
+  },
+  "error_codes": [
+    "TEN-02",
+    "CLA-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I visited my grandparents last weekend.",
+      "translation_vi": "Cuối tuần trước tôi đã thăm ông bà."
+    },
+    {
+      "sentence": "She did not take the bus yesterday.",
+      "translation_vi": "Hôm qua cô ấy không đi xe buýt."
+    },
+    {
+      "sentence": "Did you finish the report on Monday?",
+      "translation_vi": "Hôm thứ Hai bạn có làm xong báo cáo không?"
+    },
+    {
+      "sentence": "The city built a new library in 2019.",
+      "translation_vi": "Năm 2019 thành phố đã xây một thư viện mới."
+    }
+  ],
+  "rule": {
+    "vi": "Quá khứ đơn nói về việc đã xong ở thời điểm trong quá khứ: yesterday, last week, two days ago, in 2019. Động từ thường thêm -ed: work → worked, study → studied, stop → stopped. Nhiều động từ bất quy tắc: go → went, have → had, see → saw, take → took, buy → bought, make → made, write → wrote, come → came, get → got, give → gave. Be là was (I, he, she, it) hoặc were (you, we, they). Phủ định và câu hỏi dùng did + động từ nguyên mẫu: I did not go; Did you go? Với be không dùng did: She was not late.",
+    "en": "Use the past simple for actions finished at a past time: yesterday, last week, two days ago, in 2019. Regular verbs add -ed: work → worked, study → studied, stop → stopped. Many verbs are irregular: go → went, have → had, see → saw, take → took, buy → bought, make → made, write → wrote, come → came, get → got, give → gave. Be is was (I, he, she, it) or were (you, we, they). Negatives and questions use did + base verb: I did not go; Did you go? With be, do not use did: She was not late."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "Yesterday I go to the museum.",
+      "right": "Yesterday I went to the museum.",
+      "note": {
+        "vi": "yesterday là thời điểm đã qua nên động từ phải ở quá khứ: went.",
+        "en": "yesterday is a past time, so the verb must be in the past: went."
+      }
+    },
+    {
+      "wrong": "Did you watched the film?",
+      "right": "Did you watch the film?",
+      "note": {
+        "vi": "Sau did dùng động từ nguyên mẫu.",
+        "en": "After did, use the base verb."
+      }
+    },
+    {
+      "wrong": "He didn't came to class.",
+      "right": "He didn't come to class.",
+      "note": {
+        "vi": "Đã có didn't thì không chia động từ nữa.",
+        "en": "didn't already shows the past, so the verb stays in the base form."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-01-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We ___ a documentary about oceans last night.",
+      "options": [
+        "watch",
+        "watched",
+        "are watching"
+      ],
+      "pieces": [],
+      "accepted": [
+        "watched"
+      ],
+      "distractors": [
+        "watch",
+        "are watching"
+      ],
+      "explanation": {
+        "vi": "last night chỉ quá khứ, dùng watched.",
+        "en": "last night is a past time, so use watched."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ your brother call you last Sunday?",
+      "options": [
+        "Was",
+        "Did",
+        "Does"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Did"
+      ],
+      "distractors": [
+        "Was",
+        "Does"
+      ],
+      "explanation": {
+        "vi": "Câu hỏi quá khứ với động từ thường dùng did.",
+        "en": "A past question with an ordinary verb uses did."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-2-01-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "My father ___ (buy) this car five years ago.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "bought"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "buy là động từ bất quy tắc: bought.",
+        "en": "buy is irregular: bought."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì quá khứ đơn.",
+        "en": "Use the past simple of the verb in brackets."
+      },
+      "text": "The students ___ (study) for the test last night.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "studied"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phụ âm + y đổi thành -ied: studied.",
+        "en": "A consonant + y changes to -ied: studied."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền dạng đúng của trợ động từ “do”.",
+        "en": "Write the correct form of the helping verb “do”."
+      },
+      "text": "We ___ not see the sign, so we got lost.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "did"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phủ định quá khứ: did not + động từ nguyên mẫu.",
+        "en": "The past negative is did not + base verb."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-2-01-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại thành câu phủ định.",
+        "en": "Rewrite the sentence in the negative."
+      },
+      "text": "She finished her essay.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She did not finish her essay."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "did not + finish (nguyên mẫu).",
+        "en": "did not + finish (base form)."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-2-01-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, thay “every Monday” bằng “last Monday”.",
+        "en": "Rewrite the sentence, replacing “every Monday” with “last Monday”."
+      },
+      "text": "I write an email to my teacher every Monday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I wrote an email to my teacher last Monday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thời điểm đã qua nên write → wrote.",
+        "en": "The time is past, so write becomes wrote."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “so” và chuyển sang quá khứ đơn, giữ nguyên thứ tự.",
+        "en": "Join the two sentences with “so” in the past simple. Keep the order."
+      },
+      "text": "I get up late. I miss the train.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I got up late, so I missed the train.",
+        "I got up late so I missed the train."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "get → got, miss → missed.",
+        "en": "get → got, miss → missed."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Last summer we go to the sea every day.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Last summer we went to the sea every day.",
+        "Last summer, we went to the sea every day."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Last summer là quá khứ: go → went.",
+        "en": "Last summer is past: go → went."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Did she took the medicine?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Did she take the medicine?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau did dùng nguyên mẫu take.",
+        "en": "Use the base form take after did."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-2-01-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Câu thiếu trợ động từ. Viết lại cả câu cho đúng ở quá khứ đơn.",
+        "en": "The helping verb is missing. Write the whole sentence correctly in the past simple."
+      },
+      "text": "They not arrive on time yesterday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They did not arrive on time yesterday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phủ định quá khứ cần did not + nguyên mẫu.",
+        "en": "A past negative needs did not + base form."
+      },
+      "error_code": "CLA-02"
+    },
+    {
+      "id": "GR-2-01-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "He buyed a new bike last month.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He bought a new bike last month."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "buy là bất quy tắc: bought.",
+        "en": "buy is irregular: bought."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-01-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “yesterday”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “yesterday”."
+      },
+      "text": "the library / I / went to / yesterday",
+      "options": [],
+      "pieces": [
+        "the library",
+        "I",
+        "went to",
+        "yesterday"
+      ],
+      "accepted": [
+        "I went to the library yesterday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ quá khứ, nơi chốn, thời gian.",
+        "en": "Subject, past verb, place, time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-01-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We”.",
+        "en": "Put the pieces in order to make a statement that starts with “We”."
+      },
+      "text": "did not / a taxi / we / take",
+      "options": [],
+      "pieces": [
+        "did not",
+        "a taxi",
+        "we",
+        "take"
+      ],
+      "accepted": [
+        "We did not take a taxi."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "did not đứng trước động từ nguyên mẫu take.",
+        "en": "did not comes before the base verb take."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-01-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My sister” và kết thúc bằng “last week”.",
+        "en": "Put the pieces in order to make a statement that starts with “My sister” and ends with “last week”."
+      },
+      "text": "a new phone / my sister / last week / bought",
+      "options": [],
+      "pieces": [
+        "a new phone",
+        "my sister",
+        "last week",
+        "bought"
+      ],
+      "accepted": [
+        "My sister bought a new phone last week."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Chủ ngữ, động từ, tân ngữ, thời gian.",
+        "en": "Subject, verb, object, time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-01-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She” và kết thúc bằng “her friend”.",
+        "en": "Put the pieces in order to make a statement that starts with “She” and ends with “her friend”."
+      },
+      "text": "wrote / to / a long letter / she / her friend",
+      "options": [],
+      "pieces": [
+        "wrote",
+        "to",
+        "a long letter",
+        "she",
+        "her friend"
+      ],
+      "accepted": [
+        "She wrote a long letter to her friend."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "wrote + vật + to + người.",
+        "en": "wrote + thing + to + person."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về việc bạn đã làm hoặc không làm cuối tuần trước, dùng quá khứ đơn.",
+    "en": "Write 2 sentences about what you did or did not do last weekend, using the past simple."
+  },
+  "sources": [
+    {
+      "title": "Simple past (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Simple_past",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Uses of English verb forms (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Uses_of_English_verb_forms",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

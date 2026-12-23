@@ -1,0 +1,445 @@
+{
+  "code": "GR-2-02",
+  "level": 2,
+  "title": {
+    "vi": "Quá khứ tiếp diễn",
+    "en": "Past continuous"
+  },
+  "error_codes": [
+    "TEN-03",
+    "TEN-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "At eight o'clock I was having breakfast.",
+      "translation_vi": "Lúc tám giờ tôi đang ăn sáng."
+    },
+    {
+      "sentence": "While she was reading, the lights went out.",
+      "translation_vi": "Khi cô ấy đang đọc sách thì đèn tắt."
+    },
+    {
+      "sentence": "They were waiting for the bus when it started to rain.",
+      "translation_vi": "Họ đang đợi xe buýt thì trời bắt đầu mưa."
+    }
+  ],
+  "rule": {
+    "vi": "Quá khứ tiếp diễn: was/were + động từ-ing. Thêm -ing: make → making, sit → sitting. Was đi với I, he, she, it; were đi với you, we, they. Dùng cho việc đang diễn ra tại một thời điểm trong quá khứ: At 8 p.m. I was studying. Khi một hành động ngắn xen vào hành động dài, hành động dài ở quá khứ tiếp diễn, hành động ngắn ở quá khứ đơn: I was cooking when he called. While thường đi với hành động dài: While I was cooking, he called. When thường đi với hành động ngắn. Động từ chỉ trạng thái (know, like, want) thường không dùng dạng tiếp diễn.",
+    "en": "The past continuous is was/were + verb-ing. Spelling: make → making, sit → sitting. Use was with I, he, she, it and were with you, we, they. It describes an action in progress at a past time: At 8 p.m. I was studying. When a short action interrupts a longer one, the longer action is in the past continuous and the short one in the past simple: I was cooking when he called. While usually goes with the longer action: While I was cooking, he called. When usually goes with the short action. State verbs (know, like, want) are not normally used in the continuous."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I was sleep when you called.",
+      "right": "I was sleeping when you called.",
+      "note": {
+        "vi": "Sau was cần động từ thêm -ing.",
+        "en": "After was, the verb needs -ing."
+      }
+    },
+    {
+      "wrong": "They was playing football.",
+      "right": "They were playing football.",
+      "note": {
+        "vi": "they đi với were.",
+        "en": "they takes were."
+      }
+    },
+    {
+      "wrong": "While I was walking home, it start to rain.",
+      "right": "While I was walking home, it started to rain.",
+      "note": {
+        "vi": "Việc xen vào ở quá khứ đơn: started.",
+        "en": "The event that happens is in the past simple: started."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-02-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "At midnight last night the workers ___ the road.",
+      "options": [
+        "were repairing",
+        "was repairing",
+        "are repairing"
+      ],
+      "pieces": [],
+      "accepted": [
+        "were repairing"
+      ],
+      "distractors": [
+        "was repairing",
+        "are repairing"
+      ],
+      "explanation": {
+        "vi": "workers là số nhiều và thời điểm đã qua: were repairing.",
+        "en": "workers is plural and the time is past: were repairing."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "I was walking in the park when I ___ an old friend.",
+      "options": [
+        "was meeting",
+        "met",
+        "meet"
+      ],
+      "pieces": [],
+      "accepted": [
+        "met"
+      ],
+      "distractors": [
+        "was meeting",
+        "meet"
+      ],
+      "explanation": {
+        "vi": "Gặp bạn là việc ngắn xen vào: quá khứ đơn.",
+        "en": "Meeting a friend is the short event, so use the past simple."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-02-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì quá khứ tiếp diễn.",
+        "en": "Use the past continuous of the verb in brackets."
+      },
+      "text": "She ___ (make) dinner at seven yesterday evening.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "was making"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đang diễn ra lúc bảy giờ: was making.",
+        "en": "In progress at seven: was making."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì quá khứ tiếp diễn.",
+        "en": "Use the past continuous of the verb in brackets."
+      },
+      "text": "The children ___ (sit) on the floor when the teacher came in.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "were sitting"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "children số nhiều; sit gấp đôi t.",
+        "en": "children is plural; sit doubles the t."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền was hoặc were.",
+        "en": "Write was or were."
+      },
+      "text": "What ___ you doing at this time last night?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "were"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "you đi với were.",
+        "en": "you takes were."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu ở thì quá khứ tiếp diễn.",
+        "en": "Rewrite the sentence in the past continuous."
+      },
+      "text": "He drives to the airport.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He was driving to the airport."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "was + driving (bỏ e).",
+        "en": "was + driving (drop the e)."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E07",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép bằng “when”, bắt đầu bằng “I”: việc dài ở quá khứ tiếp diễn, việc ngắn ở quá khứ đơn.",
+        "en": "Join with “when”, starting with “I”: past continuous for the longer action, past simple for the short one."
+      },
+      "text": "I do my homework. My friend arrives.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I was doing my homework when my friend arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc dài: was doing; việc ngắn: arrived.",
+        "en": "Longer action: was doing; short event: arrived."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-02-E08",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "At one o’clock yesterday we ___ lunch in the canteen.",
+      "options": [
+        "was having",
+        "were having",
+        "are having"
+      ],
+      "pieces": [],
+      "accepted": [
+        "were having"
+      ],
+      "distractors": [
+        "was having",
+        "are having"
+      ],
+      "explanation": {
+        "vi": "Đang ăn lúc một giờ hôm qua: we were having.",
+        "en": "In progress at one yesterday: we were having."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "It were raining all morning.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It was raining all morning."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "it đi với was.",
+        "en": "it takes was."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "We were drive to the beach when the car stopped.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We were driving to the beach when the car stopped."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "were + V-ing: driving.",
+        "en": "were + verb-ing: driving."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I was having a shower when my friend come.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I was having a shower when my friend came."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc xen vào ở quá khứ đơn: came.",
+        "en": "The interrupting event is in the past simple: came."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-02-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "While my father was cook, I set the table.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "While my father was cooking, I set the table.",
+        "While my father was cooking I set the table."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "was + cooking.",
+        "en": "was + cooking."
+      },
+      "error_code": "TEN-03"
+    },
+    {
+      "id": "GR-2-02-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I”.",
+        "en": "Put the pieces in order to make a statement that starts with “I”."
+      },
+      "text": "was / a book / I / reading",
+      "options": [],
+      "pieces": [
+        "was",
+        "a book",
+        "I",
+        "reading"
+      ],
+      "accepted": [
+        "I was reading a book."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "was đứng trước reading.",
+        "en": "was comes before reading."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-02-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My parents” và kết thúc bằng “in the garden”.",
+        "en": "Put the pieces in order to make a statement that starts with “My parents” and ends with “in the garden”."
+      },
+      "text": "were / in the garden / my parents / working",
+      "options": [],
+      "pieces": [
+        "were",
+        "in the garden",
+        "my parents",
+        "working"
+      ],
+      "accepted": [
+        "My parents were working in the garden."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "were + V-ing, rồi đến nơi chốn.",
+        "en": "were + verb-ing, then the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-02-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “arrived”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “arrived”."
+      },
+      "text": "when / he / I / was sleeping / arrived",
+      "options": [],
+      "pieces": [
+        "when",
+        "he",
+        "I",
+        "was sleeping",
+        "arrived"
+      ],
+      "accepted": [
+        "I was sleeping when he arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc dài trước, when + việc ngắn sau.",
+        "en": "Longer action first, then when + short event."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-02-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She” và kết thúc bằng “at the station”.",
+        "en": "Put the pieces in order to make a statement that starts with “She” and ends with “at the station”."
+      },
+      "text": "was / for the train / she / at the station / waiting",
+      "options": [],
+      "pieces": [
+        "was",
+        "for the train",
+        "she",
+        "at the station",
+        "waiting"
+      ],
+      "accepted": [
+        "She was waiting for the train at the station."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "waiting for + tân ngữ, rồi nơi chốn.",
+        "en": "waiting for + object, then the place."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu kể bạn đang làm gì thì có một việc xảy ra, dùng quá khứ tiếp diễn và when.",
+    "en": "Write 2 sentences about what you were doing when something happened, using the past continuous and when."
+  },
+  "sources": [
+    {
+      "title": "Continuous and progressive aspects (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Continuous_and_progressive_aspects",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Uses of English verb forms (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Uses_of_English_verb_forms",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

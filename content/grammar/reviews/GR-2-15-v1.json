@@ -1,0 +1,81 @@
+{
+  "code": "GR-2-15",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "ae6102379a0a7b2f",
+    "rule": "6c3872db80181937",
+    "use_task": "36b4db34bb9e32e6",
+    "sources": "6dcf027bb65e2fa5",
+    "examples[0]": "1b233f797e159fda",
+    "examples[1]": "f1ebc11596499b4d",
+    "examples[2]": "80e3b5346ac2516f",
+    "common_mistakes[0]": "8dde29c25a457e0d",
+    "common_mistakes[1]": "13590cff7df0502b",
+    "common_mistakes[2]": "dbe0794af77b02de",
+    "GR-2-15-E01": "6dd2c526f5d5713f",
+    "GR-2-15-E02": "0a147e4d2e285cbc",
+    "GR-2-15-E03": "0fba8341abbd0a86",
+    "GR-2-15-E04": "2d5e28e2ad0b0972",
+    "GR-2-15-E05": "195909565fc6e9b5",
+    "GR-2-15-E06": "1919fb83368c0815",
+    "GR-2-15-E07": "0b3b26187b1c1f9c",
+    "GR-2-15-E08": "2d629911551aaac2",
+    "GR-2-15-E09": "a18d75ddaad3c52e",
+    "GR-2-15-E10": "698c948422085de5",
+    "GR-2-15-E11": "df13db45451cfc1f",
+    "GR-2-15-E12": "578381862e9a5ba2",
+    "GR-2-15-E13": "c46b971e39f099ec",
+    "GR-2-15-E14": "31b048035098ebb5",
+    "GR-2-15-E15": "fd4de7d463280581",
+    "GR-2-15-E16": "96f8443ae5960044"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "GR-2-15-E09",
+      "criterion": 4,
+      "problem": "\"He told us he lost his key the day before.\" is also correct (the past simple is possible because \"the day before\" makes the order clear) and changes only the wrong verb form, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-15-E11",
+      "criterion": 4,
+      "problem": "\"She went out before I phoned.\" is correct and fixes the one mistake by dropping \"had\", but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-15-E09",
+      "criterion": 11,
+      "problem": "The Vietnamese instruction says \"giữ “had”\" (keep \"had\"), but the sentence contains \"has\", not \"had\", so there is nothing to keep. The English version says \"with “had”\", which is different.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-15-E10",
+      "criterion": 11,
+      "problem": "The Vietnamese instruction says \"giữ “had”\" (keep \"had\"), but the sentence contains \"has\", not \"had\", so there is nothing to keep. The English version says \"with “had”\", which is different.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-15-E14": [
+      "My grandfather had never flown before."
+    ],
+    "GR-2-15-E15": [
+      "I had left when she arrived."
+    ],
+    "GR-2-15-E16": [
+      "He had written the report by Friday."
+    ],
+    "GR-2-15-E13": [
+      "The bus had already left."
+    ]
+  }
+}

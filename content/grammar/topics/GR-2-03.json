@@ -1,0 +1,450 @@
+{
+  "code": "GR-2-03",
+  "level": 2,
+  "title": {
+    "vi": "Hiện tại hoàn thành",
+    "en": "Present perfect"
+  },
+  "error_codes": [
+    "TEN-04",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I have just finished my homework.",
+      "translation_vi": "Tôi vừa làm xong bài tập."
+    },
+    {
+      "sentence": "They have lived in Da Nang since 2020.",
+      "translation_vi": "Họ sống ở Đà Nẵng từ năm 2020."
+    },
+    {
+      "sentence": "Have you ever seen snow?",
+      "translation_vi": "Bạn đã bao giờ thấy tuyết chưa?"
+    },
+    {
+      "sentence": "We have not received the results yet.",
+      "translation_vi": "Chúng tôi chưa nhận được kết quả."
+    }
+  ],
+  "rule": {
+    "vi": "Hiện tại hoàn thành: have/has + quá khứ phân từ (worked, been, seen, done, gone, taken, written). Has đi với he, she, it. Dùng cho việc từ trước đến nay, không nêu thời điểm đã qua. Trải nghiệm: ever (câu hỏi), never (chưa bao giờ). Vừa xong: just. Đã rồi: already. Chưa: yet (cuối câu phủ định, câu hỏi). For + khoảng thời gian (for two years), since + mốc bắt đầu (since 2020): việc vẫn đang tiếp diễn. Just, already, ever, never đứng giữa have/has và phân từ: She has never flown.",
+    "en": "The present perfect is have/has + past participle (worked, been, seen, done, gone, taken, written). Use has with he, she, it. It links the past with now and does not say when in the past. Experience: ever (questions), never. Just now: just. Sooner than expected or done: already. Not until now: yet (end of negatives and questions). For + a length of time (for two years), since + a starting point (since 2020): the situation still continues. Just, already, ever and never go between have/has and the participle: She has never flown."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I have saw that film.",
+      "right": "I have seen that film.",
+      "note": {
+        "vi": "Sau have dùng quá khứ phân từ seen.",
+        "en": "After have, use the past participle seen."
+      }
+    },
+    {
+      "wrong": "I live here since 2020.",
+      "right": "I have lived here since 2020.",
+      "note": {
+        "vi": "Việc kéo dài từ quá khứ đến nay dùng hiện tại hoàn thành.",
+        "en": "A situation from the past until now takes the present perfect."
+      }
+    },
+    {
+      "wrong": "He has studied English since five years.",
+      "right": "He has studied English for five years.",
+      "note": {
+        "vi": "five years là khoảng thời gian nên dùng for.",
+        "en": "five years is a length of time, so use for."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-03-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "I ___ this museum three times.",
+      "options": [
+        "have visited",
+        "am visiting",
+        "visit"
+      ],
+      "pieces": [],
+      "accepted": [
+        "have visited"
+      ],
+      "distractors": [
+        "am visiting",
+        "visit"
+      ],
+      "explanation": {
+        "vi": "Số lần tính đến nay: have visited.",
+        "en": "A number of times up to now: have visited."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "She has worked at the hospital ___ 2018.",
+      "options": [
+        "for",
+        "since",
+        "from"
+      ],
+      "pieces": [],
+      "accepted": [
+        "since"
+      ],
+      "distractors": [
+        "for",
+        "from"
+      ],
+      "explanation": {
+        "vi": "2018 là mốc bắt đầu: since.",
+        "en": "2018 is a starting point: since."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We have known each other ___ ten years.",
+      "options": [
+        "since",
+        "for",
+        "during"
+      ],
+      "pieces": [],
+      "accepted": [
+        "for"
+      ],
+      "distractors": [
+        "since",
+        "during"
+      ],
+      "explanation": {
+        "vi": "ten years là khoảng thời gian: for.",
+        "en": "ten years is a length of time: for."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở hiện tại hoàn thành, giữ từ còn lại trong ngoặc.",
+        "en": "Use the present perfect and keep the other word in brackets."
+      },
+      "text": "They ___ (already / eat) lunch.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "have already eaten"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "already đứng giữa have và eaten.",
+        "en": "already goes between have and eaten."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ ở hiện tại hoàn thành, giữ từ còn lại trong ngoặc.",
+        "en": "Use the present perfect and keep the other word in brackets."
+      },
+      "text": "My uncle ___ (never / travel) by plane.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "has never travelled",
+        "has never traveled"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "uncle số ít: has never travelled.",
+        "en": "uncle is singular: has never travelled."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền just, yet hoặc since.",
+        "en": "Write just, yet or since."
+      },
+      "text": "I have not finished the book ___ .",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "yet"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "yet dùng ở cuối câu phủ định.",
+        "en": "yet goes at the end of a negative."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại ở hiện tại hoàn thành, đặt “yet” ở cuối câu.",
+        "en": "Rewrite in the present perfect with “yet” at the end."
+      },
+      "text": "We do not see the doctor. (yet)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We have not seen the doctor yet."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have not seen ... yet: tính đến nay chưa gặp.",
+        "en": "have not seen ... yet: not up to now."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành câu hỏi ở hiện tại hoàn thành, dùng “ever”.",
+        "en": "Write a question in the present perfect using “ever”."
+      },
+      "text": "You try Vietnamese coffee. (ever)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Have you ever tried Vietnamese coffee?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Have + you + ever + phân từ.",
+        "en": "Have + you + ever + participle."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu đúng ở thì hiện tại hoàn thành. Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence is correct in the present perfect. Keep the other words and their order."
+      },
+      "text": "I have wrote three emails today.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have written three emails today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Phân từ của write là written.",
+        "en": "The participle of write is written."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu đúng ở thì hiện tại hoàn thành. Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence is correct in the present perfect. Keep the other words and their order."
+      },
+      "text": "We has just arrived.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We have just arrived."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "we đi với have.",
+        "en": "we takes have."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu đúng ở thì hiện tại hoàn thành. Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence is correct in the present perfect. Keep the other words and their order."
+      },
+      "text": "Have you ever went to Japan?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Have you ever been to Japan?",
+        "Have you ever gone to Japan?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau have dùng phân từ: been (hoặc gone).",
+        "en": "After have, use a participle: been (or gone)."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi để câu đúng ở thì hiện tại hoàn thành. Giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake so that the sentence is correct in the present perfect. Keep the other words and their order."
+      },
+      "text": "They have lived here since six months.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They have lived here for six months."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "six months là khoảng thời gian: for.",
+        "en": "six months is a length of time: for."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-03-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I”.",
+        "en": "Put the pieces in order to make a statement that starts with “I”."
+      },
+      "text": "have / I / my keys / just found",
+      "options": [],
+      "pieces": [
+        "have",
+        "I",
+        "my keys",
+        "just found"
+      ],
+      "accepted": [
+        "I have just found my keys."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "just đứng giữa have và found.",
+        "en": "just goes between have and found."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-03-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We”.",
+        "en": "Put the pieces in order to make a statement that starts with “We”."
+      },
+      "text": "never / we / have / sushi / eaten",
+      "options": [],
+      "pieces": [
+        "never",
+        "we",
+        "have",
+        "sushi",
+        "eaten"
+      ],
+      "accepted": [
+        "We have never eaten sushi."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have + never + phân từ.",
+        "en": "have + never + participle."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-03-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “They” và kết thúc bằng “for a year”.",
+        "en": "Put the pieces in order to make a statement that starts with “They” and ends with “for a year”."
+      },
+      "text": "for / they / a year / English / have studied",
+      "options": [],
+      "pieces": [
+        "for",
+        "they",
+        "a year",
+        "English",
+        "have studied"
+      ],
+      "accepted": [
+        "They have studied English for a year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Động từ, tân ngữ, rồi for + khoảng thời gian.",
+        "en": "Verb, object, then for + length of time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-03-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “You” và kết thúc bằng “yet”.",
+        "en": "Put the pieces in order to make a statement that starts with “You” and ends with “yet”."
+      },
+      "text": "have / yet / you / not / paid",
+      "options": [],
+      "pieces": [
+        "have",
+        "yet",
+        "you",
+        "not",
+        "paid"
+      ],
+      "accepted": [
+        "You have not paid yet."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "yet ở cuối câu phủ định.",
+        "en": "yet goes at the end of a negative."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một việc bạn chưa từng làm và một việc bạn đã làm từ lâu đến nay, dùng hiện tại hoàn thành.",
+    "en": "Write 2 sentences: something you have never done and something you have done for a long time, using the present perfect."
+  },
+  "sources": [
+    {
+      "title": "Present perfect (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Present_perfect",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Uses of English verb forms (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Uses_of_English_verb_forms",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -27,6 +27,9 @@ Original lessons of the grammar map, written by AI and reviewed by a different A
 
        python3 content/grammar/tools/check_content.py content/grammar
 
+   It also asks a level 2 lesson for at least 4 `fix_error` and 4 `reorder`, so both games have a round.
+   It refuses a typed answer whose `has` or `had` would be graded wrongly (see the writing guide).
+
 To test that the review still works, plant a few known errors with `--planted <file>` (a list of
 `{id, file, where, field, old, new}`, kept outside the repository) and count them with
 `review.py score <planted file> <result.json>`. Planted findings get `"outcome": "seeded"`.

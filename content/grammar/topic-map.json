@@ -224,7 +224,8 @@
       },
       "error_codes": [
         "TEN-02",
-        "CLA-02"
+        "CLA-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-05"
@@ -238,7 +239,8 @@
       },
       "error_codes": [
         "TEN-03",
-        "TEN-02"
+        "TEN-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-01"
@@ -251,7 +253,8 @@
         "en": "Present perfect"
       },
       "error_codes": [
-        "TEN-04"
+        "TEN-04",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-01"
@@ -265,7 +268,8 @@
       },
       "error_codes": [
         "TEN-04",
-        "TEN-02"
+        "TEN-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-03"
@@ -278,7 +282,8 @@
         "en": "The future with will and going to"
       },
       "error_codes": [
-        "TEN-05"
+        "TEN-05",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-05"
@@ -292,7 +297,8 @@
       },
       "error_codes": [
         "TEN-05",
-        "TEN-01"
+        "TEN-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-05"
@@ -306,7 +312,8 @@
       },
       "error_codes": [
         "ART-01",
-        "ART-02"
+        "ART-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-04"
@@ -319,7 +326,8 @@
         "en": "When to use no article"
       },
       "error_codes": [
-        "ART-03"
+        "ART-03",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-07"
@@ -333,7 +341,8 @@
       },
       "error_codes": [
         "PRE-01",
-        "PRE-02"
+        "PRE-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-01"
@@ -346,7 +355,8 @@
         "en": "Prepositions of place and movement"
       },
       "error_codes": [
-        "PRE-01"
+        "PRE-01",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-01"
@@ -360,7 +370,8 @@
       },
       "error_codes": [
         "PRE-01",
-        "PRE-02"
+        "PRE-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-10"
@@ -374,7 +385,8 @@
       },
       "error_codes": [
         "CMP-01",
-        "CMP-02"
+        "CMP-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-13"
@@ -388,7 +400,8 @@
       },
       "error_codes": [
         "CMP-01",
-        "CMP-02"
+        "CMP-02",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-12"
@@ -401,7 +414,8 @@
         "en": "-ing forms and to-infinitives"
       },
       "error_codes": [
-        "WFO-03"
+        "WFO-03",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-1-01"
@@ -414,7 +428,8 @@
         "en": "Past perfect"
       },
       "error_codes": [
-        "TEN-06"
+        "TEN-06",
+        "WOR-01"
       ],
       "prerequisites": [
         "GR-2-01"

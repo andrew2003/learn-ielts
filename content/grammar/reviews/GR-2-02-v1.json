@@ -1,0 +1,116 @@
+{
+  "code": "GR-2-02",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "51018f30fd209787",
+    "rule": "be81f7d826f221a4",
+    "use_task": "b837a11de1e1e235",
+    "sources": "411a34b9204b37e9",
+    "examples[0]": "a6cd9792c75ab954",
+    "examples[1]": "d9a8f29fc1cfb7f2",
+    "examples[2]": "4f23707686be9eb9",
+    "common_mistakes[0]": "b5c52de745773102",
+    "common_mistakes[1]": "48f9413b6085adab",
+    "common_mistakes[2]": "62c30bcfb2e82395",
+    "GR-2-02-E01": "6f677a2124ae2ac4",
+    "GR-2-02-E02": "cf7662f9375eab3b",
+    "GR-2-02-E03": "2ccdb2c0e3c6ddd9",
+    "GR-2-02-E04": "cdd5a94f8a19b3ad",
+    "GR-2-02-E05": "5e122c3abfd01a12",
+    "GR-2-02-E06": "2246ba80c8493f60",
+    "GR-2-02-E07": "2d8a7e71a26ac802",
+    "GR-2-02-E08": "871026ae7091442e",
+    "GR-2-02-E09": "982d71b9f4a414c2",
+    "GR-2-02-E10": "8a3af8ac51408728",
+    "GR-2-02-E11": "f13d4867dab0c1a4",
+    "GR-2-02-E12": "dedcfa28d2a651eb",
+    "GR-2-02-E13": "e7788d38bba70920",
+    "GR-2-02-E14": "d20463cd80c92d79",
+    "GR-2-02-E15": "2762879099e0912d",
+    "GR-2-02-E16": "febc5388f9535253"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule says 'Use was with I, he, she, it, they and were with you, we'. 'They' takes 'were'; the Vietnamese rule, common_mistakes[1] and the exercises say so.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "common_mistakes[2]",
+      "criterion": 3,
+      "problem": "'While I walked home, it was starting to rain.' is grammatical English, so the wrong sentence is not really wrong; the correction also changes two verbs.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E01",
+      "criterion": 5,
+      "problem": "Nothing marks the past: 'At midnight the workers are repairing the road' is possible as a future arrangement or narrative present. The explanation says the time is past, but the text does not show it.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E03",
+      "criterion": 4,
+      "problem": "'She made dinner at seven yesterday evening.' is also correct, and the instruction names no tense.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E04",
+      "criterion": 4,
+      "problem": "'The children sat on the floor when the teacher came in.' is also correct (they sat down then), and the instruction names no tense.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E07",
+      "criterion": 14,
+      "problem": "Both verbs are already in the right form, so the learner never produces the past simple that TEN-02 names; only joining with 'when' is tested.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E08",
+      "criterion": 9,
+      "problem": "The options are While, During and Because of, so the exercise tests the linking word, not the past continuous form (TEN-03).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-02-E11",
+      "criterion": 13,
+      "problem": "The irregular past 'rang' is not taught in the rule, nor in the list of the prerequisite GR-2-01.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "rule",
+      "criterion": 13,
+      "problem": "The exercises need -ing spelling changes (sit -> sitting in E04, make -> making in E03, drive -> driving in E06 and E10), and the explanation of E04 relies on doubling the t, but the rule only says was/were + verb-ing.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-02-E13": [
+      "I was reading a book."
+    ],
+    "GR-2-02-E14": [
+      "My parents were working in the garden."
+    ],
+    "GR-2-02-E15": [
+      "I was sleeping when he arrived."
+    ],
+    "GR-2-02-E16": [
+      "She was waiting for the train at the station."
+    ]
+  }
+}

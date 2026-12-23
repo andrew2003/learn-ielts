@@ -1,9 +1,9 @@
 # Grammar lesson review rubric
 
-Version: 2
+Version: 3
 
-You are reviewing grammar lessons for Vietnamese learners preparing for IELTS Academic. Level 1 is the
-foundation level (A1 to B1 vocabulary).
+You are reviewing grammar lessons for Vietnamese learners preparing for IELTS Academic. Read the `level` of
+each lesson: 1 is the foundation level (A1 to B1 vocabulary), 2 is basic sentences (B1 to B2).
 
 ## How answers are graded
 The app compares the learner's text with `accepted`. A correct answer that is not listed is marked wrong.
@@ -12,6 +12,8 @@ The app compares the learner's text with `accepted`. A correct answer that is no
 - Treated as equal, so they need not be listed: contractions of a verb or of `not` and their long forms
   (`isn't` = `is not`, `I'm` = `I am`, `it's` = `it is`, `they've`, `we'll`). Not expanded: `'s` after a noun
   (`my mother's`) and `'d`, so those forms must be listed.
+- `'s` after a pronoun is read as `is`: `he's` = `he is`, never `he has`. When the instruction asks for the
+  full form, do **not** report `he's finished` as a missing answer for `he has finished`.
 - **Counted: commas** and every other mark. Both the comma and the comma-free form of an optional comma must
   be listed, and so must every other correct word order or word.
 - In a `reorder` exercise the learner only moves the `pieces`: each is used exactly once and nothing can be

@@ -1,0 +1,75 @@
+{
+  "code": "GR-2-11",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "057051d6f01472c3",
+    "rule": "7008a8aef261caa6",
+    "use_task": "f9b54d67b0f0a0d8",
+    "sources": "59ed9f5fd51391c4",
+    "examples[0]": "aa19db701b9f7f8a",
+    "examples[1]": "a8e1c1b33a8d6122",
+    "examples[2]": "117fd583f88a5564",
+    "examples[3]": "ba8677d21c6bcf1d",
+    "common_mistakes[0]": "36cf9e2e39b17d5f",
+    "common_mistakes[1]": "8da8e9909651e36b",
+    "common_mistakes[2]": "9c7199f2d01ba5fa",
+    "GR-2-11-E01": "ffb51c0f17145ddb",
+    "GR-2-11-E02": "c0ded75877d54606",
+    "GR-2-11-E03": "fee799a8c337a186",
+    "GR-2-11-E04": "d0c1e41a0ee811d8",
+    "GR-2-11-E05": "86ccdb1383b3cad6",
+    "GR-2-11-E06": "47704eadd6ca906d",
+    "GR-2-11-E07": "b0bb6872401e05e2",
+    "GR-2-11-E08": "8fac4a5f8fe17747",
+    "GR-2-11-E09": "dd0cd595bfe2a160",
+    "GR-2-11-E10": "6d60b5d809137d76",
+    "GR-2-11-E11": "05a590e5ec5ab009",
+    "GR-2-11-E12": "4d726015a0cf19e3",
+    "GR-2-11-E13": "7b3d2e9cdd130f51",
+    "GR-2-11-E14": "3a1fb08e045637eb",
+    "GR-2-11-E15": "e845372e244bd19d",
+    "GR-2-11-E16": "af5338a3fe84daab"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "rule",
+      "criterion": 1,
+      "problem": "The English rule lists \"discuss about a problem\" as an example of a verb with no preposition. That is the very mistake the next sentence forbids, and the Vietnamese version correctly has \"discuss a problem\".",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-11-E07",
+      "criterion": 4,
+      "problem": "The instruction only asks for one preposition, and other prepositions also give correct sentences: \"We are waiting on the bus\" (inside it), \"by the bus\", \"near the bus\". Only \"for\" is accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-11-E12",
+      "criterion": 4,
+      "problem": "\"Her job is different to mine in many ways.\" is correct, common British English and changes only the wrong preposition, but it is not accepted (\"different than mine\" is also standard in American English).",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-11-E13": [
+      "She is proud of her son."
+    ],
+    "GR-2-11-E14": [
+      "I listen to the radio in the car."
+    ],
+    "GR-2-11-E15": [
+      "My cousin is married to a dentist."
+    ],
+    "GR-2-11-E16": [
+      "He paid for the tickets online."
+    ]
+  }
+}

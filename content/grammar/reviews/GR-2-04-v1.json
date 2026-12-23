@@ -1,0 +1,89 @@
+{
+  "code": "GR-2-04",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "f723ec83439a2b97",
+    "rule": "ef1042f62ca2c60a",
+    "use_task": "a5a74c167ac24c68",
+    "sources": "9865080e2330206f",
+    "examples[0]": "1bada4f857845b55",
+    "examples[1]": "7b4f76d402f1fa28",
+    "examples[2]": "165f87d62f9a0c8c",
+    "examples[3]": "007c62405a301e74",
+    "common_mistakes[0]": "832c795902e2b7b3",
+    "common_mistakes[1]": "a5d39744dcdfd48a",
+    "common_mistakes[2]": "e732786da6d0a560",
+    "GR-2-04-E01": "c09530f398b30894",
+    "GR-2-04-E02": "cf9d15608b7081c2",
+    "GR-2-04-E03": "25cc175cee2b516a",
+    "GR-2-04-E04": "e06b3710f2be4c8e",
+    "GR-2-04-E05": "bd75456ed66540f6",
+    "GR-2-04-E06": "4aba5930fa128d4d",
+    "GR-2-04-E07": "c4084257a1c2978f",
+    "GR-2-04-E08": "24991db614325549",
+    "GR-2-04-E09": "51606fd82fb496ad",
+    "GR-2-04-E10": "3c019ed4440bc969",
+    "GR-2-04-E11": "010f1e776c1738f7",
+    "GR-2-04-E12": "fba5859c6b9e598f",
+    "GR-2-04-E13": "aa8d942bc1e37cf9",
+    "GR-2-04-E14": "84c85cd78e57aa3f",
+    "GR-2-04-E15": "284db7c3297399db",
+    "GR-2-04-E16": "04c810f098ee3042"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "common_mistakes[2]",
+      "criterion": 3,
+      "problem": "'I didn't finish the report yet.' is normal in American English, so it is not really wrong; the note only says this lesson uses the present perfect.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-04-E08",
+      "criterion": 4,
+      "problem": "'We have lived here since we moved here in January.' follows the instruction and is correct, but is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-04-E10",
+      "criterion": 4,
+      "problem": "'This was the first time I ate snake.' also fixes the sentence by changing one word, but is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-04-E10",
+      "criterion": 13,
+      "problem": "The rule does not teach the pattern 'This is the first time' + present perfect.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-04-E08",
+      "criterion": 9,
+      "problem": "The instruction gives the complete answer: \"We have lived here\" + \"since January\" is the whole sentence, so the learner only copies it and never chooses the tense that TEN-04 names.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-04-E13": [
+      "I lost my wallet last night."
+    ],
+    "GR-2-04-E14": [
+      "I have had two coffees today."
+    ],
+    "GR-2-04-E15": [
+      "He started this job in March."
+    ],
+    "GR-2-04-E16": [
+      "We have known Mai since primary school."
+    ]
+  }
+}

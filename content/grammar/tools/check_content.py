@@ -6,6 +6,7 @@ Exit 0 clean, 1 with one line `file: where: message` per problem, 2 wrong usage.
 
 import hashlib
 import json
+import re
 import sys
 import unicodedata
 from collections import Counter
@@ -14,6 +15,23 @@ from pathlib import Path
 LEVELS = 4
 TOPICS_PER_LEVEL = 15
 MIN_FIX_ERROR = 2
+# Levels whose lessons feed both grammar games; a round needs this many exercises of its kind.
+GAME_READY_LEVELS = (2,)
+MIN_GAME_EXERCISES = 4
+# `he's` is graded as `he is`, so it can never stand for `he has`.
+IS_SUBJECTS = "he|she|it|there|here|that|what|who|where|how"
+HAD_SUBJECTS = "i|you|we|they|he|she|it|there"
+ADVERBS = "(?:(?:already|just|never|ever|also|recently|finally) )*"
+PARTICIPLES = frozenset(
+    """been got gone done seen made left found lost met read come become begun taught bought
+    brought thought felt kept slept spent sent built paid said told sold heard held won put cut
+    taken written eaten given spoken broken chosen driven forgotten fallen ridden risen stolen
+    hidden woken frozen bitten known grown flown thrown shown drawn worn sung swum drunk rung
+    sat stood understood run had""".split()
+)
+FULL_FORM_WORDS = {"en": "full form", "vi": "không viết tắt"}
+SHORT_FORM_CODES = ("TEN-04", "TEN-06")
+TYPED_SENTENCE_KINDS = ("fix_error", "combine", "rewrite")
 OUTCOMES = ("fixed", "rejected", "seeded")
 LESSON_PARTS = ("title", "rule", "use_task", "sources")
 LISTED_PARTS = ("examples", "common_mistakes")
@@ -58,12 +76,45 @@ def map_problems(root):
         yield "topics", f"needs {total} different topics, {TOPICS_PER_LEVEL} in each level"
 
 
+def is_participle(word):
+    return word in PARTICIPLES or (len(word) >= 4 and word.endswith("ed"))
+
+
+def perfect_matches(sentence, subjects, verb):
+    """Each `<subject><verb> [adverbs] <participle>` of a normalised sentence."""
+    pattern = rf"\b({subjects}){verb} {ADVERBS}([a-z]+)"
+    return [found for found in re.finditer(pattern, sentence) if is_participle(found[2])]
+
+
+def perfect_problems(item, codes):
+    """Perfect-tense answers that the grader would mark wrong, or wrongly accept."""
+    accepted = {normalise(answer) for answer in item["accepted"]}
+    asks_full_form = all(
+        words in normalise(item["instruction"][language])
+        for language, words in FULL_FORM_WORDS.items()
+    )
+    for answer in item["accepted"]:
+        sentence = normalise(answer)
+        if not asks_full_form and perfect_matches(sentence, IS_SUBJECTS, " has"):
+            yield f"{answer!r} uses has: the instruction must ask for the full form in vi and en"
+        if set(codes) & set(SHORT_FORM_CODES) and perfect_matches(sentence, IS_SUBJECTS, "'s"):
+            yield f"{answer!r} is graded as `is`, it cannot stand for `has`"
+        for found in perfect_matches(sentence, HAD_SUBJECTS, " had"):
+            start, end = found.end(1), found.end(1) + len(" had")
+            short = f"{sentence[:start]}'d{sentence[end:]}"
+            if short not in accepted:
+                yield f"the short form {short!r} is not accepted"
+
+
 def lesson_problems(lesson):
     exercises = lesson["exercises"]
     codes = lesson["error_codes"]
     for item in exercises:
         if item["error_code"] not in codes:
             yield item["id"], f"{item['error_code']} is not an error code of the lesson"
+        if item["kind"] in TYPED_SENTENCE_KINDS:
+            for message in perfect_problems(item, codes):
+                yield item["id"], message
         if item["kind"] != "reorder":
             continue
         if not item["error_code"].startswith("WOR-"):
@@ -75,8 +126,12 @@ def lesson_problems(lesson):
     kinds = Counter(item["kind"] for item in exercises)
     if any(code.startswith("WOR-") for code in codes) and not kinds["reorder"]:
         yield "exercises", "a topic with a WOR- code needs a reorder exercise"
-    if kinds["fix_error"] < MIN_FIX_ERROR:
-        yield "exercises", f"needs at least {MIN_FIX_ERROR} fix_error exercises"
+    game_ready = lesson["level"] in GAME_READY_LEVELS
+    min_fix_error = MIN_GAME_EXERCISES if game_ready else MIN_FIX_ERROR
+    if kinds["fix_error"] < min_fix_error:
+        yield "exercises", f"needs at least {min_fix_error} fix_error exercises"
+    if game_ready and kinds["reorder"] < MIN_GAME_EXERCISES:
+        yield "exercises", f"needs at least {MIN_GAME_EXERCISES} reorder exercises"
 
 
 def stale_parts(lesson, record):

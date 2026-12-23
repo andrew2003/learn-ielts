@@ -1,0 +1,103 @@
+{
+  "code": "GR-2-10",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 4,
+  "parts": {
+    "title": "bc85108ca53ab7e3",
+    "rule": "5a57c4aa15c3284e",
+    "use_task": "1e87105041e69daa",
+    "sources": "1f8c96505a0c6bcc",
+    "examples[0]": "6c7c774d04d0e4a1",
+    "examples[1]": "10eb75f2edcc6c6f",
+    "examples[2]": "d850e703c40e1624",
+    "examples[3]": "37987f01be7cc7d2",
+    "common_mistakes[0]": "674f7559f2d60dff",
+    "common_mistakes[1]": "f6bc1cd12bf9ab33",
+    "common_mistakes[2]": "64d882ab2c75bc33",
+    "GR-2-10-E01": "50ac1e55006f0d63",
+    "GR-2-10-E02": "e035743d4621e4cf",
+    "GR-2-10-E03": "9a583681815f29bf",
+    "GR-2-10-E04": "61f1687a71ffe8bf",
+    "GR-2-10-E05": "fdb86cd862ebe2dd",
+    "GR-2-10-E06": "480d7e7761b47ab0",
+    "GR-2-10-E07": "5006c1ff1642a111",
+    "GR-2-10-E08": "10882a39f89b7d9e",
+    "GR-2-10-E09": "5d75c71ca6f01574",
+    "GR-2-10-E10": "bdedeed949e3cda6",
+    "GR-2-10-E11": "6842410044daa3dc",
+    "GR-2-10-E12": "5a180106a095f2e9",
+    "GR-2-10-E13": "78cea7feacacb165",
+    "GR-2-10-E14": "c822afc7dcf5d056",
+    "GR-2-10-E15": "7bb286d13bf5533f",
+    "GR-2-10-E16": "b418af7a24e87013"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[1]",
+      "criterion": 7,
+      "problem": "'She walked into the office' is translated as 'Cô ấy bước ra khỏi văn phòng', which means she walked out of the office.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-10-E02",
+      "criterion": 7,
+      "problem": "The Vietnamese explanation calls a bus stop 'Bến xe', which means a bus station.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-10-E04",
+      "criterion": 4,
+      "problem": "The instruction is only 'Write one preposition'. 'above' and 'below' also make correct sentences ('My office is above the third floor'), but only 'on' is accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-10-E09",
+      "criterion": 4,
+      "problem": "Replacing the wrong preposition with 'by' gives an equally correct and common sentence ('He is waiting by the door.'), but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-10-E10",
+      "criterion": 4,
+      "problem": "'We are going into the supermarket now.' is also a correct one-word fix, and 'into' is taught in the rule, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-10-E10",
+      "criterion": 15,
+      "problem": "'We are going in the supermarket now' is not clearly wrong: with verbs of movement such as go, 'in' is commonly used for 'into' in everyday English, so the sentence has no certain mistake to fix. 'We are going inside the supermarket now' would also be a valid correction and is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 3,
+      "where": "GR-2-10-E10",
+      "criterion": 4,
+      "problem": "\"We are driving in Da Nang now.\" also fixes the one mistake, keeps every other word and is correct, natural English; the rule itself teaches \"in\" with cities, so a good learner may well type it. It is not in accepted and would be marked wrong. \"into Da Nang\" and \"from Da Nang\" are possible too, because nothing says that Da Nang is the destination.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-10-E13": [
+      "The cinema is next to the park."
+    ],
+    "GR-2-10-E14": [
+      "The teacher walked into the classroom."
+    ],
+    "GR-2-10-E15": [
+      "The children are in the garden."
+    ],
+    "GR-2-10-E16": [
+      "We flew from Hanoi to Seoul."
+    ]
+  }
+}

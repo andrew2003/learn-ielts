@@ -1,0 +1,103 @@
+{
+  "code": "GR-2-03",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "39cafbc89486eb69",
+    "rule": "d71f3bd43c6f1dbf",
+    "use_task": "52f638d3188433c6",
+    "sources": "f02ac1d2fc62d51e",
+    "examples[0]": "5e77b71f5bf2caf1",
+    "examples[1]": "496ed4b5bd3d89b6",
+    "examples[2]": "4a24d0c8dbe91d31",
+    "examples[3]": "8c38960f732acbd0",
+    "common_mistakes[0]": "54612ca5f583b1cb",
+    "common_mistakes[1]": "4f0976771b4c1414",
+    "common_mistakes[2]": "e326c53cbc6200f1",
+    "GR-2-03-E01": "798110118db6a35e",
+    "GR-2-03-E02": "5244b771be30145b",
+    "GR-2-03-E03": "8f9d7f06a54f9b2f",
+    "GR-2-03-E04": "15cd97e128c7cad0",
+    "GR-2-03-E05": "9ce9d820ec240a23",
+    "GR-2-03-E06": "a366fb125d265b41",
+    "GR-2-03-E07": "9c1854d16dc77210",
+    "GR-2-03-E08": "fb961c9212c87c33",
+    "GR-2-03-E09": "45f53fa9127a3106",
+    "GR-2-03-E10": "6a4010b45579f371",
+    "GR-2-03-E11": "abba3431022a838b",
+    "GR-2-03-E12": "85e93c7d5215725e",
+    "GR-2-03-E13": "1eb5ac2fada7421a",
+    "GR-2-03-E14": "44f68c250dfa98bd",
+    "GR-2-03-E15": "5730eef02ab058af",
+    "GR-2-03-E16": "d703c4d8cf5139ce"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[3]",
+      "criterion": 7,
+      "problem": "The translation 'Chúng tôi vừa nhận được kết quả' means 'We have just received the results', the opposite of the English.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-03-E04",
+      "criterion": 4,
+      "problem": "The instruction names no tense: 'already ate' (American English) and 'had already eaten' are also correct with 'They ___ lunch'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-03-E09",
+      "criterion": 4,
+      "problem": "'I wrote three emails today.' also fixes the one mistake (removing 'have') and is correct, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-03-E10",
+      "criterion": 4,
+      "problem": "'We had just arrived.' also fixes the sentence by changing one word, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-03-E13",
+      "criterion": 2,
+      "problem": "The accepted answer 'I just have found my keys.' is not natural standard English, and it contradicts the rule and the explanation (just goes between have and found).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-03-E14",
+      "criterion": 2,
+      "problem": "The accepted answer 'We never have eaten sushi.' is not natural as a neutral statement, and it contradicts the rule and the explanation (have + never + participle).",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 2,
+      "where": "GR-2-03-E13",
+      "criterion": 4,
+      "problem": "The pieces also make the correct sentence \"I have found just my keys.\" (just = only), which follows the instruction but is not in accepted.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-03-E15": [
+      "They have studied English for a year."
+    ],
+    "GR-2-03-E16": [
+      "You have not paid yet."
+    ],
+    "GR-2-03-E14": [
+      "We have never eaten sushi."
+    ],
+    "GR-2-03-E13": [
+      "I have just found my keys."
+    ]
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "code": "GR-2-14",
+  "level": 2,
+  "title": {
+    "vi": "V-ing và to V",
+    "en": "-ing forms and to-infinitives"
+  },
+  "error_codes": [
+    "WFO-03",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I enjoy reading in the evening.",
+      "translation_vi": "Tôi thích đọc sách vào buổi tối."
+    },
+    {
+      "sentence": "We decided to stay at home.",
+      "translation_vi": "Chúng tôi quyết định ở nhà."
+    },
+    {
+      "sentence": "She is good at solving problems.",
+      "translation_vi": "Cô ấy giỏi giải quyết vấn đề."
+    },
+    {
+      "sentence": "He went to the library to borrow a book.",
+      "translation_vi": "Anh ấy đến thư viện để mượn sách."
+    }
+  ],
+  "rule": {
+    "vi": "Sau một số động từ dùng V-ing: enjoy, finish, mind, avoid, keep, suggest, practise. Sau một số động từ khác dùng to + động từ nguyên mẫu: want, decide, hope, plan, need, agree, promise, learn, would like. Sau giới từ luôn dùng V-ing: good at swimming, before leaving, thank you for helping. Nói mục đích dùng to + động từ nguyên mẫu: I study to get a good job (không nói for get). V-ing cũng có thể làm chủ ngữ: Swimming is fun. Phủ định: not to go, not going.",
+    "en": "Some verbs are followed by verb-ing: enjoy, finish, mind, avoid, keep, suggest, practise. Others are followed by to + base verb: want, decide, hope, plan, need, agree, promise, learn, would like. After a preposition always use verb-ing: good at swimming, before leaving, thank you for helping. For purpose use to + base verb: I study to get a good job (not for get). Verb-ing can also be a subject: Swimming is fun. Negatives: not to go, not going."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I enjoy to cook.",
+      "right": "I enjoy cooking.",
+      "note": {
+        "vi": "enjoy đi với V-ing.",
+        "en": "enjoy takes verb-ing."
+      }
+    },
+    {
+      "wrong": "She wants going home.",
+      "right": "She wants to go home.",
+      "note": {
+        "vi": "want đi với to + động từ.",
+        "en": "want takes to + verb."
+      }
+    },
+    {
+      "wrong": "I came here for study English.",
+      "right": "I came here to study English.",
+      "note": {
+        "vi": "Chỉ mục đích dùng to + động từ.",
+        "en": "Purpose takes to + verb."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-14-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My father avoids ___ late at night.",
+      "options": [
+        "to eat",
+        "eating",
+        "eat"
+      ],
+      "pieces": [],
+      "accepted": [
+        "eating"
+      ],
+      "distractors": [
+        "to eat",
+        "eat"
+      ],
+      "explanation": {
+        "vi": "avoid + V-ing.",
+        "en": "avoid + verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "They hope ___ abroad next year.",
+      "options": [
+        "studying",
+        "study",
+        "to study"
+      ],
+      "pieces": [],
+      "accepted": [
+        "to study"
+      ],
+      "distractors": [
+        "studying",
+        "study"
+      ],
+      "explanation": {
+        "vi": "hope + to V.",
+        "en": "hope + to V."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Thank you for ___ me.",
+      "options": [
+        "invite",
+        "inviting",
+        "to invite"
+      ],
+      "pieces": [],
+      "accepted": [
+        "inviting"
+      ],
+      "distractors": [
+        "invite",
+        "to invite"
+      ],
+      "explanation": {
+        "vi": "Sau giới từ for dùng V-ing.",
+        "en": "After the preposition for, use verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "Have you finished ___ (write) your report?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "writing"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "finish + V-ing.",
+        "en": "finish + verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "We decided ___ (take) a taxi.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "to take"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "decide + to V.",
+        "en": "decide + to V."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E06",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "She is interested in ___ (learn) photography.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "learning"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau giới từ in dùng V-ing.",
+        "en": "After the preposition in, use verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại ngắn hơn, dùng “to” chỉ mục đích thay cho “because I wanted”.",
+        "en": "Make it shorter, using “to” for purpose instead of “because I wanted”."
+      },
+      "text": "I went to the shop because I wanted to buy bread.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I went to the shop to buy bread."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "to + động từ chỉ mục đích.",
+        "en": "to + verb shows purpose."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Viết một câu 4 từ bắt đầu bằng “My sister enjoys”, dùng động từ “sing”.",
+        "en": "Write one four-word sentence starting with “My sister enjoys”, using the verb “sing”."
+      },
+      "text": "My sister sings very well. She enjoys it.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My sister enjoys singing."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "enjoy + V-ing.",
+        "en": "enjoy + verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Would you like drinking some tea?",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Would you like to drink some tea?"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "would like + to V.",
+        "en": "would like + to V."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "He suggested to go by bus.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He suggested going by bus."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "suggest + V-ing.",
+        "en": "suggest + verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ đổi dạng của một từ, giữ nguyên các từ khác.",
+        "en": "Change the form of one word only and keep all the other words."
+      },
+      "text": "Wash your hands before eat.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Wash your hands before eating."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau before (giới từ) dùng V-ing.",
+        "en": "After the preposition before, use verb-ing."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I am learning swim this summer.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am learning to swim this summer."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "learn + to V.",
+        "en": "learn + to V."
+      },
+      "error_code": "WFO-03"
+    },
+    {
+      "id": "GR-2-14-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I”.",
+        "en": "Put the pieces in order to make a statement that starts with “I”."
+      },
+      "text": "enjoy / I / photos / taking",
+      "options": [],
+      "pieces": [
+        "enjoy",
+        "I",
+        "photos",
+        "taking"
+      ],
+      "accepted": [
+        "I enjoy taking photos."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "enjoy + V-ing + tân ngữ.",
+        "en": "enjoy + verb-ing + object."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-14-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “Hue”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “Hue”."
+      },
+      "text": "to / we / visit / plan / Hue",
+      "options": [],
+      "pieces": [
+        "to",
+        "we",
+        "visit",
+        "plan",
+        "Hue"
+      ],
+      "accepted": [
+        "We plan to visit Hue."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "plan + to V.",
+        "en": "plan + to V."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-14-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Walking” và kết thúc bằng “health”.",
+        "en": "Put the pieces in order to make a statement that starts with “Walking” and ends with “health”."
+      },
+      "text": "is / for / good / your health / walking",
+      "options": [],
+      "pieces": [
+        "is",
+        "for",
+        "good",
+        "your health",
+        "walking"
+      ],
+      "accepted": [
+        "Walking is good for your health."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "V-ing làm chủ ngữ.",
+        "en": "Verb-ing as the subject."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-14-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “He” và kết thúc bằng “late”.",
+        "en": "Put the pieces in order to make a statement that starts with “He” and ends with “late”."
+      },
+      "text": "promised / he / not / be / to / late",
+      "options": [],
+      "pieces": [
+        "promised",
+        "he",
+        "not",
+        "be",
+        "to",
+        "late"
+      ],
+      "accepted": [
+        "He promised not to be late.",
+        "He promised to not be late."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not thường đứng trước to (not to be); to not be cũng có thể dùng.",
+        "en": "not usually comes before to (not to be); to not be is also possible."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một điều bạn thích làm và một điều bạn định làm, dùng V-ing và to V.",
+    "en": "Write 2 sentences: one thing you enjoy doing and one thing you plan to do, using -ing and to."
+  },
+  "sources": [
+    {
+      "title": "Infinitive (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Infinitive",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gerund (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Gerund",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

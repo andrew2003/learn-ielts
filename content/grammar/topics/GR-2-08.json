@@ -1,0 +1,461 @@
+{
+  "code": "GR-2-08",
+  "level": 2,
+  "title": {
+    "vi": "Khi nào không dùng mạo từ",
+    "en": "When to use no article"
+  },
+  "error_codes": [
+    "ART-03",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-07"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Dogs are friendly animals.",
+      "translation_vi": "Chó là loài vật thân thiện."
+    },
+    {
+      "sentence": "We had breakfast at seven.",
+      "translation_vi": "Chúng tôi ăn sáng lúc bảy giờ."
+    },
+    {
+      "sentence": "My children go to school by bus.",
+      "translation_vi": "Các con tôi đi học bằng xe buýt."
+    },
+    {
+      "sentence": "She speaks Japanese and lives in Osaka.",
+      "translation_vi": "Cô ấy nói tiếng Nhật và sống ở Osaka."
+    }
+  ],
+  "rule": {
+    "vi": "Không dùng mạo từ khi nói chung về danh từ số nhiều (Cats like fish) hoặc không đếm được (Water is important); không nói The cats like the fish khi ý là loài mèo nói chung. Cũng không dùng mạo từ trước phần lớn tên riêng (Lan, Vietnam, London), bữa ăn (breakfast, lunch, dinner), ngôn ngữ (English), và trong go to school, go to work, go to bed khi nói hoạt động thường ngày. Vẫn dùng the khi nói về cái cụ thể: The water in this glass is cold. Một số tên nước có the: the United States, the United Kingdom.",
+    "en": "Use no article when you speak in general with a plural noun (Cats like fish) or an uncountable noun (Water is important); do not say The cats like the fish to mean cats in general. There is also no article before most names (Lan, Vietnam, London), meals (breakfast, lunch, dinner), languages (English), and in go to school, go to work, go to bed for the usual activity. Still use the for a particular thing: The water in this glass is cold. A few country names take the: the United States, the United Kingdom."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I like the music in general.",
+      "right": "I like music in general.",
+      "note": {
+        "vi": "Nói chung thì không dùng the.",
+        "en": "No article when speaking in general."
+      }
+    },
+    {
+      "wrong": "We usually have the lunch at noon.",
+      "right": "We usually have lunch at noon.",
+      "note": {
+        "vi": "Tên bữa ăn không có the.",
+        "en": "Meals take no article."
+      }
+    },
+    {
+      "wrong": "She is learning the Korean.",
+      "right": "She is learning Korean.",
+      "note": {
+        "vi": "Tên ngôn ngữ không có the.",
+        "en": "Languages take no article."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-08-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "___ is good for your health.",
+      "options": [
+        "The exercise",
+        "Exercise",
+        "An exercise"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Exercise"
+      ],
+      "distractors": [
+        "The exercise",
+        "An exercise"
+      ],
+      "explanation": {
+        "vi": "Nói chung về việc tập luyện, không đếm được.",
+        "en": "Exercise in general is uncountable."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My father goes to ___ at eight.",
+      "options": [
+        "work",
+        "the work",
+        "a work"
+      ],
+      "pieces": [],
+      "accepted": [
+        "work"
+      ],
+      "distractors": [
+        "the work",
+        "a work"
+      ],
+      "explanation": {
+        "vi": "go to work không có mạo từ.",
+        "en": "go to work has no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "They want to visit ___ next year.",
+      "options": [
+        "the Thailand",
+        "Thailand",
+        "a Thailand"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Thailand"
+      ],
+      "distractors": [
+        "the Thailand",
+        "a Thailand"
+      ],
+      "explanation": {
+        "vi": "Tên phần lớn nước không có the.",
+        "en": "Most country names take no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E04",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Some of my colleagues speak ___ at home.",
+      "options": [
+        "the French",
+        "French",
+        "a French"
+      ],
+      "pieces": [],
+      "accepted": [
+        "French"
+      ],
+      "distractors": [
+        "the French",
+        "a French"
+      ],
+      "explanation": {
+        "vi": "Tên ngôn ngữ không có mạo từ.",
+        "en": "Languages take no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E05",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Người nói yêu mọi loài vật. Viết lại câu cho đúng, bỏ phần trong ngoặc.",
+        "en": "The speaker loves all animals. Write the sentence correctly without the words in brackets."
+      },
+      "text": "I love the animals. (all animals)",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I love animals."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nói chung về động vật: bỏ the.",
+        "en": "Animals in general: drop the."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E06",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Bỏ một mạo từ không cần thiết và viết lại cả câu.",
+        "en": "Remove the one article that is not needed and write the whole sentence."
+      },
+      "text": "The children need the sleep.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The children need sleep."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "sleep nói chung không có the.",
+        "en": "sleep in general takes no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E07",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Câu này nói về muối nói chung. Chọn đáp án đúng.",
+        "en": "This sentence is about salt in general. Choose the correct answer."
+      },
+      "text": "___ is used in kitchens all over the world.",
+      "options": [
+        "The salt",
+        "Salt",
+        "A salt"
+      ],
+      "pieces": [],
+      "accepted": [
+        "Salt"
+      ],
+      "distractors": [
+        "The salt",
+        "A salt"
+      ],
+      "explanation": {
+        "vi": "Nói chung về muối, không đếm được: không dùng mạo từ.",
+        "en": "Salt in general is uncountable: no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép bằng “and”, bỏ “Then” và chủ ngữ “I” thứ hai.",
+        "en": "Join with “and”, leaving out “Then” and the second “I”."
+      },
+      "text": "I have dinner at seven. Then I go to bed at ten.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I have dinner at seven and go to bed at ten.",
+        "I have dinner at seven, and go to bed at ten."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "dinner và go to bed không có mạo từ.",
+        "en": "dinner and go to bed take no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "The life is short.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Life is short."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nói chung về cuộc sống không có the.",
+        "en": "Life in general takes no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "My cousin lives in the London.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My cousin lives in London."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tên thành phố không có the.",
+        "en": "City names take no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "After the dinner, we watched television.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "After dinner, we watched television.",
+        "After dinner we watched television."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tên bữa ăn không có the.",
+        "en": "Meals take no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "The students usually go to the bed late during exams.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The students usually go to bed late during exams."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "go to bed không có the.",
+        "en": "go to bed has no article."
+      },
+      "error_code": "ART-03"
+    },
+    {
+      "id": "GR-2-08-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Computers”.",
+        "en": "Put the pieces in order to make a statement that starts with “Computers”."
+      },
+      "text": "are / useful / computers / very",
+      "options": [],
+      "pieces": [
+        "are",
+        "useful",
+        "computers",
+        "very"
+      ],
+      "accepted": [
+        "Computers are very useful."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Danh từ số nhiều nói chung không có the.",
+        "en": "A general plural has no article."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-08-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “at home”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “at home”."
+      },
+      "text": "breakfast / I / at home / eat",
+      "options": [],
+      "pieces": [
+        "breakfast",
+        "I",
+        "at home",
+        "eat"
+      ],
+      "accepted": [
+        "I eat breakfast at home."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "eat breakfast, rồi nơi chốn.",
+        "en": "eat breakfast, then the place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-08-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Nam” và kết thúc bằng “every day”.",
+        "en": "Put the pieces in order to make a statement that starts with “Nam” and ends with “every day”."
+      },
+      "text": "to school / walks / Nam / every day",
+      "options": [],
+      "pieces": [
+        "to school",
+        "walks",
+        "Nam",
+        "every day"
+      ],
+      "accepted": [
+        "Nam walks to school every day."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "to school không có mạo từ.",
+        "en": "to school takes no article."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-08-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “in this office”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “in this office”."
+      },
+      "text": "English / in this office / speak / we",
+      "options": [],
+      "pieces": [
+        "English",
+        "in this office",
+        "speak",
+        "we"
+      ],
+      "accepted": [
+        "We speak English in this office."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ngôn ngữ đứng sau speak, không có the.",
+        "en": "The language follows speak without the."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu nói chung về thứ bạn thích (không dùng mạo từ).",
+    "en": "Write 2 general sentences about things you like, using no article."
+  },
+  "sources": [
+    {
+      "title": "English articles (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_articles",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Article (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Article_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

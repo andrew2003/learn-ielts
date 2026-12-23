@@ -1,0 +1,131 @@
+{
+  "code": "GR-2-01",
+  "version": 1,
+  "writer": "AI",
+  "reviewer": "a different AI model",
+  "rubric": 3,
+  "reviewed_at": "2026-12-23",
+  "passes": 3,
+  "parts": {
+    "title": "f1cc16c054792b20",
+    "rule": "2cf389eb225fd604",
+    "use_task": "e81ab14c57157cbb",
+    "sources": "3b5690e717bcef2c",
+    "examples[0]": "05db521a777092a8",
+    "examples[1]": "4109216983606cd6",
+    "examples[2]": "584fc63540824624",
+    "examples[3]": "d53ac94acdec4c54",
+    "common_mistakes[0]": "fd0d0267d6c3b5b6",
+    "common_mistakes[1]": "15273f724df05a68",
+    "common_mistakes[2]": "591afc4dd6fad08e",
+    "GR-2-01-E01": "ed6d7d3c446d9e44",
+    "GR-2-01-E02": "2badf150ff2eda3a",
+    "GR-2-01-E03": "d207a61ffcf3239b",
+    "GR-2-01-E04": "4022dc69b8d32dbd",
+    "GR-2-01-E05": "c0b7c2d7a07878d5",
+    "GR-2-01-E06": "a6fb5a3f62fe1193",
+    "GR-2-01-E07": "32395fac3371c46f",
+    "GR-2-01-E08": "a7b53f5462e25fc9",
+    "GR-2-01-E09": "22779fd0e365deca",
+    "GR-2-01-E10": "57508ee530def204",
+    "GR-2-01-E11": "acc01a40f67d1e34",
+    "GR-2-01-E12": "45b21e7ca43dac02",
+    "GR-2-01-E13": "30a0a447141af470",
+    "GR-2-01-E14": "74b3fbe94c195dc0",
+    "GR-2-01-E15": "97b4656d752dbbca",
+    "GR-2-01-E16": "8590a262addabf6c"
+  },
+  "findings": [
+    {
+      "pass": 1,
+      "where": "examples[2]",
+      "criterion": 7,
+      "problem": "The translation 'đã làm xong báo cáo hôm thứ Hai chưa?' uses 'đã ... chưa', which asks 'have you ... yet' and clashes with the finished time 'hôm thứ Hai'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "use_task",
+      "criterion": 7,
+      "problem": "'chưa làm' means 'have not done yet', but the English says 'did not do'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E02",
+      "criterion": 5,
+      "problem": "'Does your brother call you on Sunday?' is also correct (a habit or an arrangement), so the distractor 'Does' is not wrong.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E04",
+      "criterion": 4,
+      "problem": "The instruction names no tense, and 'had studied' and 'were studying' also fit 'before the test last month'.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E05",
+      "criterion": 4,
+      "problem": "'We could not see the sign, so we got lost' is correct, and 'could' is a helping verb, but it is not accepted.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E08",
+      "criterion": 4,
+      "problem": "The comma before 'so' is counted by the grader; the comma-free 'I got up late so I missed the train.' is also used and is not listed.",
+      "outcome": "seeded"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E08",
+      "criterion": 14,
+      "problem": "Both past verbs are already given and the instruction says to keep the words, so the learner never produces a past form (TEN-02); only joining with 'so' is tested.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E09",
+      "criterion": 4,
+      "problem": "The optional comma after the opening time phrase is counted, but only the comma-free form is listed.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E09",
+      "criterion": 13,
+      "problem": "The irregular form 'swam' is not in the rule's list.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E12",
+      "criterion": 13,
+      "problem": "The irregular form 'taught' is not in the rule's list.",
+      "outcome": "fixed"
+    },
+    {
+      "pass": 1,
+      "where": "GR-2-01-E11",
+      "criterion": 15,
+      "problem": "The sentence needs two changes: add 'did' and change 'arrived' to 'arrive'. Adding only the missing helping verb, as the instruction says, gives 'They did not arrived'.",
+      "outcome": "fixed"
+    }
+  ],
+  "reorder_orders": {
+    "GR-2-01-E13": [
+      "I went to the library yesterday."
+    ],
+    "GR-2-01-E14": [
+      "We did not take a taxi."
+    ],
+    "GR-2-01-E15": [
+      "My sister bought a new phone last week."
+    ],
+    "GR-2-01-E16": [
+      "She wrote a long letter to her friend."
+    ]
+  }
+}

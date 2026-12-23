@@ -1,0 +1,444 @@
+{
+  "code": "GR-2-06",
+  "level": 2,
+  "title": {
+    "vi": "Thì hiện tại dùng cho tương lai",
+    "en": "Present tenses for the future"
+  },
+  "error_codes": [
+    "TEN-05",
+    "TEN-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I am meeting my tutor on Thursday afternoon.",
+      "translation_vi": "Chiều thứ Năm tôi có hẹn gặp gia sư."
+    },
+    {
+      "sentence": "The last bus leaves at ten tonight.",
+      "translation_vi": "Tối nay chuyến xe buýt cuối chạy lúc mười giờ."
+    },
+    {
+      "sentence": "I will text you when I get home.",
+      "translation_vi": "Về đến nhà tôi sẽ nhắn tin cho bạn."
+    },
+    {
+      "sentence": "We will wait until the rain stops.",
+      "translation_vi": "Chúng tôi sẽ đợi đến khi tạnh mưa."
+    }
+  ],
+  "rule": {
+    "vi": "Hiện tại tiếp diễn (am/is/are + V-ing) nói về cuộc hẹn, việc đã sắp xếp trong tương lai, thường có thời gian: I am seeing the dentist on Monday. Hiện tại đơn nói về lịch cố định (tàu, xe, máy bay, giờ mở cửa, giờ học): The train leaves at six. Sau when, before, after, as soon as, until, dùng hiện tại đơn để chỉ tương lai, không dùng will: I will call you when I arrive (không nói when I will arrive). Mệnh đề còn lại vẫn dùng will. Khi mệnh đề thời gian đứng đầu câu, có dấu phẩy: When I arrive, I will call you.",
+    "en": "The present continuous (am/is/are + verb-ing) is for arrangements in the future, usually with a time: I am seeing the dentist on Monday. The present simple is for timetables (trains, buses, flights, opening hours, classes): The train leaves at six. After when, before, after, as soon as and until, use the present simple for the future, not will: I will call you when I arrive (not when I will arrive). The other clause keeps will. When the time clause comes first, put a comma after it: When I arrive, I will call you."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I will phone you when I will arrive.",
+      "right": "I will phone you when I arrive.",
+      "note": {
+        "vi": "Sau when không dùng will.",
+        "en": "No will after when."
+      }
+    },
+    {
+      "wrong": "What do you do this Saturday evening?",
+      "right": "What are you doing this Saturday evening?",
+      "note": {
+        "vi": "Hỏi về kế hoạch đã sắp xếp dùng hiện tại tiếp diễn.",
+        "en": "Ask about arrangements with the present continuous."
+      }
+    },
+    {
+      "wrong": "The film is starting at 7.30 every night.",
+      "right": "The film starts at 7.30 every night.",
+      "note": {
+        "vi": "Lịch chiếu cố định dùng hiện tại đơn.",
+        "en": "A fixed timetable takes the present simple."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-06-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "I have an appointment: I ___ the doctor at nine tomorrow.",
+      "options": [
+        "am seeing",
+        "see",
+        "saw"
+      ],
+      "pieces": [],
+      "accepted": [
+        "am seeing"
+      ],
+      "distractors": [
+        "see",
+        "saw"
+      ],
+      "explanation": {
+        "vi": "Cuộc hẹn đã đặt: am seeing.",
+        "en": "A booked appointment: am seeing."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "According to the timetable, the express train ___ at 6.15.",
+      "options": [
+        "leaving",
+        "leaves",
+        "leave"
+      ],
+      "pieces": [],
+      "accepted": [
+        "leaves"
+      ],
+      "distractors": [
+        "leaving",
+        "leave"
+      ],
+      "explanation": {
+        "vi": "Lịch tàu dùng hiện tại đơn, chủ ngữ số ít: leaves.",
+        "en": "A timetable takes the present simple; singular subject: leaves."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-2-06-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Use the present simple of the verb in brackets."
+      },
+      "text": "I will send the file as soon as I ___ (finish) it.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "finish"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau as soon as dùng hiện tại đơn.",
+        "en": "The present simple follows as soon as."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Use the present simple of the verb in brackets."
+      },
+      "text": "Before she ___ (leave) tomorrow, she will say goodbye.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "leaves"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau before dùng hiện tại đơn: she leaves.",
+        "en": "The present simple follows before: she leaves."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc ở thì hiện tại đơn.",
+        "en": "Use the present simple of the verb in brackets."
+      },
+      "text": "Our first class ___ (begin) at 8 a.m. on Mondays.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "begins"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Giờ học cố định: begins.",
+        "en": "A fixed class time: begins."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-2-06-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền dạng đúng của “have” vào chỗ trống.",
+        "en": "Write the correct form of “have” in the gap."
+      },
+      "text": "We are ___ dinner with Lan tonight. She has booked a table.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "having"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kế hoạch đã sắp xếp: are + having.",
+        "en": "An arrangement: are + having."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng thì hiện tại tiếp diễn, bắt đầu bằng “I” và kết thúc bằng “on Sunday”.",
+        "en": "Rewrite in the present continuous, starting with “I” and ending with “on Sunday”."
+      },
+      "text": "I have arranged to play tennis on Sunday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am playing tennis on Sunday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Việc đã sắp xếp: am playing.",
+        "en": "An arrangement: am playing."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E08",
+      "kind": "combine",
+      "instruction": {
+        "vi": "Ghép hai câu bằng “after”. Bắt đầu bằng “I will go”, sau “after” dùng hiện tại đơn.",
+        "en": "Join the sentences with “after”. Start with “I will go” and use the present simple after “after”."
+      },
+      "text": "I will finish work. Then I will go to the gym.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I will go to the gym after I finish work."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau after dùng finish, không dùng will.",
+        "en": "After after, use finish, not will."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "We will start when everyone will be here.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We will start when everyone is here."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau when dùng is, không dùng will be.",
+        "en": "After when use is, not will be."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I will stay here until you will come back.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I will stay here until you come back."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau until không dùng will.",
+        "en": "No will after until."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "The museum is opening at nine every day.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The museum opens at nine every day."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Giờ mở cửa hằng ngày dùng hiện tại đơn.",
+        "en": "Daily opening hours take the present simple."
+      },
+      "error_code": "TEN-01"
+    },
+    {
+      "id": "GR-2-06-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I am meet my friends this evening.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am meeting my friends this evening."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "am + V-ing: meeting.",
+        "en": "am + verb-ing: meeting."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-06-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “on Friday”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “on Friday”."
+      },
+      "text": "am / on Friday / flying / I / to Japan",
+      "options": [],
+      "pieces": [
+        "am",
+        "on Friday",
+        "flying",
+        "I",
+        "to Japan"
+      ],
+      "accepted": [
+        "I am flying to Japan on Friday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "am flying, nơi đến, rồi thời gian.",
+        "en": "am flying, destination, then time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-06-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Our plane” và kết thúc bằng “at noon”.",
+        "en": "Put the pieces in order to make a statement that starts with “Our plane” and ends with “at noon”."
+      },
+      "text": "at noon / our plane / lands / in Hanoi",
+      "options": [],
+      "pieces": [
+        "at noon",
+        "our plane",
+        "lands",
+        "in Hanoi"
+      ],
+      "accepted": [
+        "Our plane lands in Hanoi at noon."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lịch bay: lands, nơi chốn, thời gian.",
+        "en": "A timetable: lands, place, time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-06-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I will” và kết thúc bằng “get there”.",
+        "en": "Put the pieces in order to make a statement that starts with “I will” and ends with “get there”."
+      },
+      "text": "when / will / you / call / I / I / get there",
+      "options": [],
+      "pieces": [
+        "when",
+        "will",
+        "you",
+        "call",
+        "I",
+        "I",
+        "get there"
+      ],
+      "accepted": [
+        "I will call you when I get there."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will call + người, rồi when + hiện tại đơn.",
+        "en": "will call + person, then when + present simple."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-06-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “tomorrow”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “tomorrow”."
+      },
+      "text": "are / tomorrow / we / our teacher / seeing",
+      "options": [],
+      "pieces": [
+        "are",
+        "tomorrow",
+        "we",
+        "our teacher",
+        "seeing"
+      ],
+      "accepted": [
+        "We are seeing our teacher tomorrow."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are seeing + người + thời gian.",
+        "en": "are seeing + person + time."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một cuộc hẹn của bạn trong tuần này và một việc bạn sẽ làm sau khi học xong.",
+    "en": "Write 2 sentences: one arrangement you have this week and one thing you will do after you finish studying."
+  },
+  "sources": [
+    {
+      "title": "Uses of English verb forms (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Uses_of_English_verb_forms",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Future tense (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Future_tense",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "code": "GR-2-04",
+  "level": 2,
+  "title": {
+    "vi": "Hiện tại hoàn thành hay quá khứ đơn",
+    "en": "Present perfect or past simple"
+  },
+  "error_codes": [
+    "TEN-04",
+    "TEN-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-03"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I saw that exhibition last Friday.",
+      "translation_vi": "Thứ Sáu tuần trước tôi đã xem triển lãm đó."
+    },
+    {
+      "sentence": "I have seen that exhibition twice.",
+      "translation_vi": "Tôi đã xem triển lãm đó hai lần."
+    },
+    {
+      "sentence": "She has worked here since May.",
+      "translation_vi": "Cô ấy làm ở đây từ tháng Năm."
+    },
+    {
+      "sentence": "When did you start this course?",
+      "translation_vi": "Bạn bắt đầu khóa học này khi nào?"
+    }
+  ],
+  "rule": {
+    "vi": "Quá khứ đơn: việc đã xong, gắn với thời điểm đã qua (yesterday, last year, in 2015, two days ago, when I was a child). Câu hỏi When ...? cũng dùng quá khứ đơn. Hiện tại hoàn thành: khoảng thời gian tính đến nay, chưa kết thúc hoặc không nêu lúc nào (today, this week, ever, never, so far, since 2020, yet, just). Tin mới: I have lost my bag. Chi tiết: I left it on the bus. Sau This is the first time: This is the first time I have flown. So sánh: I lived in Hue for a year (nay không còn). I have lived in Hue for a year (vẫn đang ở).",
+    "en": "The past simple is for finished events at a past time (yesterday, last year, in 2015, two days ago, when I was a child). Questions with When ...? also use it. The present perfect is for time up to now, unfinished or not named (today, this week, ever, never, so far, since 2020, yet, just). News often starts in the present perfect and details follow in the past simple: I have lost my bag. I left it on the bus. After This is the first time: This is the first time I have flown. Compare: I lived in Hue for a year (not any more). I have lived in Hue for a year (still there)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I have seen him yesterday.",
+      "right": "I saw him yesterday.",
+      "note": {
+        "vi": "yesterday là thời điểm đã qua nên dùng quá khứ đơn.",
+        "en": "yesterday is a finished time, so use the past simple."
+      }
+    },
+    {
+      "wrong": "When have you bought this car?",
+      "right": "When did you buy this car?",
+      "note": {
+        "vi": "Câu hỏi When dùng quá khứ đơn.",
+        "en": "A When question takes the past simple."
+      }
+    },
+    {
+      "wrong": "I didn't see him since Monday.",
+      "right": "I haven't seen him since Monday.",
+      "note": {
+        "vi": "since Monday tính đến nay nên dùng hiện tại hoàn thành.",
+        "en": "since Monday is time up to now, so use the present perfect."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-04-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We ___ to Sa Pa in 2022.",
+      "options": [
+        "have gone",
+        "went",
+        "go"
+      ],
+      "pieces": [],
+      "accepted": [
+        "went"
+      ],
+      "distractors": [
+        "have gone",
+        "go"
+      ],
+      "explanation": {
+        "vi": "in 2022 là thời điểm đã qua.",
+        "en": "in 2022 is a finished time."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống. Tháng này chưa kết thúc.",
+        "en": "Choose the correct answer. The month is not over yet."
+      },
+      "text": "I ___ three books so far this month.",
+      "options": [
+        "am reading",
+        "have read",
+        "was reading"
+      ],
+      "pieces": [],
+      "accepted": [
+        "have read"
+      ],
+      "distractors": [
+        "am reading",
+        "was reading"
+      ],
+      "explanation": {
+        "vi": "so far this month: tính đến nay.",
+        "en": "so far this month: up to now."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E03",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ trong ngoặc.",
+        "en": "Use the correct form of the verb in brackets."
+      },
+      "text": "Lan ___ (graduate) two years ago.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "graduated"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "ago đi với quá khứ đơn.",
+        "en": "ago goes with the past simple."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Chia động từ, giữ “not”.",
+        "en": "Use the correct verb form and keep “not”."
+      },
+      "text": "I ___ (not / hear) from him since Christmas.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "have not heard"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "since + mốc: hiện tại hoàn thành.",
+        "en": "since + starting point: present perfect."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E05",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "When ___ you move into your flat?",
+      "options": [
+        "have",
+        "did",
+        "were"
+      ],
+      "pieces": [],
+      "accepted": [
+        "did"
+      ],
+      "distractors": [
+        "have",
+        "were"
+      ],
+      "explanation": {
+        "vi": "When hỏi thời điểm trong quá khứ: did.",
+        "en": "When asks about a past time: did."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E06",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "She ___ in this company for eight years, and she still enjoys it.",
+      "options": [
+        "worked",
+        "has worked",
+        "was working"
+      ],
+      "pieces": [],
+      "accepted": [
+        "has worked"
+      ],
+      "distractors": [
+        "worked",
+        "was working"
+      ],
+      "explanation": {
+        "vi": "Vẫn còn làm ở đó nên dùng has worked.",
+        "en": "She still works there, so use has worked."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu, thay “this week” bằng “last week”.",
+        "en": "Rewrite the sentence, replacing “this week” with “last week”."
+      },
+      "text": "I have visited my aunt this week.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I visited my aunt last week."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "last week đã qua: visited.",
+        "en": "last week is finished: visited."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành một câu dùng động từ “live”, bắt đầu bằng “We” và kết thúc bằng “here since January”.",
+        "en": "Write one sentence with the verb “live” that starts with “We” and ends with “here since January”."
+      },
+      "text": "We moved here in January. We still live here.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We have lived here since January.",
+        "We have been living here since January."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Vẫn đang ở: have lived + since.",
+        "en": "Still living here: have lived + since."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Yesterday evening I have watched the match.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Yesterday evening I watched the match.",
+        "Yesterday evening, I watched the match."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Yesterday evening đã qua: watched.",
+        "en": "Yesterday evening is finished: watched."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Chỉ sửa động từ “ate”, giữ nguyên các từ khác.",
+        "en": "Change only the verb “ate” and keep all the other words."
+      },
+      "text": "This is the first time I ate snake.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This is the first time I have eaten snake."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lần đầu tiên tính đến nay: have eaten.",
+        "en": "The first time up to now: have eaten."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "When I have been a child, I lived in Vinh.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "When I was a child, I lived in Vinh.",
+        "When I was a child I lived in Vinh."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tuổi thơ đã qua: was.",
+        "en": "Childhood is over: was."
+      },
+      "error_code": "TEN-02"
+    },
+    {
+      "id": "GR-2-04-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "It is the best news I heard so far this year.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It is the best news I have heard so far this year."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "so far this year: tính đến nay.",
+        "en": "so far this year: up to now."
+      },
+      "error_code": "TEN-04"
+    },
+    {
+      "id": "GR-2-04-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “last night”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “last night”."
+      },
+      "text": "lost / I / last night / my wallet",
+      "options": [],
+      "pieces": [
+        "lost",
+        "I",
+        "last night",
+        "my wallet"
+      ],
+      "accepted": [
+        "I lost my wallet last night."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Quá khứ đơn với last night ở cuối.",
+        "en": "Past simple with last night at the end."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-04-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “today”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “today”."
+      },
+      "text": "have / today / two coffees / had / I",
+      "options": [],
+      "pieces": [
+        "have",
+        "today",
+        "two coffees",
+        "had",
+        "I"
+      ],
+      "accepted": [
+        "I have had two coffees today."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have had: tính đến nay trong ngày.",
+        "en": "have had: up to now today."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-04-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “He” và kết thúc bằng “in March”.",
+        "en": "Put the pieces in order to make a statement that starts with “He” and ends with “in March”."
+      },
+      "text": "started / he / in March / this job",
+      "options": [],
+      "pieces": [
+        "started",
+        "he",
+        "in March",
+        "this job"
+      ],
+      "accepted": [
+        "He started this job in March."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "in March đã qua: started.",
+        "en": "in March is past: started."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-04-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “primary school”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “primary school”."
+      },
+      "text": "since / have known / Mai / we / primary school",
+      "options": [],
+      "pieces": [
+        "since",
+        "have known",
+        "Mai",
+        "we",
+        "primary school"
+      ],
+      "accepted": [
+        "We have known Mai since primary school."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "have known + người + since + mốc.",
+        "en": "have known + person + since + point."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một câu về việc bạn đã làm hôm qua và một câu về việc bạn đã làm tính đến nay trong tuần này.",
+    "en": "Write 2 sentences: one about something you did yesterday and one about something you have done so far this week."
+  },
+  "sources": [
+    {
+      "title": "Present perfect (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Present_perfect",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Simple past (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Simple_past",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

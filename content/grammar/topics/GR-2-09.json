@@ -1,0 +1,452 @@
+{
+  "code": "GR-2-09",
+  "level": 2,
+  "title": {
+    "vi": "Giới từ chỉ thời gian",
+    "en": "Prepositions of time"
+  },
+  "error_codes": [
+    "PRE-01",
+    "PRE-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The meeting starts at nine o'clock on Monday.",
+      "translation_vi": "Cuộc họp bắt đầu lúc chín giờ thứ Hai."
+    },
+    {
+      "sentence": "I was born in July.",
+      "translation_vi": "Tôi sinh vào tháng Bảy."
+    },
+    {
+      "sentence": "We have lived here for three years.",
+      "translation_vi": "Chúng tôi sống ở đây được ba năm."
+    },
+    {
+      "sentence": "Please send the form by Friday.",
+      "translation_vi": "Vui lòng gửi mẫu đơn chậm nhất là thứ Sáu."
+    }
+  ],
+  "rule": {
+    "vi": "At: giờ và thời điểm (at 7 p.m., at noon, at night, at the weekend). On: thứ, ngày (on Tuesday, on 5 May, on Monday morning). In: tháng, mùa, năm, buổi (in June, in summer, in 2024, in the morning). For + khoảng thời gian (for two hours); since + mốc bắt đầu (since 8 a.m.); during + danh từ chỉ sự kiện, giai đoạn (during the lesson). By: muộn nhất là (by Friday). Until: kéo dài đến (I worked until six). Không dùng giới từ trước last, next, this, every: next week (không nói in next week).",
+    "en": "At: clock times and points (at 7 p.m., at noon, at night, at the weekend). On: days and dates (on Tuesday, on 5 May, on Monday morning). In: months, seasons, years, parts of the day (in June, in summer, in 2024, in the morning). For + a length of time (for two hours); since + a starting point (since 8 a.m.); during + a noun for an event or period (during the lesson). By: not later than (by Friday). Until: continuing up to (I worked until six). Use no preposition before last, next, this, every: next week (not in next week)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I will see you on next Monday.",
+      "right": "I will see you next Monday.",
+      "note": {
+        "vi": "Trước next không dùng giới từ.",
+        "en": "No preposition before next."
+      }
+    },
+    {
+      "wrong": "We study in the night.",
+      "right": "We study at night.",
+      "note": {
+        "vi": "Cụm cố định là at night.",
+        "en": "The fixed phrase is at night."
+      }
+    },
+    {
+      "wrong": "I have waited since two hours.",
+      "right": "I have waited for two hours.",
+      "note": {
+        "vi": "two hours là khoảng thời gian: for.",
+        "en": "two hours is a length of time: for."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-09-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The library closes ___ 8 p.m.",
+      "options": [
+        "at",
+        "on",
+        "in"
+      ],
+      "pieces": [],
+      "accepted": [
+        "at"
+      ],
+      "distractors": [
+        "on",
+        "in"
+      ],
+      "explanation": {
+        "vi": "Giờ đồng hồ dùng at.",
+        "en": "Clock times take at."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My birthday is ___ 12 October.",
+      "options": [
+        "in",
+        "on",
+        "at"
+      ],
+      "pieces": [],
+      "accepted": [
+        "on"
+      ],
+      "distractors": [
+        "in",
+        "at"
+      ],
+      "explanation": {
+        "vi": "Ngày cụ thể dùng on.",
+        "en": "Dates take on."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "She fell asleep ___ the lecture.",
+      "options": [
+        "for",
+        "since",
+        "during"
+      ],
+      "pieces": [],
+      "accepted": [
+        "during"
+      ],
+      "distractors": [
+        "for",
+        "since"
+      ],
+      "explanation": {
+        "vi": "lecture là sự kiện: during.",
+        "en": "lecture is an event: during."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền by hoặc until.",
+        "en": "Write by or until."
+      },
+      "text": "You must hand in the essay ___ Friday at the latest.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "by"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Muộn nhất là thứ Sáu: by.",
+        "en": "Not later than Friday: by."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một giới từ chỉ việc kéo dài đến một lúc.",
+        "en": "Write one preposition that means continuing up to a time."
+      },
+      "text": "The shop stays open ___ 10 p.m., and then it closes.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "until",
+        "till"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kéo dài đến 10 giờ: until.",
+        "en": "Continuing up to ten: until."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền for hoặc since.",
+        "en": "Write for or since."
+      },
+      "text": "I have played the piano ___ I was six.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "since"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Mốc bắt đầu (khi tôi sáu tuổi): since.",
+        "en": "A starting point (when I was six): since."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Bỏ một từ thừa và viết lại cả câu.",
+        "en": "Remove the one extra word and write the whole sentence."
+      },
+      "text": "I go swimming on every Sunday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I go swimming every Sunday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước every không dùng giới từ.",
+        "en": "No preposition before every."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-09-E08",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We are going to move house ___.",
+      "options": [
+        "in next month",
+        "next month",
+        "on next month"
+      ],
+      "pieces": [],
+      "accepted": [
+        "next month"
+      ],
+      "distractors": [
+        "in next month",
+        "on next month"
+      ],
+      "explanation": {
+        "vi": "Trước next không dùng giới từ.",
+        "en": "No preposition before next."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-09-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "The course begins in Monday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The course begins on Monday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thứ dùng on.",
+        "en": "Days take on."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "He was born on 1999.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He was born in 1999."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Năm dùng in.",
+        "en": "Years take in."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I met my old teacher in last week.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I met my old teacher last week."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trước last không dùng in.",
+        "en": "No in before last."
+      },
+      "error_code": "PRE-02"
+    },
+    {
+      "id": "GR-2-09-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "We stayed in the hotel since three nights.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We stayed in the hotel for three nights."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "three nights là khoảng thời gian: for.",
+        "en": "three nights is a length of time: for."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-09-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “on Saturday”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “on Saturday”."
+      },
+      "text": "on / we / Saturday / play / football",
+      "options": [],
+      "pieces": [
+        "on",
+        "we",
+        "Saturday",
+        "play",
+        "football"
+      ],
+      "accepted": [
+        "We play football on Saturday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "on + thứ.",
+        "en": "on + day."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-09-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She” và kết thúc bằng “in the morning”.",
+        "en": "Put the pieces in order to make a statement that starts with “She” and ends with “in the morning”."
+      },
+      "text": "in / the morning / she / coffee / drinks",
+      "options": [],
+      "pieces": [
+        "in",
+        "the morning",
+        "she",
+        "coffee",
+        "drinks"
+      ],
+      "accepted": [
+        "She drinks coffee in the morning."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "in the morning.",
+        "en": "in the morning."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-09-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The film” và kết thúc bằng “half past seven”.",
+        "en": "Put the pieces in order to make a statement that starts with “The film” and ends with “half past seven”."
+      },
+      "text": "at / the film / started / half past seven",
+      "options": [],
+      "pieces": [
+        "at",
+        "the film",
+        "started",
+        "half past seven"
+      ],
+      "accepted": [
+        "The film started at half past seven."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "at + giờ.",
+        "en": "at + clock time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-09-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “They” và kết thúc bằng “for two weeks”.",
+        "en": "Put the pieces in order to make a statement that starts with “They” and ends with “for two weeks”."
+      },
+      "text": "for / they / two weeks / in Hue / stayed",
+      "options": [],
+      "pieces": [
+        "for",
+        "they",
+        "two weeks",
+        "in Hue",
+        "stayed"
+      ],
+      "accepted": [
+        "They stayed in Hue for two weeks."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nơi chốn rồi đến khoảng thời gian.",
+        "en": "Place, then length of time."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu về lịch học hoặc làm việc của bạn, dùng at, on hoặc in.",
+    "en": "Write 2 sentences about your study or work timetable using at, on or in."
+  },
+  "sources": [
+    {
+      "title": "English prepositions (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_prepositions",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

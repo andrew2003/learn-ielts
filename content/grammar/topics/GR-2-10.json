@@ -1,0 +1,449 @@
+{
+  "code": "GR-2-10",
+  "level": 2,
+  "title": {
+    "vi": "Giới từ chỉ nơi chốn và di chuyển",
+    "en": "Prepositions of place and movement"
+  },
+  "error_codes": [
+    "PRE-01",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-01"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "The keys are on the table.",
+      "translation_vi": "Chìa khóa ở trên bàn."
+    },
+    {
+      "sentence": "She walked into the office.",
+      "translation_vi": "Cô ấy bước vào văn phòng."
+    },
+    {
+      "sentence": "The bank is between the post office and the café.",
+      "translation_vi": "Ngân hàng nằm giữa bưu điện và quán cà phê."
+    },
+    {
+      "sentence": "We drove from Hue to Da Nang.",
+      "translation_vi": "Chúng tôi lái xe từ Huế đến Đà Nẵng."
+    }
+  ],
+  "rule": {
+    "vi": "In: ở bên trong một không gian, thành phố, nước (in the box, in Hanoi). On: trên bề mặt, tầng, đường (on the wall, on the second floor, on Le Loi Street). At: tại một điểm (at the bus stop, at the door, at home, at work). To: hướng đến nơi nào (go to the shop). Into: đi vào bên trong (walk into the room). From: từ nơi xuất phát; from ... to ... chỉ từ đâu đến đâu. Between: giữa hai vật. Next to: ngay bên cạnh. Không nói go to home: nói go home. Arrive dùng at (địa điểm) hoặc in (thành phố), không dùng to.",
+    "en": "In: inside a space, city or country (in the box, in Hanoi). On: on a surface, floor or street (on the wall, on the second floor, on Le Loi Street). At: at a point (at the bus stop, at the door, at home, at work). To: movement towards a place (go to the shop). Into: movement to the inside (walk into the room). From: the starting place; from ... to ... is the start and the end. Between: in the middle of two things. Next to: right beside. Do not say go to home: say go home. Arrive takes at (a place) or in (a city), not to."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I arrived to the airport early.",
+      "right": "I arrived at the airport early.",
+      "note": {
+        "vi": "arrive dùng at với địa điểm.",
+        "en": "arrive takes at with a place."
+      }
+    },
+    {
+      "wrong": "She is in home now.",
+      "right": "She is at home now.",
+      "note": {
+        "vi": "Cụm cố định là at home.",
+        "en": "The fixed phrase is at home."
+      }
+    },
+    {
+      "wrong": "The picture is in the wall.",
+      "right": "The picture is on the wall.",
+      "note": {
+        "vi": "Tranh treo trên bề mặt tường: on.",
+        "en": "A picture is on the surface of a wall: on."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-10-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "There is some milk ___ the fridge.",
+      "options": [
+        "to",
+        "in",
+        "between"
+      ],
+      "pieces": [],
+      "accepted": [
+        "in"
+      ],
+      "distractors": [
+        "to",
+        "between"
+      ],
+      "explanation": {
+        "vi": "Sữa ở bên trong tủ lạnh.",
+        "en": "The milk is inside the fridge."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Please wait for me ___ the bus stop.",
+      "options": [
+        "to",
+        "at",
+        "into"
+      ],
+      "pieces": [],
+      "accepted": [
+        "at"
+      ],
+      "distractors": [
+        "to",
+        "into"
+      ],
+      "explanation": {
+        "vi": "Trạm xe buýt là một điểm: at.",
+        "en": "A bus stop is a point: at."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "The cat jumped ___ the water.",
+      "options": [
+        "into",
+        "between",
+        "next"
+      ],
+      "pieces": [],
+      "accepted": [
+        "into"
+      ],
+      "distractors": [
+        "between",
+        "next"
+      ],
+      "explanation": {
+        "vi": "Chuyển động vào bên trong: into.",
+        "en": "Movement to the inside: into."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E04",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền in, on hoặc at.",
+        "en": "Write in, on or at."
+      },
+      "text": "My office is ___ the third floor.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "on"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Tầng dùng on.",
+        "en": "Floors take on."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E05",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Hiệu thuốc nằm giữa ngân hàng và trường học. Điền một từ.",
+        "en": "The pharmacy is in the middle of the two places. Write one word."
+      },
+      "text": "The pharmacy is ___ the bank and the school.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "between"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Ở giữa hai nơi: between.",
+        "en": "In the middle of two places: between."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ để thành cụm nghĩa là “bên cạnh”.",
+        "en": "Write one word to complete the phrase meaning “beside”."
+      },
+      "text": "I sit ___ to my best friend in class.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "next"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "next to: ngay bên cạnh.",
+        "en": "next to: right beside."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành một câu dùng “from ... to ...”.",
+        "en": "Write one sentence using “from ... to ...”."
+      },
+      "text": "The train goes from Hanoi. It goes to Vinh.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "The train goes from Hanoi to Vinh."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "from ... to ...",
+        "en": "from ... to ..."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E08",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "What time did you arrive ___ Singapore?",
+      "options": [
+        "to",
+        "in",
+        "into the"
+      ],
+      "pieces": [],
+      "accepted": [
+        "in"
+      ],
+      "distractors": [
+        "to",
+        "into the"
+      ],
+      "explanation": {
+        "vi": "arrive in + thành phố, nước.",
+        "en": "arrive in + city or country."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Thay giới từ sai bằng in, on hoặc at rồi viết lại cả câu.",
+        "en": "Replace the wrong preposition with in, on or at and write the whole sentence."
+      },
+      "text": "He is waiting in the door.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He is waiting at the door."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đứng tại cửa: at the door.",
+        "en": "At the point of the door: at the door."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "My brother goes at school by bus.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "My brother goes to school by bus."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "go to + nơi đến.",
+        "en": "go to + the destination."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I left my bag in the floor.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I left my bag on the floor."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Trên mặt sàn: on.",
+        "en": "On the surface of the floor: on."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "They live at Canada.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They live in Canada."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Nước dùng in.",
+        "en": "Countries take in."
+      },
+      "error_code": "PRE-01"
+    },
+    {
+      "id": "GR-2-10-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The cinema”.",
+        "en": "Put the pieces in order to make a statement that starts with “The cinema”."
+      },
+      "text": "is / next to / the cinema / the park",
+      "options": [],
+      "pieces": [
+        "is",
+        "next to",
+        "the cinema",
+        "the park"
+      ],
+      "accepted": [
+        "The cinema is next to the park."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "next to + nơi mốc.",
+        "en": "next to + the reference place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-10-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The teacher”.",
+        "en": "Put the pieces in order to make a statement that starts with “The teacher”."
+      },
+      "text": "into / the teacher / the classroom / walked",
+      "options": [],
+      "pieces": [
+        "into",
+        "the teacher",
+        "the classroom",
+        "walked"
+      ],
+      "accepted": [
+        "The teacher walked into the classroom."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "walked into + nơi.",
+        "en": "walked into + place."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-10-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “The children”.",
+        "en": "Put the pieces in order to make a statement that starts with “The children”."
+      },
+      "text": "are / in / the children / the garden",
+      "options": [],
+      "pieces": [
+        "are",
+        "in",
+        "the children",
+        "the garden"
+      ],
+      "accepted": [
+        "The children are in the garden."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are in + không gian.",
+        "en": "are in + space."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-10-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We flew from Hanoi”.",
+        "en": "Put the pieces in order to make a statement that starts with “We flew from Hanoi”."
+      },
+      "text": "from / flew / we / to / Hanoi / Seoul",
+      "options": [],
+      "pieces": [
+        "from",
+        "flew",
+        "we",
+        "to",
+        "Hanoi",
+        "Seoul"
+      ],
+      "accepted": [
+        "We flew from Hanoi to Seoul."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "from + nơi đi + to + nơi đến.",
+        "en": "from + start + to + end."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu tả vị trí đồ vật hoặc đường đi từ nhà bạn đến một nơi.",
+    "en": "Write 2 sentences describing where things are or how you go from your home to a place."
+  },
+  "sources": [
+    {
+      "title": "English prepositions (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/English_prepositions",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

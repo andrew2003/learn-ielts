@@ -1,0 +1,469 @@
+{
+  "code": "GR-2-13",
+  "level": 2,
+  "title": {
+    "vi": "So sánh nhất và so sánh bằng",
+    "en": "Superlatives and as ... as"
+  },
+  "error_codes": [
+    "CMP-01",
+    "CMP-02",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-2-12"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "Mount Everest is the highest mountain on Earth.",
+      "translation_vi": "Everest là ngọn núi cao nhất trên Trái Đất."
+    },
+    {
+      "sentence": "This is the most useful app I have.",
+      "translation_vi": "Đây là ứng dụng hữu ích nhất tôi có."
+    },
+    {
+      "sentence": "My new room is as quiet as a library.",
+      "translation_vi": "Phòng mới của tôi yên tĩnh như thư viện."
+    },
+    {
+      "sentence": "The second test was not as difficult as the first.",
+      "translation_vi": "Bài thi thứ hai không khó bằng bài đầu."
+    }
+  ],
+  "rule": {
+    "vi": "So sánh nhất dùng the: tính từ ngắn thêm -est (the cheapest, the biggest, the easiest), tính từ dài dùng the most (the most expensive). Bất quy tắc: the best, the worst, the farthest/furthest. Nêu phạm vi bằng in + nơi, nhóm (the tallest in my class) hoặc of + số lượng (the best of the three). Không dùng cả most và -est. So sánh bằng: as + tính từ nguyên dạng + as (as tall as). Phủ định: not as ... as nghĩa là kém hơn: This bag is not as heavy as that one.",
+    "en": "Superlatives take the: short adjectives add -est (the cheapest, the biggest, the easiest), long adjectives use the most (the most expensive). Irregular: the best, the worst, the farthest/furthest. Give the group with in + a place or group (the tallest in my class) or of + a number (the best of the three). Do not use most and -est together. Equality: as + plain adjective + as (as tall as). Negative: not as ... as means less than: This bag is not as heavy as that one."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "She is the most tallest girl.",
+      "right": "She is the tallest girl.",
+      "note": {
+        "vi": "Không dùng most cùng -est.",
+        "en": "Do not use most with -est."
+      }
+    },
+    {
+      "wrong": "He is as taller as his father.",
+      "right": "He is as tall as his father.",
+      "note": {
+        "vi": "Giữa as ... as dùng tính từ nguyên dạng.",
+        "en": "Use the plain adjective between as and as."
+      }
+    },
+    {
+      "wrong": "It is best hotel in town.",
+      "right": "It is the best hotel in town.",
+      "note": {
+        "vi": "So sánh nhất cần the.",
+        "en": "A superlative needs the."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-13-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Summer is ___ season of the year here.",
+      "options": [
+        "the hottest",
+        "hottest the",
+        "the most hot"
+      ],
+      "pieces": [],
+      "accepted": [
+        "the hottest"
+      ],
+      "distractors": [
+        "hottest the",
+        "the most hot"
+      ],
+      "explanation": {
+        "vi": "hot → the hottest.",
+        "en": "hot → the hottest."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "That was ___ film I have ever seen.",
+      "options": [
+        "the most boring",
+        "the boringest",
+        "most the boring"
+      ],
+      "pieces": [],
+      "accepted": [
+        "the most boring"
+      ],
+      "distractors": [
+        "the boringest",
+        "most the boring"
+      ],
+      "explanation": {
+        "vi": "boring dùng the most.",
+        "en": "boring takes the most."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "My bike is as fast ___ yours.",
+      "options": [
+        "than",
+        "as",
+        "like"
+      ],
+      "pieces": [],
+      "accepted": [
+        "as"
+      ],
+      "distractors": [
+        "than",
+        "like"
+      ],
+      "explanation": {
+        "vi": "as ... as.",
+        "en": "as ... as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh nhất, có “the”.",
+        "en": "Write the superlative with “the”."
+      },
+      "text": "She is ___ (good) singer in our class.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "the best"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "good → the best.",
+        "en": "good → the best."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Viết dạng so sánh nhất, có “the”.",
+        "en": "Write the superlative with “the”."
+      },
+      "text": "Today is ___ (bad) day of the week for me.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "the worst"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "bad → the worst.",
+        "en": "bad → the worst."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền một từ để thành câu so sánh không bằng.",
+        "en": "Write one word to complete the unequal comparison."
+      },
+      "text": "This seat is not ___ comfortable as that one.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "as",
+        "so"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not as ... as (cũng nói not so ... as).",
+        "en": "not as ... as (not so ... as is also used)."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại câu cùng nghĩa, bắt đầu bằng “Ben”, dùng “tall” trong cấu trúc not as ... as hoặc not so ... as.",
+        "en": "Rewrite with the same meaning, starting with “Ben” and using “tall” in not as ... as or not so ... as."
+      },
+      "text": "Tom is taller than Ben.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Ben is not as tall as Tom.",
+        "Ben is not so tall as Tom.",
+        "Ben's not as tall as Tom.",
+        "Ben's not so tall as Tom.",
+        "Ben is not as tall as Tom is.",
+        "Ben's not as tall as Tom is.",
+        "Ben is not so tall as Tom is.",
+        "Ben's not so tall as Tom is."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đảo chủ ngữ: not as tall as.",
+        "en": "Swap the subject: not as tall as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E08",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "He is the youngest ___ the three brothers.",
+      "options": [
+        "than",
+        "as",
+        "of"
+      ],
+      "pieces": [],
+      "accepted": [
+        "of"
+      ],
+      "distractors": [
+        "than",
+        "as"
+      ],
+      "explanation": {
+        "vi": "of + số lượng người.",
+        "en": "of + the number of people."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "This is the most cheapest shop here.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "This is the cheapest shop here."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Bỏ most vì đã có -est.",
+        "en": "Drop most because -est is there."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "Hoa is as older as my sister.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "Hoa is as old as my sister."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "as + tính từ nguyên dạng + as.",
+        "en": "as + plain adjective + as."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "It was the happyest day of my life.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "It was the happiest day of my life."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "happy → happiest (y → i).",
+        "en": "happy → happiest (y → i)."
+      },
+      "error_code": "CMP-01"
+    },
+    {
+      "id": "GR-2-13-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "He is the best player than our team.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "He is the best player in our team.",
+        "He is the best player on our team."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau so sánh nhất dùng in + nhóm.",
+        "en": "After a superlative use in + group."
+      },
+      "error_code": "CMP-02"
+    },
+    {
+      "id": "GR-2-13-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “Tokyo” và kết thúc bằng “Japan”.",
+        "en": "Put the pieces in order to make a statement that starts with “Tokyo” and ends with “Japan”."
+      },
+      "text": "is / in / the biggest city / Tokyo / Japan",
+      "options": [],
+      "pieces": [
+        "is",
+        "in",
+        "the biggest city",
+        "Tokyo",
+        "Japan"
+      ],
+      "accepted": [
+        "Tokyo is the biggest city in Japan."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the biggest city + in + nước.",
+        "en": "the biggest city + in + country."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-13-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “This box”.",
+        "en": "Put the pieces in order to make a statement that starts with “This box”."
+      },
+      "text": "as / is / as / this box / heavy / that one",
+      "options": [],
+      "pieces": [
+        "as",
+        "is",
+        "as",
+        "this box",
+        "heavy",
+        "that one"
+      ],
+      "accepted": [
+        "This box is as heavy as that one."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "as + tính từ + as.",
+        "en": "as + adjective + as."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-13-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She”.",
+        "en": "Put the pieces in order to make a statement that starts with “She”."
+      },
+      "text": "the / she / student / most careful / is",
+      "options": [],
+      "pieces": [
+        "the",
+        "she",
+        "student",
+        "most careful",
+        "is"
+      ],
+      "accepted": [
+        "She is the most careful student."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "the most + tính từ dài + danh từ.",
+        "en": "the most + long adjective + noun."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-13-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My phone” và kết thúc bằng “yours”.",
+        "en": "Put the pieces in order to make a statement that starts with “My phone” and ends with “yours”."
+      },
+      "text": "not / as / my phone / new / yours / is / as",
+      "options": [],
+      "pieces": [
+        "not",
+        "as",
+        "my phone",
+        "new",
+        "yours",
+        "is",
+        "as"
+      ],
+      "accepted": [
+        "My phone is not as new as yours."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "not as + tính từ + as.",
+        "en": "not as + adjective + as."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một câu so sánh nhất về gia đình bạn và một câu dùng as ... as.",
+    "en": "Write 2 sentences: one superlative about your family and one with as ... as."
+  },
+  "sources": [
+    {
+      "title": "Superlative (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Superlative",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Comparison (grammar) (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Comparison_(grammar)",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}

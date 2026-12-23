@@ -1,0 +1,450 @@
+{
+  "code": "GR-2-05",
+  "level": 2,
+  "title": {
+    "vi": "Tương lai với will và going to",
+    "en": "The future with will and going to"
+  },
+  "error_codes": [
+    "TEN-05",
+    "WOR-01"
+  ],
+  "prerequisites": [
+    "GR-1-05"
+  ],
+  "version": 1,
+  "origin": "ai_checked",
+  "reviewer": null,
+  "examples": [
+    {
+      "sentence": "I will carry that bag for you.",
+      "translation_vi": "Để tôi xách túi đó giúp bạn."
+    },
+    {
+      "sentence": "We are going to study in Melbourne next year.",
+      "translation_vi": "Sang năm chúng tôi định du học ở Melbourne."
+    },
+    {
+      "sentence": "Look at those clouds! It is going to rain.",
+      "translation_vi": "Nhìn mấy đám mây kìa! Trời sắp mưa rồi."
+    },
+    {
+      "sentence": "I think the team will win.",
+      "translation_vi": "Tôi nghĩ đội đó sẽ thắng."
+    }
+  ],
+  "rule": {
+    "vi": "Will + động từ nguyên mẫu (phủ định won't) dùng khi quyết định ngay lúc nói (I'm thirsty. I'll get some water), đề nghị giúp, hứa (I won't tell anyone), và ý kiến, dự đoán (I think, I'm sure, probably). Be going to + động từ nguyên mẫu dùng cho kế hoạch đã quyết trước (We are going to visit Hue) và dự đoán dựa trên dấu hiệu đang thấy (Look, the glass is going to fall). Am, is, are đổi theo chủ ngữ. Sau will và going to luôn là động từ nguyên mẫu: He will go (không nói will goes, will to go).",
+    "en": "Will + base verb (negative won't) is for a decision made while speaking (I'm thirsty. I'll get some water), offers, promises (I won't tell anyone), and opinions or predictions (I think, I'm sure, probably). Be going to + base verb is for a plan made before (We are going to visit Hue) and a prediction from what you can see now (Look, the glass is going to fall). Am, is, are follow the subject. After will and going to, always use the base verb: He will go (not will goes, will to go)."
+  },
+  "common_mistakes": [
+    {
+      "wrong": "I will to help you.",
+      "right": "I will help you.",
+      "note": {
+        "vi": "Sau will không có to.",
+        "en": "There is no to after will."
+      }
+    },
+    {
+      "wrong": "She going to study medicine.",
+      "right": "She is going to study medicine.",
+      "note": {
+        "vi": "going to cần am, is hoặc are.",
+        "en": "going to needs am, is or are."
+      }
+    },
+    {
+      "wrong": "The phone is ringing. I answer it.",
+      "right": "The phone is ringing. I will answer it.",
+      "note": {
+        "vi": "Quyết định ngay lúc nói dùng will.",
+        "en": "A decision made at the moment of speaking takes will."
+      }
+    }
+  ],
+  "exercises": [
+    {
+      "id": "GR-2-05-E01",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "A: We have no milk. B: Oh, I ___ some on my way home.",
+      "options": [
+        "buy",
+        "will buy",
+        "will to buy"
+      ],
+      "pieces": [],
+      "accepted": [
+        "will buy"
+      ],
+      "distractors": [
+        "buy",
+        "will to buy"
+      ],
+      "explanation": {
+        "vi": "B vừa quyết định khi nghe tin: will.",
+        "en": "B decides on hearing the news: will."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E02",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "Watch out! That box ___ fall.",
+      "options": [
+        "is going to",
+        "will to",
+        "goes to"
+      ],
+      "pieces": [],
+      "accepted": [
+        "is going to"
+      ],
+      "distractors": [
+        "will to",
+        "goes to"
+      ],
+      "explanation": {
+        "vi": "Thấy dấu hiệu trước mắt: is going to.",
+        "en": "There is evidence in front of you: is going to."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E03",
+      "kind": "choose_answer",
+      "instruction": {
+        "vi": "Chọn đáp án đúng cho chỗ trống.",
+        "en": "Choose the correct answer for the gap."
+      },
+      "text": "We have booked the tickets. We ___ fly to Bangkok in June.",
+      "options": [
+        "will to",
+        "are going to",
+        "go to"
+      ],
+      "pieces": [],
+      "accepted": [
+        "are going to"
+      ],
+      "distractors": [
+        "will to",
+        "go to"
+      ],
+      "explanation": {
+        "vi": "Kế hoạch đã sắp xếp: are going to.",
+        "en": "A plan already made: are going to."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E04",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng “will” để nói lời hứa, giữ “not”.",
+        "en": "Use “will” to make a promise and keep “not”."
+      },
+      "text": "Don't worry. I promise I ___ (not / forget) your birthday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "will not forget",
+        "won't forget"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Lời hứa dùng will not.",
+        "en": "A promise takes will not."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E05",
+      "kind": "verb_form",
+      "instruction": {
+        "vi": "Dùng “will” với động từ trong ngoặc.",
+        "en": "Use “will” with the verb in brackets."
+      },
+      "text": "I am sure your parents ___ (love) this present.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "will love"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "I am sure: ý kiến, dùng will.",
+        "en": "I am sure: an opinion, so use will."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E06",
+      "kind": "fill_blank",
+      "instruction": {
+        "vi": "Điền am, is hoặc are.",
+        "en": "Write am, is or are."
+      },
+      "text": "Minh ___ going to join a gym next week.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "is"
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Minh là ngôi thứ ba số ít: is.",
+        "en": "Minh is third person singular: is."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E07",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết lại bằng “be going to”.",
+        "en": "Rewrite using “be going to”."
+      },
+      "text": "I plan to learn French.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I am going to learn French."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Kế hoạch: be going to + learn.",
+        "en": "A plan: be going to + learn."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E08",
+      "kind": "rewrite",
+      "instruction": {
+        "vi": "Viết thành lời đề nghị giúp, bắt đầu bằng “I” và dùng “will”.",
+        "en": "Write it as an offer that starts with “I” and uses “will”."
+      },
+      "text": "I offer to open the window for you.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I will open the window for you."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Đề nghị giúp: will + open.",
+        "en": "An offer: will + open."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E09",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "I think it will is sunny tomorrow.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "I think it will be sunny tomorrow."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau will là nguyên mẫu be.",
+        "en": "After will use the base form be."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E10",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "They are going to built a new bridge.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "They are going to build a new bridge."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "going to + nguyên mẫu build.",
+        "en": "going to + base form build."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E11",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "She will probably passes the exam.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "She will probably pass the exam."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Sau will probably vẫn là nguyên mẫu.",
+        "en": "The base form follows will probably."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E12",
+      "kind": "fix_error",
+      "instruction": {
+        "vi": "Sửa đúng một lỗi rồi viết lại cả câu, giữ nguyên các từ khác và thứ tự từ.",
+        "en": "Fix the one mistake and write the whole sentence. Keep the other words and their order."
+      },
+      "text": "We going to have a party on Friday.",
+      "options": [],
+      "pieces": [],
+      "accepted": [
+        "We are going to have a party on Friday."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "Thiếu are trước going to.",
+        "en": "are is missing before going to."
+      },
+      "error_code": "TEN-05"
+    },
+    {
+      "id": "GR-2-05-E13",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “I” và kết thúc bằng “tonight”.",
+        "en": "Put the pieces in order to make a statement that starts with “I” and ends with “tonight”."
+      },
+      "text": "will / you / call / I / tonight",
+      "options": [],
+      "pieces": [
+        "will",
+        "you",
+        "call",
+        "I",
+        "tonight"
+      ],
+      "accepted": [
+        "I will call you tonight."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will + nguyên mẫu + người + thời gian.",
+        "en": "will + base verb + person + time."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-05-E14",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “My cousin”.",
+        "en": "Put the pieces in order to make a statement that starts with “My cousin”."
+      },
+      "text": "going to / my cousin / a shop / is / open",
+      "options": [],
+      "pieces": [
+        "going to",
+        "my cousin",
+        "a shop",
+        "is",
+        "open"
+      ],
+      "accepted": [
+        "My cousin is going to open a shop."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "is going to + nguyên mẫu.",
+        "en": "is going to + base verb."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-05-E15",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “She”.",
+        "en": "Put the pieces in order to make a statement that starts with “She”."
+      },
+      "text": "will / she / late / not / be",
+      "options": [],
+      "pieces": [
+        "will",
+        "she",
+        "late",
+        "not",
+        "be"
+      ],
+      "accepted": [
+        "She will not be late."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "will not + be + tính từ.",
+        "en": "will not + be + adjective."
+      },
+      "error_code": "WOR-01"
+    },
+    {
+      "id": "GR-2-05-E16",
+      "kind": "reorder",
+      "instruction": {
+        "vi": "Sắp xếp các mảnh thành một câu kể, bắt đầu bằng “We” và kết thúc bằng “next month”.",
+        "en": "Put the pieces in order to make a statement that starts with “We” and ends with “next month”."
+      },
+      "text": "are / next month / going to / we / move",
+      "options": [],
+      "pieces": [
+        "are",
+        "next month",
+        "going to",
+        "we",
+        "move"
+      ],
+      "accepted": [
+        "We are going to move next month."
+      ],
+      "distractors": [],
+      "explanation": {
+        "vi": "are going to + nguyên mẫu, thời gian ở cuối.",
+        "en": "are going to + base verb, time at the end."
+      },
+      "error_code": "WOR-01"
+    }
+  ],
+  "use_task": {
+    "vi": "Viết 2 câu: một kế hoạch của bạn (be going to) và một dự đoán của bạn (will).",
+    "en": "Write 2 sentences: one plan of yours (be going to) and one prediction of yours (will)."
+  },
+  "sources": [
+    {
+      "title": "Going-to future (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Going-to_future",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Shall and will (Wikipedia)",
+      "url": "https://en.wikipedia.org/wiki/Shall_and_will",
+      "licence": "CC BY-SA 4.0"
+    }
+  ]
+}
