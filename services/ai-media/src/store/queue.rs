@@ -26,6 +26,12 @@ pub struct Claimed {
     pub max_attempts: i32,
     pub trace_id: String,
     pub user_id: Option<Uuid>,
+    pub has_fallback: bool,
+    /// The job already moved to its fallback, and `profile` is that one.
+    pub uses_fallback: bool,
+    /// How many times it waited for its provider.
+    pub waits: i32,
+    pub created_at: OffsetDateTime,
 }
 
 #[derive(sqlx::FromRow)]
@@ -38,13 +44,18 @@ struct ClaimRow {
     max_attempts: i32,
     trace_id: String,
     user_id: Option<Uuid>,
+    has_fallback: bool,
+    use_fallback: bool,
+    waits: i32,
+    created_at: OffsetDateTime,
 }
 
 /// A job of priority `night` is only picked while the local time of `$2` in the zone of the night
 /// window is inside `[start, end)`; the window may wrap midnight, `start = end` is an empty
 /// window and a disabled one never opens. With no row the window is 01:00 to 05:00 in
 /// Asia/Ho_Chi_Minh. The gate is on picking a job (also one whose lease ran out), so a job that
-/// is already running when the window closes finishes.
+/// is already running when the window closes finishes. A shadow job is only picked when no job
+/// somebody asked for is waiting.
 const CLAIM: &str = "WITH win AS ( \
         SELECT COALESCE(w.enabled, true) AS enabled, \
             COALESCE(w.start_minute, 60)::int AS s, COALESCE(w.end_minute, 300)::int AS e, \
@@ -63,13 +74,16 @@ const CLAIM: &str = "WITH win AS ( \
             (state = 'queued' AND run_after <= $2) \
             OR (state = 'running' AND lease_until < $2 AND attempts < max_attempts)) \
             AND (priority <> 'night' OR (SELECT night_open FROM gate)) \
-        ORDER BY CASE priority WHEN 'now' THEN 0 WHEN 'minutes' THEN 1 ELSE 2 END, run_after, id \
+        ORDER BY shadow_of IS NOT NULL, CASE priority WHEN 'now' THEN 0 WHEN 'minutes' THEN 1 ELSE 2 END, run_after, id \
         LIMIT 1 FOR UPDATE SKIP LOCKED) \
     UPDATE jobs SET state = 'running', attempts = jobs.attempts + 1, locked_by = $3, \
         lease_until = $4, started_at = $2 \
     FROM picked WHERE jobs.id = picked.id \
-    RETURNING jobs.id, jobs.kind, jobs.input, jobs.profile, jobs.attempts, jobs.max_attempts, \
-        jobs.trace_id, jobs.user_id";
+    RETURNING jobs.id, jobs.kind, jobs.input, \
+        CASE WHEN jobs.use_fallback THEN jobs.fallback_profile ELSE jobs.profile END AS profile, \
+        jobs.attempts, jobs.max_attempts, jobs.trace_id, jobs.user_id, \
+        jobs.fallback_profile IS NOT NULL AS has_fallback, jobs.use_fallback, jobs.waits, \
+        jobs.created_at";
 
 /// Takes the next job a worker may run, or none.
 pub async fn claim(
@@ -122,6 +136,10 @@ pub async fn claim(
         max_attempts: row.max_attempts,
         trace_id: row.trace_id,
         user_id: row.user_id,
+        has_fallback: row.has_fallback,
+        uses_fallback: row.use_fallback,
+        waits: row.waits,
+        created_at: row.created_at,
     }))
 }
 
@@ -151,9 +169,12 @@ pub async fn sweep_expired(
         .bind(JobCode::LeaseExpired.as_str())
         .execute(&mut *transaction)
         .await?;
-        outbox
-            .enqueue(&mut transaction, job.failed(JobCode::LeaseExpired, true))
-            .await?;
+        job.announce(
+            outbox,
+            &mut transaction,
+            job.failed(JobCode::LeaseExpired, true),
+        )
+        .await?;
     }
     transaction.commit().await?;
     Ok(failed.len())
@@ -217,7 +238,7 @@ pub async fn report_progress(
          FROM old WHERE jobs.id = old.id \
          RETURNING old.progress AS before, jobs.progress AS after, \
              jobs.id, jobs.kind, jobs.requested_by, jobs.user_id, jobs.trace_id, \
-             jobs.resource_type, jobs.resource_id"
+             jobs.resource_type, jobs.resource_id, jobs.shadow_of IS NOT NULL AS is_shadow"
     )))
     .bind(holder.job_id)
     .bind(&holder.worker)
@@ -229,8 +250,8 @@ pub async fn report_progress(
     if let Some(row) = row
         && row.after > row.before
     {
-        outbox
-            .enqueue(&mut transaction, row.job.progressed(row.after))
+        row.job
+            .announce(outbox, &mut transaction, row.job.progressed(row.after))
             .await?;
     }
     transaction.commit().await?;
@@ -240,7 +261,17 @@ pub async fn report_progress(
 /// What happens to a job after a failed attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Next {
-    Retry { run_after: OffsetDateTime },
+    Retry {
+        run_after: OffsetDateTime,
+    },
+    /// Back to the queue for the fallback profile; this attempt does not count.
+    SwitchToFallback {
+        run_after: OffsetDateTime,
+    },
+    /// Back to the queue to wait for the provider; this attempt does not count.
+    Wait {
+        run_after: OffsetDateTime,
+    },
     Fail,
 }
 
@@ -285,8 +316,7 @@ pub async fn finish_success(
     .fetch_one(&mut *transaction)
     .await?;
     finish_attempt(&mut transaction, holder, now, None).await?;
-    outbox
-        .enqueue(&mut transaction, job.completed(version))
+    job.announce(outbox, &mut transaction, job.completed(version))
         .await?;
     transaction.commit().await?;
     Ok(true)
@@ -303,20 +333,30 @@ pub async fn finish_error(
     now: OffsetDateTime,
 ) -> StoreResult<bool> {
     let mut transaction = pool.begin().await?;
+    let requeue = match next {
+        Next::Retry { run_after } => Some((run_after, false, false)),
+        Next::SwitchToFallback { run_after } => Some((run_after, true, false)),
+        Next::Wait { run_after } => Some((run_after, false, true)),
+        Next::Fail => None,
+    };
     let job: Option<EventJob> =
-        match next {
-            Next::Retry { run_after } => sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        match requeue {
+            Some((run_after, switches, waits)) => sqlx::query_as(sqlx::AssertSqlSafe(format!(
                 "UPDATE jobs SET state = 'queued', run_after = $4, code = $5, lease_until = NULL, \
-                 locked_by = NULL WHERE {STILL_HELD} RETURNING {EVENT_JOB_COLUMNS}"
+                 locked_by = NULL, use_fallback = use_fallback OR $6, waits = waits + $7, \
+                 max_attempts = max_attempts + $8 WHERE {STILL_HELD} RETURNING {EVENT_JOB_COLUMNS}"
             )))
             .bind(holder.job_id)
             .bind(&holder.worker)
             .bind(holder.attempt)
             .bind(run_after)
             .bind(error.code.as_str())
+            .bind(switches)
+            .bind(i32::from(waits))
+            .bind(i32::from(switches || waits))
             .fetch_optional(&mut *transaction)
             .await?,
-            Next::Fail => sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            None => sqlx::query_as(sqlx::AssertSqlSafe(format!(
                 "UPDATE jobs SET state = 'failed', code = $4, retryable = $5, finished_at = $6, \
                  lease_until = NULL WHERE {STILL_HELD} RETURNING {EVENT_JOB_COLUMNS}"
             )))
@@ -334,9 +374,12 @@ pub async fn finish_error(
     };
     finish_attempt(&mut transaction, holder, now, Some(error.code)).await?;
     if next == Next::Fail {
-        outbox
-            .enqueue(&mut transaction, job.failed(error.code, error.retryable))
-            .await?;
+        job.announce(
+            outbox,
+            &mut transaction,
+            job.failed(error.code, error.retryable),
+        )
+        .await?;
     }
     transaction.commit().await?;
     Ok(true)

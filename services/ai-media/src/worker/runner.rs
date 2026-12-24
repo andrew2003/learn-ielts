@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use super::handler::{JobContext, Registry};
 use crate::domain::codes::{JobCode, JobError};
+use crate::domain::outage::{AfterFailure, Failure, after_failure};
 use crate::store::StoreResult;
 use crate::store::queue::{self, Claimed, Holder, Next};
 
@@ -114,6 +115,11 @@ impl Worker {
         };
         let attempt = claimed.attempt;
         let max_attempts = claimed.max_attempts;
+        let kind = claimed.kind.clone();
+        let has_fallback = claimed.has_fallback;
+        let uses_fallback = claimed.uses_fallback;
+        let waits = claimed.waits;
+        let created_at = claimed.created_at;
         let trace_id = claimed.trace_id.clone();
         let Some(handler) = self.registry.get(&claimed.kind) else {
             return Ok(());
@@ -162,12 +168,26 @@ impl Worker {
                 queue::finish_success(&self.pool, &self.outbox, &holder, &output, now).await
             }
             Err(error) => {
-                let next = if error.retryable && attempt < max_attempts {
-                    Next::Retry {
-                        run_after: now + self.settings.delay_after(attempt, &error),
-                    }
-                } else {
-                    Next::Fail
+                let after = after_failure(&Failure {
+                    kind: &kind,
+                    error,
+                    attempt,
+                    max_attempts,
+                    has_fallback,
+                    uses_fallback,
+                    waits,
+                    age: Duration::try_from(now - created_at).unwrap_or_default(),
+                    retry_delay: self.settings.delay_after(attempt, &error),
+                });
+                let next = match after {
+                    AfterFailure::Retry(delay) => Next::Retry {
+                        run_after: now + delay,
+                    },
+                    AfterFailure::SwitchToFallback => Next::SwitchToFallback { run_after: now },
+                    AfterFailure::Wait(delay) => Next::Wait {
+                        run_after: now + delay,
+                    },
+                    AfterFailure::Fail => Next::Fail,
                 };
                 queue::finish_error(&self.pool, &self.outbox, &holder, &error, next, now).await
             }

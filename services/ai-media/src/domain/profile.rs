@@ -358,7 +358,7 @@ pub fn validate_reason(task: &str, reason: &str) -> Result<(), ProfileError> {
     Ok(())
 }
 
-fn allowed_providers(capability: Capability) -> &'static [&'static str] {
+pub fn allowed_providers(capability: Capability) -> &'static [&'static str] {
     match capability {
         Capability::Llm => &[PROVIDER_CLAUDE, PROVIDER_FAKE],
         Capability::Stt => &[PROVIDER_WHISPER_LOCAL, PROVIDER_FAKE],

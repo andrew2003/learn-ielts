@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 #![cfg(test)]
 
+pub mod admin;
 pub mod files;
 pub mod grammar;
 pub mod listening;
@@ -12,6 +13,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration as StdDuration;
 
 use ai_media::adapters::object_store::MemoryStore;
+use ai_media::adapters::{AdapterSet, ProviderStatus, provider_statuses};
 use ai_media::app::{AppState, router};
 use ai_media::domain::codes::JobError;
 use ai_media::domain::output::{JobMeta, JobOutput};
@@ -137,6 +139,10 @@ pub fn post(path: &str) -> Req {
     Req::new("POST", path)
 }
 
+pub fn put(path: &str) -> Req {
+    Req::new("PUT", path)
+}
+
 impl Req {
     fn new(method: &'static str, path: &str) -> Self {
         Self {
@@ -204,6 +210,10 @@ impl Api {
     }
 
     pub async fn with_profiles(profiles: Profiles) -> Self {
+        Self::with_setup(profiles, provider_statuses(&AdapterSet::fake(), None)).await
+    }
+
+    pub async fn with_setup(profiles: Profiles, providers: Vec<ProviderStatus>) -> Self {
         let db = Db::new().await;
         let clock = Arc::new(ManualClock::new());
         let ids: Arc<dyn IdGenerator> = Arc::new(UuidV7Generator);
@@ -217,6 +227,7 @@ impl Api {
             outbox: Arc::new(Outbox::with_sources(Service::AiMedia, clock.clone(), ids)),
             store: Some(Arc::new(MemoryStore::new())),
             wake: wake.clone(),
+            providers,
         });
         let router = router(state.clone());
         ai_media::store::profiles::seed_missing(&db.pool, &profiles, clock.now())

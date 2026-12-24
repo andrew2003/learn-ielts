@@ -11,6 +11,7 @@ use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use crate::config::DATABASE_URL_VAR;
+use crate::domain::flow::is_grading;
 use crate::domain::kinds::{KINDS, kind_info};
 use crate::domain::profile::Profile;
 use crate::store::profiles::{self, Change, ProfileStoreError};
@@ -305,6 +306,11 @@ async fn execute(
             reason,
             actor,
         } => {
+            if is_grading(&task) {
+                return Err(store_refusal(&ProfileStoreError::CalibrationRequired {
+                    task,
+                }));
+            }
             check_task(&task)?;
             let actor = clean_actor(actor, actor_env)?;
             let profile = profiles::set(

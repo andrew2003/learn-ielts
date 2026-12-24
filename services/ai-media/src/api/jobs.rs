@@ -16,8 +16,8 @@ use super::caller::{ServiceCaller, UserCaller};
 use super::error::{ApiError, ApiResult, problems};
 use crate::app::AppState;
 use crate::domain::kinds::{Priority, kind_info, priority_allowed};
-use crate::store::jobs::{self, Cancelled, Created, NewJob, ResultLookup};
-use crate::store::profiles;
+use crate::store::assign::assign;
+use crate::store::jobs::{self, Cancelled, Created, NewJob, ResultLookup, Shadow};
 
 /// The services that may create jobs.
 pub const REQUESTERS: [&str; 3] = ["content", "practice", "learning"];
@@ -226,15 +226,18 @@ pub async fn create_job(
     let bytes = read_body(body).await?;
     let parsed = parse_body(&bytes)?;
     let info = kind_info(&parsed.kind).ok_or_else(problems::unknown_kind)?;
-    let profile = if info.capability.needs_profile() {
+    let assigned = if info.capability.needs_profile() {
         Some(
-            profiles::active(&state.pool, &parsed.kind)
+            assign(&state.pool, &parsed.kind, parsed.user_id)
                 .await?
                 .ok_or_else(problems::no_profile)?,
         )
     } else {
         None
     };
+    let (profile, fallback, shadow) = assigned.map_or((None, None, None), |assigned| {
+        (Some(assigned.profile), assigned.fallback, assigned.shadow)
+    });
     let new = NewJob {
         id: state.ids.next_id(),
         kind: parsed.kind,
@@ -248,6 +251,11 @@ pub async fn create_job(
         request_hash: Sha256::digest(&bytes).to_vec(),
         input: parsed.input,
         profile,
+        fallback,
+        shadow: shadow.map(|profile| Shadow {
+            id: state.ids.next_id(),
+            profile,
+        }),
         trace_id: common::trace::current(),
         now: state.clock.now(),
     };

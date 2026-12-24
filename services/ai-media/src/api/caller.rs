@@ -4,9 +4,10 @@
 use std::sync::Arc;
 
 use axum::extract::FromRequestParts;
+use axum::http::StatusCode;
 use axum::http::request::Parts;
-use common::auth::{INTERNAL_AUTH_HEADER, InternalClaims};
-use common::problem::Problem;
+use common::auth::{INTERNAL_AUTH_HEADER, InternalClaims, Role};
+use common::problem::{Problem, code};
 use uuid::Uuid;
 
 use super::error::ApiError;
@@ -47,6 +48,55 @@ impl FromRequestParts<Arc<AppState>> for UserCaller {
             user_id,
             session_id,
             device_id,
+        })
+    }
+}
+
+const STEP_UP_REQUIRED: &str = "STEP_UP_REQUIRED";
+
+/// A signed-in administrator. Any other signed-in person gets `403`.
+#[derive(Debug, Clone, Copy)]
+pub struct AdminCaller {
+    pub user_id: Uuid,
+    step_up: bool,
+}
+
+impl AdminCaller {
+    /// For a dangerous action: the person must have confirmed again a moment ago.
+    pub fn require_step_up(&self) -> Result<(), ApiError> {
+        if self.step_up {
+            Ok(())
+        } else {
+            Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                STEP_UP_REQUIRED,
+                "Confirm again to continue",
+            ))
+        }
+    }
+}
+
+impl FromRequestParts<Arc<AppState>> for AdminCaller {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &Arc<AppState>,
+    ) -> Result<Self, Self::Rejection> {
+        let claims = verified(parts, state)?;
+        let (user_id, _, _) = claims
+            .user()
+            .ok_or_else(|| ApiError::from(Problem::unauthenticated()))?;
+        if !claims.roles.contains(&Role::Admin) {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                code::FORBIDDEN,
+                "This is for administrators.",
+            ));
+        }
+        Ok(Self {
+            user_id,
+            step_up: claims.step_up,
         })
     }
 }
