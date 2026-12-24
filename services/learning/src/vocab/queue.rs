@@ -17,7 +17,7 @@ const NEW_WORDS_PER_DAY: usize = 10;
 /// The share of a day without a time limit: at least this many, and a week clears the backlog.
 const DAILY_SHARE: usize = 60;
 const SPREAD_OVER_DAYS: usize = 7;
-const REVIEW_SECONDS: usize = 30;
+pub const REVIEW_SECONDS: usize = 30;
 const NEW_WORD_SECONDS: usize = 60;
 
 /// An enabled memory of a card.

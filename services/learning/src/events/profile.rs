@@ -11,7 +11,7 @@ use serde::Deserialize;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
-use crate::store::profiles;
+use crate::store::{notifications, profiles};
 
 pub const PROFILE_SUBJECT: &str = "identity.profile.updated.v1";
 pub const PROFILE_STREAM: &str = "IDENTITY";
@@ -42,6 +42,10 @@ impl EventHandler for ProfileHandler {
         profiles::mark_stale(transaction, payload.user_id)
             .await
             .map_err(|_| HandlerError::new("cannot mark the profile"))?;
+        // The zone or the reminder time may have moved: plan again.
+        notifications::check_now(transaction, payload.user_id)
+            .await
+            .map_err(|_| HandlerError::new("cannot plan again"))?;
         Ok(())
     }
 }

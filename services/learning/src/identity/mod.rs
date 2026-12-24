@@ -3,7 +3,7 @@
 
 use futures_util::future::BoxFuture;
 use serde::Deserialize;
-use time::Date;
+use time::{Date, Time};
 use uuid::Uuid;
 
 pub mod fake;
@@ -28,6 +28,8 @@ pub struct Profile {
     pub days_per_week: i16,
     pub weakest_skill: Option<String>,
     pub exam_date: Option<Date>,
+    /// When the learner wants the daily reminder, on their clock.
+    pub reminder_time: Option<Time>,
     pub current_band: Bands,
     pub target_band: Bands,
     /// Whether the learner chose the minutes; `false` when `identity` answered its default.
@@ -69,12 +71,20 @@ struct WireProfile {
     defaults_used: Vec<String>,
 }
 
+#[derive(Default, Deserialize)]
+struct WireSettings {
+    #[serde(default)]
+    reminder_time: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct Wire {
     version: i32,
     tz: String,
     locale: String,
     profile: WireProfile,
+    #[serde(default)]
+    settings: Option<WireSettings>,
 }
 
 /// The date of `YYYY-MM-DD`.
@@ -87,6 +97,12 @@ pub(crate) fn parse_date(text: &str) -> Option<Date> {
         return None;
     }
     Date::from_calendar_date(year, time::Month::try_from(month).ok()?, day).ok()
+}
+
+/// The time of `HH:MM`.
+fn parse_time(text: &str) -> Option<Time> {
+    let (hour, minute) = text.split_once(':')?;
+    Time::from_hms(hour.parse().ok()?, minute.parse().ok()?, 0).ok()
 }
 
 impl Profile {
@@ -108,6 +124,12 @@ impl Profile {
             days_per_week: wire.profile.days_per_week,
             weakest_skill: wire.profile.weakest_skill,
             exam_date,
+            reminder_time: wire
+                .settings
+                .unwrap_or_default()
+                .reminder_time
+                .as_deref()
+                .and_then(parse_time),
             current_band: wire.profile.current_band.into(),
             target_band: wire.profile.target_band.into(),
             chosen_minutes,
@@ -146,13 +168,14 @@ mod tests {
     #[test]
     fn f10_r02_the_profile_body_is_read_and_private_fields_are_dropped() {
         let body = br#"{"user_id":"0192e1b4-2a6d-7c80-8f44-6b7a9c0d4001","version":3,
-            "tz":"Asia/Tokyo","locale":"vi","settings":{"theme":"dark"},
+            "tz":"Asia/Tokyo","locale":"vi","settings":{"theme":"dark","reminder_time":"19:45"},
             "profile":{"current_band":{"overall":5.0,"listening":null},
             "target_band":{"listening":6.5},"exam_date":"2027-03-10",
             "weakest_skill":"writing","minutes_per_day":30,"days_per_week":4,
             "onboarding_done":true,"defaults_used":["days_per_week"]}}"#;
         let profile = Profile::from_body(body).unwrap();
         assert_eq!(profile.version, 3);
+        assert_eq!(profile.reminder_time, Time::from_hms(19, 45, 0).ok());
         assert_eq!(profile.tz, "Asia/Tokyo");
         assert_eq!(profile.minutes_per_day, 30);
         assert_eq!(profile.weakest_skill.as_deref(), Some("writing"));

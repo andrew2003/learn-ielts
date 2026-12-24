@@ -88,6 +88,12 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
                 ids.clone(),
             );
             startup::spawn_profile_consumer(pool.clone(), url.clone(), clock.clone(), ids.clone());
+            startup::spawn_contribution_consumer(
+                pool.clone(),
+                url.clone(),
+                clock.clone(),
+                ids.clone(),
+            );
             startup::spawn_graded_consumers(
                 pool.clone(),
                 url,
@@ -120,5 +126,6 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     learning::card_audio::spawn(state.clone(), sweep);
     learning::suggestions::spawn(state.clone(), sweep);
     learning::sentence_checks::spawn(state.clone(), sweep);
+    learning::notify::spawn(state.clone(), learning::notify::TICK_EVERY);
     Ok(router(state))
 }

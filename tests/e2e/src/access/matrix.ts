@@ -303,7 +303,9 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   // Slice 5: nothing answers yet. `skill` is not a record id, but the guard counts every path parameter.
   { operation: "GET /api/v1/progress/skills/{skill}", deferred: "T-5-13" },
   { operation: "GET /api/v1/reports/{report_id}", deferred: "T-5-16" },
-  { operation: "POST /api/v1/notifications/{notification_id}/snooze", deferred: "T-5-06" },
+  // Served, and user B's 404 is proved in services/learning/tests/t5_06_notify.rs. No public call
+  // gives a notification id before the inbox, so the end-to-end row waits for it.
+  { operation: "POST /api/v1/notifications/{notification_id}/snooze", deferred: "T-5-07" },
   { operation: "GET /api/v1/admin/users/{user_id}", deferred: "T-5-22" },
   { operation: "POST /api/v1/admin/users/{user_id}/lock", deferred: "T-5-22" },
   { operation: "POST /api/v1/admin/users/{user_id}/unlock", deferred: "T-5-22" },

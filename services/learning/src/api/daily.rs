@@ -95,7 +95,11 @@ struct Gathered {
     input: PlanInput,
 }
 
-async fn due_words(conn: &mut PgConnection, user_id: Uuid, now: OffsetDateTime) -> ApiResult<u32> {
+pub(crate) async fn due_words(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    now: OffsetDateTime,
+) -> ApiResult<u32> {
     let active = vocab_store::active_cards(conn, user_id)
         .await
         .map_err(store_error)?;

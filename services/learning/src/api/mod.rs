@@ -37,10 +37,12 @@ pub mod grammar_topics;
 pub mod guided;
 pub mod idempotent;
 pub mod listening;
+pub mod notifications;
 pub mod patterns;
 pub mod progress;
 pub mod reply;
 pub mod reviews;
+pub mod streak;
 pub mod study_plan;
 pub mod suggestions;
 pub mod sync;
@@ -70,6 +72,11 @@ fn routes() -> Routes {
             post(dictation::save_dictation),
         ),
         ("/api/v1/activity", post(activity::record_activity)),
+        ("/api/v1/streak", get(streak::get)),
+        (
+            "/api/v1/notifications/{notification_id}/snooze",
+            post(notifications::snooze),
+        ),
         ("/api/v1/dictionary/lookup", get(dictionary::lookup)),
         ("/api/v1/cards", get(cards::list).post(cards::create)),
         ("/api/v1/cards/imports", post(card_imports::preview)),

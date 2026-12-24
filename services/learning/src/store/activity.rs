@@ -26,11 +26,12 @@ pub async fn insert(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
     interval: &NewInterval,
+    tz: &str,
     now: OffsetDateTime,
 ) -> Result<bool, StoreError> {
     let done = sqlx::query(
         "INSERT INTO activity_intervals (user_id, op_id, device, kind, ref_type, ref_id, \
-         from_at, to_at, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
+         from_at, to_at, created_at, tz) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
          ON CONFLICT (user_id, op_id) DO NOTHING",
     )
     .bind(user_id)
@@ -42,6 +43,7 @@ pub async fn insert(
     .bind(interval.from)
     .bind(interval.to)
     .bind(now)
+    .bind(tz)
     .execute(&mut **tx)
     .await?;
     Ok(done.rows_affected() == 1)
