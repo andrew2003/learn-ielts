@@ -46,6 +46,10 @@ pub mod streak;
 pub mod study_plan;
 pub mod suggestions;
 pub mod sync;
+pub mod sync_cards;
+pub mod sync_changes;
+pub mod sync_grammar;
+pub mod sync_pack;
 pub mod transcript;
 pub mod translations;
 
@@ -99,6 +103,11 @@ fn routes() -> Routes {
         ("/api/v1/cards/{card_id}/clips", get(cards::clips)),
         ("/api/v1/reviews/queue", get(reviews::queue)),
         ("/api/v1/sync/reviews", post(sync::sync_reviews)),
+        (
+            "/api/v1/sync/changes",
+            get(sync_changes::changes).post(sync_changes::push),
+        ),
+        ("/api/v1/sync/pack", get(sync_pack::get)),
         ("/api/v1/games/{kind}/rounds", post(reviews::start_round)),
         ("/api/v1/decks", get(decks::list).post(decks::create)),
         (

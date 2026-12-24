@@ -264,8 +264,16 @@ const CREATE_FIELDS: [&str; 8] = [
 
 fn create_request(state: &AppState, bytes: &[u8]) -> ApiResult<cards::Request> {
     let map = parse_object(bytes, &CREATE_FIELDS)?;
+    request_of(state, &map)
+}
+
+/// The card of a `CreateCardRequest`; any other key is the caller's to refuse.
+pub(super) fn request_of(state: &AppState, map: &Map<String, Value>) -> ApiResult<cards::Request> {
+    if map.keys().any(|key| !CREATE_FIELDS.contains(&key.as_str())) {
+        return Err(invalid("card"));
+    }
     let mut reader = FieldReader::new();
-    let headword = reader.string(&map, "headword").and_then(|text| {
+    let headword = reader.string(map, "headword").and_then(|text| {
         let word = card::headword(text);
         if word.is_none() {
             reader.invalid("headword");
@@ -280,14 +288,14 @@ fn create_request(state: &AppState, bytes: &[u8]) -> ApiResult<cards::Request> {
         pos.map(str::to_owned)
     });
     let draft = Draft {
-        sense_id: optional_uuid(&mut reader, &map, "sense_id"),
+        sense_id: optional_uuid(&mut reader, map, "sense_id"),
         pos,
-        meaning_vi: meaning(&mut reader, &map, "meaning_vi"),
-        meaning_en: meaning(&mut reader, &map, "meaning_en"),
+        meaning_vi: meaning(&mut reader, map, "meaning_vi"),
+        meaning_en: meaning(&mut reader, map, "meaning_en"),
     };
     let context = if map.contains_key("context") {
         reader
-            .object(&map, "context", &CONTEXT_FIELDS)
+            .object(map, "context", &CONTEXT_FIELDS)
             .and_then(|inner| {
                 let mut errors = Vec::new();
                 let context = context_of(inner, "context.", state.ids.next_id(), &mut errors);
@@ -297,8 +305,8 @@ fn create_request(state: &AppState, bytes: &[u8]) -> ApiResult<cards::Request> {
     } else {
         None
     };
-    let deck_id = optional_uuid(&mut reader, &map, "deck_id");
-    let use_memory = optional_bool(&mut reader, &map, "use_memory").unwrap_or(false);
+    let deck_id = optional_uuid(&mut reader, map, "deck_id");
+    let use_memory = optional_bool(&mut reader, map, "use_memory").unwrap_or(false);
     reader.finish()?;
     let origin = context
         .as_ref()
@@ -475,11 +483,17 @@ pub async fn get(
     Ok(Reply::json(StatusCode::OK, card).into_response())
 }
 
-struct EditOp {
+pub(super) struct EditOp {
     field: Field,
     base_revision: i32,
     /// `None` restores the previous version.
     value: Option<FieldValue>,
+}
+
+impl EditOp {
+    pub(super) fn field(&self) -> Field {
+        self.field
+    }
 }
 
 fn edit_op(item: &Value) -> Option<EditOp> {
@@ -514,6 +528,11 @@ fn edit_ops(bytes: &[u8]) -> ApiResult<Vec<EditOp>> {
     let items = reader.array(&map, "ops").cloned();
     reader.finish()?;
     let items = items.ok_or_else(|| invalid("ops"))?;
+    ops_of(&items)
+}
+
+/// The field edits of one card: 1 to 20, each field once.
+pub(super) fn ops_of(items: &[Value]) -> ApiResult<Vec<EditOp>> {
     if items.is_empty() || items.len() > MAX_OPS {
         return Err(invalid("ops"));
     }
@@ -569,7 +588,41 @@ async fn apply_ops(
     if found.deleted_at.is_some() {
         return Err(deleted_but_edited());
     }
-    let fields = store::fields_of(&mut tx, user_id, card_id)
+    let edited = edit_fields(&mut tx, user_id, &found, ops, now).await?;
+    if edited.applied {
+        store::bump(&mut tx, user_id, card_id, now)
+            .await
+            .map_err(store_error)?;
+    }
+    let card = cards::read(&mut tx, user_id, card_id)
+        .await
+        .map_err(store_error)?
+        .ok_or_else(ApiError::not_found)?;
+    tx.commit().await?;
+    Ok(Reply::json(
+        StatusCode::OK,
+        json!({"card": card, "conflicts": edited.conflicts}),
+    ))
+}
+
+/// What a set of field edits did.
+pub(super) struct Edited {
+    /// The `CardConflict` of each field changed elsewhere in the meantime.
+    pub conflicts: Vec<Value>,
+    pub applied: bool,
+}
+
+/// Edits a card the caller has locked, field by field. The card's own revision is the
+/// caller's to raise.
+pub(super) async fn edit_fields(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    user_id: Uuid,
+    found: &CardRow,
+    ops: Vec<EditOp>,
+    now: time::OffsetDateTime,
+) -> ApiResult<Edited> {
+    let card_id = found.id;
+    let fields = store::fields_of(tx, user_id, card_id)
         .await
         .map_err(store_error)?;
     let mut content = found.content.clone();
@@ -603,28 +656,17 @@ async fn apply_ops(
             })),
         };
         content.set(op.field, value);
-        store::put_field(&mut tx, user_id, card_id, op.field, &next)
+        store::put_field(tx, user_id, card_id, op.field, &next)
             .await
             .map_err(store_error)?;
         applied = true;
     }
     if applied {
-        store::save_content(&mut tx, user_id, card_id, &content, now)
-            .await
-            .map_err(store_error)?;
-        store::bump(&mut tx, user_id, card_id, now)
+        store::save_content(tx, user_id, card_id, &content, now)
             .await
             .map_err(store_error)?;
     }
-    let card = cards::read(&mut tx, user_id, card_id)
-        .await
-        .map_err(store_error)?
-        .ok_or_else(ApiError::not_found)?;
-    tx.commit().await?;
-    Ok(Reply::json(
-        StatusCode::OK,
-        json!({"card": card, "conflicts": conflicts}),
-    ))
+    Ok(Edited { conflicts, applied })
 }
 
 fn deleted_but_edited() -> ApiError {

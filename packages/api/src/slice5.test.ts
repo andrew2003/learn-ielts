@@ -203,6 +203,24 @@ describe("slice 5 contract", () => {
     }
   });
 
+  it("f13_r01_both_sync_calls_take_the_device_clock", () => {
+    const push = at(
+      operationById("pushSyncChanges").node,
+      "requestBody",
+      "content",
+      "application/json",
+      "schema",
+    );
+    const reviews = schema("learning", "SyncReviewsRequest");
+
+    for (const body of [push, reviews]) {
+      expect(resolve("learning", at(body, "properties", "sent_at"))).toBe(
+        schema("learning", "SentAt"),
+      );
+      expect(at(body, "required")).not.toContain("sent_at");
+    }
+  });
+
   it("t501_email_is_not_a_reminder_channel", () => {
     const channels = ["inbox", "push", "telegram", "calendar"];
 

@@ -274,7 +274,7 @@ fn contract_paths() -> BTreeSet<String> {
 }
 
 /// Paths of the contract that have no route yet, each with the task that will serve it.
-const SLICE_5_NOT_SERVED: [(&str, &str); 20] = [
+const SLICE_5_NOT_SERVED: [(&str, &str); 18] = [
     ("/api/v1/progress/overview", "T-5-13"),
     ("/api/v1/progress/skills/{skill}", "T-5-13"),
     ("/api/v1/progress/grammar", "T-5-13"),
@@ -293,8 +293,6 @@ const SLICE_5_NOT_SERVED: [(&str, &str); 20] = [
     ("/api/v1/notifications/test", "T-5-07"),
     ("/api/v1/notifications/telegram-link", "T-5-48"),
     ("/api/v1/notifications/calendar-feed", "T-5-49"),
-    ("/api/v1/sync/changes", "T-5-20"),
-    ("/api/v1/sync/pack", "T-5-20"),
 ];
 
 #[test]

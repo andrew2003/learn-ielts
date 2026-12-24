@@ -57,6 +57,9 @@ mod t4_40_study_plan;
 mod t5_02_study_days;
 mod t5_03_streak;
 mod t5_06_notify;
+mod t5_20_pack;
+mod t5_20_sync;
+mod t5_43_fsrs;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

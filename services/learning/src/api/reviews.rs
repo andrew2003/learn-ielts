@@ -25,6 +25,7 @@ use crate::app::AppState;
 use crate::card_audio;
 use crate::store::card_audio::{self as audio_store, Ready};
 use crate::store::cards::{self, CardRow, ContextRow};
+use crate::store::fsrs_params;
 use crate::store::queue::{self as store, Reviewed};
 use crate::store::reviews::logs_of;
 use crate::vocab::collocation::L1Match;
@@ -208,6 +209,9 @@ pub async fn queue(
     } else {
         Others::default()
     };
+    let parameters = fsrs_params::active(&mut conn, user_id)
+        .await
+        .map_err(store_error)?;
     drop(conn);
 
     let mut items = Vec::with_capacity(page.len());
@@ -236,8 +240,8 @@ pub async fn queue(
             Retention::Usual
         };
         let log = log.map(Vec::as_slice).unwrap_or_default();
-        let [again, hard, good, easy] =
-            next_due(log, game, now, retention).map_err(|_| ApiError::from(Problem::internal()))?;
+        let [again, hard, good, easy] = next_due(log, game, now, retention, &parameters)
+            .map_err(|_| ApiError::from(Problem::internal()))?;
         // A phrase is met in another of its sentences each time.
         let turn = if phrase.is_some() {
             reps_of(&candidates, slot.card_id, slot.memory)

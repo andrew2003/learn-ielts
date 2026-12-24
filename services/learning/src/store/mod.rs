@@ -15,6 +15,7 @@ pub mod dictation;
 pub mod dictionary;
 pub mod error_instances;
 pub mod error_words;
+pub mod fsrs_params;
 pub mod graded_events;
 pub mod grammar;
 pub mod grammar_errors;
@@ -37,6 +38,7 @@ pub mod stats;
 pub mod study_days;
 pub mod study_plans;
 pub mod suggestions;
+pub mod sync;
 pub mod translations;
 pub mod zone;
 

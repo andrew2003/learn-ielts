@@ -35,6 +35,15 @@ pub struct Urls {
     pub us: Option<String>,
 }
 
+impl Urls {
+    pub fn of(&self, accent: Accent) -> Option<&str> {
+        match accent {
+            Accent::British => self.uk.as_deref(),
+            Accent::American => self.us.as_deref(),
+        }
+    }
+}
+
 /// One call to `ai-media` for every sound of these cards. A card without sound, and every card
 /// when `ai-media` cannot answer, is absent.
 pub async fn links(
@@ -73,6 +82,33 @@ pub async fn links(
             Some((*card_id, urls))
         })
         .collect()
+}
+
+/// `ai-media` takes at most 100 sounds at once: two for each of these many cards.
+const CARDS_PER_CALL: usize = 50;
+
+/// The same for any number of cards.
+pub async fn links_of_many(
+    state: &AppState,
+    user_id: Uuid,
+    ready: &Ready,
+    card_ids: &[Uuid],
+) -> HashMap<Uuid, Urls> {
+    let with_sound: Vec<Uuid> = card_ids
+        .iter()
+        .filter(|card_id| ready.contains_key(card_id))
+        .copied()
+        .collect();
+    let mut found = HashMap::new();
+    for part in with_sound.chunks(CARDS_PER_CALL) {
+        let urls = links(state, user_id, ready, part).await;
+        // `ai-media` did not answer: the cards are read without sound.
+        if urls.is_empty() {
+            break;
+        }
+        found.extend(urls);
+    }
+    found
 }
 
 /// Puts the links into the `audio_uk_url` and `audio_us_url` of an object of a reply.

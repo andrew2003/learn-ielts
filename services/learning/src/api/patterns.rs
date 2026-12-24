@@ -162,10 +162,23 @@ pub async fn detail(
         .into_iter()
         .find(|scored| scored.facts.id == pattern_id)
         .ok_or_else(ApiError::not_found)?;
+    let body = detail_json(&state, caller.user_id, &scored, after, limit).await?;
+    Ok(Reply::json(StatusCode::OK, body).into_response())
+}
+
+/// The `ErrorPatternDetail` of one pattern of the learner: `limit` errors from `after`.
+async fn detail_json(
+    state: &AppState,
+    user_id: Uuid,
+    scored: &Scored,
+    after: Option<InstanceCursor>,
+    limit: usize,
+) -> ApiResult<Value> {
+    let pattern_id = scored.facts.id;
     let mut conn = state.pool.acquire().await?;
     let mut views = store::instances(
         &mut conn,
-        caller.user_id,
+        user_id,
         pattern_id,
         after.map(|cursor| (cursor.at, cursor.id)),
         i64::try_from(limit + 1).unwrap_or(i64::MAX),
@@ -183,21 +196,34 @@ pub async fn detail(
     } else {
         None
     };
-    let locks = locks_for(&state, caller.user_id, &views).await;
+    let locks = locks_for(state, user_id, &views).await;
     let items: Vec<Value> = views
         .iter()
         .map(|view| instance_json(view, locks.get(&view.section_id).copied().unwrap_or(false)))
         .collect();
-    Ok(Reply::json(
-        StatusCode::OK,
-        json!({
-            "pattern": patterns::summary_json(&scored),
-            "items": items,
-            "next_cursor": next.map(InstanceCursor::encode),
-            "has_more": more,
-        }),
-    )
-    .into_response())
+    Ok(json!({
+        "pattern": patterns::summary_json(scored),
+        "items": items,
+        "next_cursor": next.map(InstanceCursor::encode),
+        "has_more": more,
+    }))
+}
+
+/// The details of the learner's open patterns that matter most, at most `count`, each with its
+/// newest errors.
+pub(super) async fn open_details(
+    state: &AppState,
+    user_id: Uuid,
+    count: usize,
+) -> ApiResult<Vec<Value>> {
+    let all = scored_patterns(state, user_id).await?;
+    let page = patterns::page(Tab::ToFix, None, all, None, count);
+    let mut details = Vec::with_capacity(page.items.len());
+    for scored in &page.items {
+        let limit = Tab::All.default_limit();
+        details.push(detail_json(state, user_id, scored, None, limit).await?);
+    }
+    Ok(details)
 }
 
 fn invalid_status_change(detail: &str) -> ApiError {
