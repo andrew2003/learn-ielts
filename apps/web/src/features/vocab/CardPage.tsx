@@ -22,6 +22,7 @@ import { QueryError } from "../../app/QueryError";
 import { useSettings } from "../../app/settings";
 import { audioEnv } from "../import/review/audio-env";
 import type { AudioLike } from "../import/review/audio-env";
+import { isOfflineAudio, loadOfflineAudio } from "../offline/audio";
 import { cambridgeUrl, DICTIONARY_SOURCES } from "./cambridge";
 import { CardFields } from "./CardFields";
 import { HeardSection } from "./clips/HeardSection";
@@ -46,17 +47,36 @@ const hasEmptyField = (card: Card): boolean =>
 
 function AudioButton({ url, label }: { url: string; label: string }) {
   const audio = useRef<AudioLike | null>(null);
+  const stored = useRef<string | null>(null);
   useEffect(
     () => () => {
       audio.current?.pause();
+      if (stored.current !== null) {
+        URL.revokeObjectURL(stored.current);
+        stored.current = null;
+      }
     },
-    [],
+    [url],
   );
-  const play = () => {
+  const start = (source: string) => {
     audio.current ??= audioEnv.createAudio();
-    audio.current.src = url;
+    audio.current.src = source;
     // A sound that cannot be played leaves the button as it is.
     void audio.current.play().catch(() => undefined);
+  };
+  const play = () => {
+    if (!isOfflineAudio(url)) {
+      start(url);
+    } else if (stored.current !== null) {
+      start(stored.current);
+    } else {
+      void loadOfflineAudio(url).then((source) => {
+        if (source !== null) {
+          stored.current = source;
+          start(source);
+        }
+      });
+    }
   };
   return (
     <Button variant="secondary" onClick={play}>

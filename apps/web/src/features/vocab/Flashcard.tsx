@@ -185,7 +185,7 @@ export function Flashcard({ turn, side, onFlip, onRate }: FlashcardProps) {
             }}
           >
             <strong>{t(`rating.${rating}`)}</strong>
-            {turn.repeat > 0 ? null : (
+            {turn.repeat > 0 || turn.item.next_due === undefined ? null : (
               <span className="vocab-muted">
                 {dueText(turn.item.next_due[rating], systemClock.now(), language)}
               </span>

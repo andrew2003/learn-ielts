@@ -39,6 +39,8 @@ export interface ExerciseViewProps {
   onAnswer: (value: GrammarAnswerValue) => void;
   next?: { label: string; disabled?: boolean; onClick: () => void } | null;
   children?: ReactNode;
+  /** Reporting needs a connection. */
+  report?: boolean;
 }
 
 export function ExerciseView({
@@ -49,6 +51,7 @@ export function ExerciseView({
   onAnswer,
   next = null,
   children,
+  report = true,
 }: ExerciseViewProps) {
   const { t } = useTranslation("grammar");
   const { shortcuts } = useSettings();
@@ -94,7 +97,7 @@ export function ExerciseView({
             {next.label}
           </Button>
         )}
-        <ReportDialog exerciseId={exercise.exercise_id} />
+        {report ? <ReportDialog exerciseId={exercise.exercise_id} /> : null}
       </div>
     </section>
   );

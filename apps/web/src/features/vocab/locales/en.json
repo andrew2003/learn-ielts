@@ -56,7 +56,8 @@
     "lookupFailed": "The lookup did not work. You can still save the word.",
     "saveFailed": "The word was not saved. Try again.",
     "cambridge": "View on Cambridge",
-    "sources": "Dictionary sources"
+    "sources": "Dictionary sources",
+    "offline": "You are offline. Type the meaning and the sentence yourself; the word is sent later."
   },
   "list": {
     "search": "Search words",

@@ -4,6 +4,7 @@
     "UNAUTHENTICATED": "Please sign in again.",
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "We could not find it.",
+    "EXAM_IN_PROGRESS": "An exam is open. Hand it in first.",
     "VALIDATION_FAILED": "Please check what you typed.",
     "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
     "INTERNAL": "Something went wrong on our side.",

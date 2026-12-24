@@ -23,6 +23,7 @@ import type {
 } from "../../api/practice";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { describeDevice } from "../auth/device-info";
+import { useExamLock } from "../offline/use-exam-lock";
 import { remainingOf } from "./clock";
 import type { ClockBase } from "./clock";
 import { derivePhase, initialState, isClosedState, roomReducer } from "./room-state";
@@ -295,6 +296,14 @@ export function useRoom(attemptId: string, userId: string): RoomHandle {
       pauses.clear();
     };
   }, [outbox]);
+
+  useExamLock(
+    userId,
+    attemptId,
+    statusData?.mode === "exam" && state.loaded,
+    isClosedState(state.serverState),
+    state.clock,
+  );
 
   const phase = derivePhase(state);
   const holding = state.token !== null && !state.lost && !state.closed;

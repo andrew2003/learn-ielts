@@ -8,6 +8,7 @@ import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { NotFoundPage } from "../coming-soon/NotFoundPage";
 import { LookupTab } from "./LookupTab";
 import { MineTab } from "./MineTab";
+import { useDownloadedGrammar } from "./OfflineGrammar";
 import { TodayTab } from "./TodayTab";
 import { TopicsTab } from "./TopicsTab";
 import "./grammar.css";
@@ -32,6 +33,7 @@ function GrammarPage({ tab }: { tab: GrammarTab }) {
   const navigate = useNavigate();
   const location = useLocation();
   const online = useOnlineStatus();
+  const downloaded = (useDownloadedGrammar().stored?.topics ?? null) !== null;
   const heading = useRef<HTMLHeadingElement>(null);
   const title = t("title");
   useEffect(() => {
@@ -53,7 +55,9 @@ function GrammarPage({ tab }: { tab: GrammarTab }) {
       <PageHeading ref={heading} focusable>
         {title}
       </PageHeading>
-      {online ? null : <OfflineBanner>{t("offline")}</OfflineBanner>}
+      {online ? null : (
+        <OfflineBanner>{t(downloaded ? "offlineDownloaded" : "offline")}</OfflineBanner>
+      )}
       <div className="grammar-tabs">
         <Tabs
           label={t("tabs")}

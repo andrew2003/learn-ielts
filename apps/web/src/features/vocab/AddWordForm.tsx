@@ -14,6 +14,7 @@ import type {
   DictionaryLookup,
 } from "../../api/vocabulary";
 import { useSettings } from "../../app/settings";
+import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { isCambridgeUrl } from "./cambridge";
 import { ExamLocked } from "./ExamLocked";
 import { intentKeys } from "./intent";
@@ -113,6 +114,7 @@ export function AddWordForm({ onLeave, initialWord = "", context }: AddWordFormP
   const [looking, setLooking] = useState(false);
   const [saving, setSaving] = useState(false);
   const wordField = useRef<HTMLInputElement>(null);
+  const online = useOnlineStatus();
 
   useEffect(
     () =>
@@ -126,7 +128,8 @@ export function AddWordForm({ onLeave, initialWord = "", context }: AddWordFormP
 
   const lookUp = async (text: string) => {
     const q = text.trim().slice(0, MAX_LOOKUP);
-    if (q === "") {
+    // The dictionary needs a connection; the word can still be saved by hand.
+    if (q === "" || !navigator.onLine) {
       return;
     }
     setLooking(true);
@@ -235,10 +238,11 @@ export function AddWordForm({ onLeave, initialWord = "", context }: AddWordFormP
           }}
         />
         <div>
-          <Button variant="secondary" type="submit" loading={looking}>
+          <Button variant="secondary" type="submit" loading={looking} disabled={!online}>
             {t("add.lookup")}
           </Button>
         </div>
+        {online ? null : <p className="vocab-muted">{t("add.offline")}</p>}
       </form>
       {looking ? <p role="status">{t("add.looking")}</p> : null}
       {problem === null ? null : <Notice kind="error">{t(`add.${problem}`)}</Notice>}

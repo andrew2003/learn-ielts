@@ -1,0 +1,97 @@
+{
+  "title": "Học ngoại tuyến",
+  "lead": "Tải từ vựng và ngữ pháp về để học khi không có mạng.",
+  "loading": "Đang tải…",
+  "retry": "Thử lại",
+  "close": "Đóng",
+  "info": {
+    "none": "Thiết bị này chưa tải gì.",
+    "when": "Lần tải gần nhất: {{date}}",
+    "cards": "{{count}} thẻ từ",
+    "cards_one": "{{count}} thẻ từ",
+    "cards_other": "{{count}} thẻ từ",
+    "topics": "{{count}} chủ điểm ngữ pháp",
+    "topics_one": "{{count}} chủ điểm ngữ pháp",
+    "topics_other": "{{count}} chủ điểm ngữ pháp",
+    "patterns": "{{count}} mẫu lỗi",
+    "patterns_one": "{{count}} mẫu lỗi",
+    "patterns_other": "{{count}} mẫu lỗi",
+    "size": "Dung lượng: {{size}} MB"
+  },
+  "download": {
+    "first": "Tải về",
+    "again": "Cập nhật",
+    "retry": "Tải lại",
+    "working": "Đang tải về…",
+    "audio": "Tệp âm thanh: {{done}} / {{total}}",
+    "failed": "Chưa tải xong. Kiểm tra kết nối rồi thử lại.",
+    "exam": "Bạn đang có bài thi chưa nộp. Nộp bài rồi tải.",
+    "offline": "Hãy kết nối mạng để tải."
+  },
+  "audio": {
+    "skipped": "{{count}} tệp âm thanh không tải được. Hãy cập nhật lại sau.",
+    "skipped_one": "{{count}} tệp âm thanh không tải được. Hãy cập nhật lại sau.",
+    "skipped_other": "{{count}} tệp âm thanh không tải được. Hãy cập nhật lại sau.",
+    "capped": "Âm thanh dừng ở 300 MB. Các từ còn lại không có tiếng khi ngoại tuyến."
+  },
+  "persist": {
+    "refused": "Trình duyệt có thể xóa dữ liệu này khi thiết bị hết chỗ."
+  },
+  "ios": "Trên iPhone và iPad, dữ liệu có thể không được giữ. Thêm trang này vào màn hình chính sẽ giúp ích.",
+  "volatile": "Trình duyệt này không lưu được dữ liệu. Dữ liệu chỉ còn khi tab này còn mở.",
+  "clock": "Đồng hồ của thiết bị đang chạy nhanh. Chỉnh lại rồi gửi lại.",
+  "delete": {
+    "button": "Xóa dữ liệu đã tải",
+    "title": "Xóa dữ liệu đã tải?",
+    "message": "Từ, ngữ pháp và âm thanh sẽ bị xóa khỏi thiết bị này. Thay đổi đang chờ gửi vẫn được giữ.",
+    "confirm": "Xóa",
+    "cancel": "Hủy"
+  },
+  "waiting": "{{count}} thay đổi đang chờ gửi.",
+  "waiting_one": "{{count}} thay đổi đang chờ gửi.",
+  "waiting_other": "{{count}} thay đổi đang chờ gửi.",
+  "waitingExam": "Câu trả lời bài thi được gửi khi bạn mở lại bài đó.",
+  "sendNow": "Gửi ngay",
+  "shell": {
+    "conflicts": "{{count}} thay đổi cần bạn trả lời",
+    "conflicts_one": "{{count}} thay đổi cần bạn trả lời",
+    "conflicts_other": "{{count}} thay đổi cần bạn trả lời"
+  },
+  "logout": {
+    "title": "Còn việc chưa đồng bộ",
+    "message": "{{count}} thao tác chưa gửi và sẽ mất. Vẫn đăng xuất?",
+    "message_one": "{{count}} thao tác chưa gửi và sẽ mất. Vẫn đăng xuất?",
+    "message_other": "{{count}} thao tác chưa gửi và sẽ mất. Vẫn đăng xuất?"
+  },
+  "conflict": {
+    "title": "Thay đổi cần bạn trả lời",
+    "field": "{{word}}: {{field}} cũng đã được sửa trên thiết bị khác.",
+    "theirs": "Thiết bị khác",
+    "mine": "Của bạn",
+    "empty": "(trống)",
+    "keepOther": "Giữ bản kia",
+    "useMine": "Dùng bản của tôi",
+    "deleteRefused": "{{word}} đã được sửa trên thiết bị khác nên chưa bị xóa.",
+    "broughtBack": "Bạn đã sửa {{word}}, từ này đã bị xóa trên thiết bị khác. Giờ nó đã trở lại.",
+    "stayedDeleted": "{{word}} đã bị xóa trên thiết bị khác và không khôi phục được. Thay đổi của bạn là:",
+    "keep": "Giữ lại",
+    "delete": "Xóa",
+    "deleteAnyway": "Vẫn xóa",
+    "rejected": "Không lưu được thay đổi của bạn cho {{word}}.",
+    "rejectedAnswer": "Không lưu được một câu trả lời ngữ pháp.",
+    "close": "Bỏ qua"
+  },
+  "field": {
+    "pos": "Từ loại",
+    "ipa_uk": "Phiên âm Anh",
+    "ipa_us": "Phiên âm Mỹ",
+    "meaning_vi": "Nghĩa tiếng Việt",
+    "meaning_en": "Nghĩa tiếng Anh",
+    "word_family": "Họ từ",
+    "paraphrases": "Cách diễn đạt khác",
+    "collocations": "Cụm từ đi cùng",
+    "topic": "Chủ đề",
+    "cefr": "Trình độ",
+    "note": "Ghi chú"
+  }
+}

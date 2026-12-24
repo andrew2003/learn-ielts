@@ -10,6 +10,8 @@ import type { GrammarCalls } from "./grammar";
 import { learningCalls } from "./learning";
 import type { LearningCalls } from "./learning";
 import { practiceCalls } from "./practice";
+import { syncCalls } from "./sync";
+import type { SyncCalls } from "./sync";
 import { profileCalls } from "./profile";
 import type { ProfileCalls } from "./profile";
 import type { PracticeCalls } from "./practice";
@@ -56,7 +58,8 @@ export interface ApiClient
     CollocationCalls,
     GrammarCalls,
     ProfileCalls,
-    DailyCalls {
+    DailyCalls,
+    SyncCalls {
   requestOtp: (email: string, locale: "vi" | "en", key: string) => Promise<OtpChallenge>;
   verifyOtp: (
     input: { challengeId: string; code: string; device: DeviceInfo },
@@ -130,6 +133,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     ...grammarCalls(raw, write),
     ...profileCalls(raw, write),
     ...dailyCalls(raw, write),
+    ...syncCalls(raw, write),
     requestOtp: (email, locale, key) =>
       unwrap(
         raw.POST("/api/v1/auth/otp", {

@@ -27,8 +27,9 @@ export type GameChoice = Schemas["GameChoice"];
 export type GameItem = Schemas["GameItem"];
 export type GameRound = Schemas["GameRound"];
 export type NextDue = Schemas["NextDue"];
-export type ReviewItem = Schemas["ReviewItem"];
-export type ReviewQueue = Schemas["ReviewQueue"];
+/** Offline the next due dates are unknown: only the server computes them. */
+export type ReviewItem = Omit<Schemas["ReviewItem"], "next_due"> & { next_due?: NextDue };
+export type ReviewQueue = Omit<Schemas["ReviewQueue"], "items"> & { items: ReviewItem[] };
 export type ReviewInput = Schemas["ReviewInput"];
 export type ReviewUndoInput = Schemas["ReviewUndoInput"];
 export type ReviewOp = ReviewInput | ReviewUndoInput;
@@ -205,7 +206,13 @@ export function vocabularyCalls(raw: Raw, write: WriteHeaders): VocabularyCalls 
     getReviewQueue: (games) =>
       unwrap(raw.GET("/api/v1/reviews/queue", { params: { query: { games } } })),
     syncReviews: (items, key) =>
-      unwrap(raw.POST("/api/v1/sync/reviews", { params: { header: write(key) }, body: { items } })),
+      unwrap(
+        raw.POST("/api/v1/sync/reviews", {
+          params: { header: write(key) },
+          // The clock of this device at the moment of this send, not when the review was made.
+          body: { sent_at: new Date().toISOString(), items },
+        }),
+      ),
     startGameRound: (kind, size, key) =>
       unwrap(
         raw.POST("/api/v1/games/{kind}/rounds", {

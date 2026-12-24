@@ -260,6 +260,10 @@ export class FakeVocabulary {
     duplicates: [],
     rejected: [],
   });
+  /** The `states` of the next sync answers. */
+  syncStates: (items: Op[]) => FakeSync["states"] = () => [];
+  /** The `sent_at` of every review sync. */
+  readonly sentAt: (string | undefined)[] = [];
   private readonly deleted = new Map<string, FakeCard>();
 
   get sentOps(): Op[] {
@@ -295,7 +299,8 @@ export class FakeVocabulary {
               op.memory === item.memory,
           ),
       );
-      return reply(200, { ...answer, states: [] });
+      this.sentAt.push(input["sent_at"] as string | undefined);
+      return reply(200, { ...answer, states: this.syncStates(items) });
     }
     if (/^\/games\/[a-z_]+\/rounds$/.test(path)) {
       return this.round.length === 0

@@ -5,6 +5,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./app/App";
+import { registerServiceWorker } from "./sw/register";
 
 export function start(doc: Document): void {
   const container = doc.getElementById("root");
@@ -19,3 +20,4 @@ export function start(doc: Document): void {
 }
 
 start(document);
+registerServiceWorker();

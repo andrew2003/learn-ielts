@@ -57,9 +57,13 @@
     "copied": "Copied",
     "offline": "You are offline.",
     "offlinePending": "You are offline. {{count}} items are waiting to sync.",
+    "offlinePending_one": "You are offline. {{count}} item is waiting to sync.",
+    "offlinePending_other": "You are offline. {{count}} items are waiting to sync.",
     "networkTitle": "No connection",
     "networkMessage": "Check your connection and try again. What you typed is kept.",
-    "boundaryTitle": "This page could not be shown."
+    "boundaryTitle": "This page could not be shown.",
+    "notDownloaded": "Nothing is downloaded on this device yet. Download it while you are online.",
+    "openOffline": "Study offline settings"
   },
   "toast": {
     "close": "Close message"

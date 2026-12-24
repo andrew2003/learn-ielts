@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { audioEnv } from "../import/review/audio-env";
 import type { AudioLike } from "../import/review/audio-env";
+import { isOfflineAudio, loadOfflineAudio } from "../offline/audio";
 
 /**
  * One word's sound. `failed` means the file cannot be played at all; `blocked` means the browser
@@ -13,6 +14,9 @@ export function useWordAudio(url: string | null, autoPlay: boolean, onPlaying?: 
   const [blocked, setBlocked] = useState(false);
   const playing = useRef(onPlaying);
   playing.current = onPlaying;
+  // The address asked for; the player may hold a copy of a stored file instead.
+  const asked = useRef(url);
+  asked.current = url;
 
   const play = useCallback(() => {
     const audio = element.current;
@@ -29,7 +33,7 @@ export function useWordAudio(url: string | null, autoPlay: boolean, onPlaying?: 
       },
       (error: unknown) => {
         if (error instanceof Error && error.name === "NotSupportedError") {
-          setFailedUrl(audio.src);
+          setFailedUrl(asked.current);
         }
         if (error instanceof Error && error.name === "NotAllowedError") {
           setBlocked(true);
@@ -47,15 +51,37 @@ export function useWordAudio(url: string | null, autoPlay: boolean, onPlaying?: 
       setFailedUrl(url);
     };
     audio.addEventListener("error", onError);
-    audio.src = url;
-    element.current = audio;
-    if (autoPlay) {
-      play();
+    let stored: string | null = null;
+    let left = false;
+    const start = (source: string) => {
+      audio.src = source;
+      element.current = audio;
+      if (autoPlay) {
+        play();
+      }
+    };
+    if (isOfflineAudio(url)) {
+      void loadOfflineAudio(url).then((source) => {
+        if (source === null) {
+          onError();
+        } else if (left) {
+          URL.revokeObjectURL(source);
+        } else {
+          stored = source;
+          start(source);
+        }
+      });
+    } else {
+      start(url);
     }
     return () => {
+      left = true;
       audio.removeEventListener("error", onError);
       audio.pause();
       element.current = null;
+      if (stored !== null) {
+        URL.revokeObjectURL(stored);
+      }
     };
   }, [url, autoPlay, play]);
 
