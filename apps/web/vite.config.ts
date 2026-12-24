@@ -1,6 +1,8 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+import { serviceWorker } from "./src/sw/plugin.ts";
+
 export const DEV_SERVER = { host: "127.0.0.1", port: 5173, strictPort: true } as const;
 export const DEFAULT_GATEWAY_URL = "http://127.0.0.1:8080";
 
@@ -19,7 +21,7 @@ export function resolveGatewayTarget(value: string | undefined): string {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), serviceWorker()],
   server: {
     ...DEV_SERVER,
     proxy: { "/api": { target: resolveGatewayTarget(process.env["GATEWAY_URL"]) } },

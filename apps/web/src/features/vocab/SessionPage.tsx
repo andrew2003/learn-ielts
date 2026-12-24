@@ -282,7 +282,7 @@ function Runner({ run, items, onContinue, onLocked }: RunnerProps) {
           key={turn.id}
           data={gameData(turn.item)}
           timed={timer}
-          nextDue={turn.repeat > 0 ? null : turn.item.next_due}
+          nextDue={turn.repeat > 0 ? null : (turn.item.next_due ?? null)}
           onAnswer={answer}
           onRerate={rerate}
           onUnplayable={unplayable}

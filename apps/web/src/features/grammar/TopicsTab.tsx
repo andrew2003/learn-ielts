@@ -18,6 +18,7 @@ import { useSettings } from "../../app/settings";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { useExplainLanguages } from "./explain-lang";
 import { MasteryBadge } from "./labels";
+import { OfflineTopics, unreachable } from "./OfflineGrammar";
 import { grammarKeys } from "./query";
 import { formatDate, titleOf } from "./text";
 
@@ -57,6 +58,9 @@ export function TopicsTab() {
     },
   });
   const retry = () => void query.refetch();
+  if (unreachable(query.data, query.error, online)) {
+    return <OfflineTopics />;
+  }
   if (query.data === undefined) {
     return query.isError ? (
       <QueryError error={query.error} onRetry={retry} />

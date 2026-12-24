@@ -4,8 +4,8 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useApi } from "../../api/context";
 import type { Me } from "../../api/client";
 import { ME_KEY, useSession } from "../../api/session";
+import { syncNow } from "../offline/sync";
 import {
-  flushOutbox,
   outboxIsVolatile,
   outboxNotices,
   outboxVersion,
@@ -25,11 +25,10 @@ export function useOutbox() {
     if (userId === "") {
       return 0;
     }
-    const sent = await flushOutbox(
-      userId,
-      (items, key) => api.syncReviews(items, key),
-      () => queries.getQueryData<Me | null>(ME_KEY)?.id === userId,
-    );
+    // Through the full round: card changes go first, or a review could name a card the server
+    // does not have yet.
+    const current = () => queries.getQueryData<Me | null>(ME_KEY)?.id === userId;
+    const { reviews: sent } = await syncNow(api, userId, current);
     if (sent > 0) {
       await queries.invalidateQueries({ queryKey: vocabKeys.queues });
     }

@@ -26,6 +26,7 @@ import { APP_NAME } from "../../app/app-name";
 import { QueryError } from "../../app/QueryError";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { useExplainLanguages } from "./explain-lang";
+import { OfflineLesson, unreachable } from "./OfflineGrammar";
 import { PracticeStep } from "./PracticeStep";
 import { ExamplesStep, RuleStep } from "./ReadingSteps";
 import { STEPS, grammarKeys, hasCode, isNotFound } from "./query";
@@ -50,6 +51,7 @@ function Loaded({ mode, topicCode }: { mode: GrammarSessionMode; topicCode: stri
   const { t } = useTranslation("grammar");
   const api = useApi();
   const languages = useExplainLanguages();
+  const online = useOnlineStatus();
   const startKey = useRef(uuidv7());
   const lesson = useQuery({
     queryKey: grammarKeys.lesson(topicCode),
@@ -69,13 +71,19 @@ function Loaded({ mode, topicCode }: { mode: GrammarSessionMode; topicCode: stri
       ? t("lesson.title", { code: topicCode })
       : titleOf(lesson.data.title, languages);
 
+  const offline = unreachable(session.data, session.error, online);
   useEffect(() => {
-    document.title = `${title} · ${APP_NAME}`;
-  }, [title]);
+    if (!offline) {
+      document.title = `${title} · ${APP_NAME}`;
+    }
+  }, [title, offline]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
   }, []);
+  if (offline) {
+    return <OfflineLesson topicCode={topicCode} />;
+  }
 
   const lessonError = mode === "lesson" ? lesson.error : null;
   const missing = isNotFound(lessonError) || isNotFound(session.error);

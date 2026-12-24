@@ -10,6 +10,7 @@
   "loading": "Loading…",
   "retry": "Try again",
   "offline": "You are offline. What is loaded can still be read, but you cannot do exercises yet.",
+  "offlineDownloaded": "You are offline. You can study the downloaded topics; your answers are sent later.",
   "close": "Close",
   "reason": {
     "REVIEW_DUE": "Time to review this topic.",
@@ -229,5 +230,10 @@
     "offline": "You are offline. Games need a connection.",
     "play": "Games",
     "linkLabel": "{{game}}: {{title}}"
+  },
+  "downloaded": {
+    "title": "Downloaded topics",
+    "none": "No topics were in your download.",
+    "missing": "This topic was not downloaded. Open it when you are online."
   }
 }

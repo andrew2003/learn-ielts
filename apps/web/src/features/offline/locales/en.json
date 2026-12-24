@@ -1,0 +1,97 @@
+{
+  "title": "Study offline",
+  "lead": "Download your words and grammar to study them without a connection.",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "close": "Close",
+  "info": {
+    "none": "Nothing is downloaded on this device.",
+    "when": "Last download: {{date}}",
+    "cards": "{{count}} cards",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "topics": "{{count}} grammar topics",
+    "topics_one": "{{count}} grammar topic",
+    "topics_other": "{{count}} grammar topics",
+    "patterns": "{{count}} error patterns",
+    "patterns_one": "{{count}} error pattern",
+    "patterns_other": "{{count}} error patterns",
+    "size": "Size: {{size}} MB"
+  },
+  "download": {
+    "first": "Download",
+    "again": "Update",
+    "retry": "Try the download again",
+    "working": "Downloading…",
+    "audio": "Audio files: {{done}} of {{total}}",
+    "failed": "The download did not finish. Check your connection and try again.",
+    "exam": "You have an exam open. Hand it in, then download.",
+    "offline": "Connect to the internet to download."
+  },
+  "audio": {
+    "skipped": "{{count}} audio files could not be downloaded. Update again later.",
+    "skipped_one": "{{count}} audio file could not be downloaded. Update again later.",
+    "skipped_other": "{{count}} audio files could not be downloaded. Update again later.",
+    "capped": "The audio stopped at 300 MB. The other words have no sound offline."
+  },
+  "persist": {
+    "refused": "The browser may delete this data when the device is short of space."
+  },
+  "ios": "On iPhone and iPad the data may not be kept. Adding this site to the home screen helps.",
+  "volatile": "This browser cannot store the data. It is kept only while this tab stays open.",
+  "clock": "The clock of this device is ahead. Set it right, then send again.",
+  "delete": {
+    "button": "Delete downloaded data",
+    "title": "Delete downloaded data?",
+    "message": "The words, grammar and audio are removed from this device. Changes that wait to be sent are kept.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "waiting": "{{count}} changes wait to be sent.",
+  "waiting_one": "{{count}} change waits to be sent.",
+  "waiting_other": "{{count}} changes wait to be sent.",
+  "waitingExam": "Exam answers are sent when you open that exam again.",
+  "sendNow": "Send now",
+  "shell": {
+    "conflicts": "{{count}} changes need your answer",
+    "conflicts_one": "{{count}} change needs your answer",
+    "conflicts_other": "{{count}} changes need your answer"
+  },
+  "logout": {
+    "title": "Some work is not synced yet",
+    "message": "{{count}} operations are not sent yet and will be lost. Sign out anyway?",
+    "message_one": "{{count}} operation is not sent yet and will be lost. Sign out anyway?",
+    "message_other": "{{count}} operations are not sent yet and will be lost. Sign out anyway?"
+  },
+  "conflict": {
+    "title": "Changes that need your answer",
+    "field": "{{word}}: {{field}} was also changed on another device.",
+    "theirs": "Other device",
+    "mine": "Yours",
+    "empty": "(empty)",
+    "keepOther": "Keep the other",
+    "useMine": "Use mine",
+    "deleteRefused": "{{word}} was changed on another device, so it was not deleted.",
+    "broughtBack": "You changed {{word}}, which was deleted on another device. It is back now.",
+    "stayedDeleted": "{{word}} was deleted on another device and could not come back. Your changes were:",
+    "keep": "Keep",
+    "delete": "Delete",
+    "deleteAnyway": "Delete anyway",
+    "rejected": "Your change to {{word}} could not be saved.",
+    "rejectedAnswer": "A grammar answer could not be saved.",
+    "close": "Dismiss"
+  },
+  "field": {
+    "pos": "Part of speech",
+    "ipa_uk": "UK pronunciation",
+    "ipa_us": "US pronunciation",
+    "meaning_vi": "Vietnamese meaning",
+    "meaning_en": "English meaning",
+    "word_family": "Word family",
+    "paraphrases": "Paraphrases",
+    "collocations": "Collocations",
+    "topic": "Topic",
+    "cefr": "Level",
+    "note": "Note"
+  }
+}

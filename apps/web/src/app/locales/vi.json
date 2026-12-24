@@ -57,9 +57,13 @@
     "copied": "Đã chép",
     "offline": "Mất mạng.",
     "offlinePending": "Mất mạng. {{count}} việc chờ đồng bộ.",
+    "offlinePending_one": "Bạn đang ngoại tuyến. {{count}} mục đang chờ đồng bộ.",
+    "offlinePending_other": "Bạn đang ngoại tuyến. {{count}} mục đang chờ đồng bộ.",
     "networkTitle": "Không có kết nối",
     "networkMessage": "Kiểm tra mạng rồi thử lại. Những gì bạn đã gõ vẫn được giữ.",
-    "boundaryTitle": "Không hiện được trang này."
+    "boundaryTitle": "Không hiện được trang này.",
+    "notDownloaded": "Thiết bị này chưa tải dữ liệu. Hãy tải khi có mạng.",
+    "openOffline": "Cài đặt học ngoại tuyến"
   },
   "toast": {
     "close": "Đóng thông báo"

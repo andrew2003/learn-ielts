@@ -20,6 +20,7 @@ import type { FontScale, Theme } from "../../app/settings";
 import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { deviceNever, writeTranscriptAfter } from "../diagnosis/prefs";
 import { LevelStrip } from "../listening/level/LevelStrip";
+import { OfflineSection } from "../offline/OfflineSection";
 import { useStudyPlan } from "../plan/use-plan";
 import { TimeZoneLine } from "./TimeZoneLine";
 import { useAccountSettings, useProfile, useSaveSettings } from "./queries";
@@ -58,16 +59,21 @@ export function SettingsPage() {
   if (settings.data === undefined) {
     return (
       <Page title={t("title")}>
-        {settings.isError ? (
-          <QueryError
-            error={settings.error}
-            onRetry={() => {
-              void settings.refetch();
-            }}
-          />
-        ) : (
-          <LoadingState label={t("loading")} retryLabel={t("retry")} />
-        )}
+        <div className="settings-stack">
+          {settings.isError ? (
+            <QueryError
+              error={settings.error}
+              onRetry={() => {
+                void settings.refetch();
+              }}
+            />
+          ) : online ? (
+            <LoadingState label={t("loading")} retryLabel={t("retry")} />
+          ) : (
+            <Notice kind="warning">{t("offline")}</Notice>
+          )}
+          <OfflineSection key="offline" />
+        </div>
       </Page>
     );
   }
@@ -308,6 +314,8 @@ export function SettingsPage() {
             <Link to="/settings/privacy">{t("account.privacy")}</Link>
           </p>
         </Section>
+
+        <OfflineSection key="offline" />
       </div>
     </Page>
   );
