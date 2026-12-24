@@ -3,16 +3,18 @@
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::http::{HeaderValue, header};
+use axum::http::{HeaderMap, HeaderValue, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get, post};
+use axum::routing::{MethodRouter, get, patch, post, put};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
 
 use crate::app::AppState;
 
+pub mod admin_groups;
+pub mod admin_users;
 pub mod auth;
 pub mod body;
 pub mod caller;
@@ -22,6 +24,7 @@ pub mod idempotent;
 pub mod internal;
 pub mod me;
 pub mod prefs;
+pub mod two_factor;
 pub mod views;
 
 type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
@@ -48,6 +51,38 @@ fn routes() -> Routes {
             "/api/v1/me/devices/{device_id}",
             axum::routing::delete(me::revoke_device),
         ),
+        ("/api/v1/auth/2fa", get(two_factor::status)),
+        ("/api/v1/auth/2fa/setup", post(two_factor::setup)),
+        ("/api/v1/auth/2fa/verify", post(two_factor::verify)),
+        ("/api/v1/auth/2fa/recovery", post(two_factor::recover)),
+        ("/api/v1/auth/step-up", post(two_factor::step_up)),
+        ("/api/v1/admin/users", get(admin_users::list)),
+        ("/api/v1/admin/users/{user_id}", get(admin_users::detail)),
+        (
+            "/api/v1/admin/users/{user_id}/lock",
+            post(admin_users::lock),
+        ),
+        (
+            "/api/v1/admin/users/{user_id}/unlock",
+            post(admin_users::unlock),
+        ),
+        (
+            "/api/v1/admin/users/{user_id}/roles",
+            put(admin_users::set_roles),
+        ),
+        (
+            "/api/v1/admin/users/{user_id}/groups",
+            put(admin_users::set_groups),
+        ),
+        (
+            "/api/v1/admin/groups",
+            get(admin_groups::list).post(admin_groups::create),
+        ),
+        (
+            "/api/v1/admin/groups/{group_id}",
+            patch(admin_groups::update).delete(admin_groups::remove),
+        ),
+        ("/api/v1/admin/audit/identity", get(audit_log)),
         ("/internal/v1/jwks", get(internal::jwks)),
         (
             "/internal/v1/sessions/revoked",
@@ -56,6 +91,10 @@ fn routes() -> Routes {
         (
             "/internal/v1/users/{user_id}/profile",
             get(internal::user_profile),
+        ),
+        (
+            "/internal/v1/users/{user_id}/limits",
+            get(internal::user_limits),
         ),
         ("/ready", get(ready)),
     ]
@@ -77,6 +116,16 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(common::health::router())
         .layer(middleware::from_fn(no_store))
         .layer(middleware::from_fn(common::trace::middleware))
+}
+
+async fn audit_log(
+    State(state): State<Arc<AppState>>,
+    _admin: caller::AdminCaller,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Response {
+    let now = state.clock.now();
+    common::audit::serve(&state.pool, &state.internal_key, now, &headers, &uri).await
 }
 
 async fn not_found() -> Response {

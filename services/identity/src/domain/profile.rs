@@ -6,10 +6,34 @@ pub const MAX_DISPLAY_NAME_CHARS: usize = 60;
 pub const MAX_DEVICE_NAME_CHARS: usize = 100;
 pub const MAX_DEVICE_FIELD_CHARS: usize = 40;
 
+/// Learner and staff are separate accounts; a sign-in code is for one of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AccountType {
+    Learner,
+    Staff,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Locale {
     Vi,
     En,
+}
+
+impl AccountType {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Learner => "learner",
+            Self::Staff => "staff",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "learner" => Some(Self::Learner),
+            "staff" => Some(Self::Staff),
+            _ => None,
+        }
+    }
 }
 
 impl Locale {

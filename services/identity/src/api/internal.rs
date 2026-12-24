@@ -18,9 +18,10 @@ use super::error::{ApiError, ApiResult};
 use super::idempotent::Reply;
 use super::views;
 use crate::app::AppState;
-use crate::store::accounts;
+use crate::domain::groups::{Limits, combine_flags};
 use crate::store::prefs;
 use crate::store::sessions;
+use crate::store::{accounts, groups, users};
 
 pub const DEFAULT_SINCE_MINUTES: i64 = 15;
 pub const MAX_SINCE_MINUTES: i64 = 60;
@@ -95,6 +96,30 @@ pub async fn user_profile(
             "profile": profile.to_json(),
             "settings": settings.to_json(),
         }),
+    )
+    .into_response())
+}
+
+/// What the groups of a user allow right now, for the service that counts the spending.
+pub async fn user_limits(
+    State(state): State<Arc<AppState>>,
+    _caller: ServiceCaller,
+    Path(raw_id): Path<String>,
+) -> ApiResult<Response> {
+    let not_found = || ApiError::from(Problem::not_found());
+    let user_id = Uuid::parse_str(&raw_id).map_err(|_| not_found())?;
+    let mut connection = state.pool.acquire().await?;
+    if !users::exists(&mut connection, user_id).await? {
+        return Err(not_found());
+    }
+    let grants = groups::active_grants(&mut connection, user_id, state.clock.now()).await?;
+    let limits = grants.iter().fold(Limits::default(), |all, (limits, _)| {
+        all.most_generous(*limits)
+    });
+    let flags = combine_flags(grants.into_iter().map(|(_, flags)| flags));
+    Ok(Reply::json(
+        StatusCode::OK,
+        json!({"user_id": user_id, "limits": limits, "flags": flags}),
     )
     .into_response())
 }

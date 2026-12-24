@@ -11,6 +11,7 @@ use common::auth::{AccessClaims, Role};
 use common::problem::{Problem, code};
 use common::trace::TraceId;
 use serde_json::json;
+use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -24,7 +25,7 @@ use crate::app::AppState;
 use crate::domain::otp::{
     CODE_TTL_SECS, RESEND_AFTER_SECS, TryOutcome, generate_code, is_code_format, wrong_try,
 };
-use crate::domain::profile::{DeviceInfo, Locale, device_info};
+use crate::domain::profile::{AccountType, DeviceInfo, Locale, device_info};
 use crate::domain::session::{
     RefreshDecision, SessionFacts, decide_refresh, hash_refresh_token, new_refresh_token,
     session_expiry,
@@ -33,6 +34,7 @@ use crate::domain::{email, session};
 use crate::events;
 use crate::mail::CodeMail;
 use crate::store::accounts::{self, UserRecord};
+use crate::store::groups;
 use crate::store::otp::{self, Claim, CreateOutcome, NewChallenge};
 use crate::store::sessions::{self, NewSession, RevokeReason, Rotation};
 
@@ -93,7 +95,7 @@ pub async fn request_otp(
 }
 
 async fn send_code(state: &AppState, bytes: &[u8]) -> ApiResult<Reply> {
-    let map = parse_object(bytes, &["email", "locale"])?;
+    let map = parse_object(bytes, &["email", "locale", "account"])?;
     let mut reader = FieldReader::new();
     let email = reader.string(&map, "email").and_then(|raw| {
         let normalized = email::normalize(raw).ok();
@@ -109,8 +111,18 @@ async fn send_code(state: &AppState, bytes: &[u8]) -> ApiResult<Reply> {
         }
         parsed
     });
+    let account = match map.get("account") {
+        None => Some(AccountType::Learner),
+        Some(value) => {
+            let parsed = value.as_str().and_then(AccountType::parse);
+            if parsed.is_none() {
+                reader.invalid("account");
+            }
+            parsed
+        }
+    };
     reader.finish()?;
-    let (Some(email), Some(locale)) = (email, locale) else {
+    let (Some(email), Some(locale), Some(account)) = (email, locale, account) else {
         return Err(ApiError::from(Problem::internal()));
     };
 
@@ -122,6 +134,7 @@ async fn send_code(state: &AppState, bytes: &[u8]) -> ApiResult<Reply> {
         id: challenge_id,
         email: &email,
         locale: locale.as_str(),
+        account_type: account.as_str(),
         code_hmac: &code_hmac,
         now,
         expires_at: now + Duration::seconds(CODE_TTL_SECS),
@@ -267,17 +280,29 @@ async fn sign_in(state: &AppState, trace_id: &str, bytes: &[u8]) -> ApiResult<Re
     if !otp::consume(&mut transaction, input.challenge_id, now).await? {
         return Err(invalid_code());
     }
-    let (user, created) = accounts::find_or_create_learner(
-        &mut transaction,
-        state.ids.next_id(),
-        &claimed.email,
-        &claimed.locale,
-        now,
-    )
-    .await?;
-    if !user.is_active() {
-        return Err(invalid_code());
-    }
+    let (found, created) = match AccountType::parse(&claimed.account_type) {
+        Some(AccountType::Learner) => {
+            accounts::find_or_create_learner(
+                &mut transaction,
+                state.ids.next_id(),
+                &claimed.email,
+                &claimed.locale,
+                now,
+            )
+            .await?
+        }
+        Some(AccountType::Staff) => {
+            let staff = accounts::find_staff(&mut transaction, &claimed.email).await?;
+            (staff.ok_or_else(invalid_code)?, false)
+        }
+        None => return Err(ApiError::from(Problem::internal())),
+    };
+    // Read again under a row lock, held until the session is written: an administrator who locks
+    // the account or changes its roles meanwhile waits, and then finds the session to end.
+    let user = accounts::get_for_update(&mut transaction, found.id)
+        .await?
+        .filter(UserRecord::is_active)
+        .ok_or_else(invalid_code)?;
     if created {
         events::user_created(
             &state.outbox,
@@ -304,39 +329,62 @@ async fn sign_in(state: &AppState, trace_id: &str, bytes: &[u8]) -> ApiResult<Re
         },
     )
     .await?;
-    let roles = accounts::roles_of(&mut transaction, user.id).await?;
+    let standing = standing_of(&mut transaction, user.id, false, now).await?;
     transaction.commit().await?;
     tracing::info!(user_id = %user.id, session_id = %session_id, new_account = created, "signed in");
 
-    let (access, claims) = issue_access(state, &user, session_id, device_id, &roles, now)?;
+    let (access, claims) = issue_access(state, user.id, session_id, device_id, &standing, now)?;
     let body = views::session(
         session_id,
         device_id,
         expiry_of(&claims),
-        views::me(&user, &roles),
+        views::me(&user, &standing.roles, &standing.groups),
     );
     Ok(Reply::json(StatusCode::OK, body)
         .with_header(header::SET_COOKIE, &cookies::access(&access))
         .with_header(header::SET_COOKIE, &cookies::refresh(&refresh_token)))
 }
 
-fn issue_access(
+/// What an access token says about a person besides who they are.
+pub(super) struct Standing {
+    pub roles: Vec<Role>,
+    /// Names of the groups that count now.
+    pub groups: Vec<String>,
+    /// The session passed the second factor.
+    pub two_factor: bool,
+}
+
+pub(super) async fn standing_of(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    two_factor: bool,
+    now: OffsetDateTime,
+) -> ApiResult<Standing> {
+    Ok(Standing {
+        roles: accounts::roles_of(connection, user_id).await?,
+        groups: groups::active_names(connection, user_id, now).await?,
+        two_factor,
+    })
+}
+
+pub(super) fn issue_access(
     state: &AppState,
-    user: &UserRecord,
+    user_id: Uuid,
     session_id: Uuid,
     device_id: Uuid,
-    roles: &[Role],
+    standing: &Standing,
     now: OffsetDateTime,
 ) -> ApiResult<(String, AccessClaims)> {
-    let claims = AccessClaims::issue(
+    let mut claims = AccessClaims::issue(
         now,
-        user.id,
+        user_id,
         session_id,
         device_id,
-        roles.to_vec(),
-        Vec::new(),
+        standing.roles.clone(),
+        standing.groups.clone(),
         state.ids.next_id(),
     );
+    claims.mfa = standing.two_factor;
     let token = state.keys.signer().sign(&claims).map_err(|error| {
         tracing::error!(error = %error, "cannot sign the access token");
         ApiError::from(Problem::internal())
@@ -442,7 +490,8 @@ async fn refresh_session(
         .await?
         .filter(UserRecord::is_active)
         .ok_or_else(|| unauthorized(code::SESSION_REVOKED, "The session was signed out."))?;
-    let roles = accounts::roles_of(&mut transaction, user.id).await?;
+    let two_factor = row.two_factor_at.is_some();
+    let standing = standing_of(&mut transaction, user.id, two_factor, now).await?;
 
     let mut new_refresh = None;
     if decision == RefreshDecision::Rotate {
@@ -462,12 +511,12 @@ async fn refresh_session(
     }
     transaction.commit().await?;
 
-    let (access, claims) = issue_access(state, &user, row.id, row.device_id, &roles, now)?;
+    let (access, claims) = issue_access(state, user.id, row.id, row.device_id, &standing, now)?;
     let body = views::session(
         row.id,
         row.device_id,
         expiry_of(&claims),
-        views::me(&user, &roles),
+        views::me(&user, &standing.roles, &standing.groups),
     );
     let mut reply = Reply::json(StatusCode::OK, body)
         .with_header(header::SET_COOKIE, &cookies::access(&access));

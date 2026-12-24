@@ -306,13 +306,34 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   // Served, and user B's 404 is proved in services/learning/tests/t5_06_notify.rs. No public call
   // gives a notification id before the inbox, so the end-to-end row waits for it.
   { operation: "POST /api/v1/notifications/{notification_id}/snooze", deferred: "T-5-07" },
-  { operation: "GET /api/v1/admin/users/{user_id}", deferred: "T-5-22" },
-  { operation: "POST /api/v1/admin/users/{user_id}/lock", deferred: "T-5-22" },
-  { operation: "POST /api/v1/admin/users/{user_id}/unlock", deferred: "T-5-22" },
-  { operation: "PUT /api/v1/admin/users/{user_id}/roles", deferred: "T-5-22" },
-  { operation: "PUT /api/v1/admin/users/{user_id}/groups", deferred: "T-5-22" },
-  { operation: "PATCH /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
-  { operation: "DELETE /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
+  {
+    operation: "GET /api/v1/admin/users/{user_id}",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/users/{user_id}/lock",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/users/{user_id}/unlock",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "PUT /api/v1/admin/users/{user_id}/roles",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "PUT /api/v1/admin/users/{user_id}/groups",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "PATCH /api/v1/admin/groups/{group_id}",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
+  {
+    operation: "DELETE /api/v1/admin/groups/{group_id}",
+    test: "f14_r08_a_learner_gets_403_on_admin_user_calls",
+  },
   {
     operation: "GET /api/v1/admin/ai/tasks/{task}/profiles",
     test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",

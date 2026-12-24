@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
-use common::auth::{AccessClaims, AccessTokenVerifier, Jwks, VerifyError};
+use common::auth::{AccessClaims, AccessTokenVerifier, Jwks, StepUpClaims, VerifyError};
 use common::events::Clock;
 use tokio::sync::{Mutex as AsyncMutex, watch};
 use tokio::time::Instant;
@@ -175,6 +175,16 @@ impl Auth {
             return Err(AuthFailure::SessionRevoked);
         }
         Ok(claims)
+    }
+
+    /// True when `token` proves that the person behind `claims` confirmed a dangerous action
+    /// from this same session a few minutes ago.
+    pub fn confirms(&self, token: &str, claims: &AccessClaims) -> bool {
+        self.verifier()
+            .and_then(|verifier| verifier.verify_step_up(token, self.clock.now()).ok())
+            .is_some_and(|step_up: StepUpClaims| {
+                step_up.sub == claims.sub && step_up.sid == claims.sid
+            })
     }
 
     /// A token with a `kid` we do not know may mean that identity rotated its key. We look

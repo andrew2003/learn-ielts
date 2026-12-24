@@ -15,6 +15,7 @@ use serde_json::json;
 use crate::app::AppState;
 
 pub mod activity;
+pub mod audit;
 pub mod body;
 pub mod caller;
 pub mod card_imports;
@@ -76,6 +77,7 @@ fn routes() -> Routes {
             post(dictation::save_dictation),
         ),
         ("/api/v1/activity", post(activity::record_activity)),
+        ("/api/v1/admin/audit/learning", get(audit::list)),
         ("/api/v1/streak", get(streak::get)),
         (
             "/api/v1/notifications/{notification_id}/snooze",

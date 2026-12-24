@@ -8,6 +8,7 @@ pub const REFRESH_COOKIE: &str = "ielts_rt";
 pub const APP_VERSION_HEADER: &str = "x-app-version";
 pub const REQUESTED_WITH_HEADER: &str = "x-requested-with";
 pub const REQUESTED_WITH_VALUE: &str = "ielts-web";
+pub const STEP_UP_HEADER: &str = "x-step-up";
 
 const HOP_BY_HOP: [&str; 8] = [
     "connection",

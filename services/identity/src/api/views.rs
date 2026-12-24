@@ -15,13 +15,13 @@ pub fn rfc3339(at: OffsetDateTime) -> String {
         .unwrap_or_default()
 }
 
-pub fn me(user: &UserRecord, roles: &[Role]) -> Value {
+pub fn me(user: &UserRecord, roles: &[Role], groups: &[String]) -> Value {
     json!({
         "id": user.id,
         "email": user.email,
         "display_name": user.display_name,
         "roles": roles.iter().map(|role| role.as_str()).collect::<Vec<_>>(),
-        "groups": Vec::<String>::new(),
+        "groups": groups,
         "tz": user.tz,
         "locale": user.locale,
     })

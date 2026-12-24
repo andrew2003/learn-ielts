@@ -62,7 +62,10 @@ describe("admin AI contract", () => {
       );
     }
     const paths = Object.keys(at(document, "paths") as JsonObject);
-    expect(paths.filter((path) => path.startsWith("/api/v1/admin/"))).toHaveLength(8);
+    const adminPaths = paths.filter((path) => path.startsWith("/api/v1/admin/"));
+    expect(adminPaths.filter((path) => path.startsWith("/api/v1/admin/ai/"))).toHaveLength(8);
+    expect(adminPaths).toHaveLength(9);
+    expect(adminPaths).toContain("/api/v1/admin/audit/ai-media");
   });
 
   it("f14_r07_dangerous_ai_calls_need_step_up", () => {

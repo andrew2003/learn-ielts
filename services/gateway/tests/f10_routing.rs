@@ -136,7 +136,9 @@ async fn f10_r03_routing_table_longest_match() {
     ];
     for (path, owner) in table {
         let before = harness.counts();
-        let request = if path == "/api/v1/auth/otp" {
+        let request = if path.starts_with("/api/v1/admin/") {
+            harness.as_admin(get(path), person)
+        } else if path == "/api/v1/auth/otp" {
             post(path).web()
         } else {
             harness.as_person(get(path), person)
@@ -344,7 +346,7 @@ async fn f10_r03_identity_down_at_start_closes_admin_only() {
     harness.identity.set_revoked(Some(vec![]));
     harness.wait_for_list().await;
     let admin = harness
-        .send(harness.as_person(get("/api/v1/admin/users"), person))
+        .send(harness.as_admin(get("/api/v1/admin/users"), person))
         .await;
     assert_eq!(admin.status, 200, "{}", admin.text());
     let ready = harness.send(get("/ready")).await;

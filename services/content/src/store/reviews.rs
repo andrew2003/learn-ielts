@@ -262,7 +262,7 @@ pub async fn decide(
     tx: &mut Transaction<'_, Postgres>,
     env: ImportEnv<'_>,
     decision: Decision<'_>,
-) -> Result<(), DecideError> {
+) -> Result<(ItemKind, Uuid), DecideError> {
     let now = env.ctx.now;
     let test_id: Uuid = sqlx::query_scalar("SELECT test_id FROM review_items WHERE id = $1")
         .bind(decision.item_id)
@@ -333,7 +333,7 @@ pub async fn decide(
     };
     log(tx, now, entry).await?;
     if kind == ItemKind::Report {
-        return Ok(());
+        return Ok((kind, test_id));
     }
     if decision.verdict == Verdict::Approve {
         sqlx::query("UPDATE tests SET shared_at = $2, updated_at = $2 WHERE id = $1")
@@ -367,7 +367,7 @@ pub async fn decide(
         }),
     )
     .await?;
-    Ok(())
+    Ok((kind, test_id))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -422,13 +422,13 @@ pub async fn take_down(
     moderator: Uuid,
     test_id: Uuid,
     reason: &str,
-) -> Result<(), TakedownError> {
+) -> Result<bool, TakedownError> {
     let test = lock_sharing(tx, test_id).await?;
     if !test.is_shared {
         return Err(TakedownError::NotFound);
     }
     if test.is_withdrawn {
-        return Ok(());
+        return Ok(false);
     }
     sqlx::query("UPDATE tests SET withdrawn_at = $2, updated_at = $2 WHERE id = $1")
         .bind(test_id)
@@ -452,7 +452,7 @@ pub async fn take_down(
         json!({"test_id": test_id, "version_ids": version_ids, "reason_code": COMPLAINT}),
     )
     .await?;
-    Ok(())
+    Ok(true)
 }
 
 /// Opens a withdrawn test again, also when it stopped being shared meanwhile: otherwise its
@@ -462,11 +462,11 @@ pub async fn reinstate(
     env: ImportEnv<'_>,
     moderator: Uuid,
     test_id: Uuid,
-) -> Result<(), TakedownError> {
+) -> Result<bool, TakedownError> {
     let test = lock_sharing(tx, test_id).await?;
     if !test.is_withdrawn {
         return if test.is_shared {
-            Ok(())
+            Ok(false)
         } else {
             Err(TakedownError::NotFound)
         };
@@ -493,5 +493,5 @@ pub async fn reinstate(
         json!({"test_id": test_id, "version_ids": version_ids}),
     )
     .await?;
-    Ok(())
+    Ok(true)
 }

@@ -8,8 +8,10 @@ use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::Response;
+use common::audit::{self, Actor, Code, Entry, Fields, Value as Kept};
 use common::problem::{FieldError, Problem};
 use serde_json::{Map, Value, json};
+use sqlx::{Postgres, Transaction};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -267,6 +269,55 @@ pub async fn claim_review_item(
     .await
 }
 
+struct Change<'a> {
+    action: &'static str,
+    target_type: &'static str,
+    target_id: Uuid,
+    before: Fields,
+    after: Fields,
+    reason: Option<&'a str>,
+}
+
+async fn audit_change(
+    tx: &mut Transaction<'_, Postgres>,
+    state: &AppState,
+    caller: StaffCaller,
+    change: Change<'_>,
+) -> ApiResult<()> {
+    let entry = Entry {
+        actor: Actor::Person {
+            id: caller.user_id,
+            role: caller.role,
+        },
+        action: change.action,
+        target_type: change.target_type,
+        target_id: Code::from(change.target_id),
+        before: change.before,
+        after: change.after,
+        reason: change.reason.map(str::to_owned),
+    };
+    audit::record(tx, state.ids.next_id(), state.clock.now(), &entry).await?;
+    Ok(())
+}
+
+fn named(name: &'static str, text: &str) -> Fields {
+    Code::new(text)
+        .map(|code| (name, Kept::Code(code)))
+        .into_iter()
+        .collect()
+}
+
+fn withdrawal(action: &'static str, test_id: Uuid, was_withdrawn: bool) -> Change<'static> {
+    Change {
+        action,
+        target_type: "test",
+        target_id: test_id,
+        before: vec![("withdrawn", Kept::Bool(was_withdrawn))],
+        after: vec![("withdrawn", Kept::Bool(!was_withdrawn))],
+        reason: None,
+    }
+}
+
 struct DecisionBody {
     verdict: Verdict,
     reason: Option<String>,
@@ -353,7 +404,19 @@ pub async fn decide_review_item(
             reason: request.reason.as_deref(),
             seen_version_ids: request.seen_version_ids.as_deref(),
         };
-        reviews::decide(&mut tx, env(&state), decision).await?;
+        let (kind, test_id) = reviews::decide(&mut tx, env(&state), decision).await?;
+        let mut after = named("state", request.verdict.state());
+        after.extend(named("kind", kind.as_str()));
+        after.push(("test_id", Kept::Id(test_id)));
+        let change = Change {
+            action: "content.review_decision",
+            target_type: "review_item",
+            target_id: id,
+            before: named("state", "open"),
+            after,
+            reason: request.reason.as_deref(),
+        };
+        audit_change(&mut tx, &state, caller, change).await?;
         tx.commit().await?;
         Ok(Reply::json(
             StatusCode::OK,
@@ -395,7 +458,13 @@ pub async fn take_down_test(
         let id = parse_id(&test_id)?;
         let reason = parse_takedown(&bytes)?;
         let mut tx = state.pool.begin().await?;
-        reviews::take_down(&mut tx, env(&state), moderator, id, &reason).await?;
+        if reviews::take_down(&mut tx, env(&state), moderator, id, &reason).await? {
+            let change = Change {
+                reason: Some(&reason),
+                ..withdrawal("content.test_takedown", id, false)
+            };
+            audit_change(&mut tx, &state, caller, change).await?;
+        }
         tx.commit().await?;
         Ok(Reply::empty(StatusCode::NO_CONTENT))
     })
@@ -421,9 +490,28 @@ pub async fn reinstate_test(
     run(&state, call, || async {
         let id = parse_id(&test_id)?;
         let mut tx = state.pool.begin().await?;
-        reviews::reinstate(&mut tx, env(&state), moderator, id).await?;
+        if reviews::reinstate(&mut tx, env(&state), moderator, id).await? {
+            let change = withdrawal("content.test_reinstate", id, true);
+            audit_change(&mut tx, &state, caller, change).await?;
+        }
         tx.commit().await?;
         Ok(Reply::empty(StatusCode::NO_CONTENT))
     })
+    .await
+}
+
+/// `GET /api/v1/admin/audit/content`
+pub async fn list_audit(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Response {
+    audit::serve(
+        &state.pool,
+        &state.internal_key,
+        state.clock.now(),
+        &headers,
+        &uri,
+    )
     .await
 }

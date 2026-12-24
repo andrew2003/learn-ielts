@@ -17,6 +17,7 @@ pub mod codes {
     pub const TOO_MANY_STREAMS: &str = "TOO_MANY_STREAMS";
     pub const NOT_READY: &str = "NOT_READY";
     pub const METHOD_NOT_ALLOWED: &str = "METHOD_NOT_ALLOWED";
+    pub const TWO_FACTOR_REQUIRED: &str = "TWO_FACTOR_REQUIRED";
 }
 
 pub fn not_found() -> Response {
@@ -62,6 +63,24 @@ pub fn csrf_rejected() -> Response {
 
 pub fn unauthenticated() -> Response {
     Problem::unauthenticated().into_response()
+}
+
+pub fn forbidden() -> Response {
+    Problem::new(
+        StatusCode::FORBIDDEN,
+        code::FORBIDDEN,
+        "You are not allowed to do this.",
+    )
+    .into_response()
+}
+
+pub fn two_factor_required() -> Response {
+    Problem::new(
+        StatusCode::FORBIDDEN,
+        codes::TWO_FACTOR_REQUIRED,
+        "Two-step sign-in is needed here.",
+    )
+    .into_response()
 }
 
 pub fn session_revoked() -> Response {

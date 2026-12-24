@@ -1,6 +1,7 @@
 //! The checks every request under `/api/v1` goes through, in this order: path hygiene, the
-//! admin lock, the route, the app version, CSRF, the token, the rate limit. Then the request is
-//! answered by the gateway itself or passed on.
+//! admin lock, the route, the app version, CSRF, the token, the rate limit, the staff role and
+//! second factor on admin routes. Then the request is answered by the gateway itself or passed
+//! on.
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -8,13 +9,13 @@ use std::sync::Arc;
 use axum::extract::{ConnectInfo, Request, State};
 use axum::http::{HeaderMap, Method};
 use axum::response::Response;
-use common::auth::AccessClaims;
+use common::auth::{AccessClaims, Role};
 use sha2::{Digest, Sha256};
 
 use super::errors::{self, not_found};
 use super::headers::{
-    APP_VERSION_HEADER, REQUESTED_WITH_HEADER, REQUESTED_WITH_VALUE, access_token, bearer,
-    has_app_cookie, text,
+    APP_VERSION_HEADER, REQUESTED_WITH_HEADER, REQUESTED_WITH_VALUE, STEP_UP_HEADER, access_token,
+    bearer, has_app_cookie, text,
 };
 use super::observe::UserHash;
 use super::{events, meta, proxy};
@@ -80,13 +81,21 @@ async fn run(state: &Arc<AppState>, request: Request, user_hash: &mut Option<Str
         return rejection;
     }
 
+    let admin = routes::is_admin(&path);
+    if admin && let Some(rejection) = check_staff(claims.as_ref()) {
+        return rejection;
+    }
+
     match (target, upstream) {
         (Target::Meta, _) => meta::answer(state),
         (Target::Events, _) => match claims {
             Some(claims) => events::open(state, request.headers(), &claims),
             None => errors::unauthenticated(),
         },
-        (_, Some(upstream)) => proxy::forward(state, upstream, request, claims.as_ref()).await,
+        (_, Some(upstream)) => {
+            let confirmed = admin && confirmed(state, request.headers(), claims.as_ref());
+            proxy::forward(state, upstream, request, claims.as_ref(), confirmed).await
+        }
         _ => not_found(),
     }
 }
@@ -137,6 +146,26 @@ fn check_csrf(state: &AppState, headers: &HeaderMap, method: &Method) -> Option<
 async fn authenticate(state: &AppState, headers: &HeaderMap) -> Result<AccessClaims, AuthFailure> {
     let token = access_token(headers).ok_or(AuthFailure::Unauthenticated)?;
     state.auth.verify(token).await
+}
+
+fn check_staff(claims: Option<&AccessClaims>) -> Option<Response> {
+    let Some(claims) = claims else {
+        return Some(errors::unauthenticated());
+    };
+    let staff = claims
+        .roles
+        .iter()
+        .any(|role| matches!(role, Role::Moderator | Role::Admin));
+    if !staff {
+        return Some(errors::forbidden());
+    }
+    (!claims.mfa).then(errors::two_factor_required)
+}
+
+fn confirmed(state: &AppState, headers: &HeaderMap, claims: Option<&AccessClaims>) -> bool {
+    text(headers, STEP_UP_HEADER)
+        .zip(claims)
+        .is_some_and(|(token, claims)| state.auth.confirms(token, claims))
 }
 
 fn failure_response(failure: AuthFailure) -> Response {

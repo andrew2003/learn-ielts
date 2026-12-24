@@ -15,6 +15,7 @@ use crate::app::AppState;
 
 pub mod annotations;
 pub mod attempts;
+pub mod audit;
 pub mod body;
 pub mod caller;
 pub mod clock;
@@ -35,6 +36,7 @@ type Routes = Vec<(&'static str, MethodRouter<Arc<AppState>>)>;
 /// in the contract cannot appear unnoticed.
 fn routes() -> Routes {
     vec![
+        ("/api/v1/admin/audit/practice", get(audit::list)),
         ("/api/v1/attempts", post(attempts::create_attempt)),
         ("/api/v1/attempts/{attempt_id}", get(attempts::get_attempt)),
         (

@@ -28,6 +28,7 @@ fn routes() -> Routes {
         ("/api/v1/jobs/{job_id}", get(jobs::get_job)),
         ("/api/v1/jobs/{job_id}/cancel", post(jobs::cancel_job)),
         ("/api/v1/voices", get(tts::list_voices)),
+        ("/api/v1/admin/audit/ai-media", get(admin::list_audit)),
         ("/api/v1/admin/ai/tasks", get(admin::list_tasks)),
         (
             "/api/v1/admin/ai/tasks/{task}/profiles",

@@ -87,7 +87,8 @@ pub struct Call<'a> {
     pub body: &'a [u8],
 }
 
-fn key_of(headers: &HeaderMap) -> ApiResult<Uuid> {
+/// The key of a write. Writes that must remember nothing only check that it is there.
+pub fn key_of(headers: &HeaderMap) -> ApiResult<Uuid> {
     headers
         .get(IDEMPOTENCY_KEY_HEADER)
         .and_then(|value| value.to_str().ok())
