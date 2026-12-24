@@ -381,6 +381,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The caller's submitted and graded attempts, newest first.
+         * @description F12-R08. Only the caller's attempts that were submitted, newest first by `(submitted_at, id)`. `raw`, `max`
+         *     and `band` are null until the attempt is graded and come from the newest grade. A band is always an estimate.
+         *     No answer and no key. To filter by a label, ask content for the tests of the label and send their ids as
+         *     `test_id`. A malformed filter, cursor or range answers 422.
+         */
+        get: operations["listHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit/practice": {
         parameters: {
             query?: never;
@@ -405,6 +428,38 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Where the test of the attempt came from. Absent or null for older attempts.
+         * @enum {string}
+         */
+        SourceKind: "official" | "practice" | "user_upload" | "ai_made";
+        HistoryPage: {
+            items: components["schemas"]["HistoryEntry"][];
+            next_cursor: string | null;
+        };
+        /** @description One submitted attempt. It never carries an answer or a key. */
+        HistoryEntry: {
+            /** Format: uuid */
+            attempt_id: string;
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            mode: components["schemas"]["AttemptMode"];
+            state: components["schemas"]["AttemptState"];
+            /** Format: uuid */
+            test_id: string;
+            /** Format: uuid */
+            section_id: string;
+            /** Format: uuid */
+            version_id: string;
+            /** Format: date-time */
+            submitted_at: string;
+            raw: number | null;
+            max: number | null;
+            /** @description Estimated band; null while ungraded or when the grade has none. */
+            band: number | null;
+            flags: components["schemas"]["AttemptFlag"][];
+            source_kind: components["schemas"]["SourceKind"] | null;
+        };
         AuditPage: {
             items: components["schemas"]["AuditEntry"][];
             next_cursor: string | null;
@@ -1011,6 +1066,25 @@ export interface components {
              * @description When this grade was made (UTC).
              */
             graded_at: string;
+            /**
+             * Format: date-time
+             * @description When the attempt was submitted (UTC).
+             */
+            submitted_at?: string;
+            /** @description Questions that could be scored in this grade. */
+            max?: number;
+            /** @description Estimated band of this grade. Absent when there is none. */
+            band?: number;
+            /** @description Open string. `BELOW_4` when the score is under the lowest row of the band table. */
+            band_note?: string;
+            /** @description The band table version the band came from. */
+            band_table_version?: number;
+            source_kind?: components["schemas"]["SourceKind"];
+            /**
+             * @description Trust of the test the attempt was made from. Absent for older attempts.
+             * @enum {string}
+             */
+            trust?: "official" | "recalled" | "unverified";
             /** @description The flags of this grade. */
             flags: components["schemas"]["AttemptFlag"][];
             /** @description Every question the attempt covers, in number order. */
@@ -1023,6 +1097,8 @@ export interface components {
             part: number;
             /** @description Slug of the question group's type, from the snapshot. Absent when the snapshot has no groups. */
             type?: string;
+            /** @description Topic label of the question's part, from the snapshot. Absent when none. */
+            topic?: string;
             correct: boolean;
             given: components["schemas"]["ResponseValue"];
             accepted: string[];
@@ -2650,6 +2726,69 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listHistory: {
+        parameters: {
+            query?: {
+                /** @description Only this skill. */
+                skill?: "listening" | "reading" | "writing" | "speaking";
+                /** @description Only this mode. */
+                mode?: components["schemas"]["AttemptMode"];
+                /** @description Only attempts submitted at or after this instant. */
+                from?: string;
+                /** @description Only attempts submitted before this instant; must be after `from`. */
+                to?: string;
+                /** @description Only attempts of these tests. Repeat the parameter for several. */
+                test_id?: string[];
+                /** @description Page size. */
+                limit?: number;
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "attempt_id": "0192f9a0-7c3e-7b52-9a10-3d5e8f1a2b01",
+                     *           "skill": "listening",
+                     *           "mode": "exam",
+                     *           "state": "graded",
+                     *           "test_id": "0192f2a0-0000-7000-8000-000000000011",
+                     *           "section_id": "0192f2a0-0000-7000-8000-000000000010",
+                     *           "version_id": "0192f2a0-0000-7000-8000-000000000001",
+                     *           "submitted_at": "2026-12-24T08:30:00Z",
+                     *           "raw": 31,
+                     *           "max": 40,
+                     *           "band": 7,
+                     *           "flags": [],
+                     *           "source_kind": "user_upload"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

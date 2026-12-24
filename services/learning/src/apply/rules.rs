@@ -270,6 +270,7 @@ mod tests {
             accepted: accepted.iter().map(|s| (*s).to_owned()).collect(),
             evidence: None,
             group: None,
+            topic: None,
         }
     }
 
@@ -286,6 +287,13 @@ mod tests {
             graded_at: OffsetDateTime::UNIX_EPOCH,
             flags: flags.iter().map(|s| (*s).to_owned()).collect(),
             questions,
+            submitted_at: None,
+            max: None,
+            band: None,
+            band_note: None,
+            band_table_version: None,
+            source_kind: None,
+            trust: None,
         }
     }
 

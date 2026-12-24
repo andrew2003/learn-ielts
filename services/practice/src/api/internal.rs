@@ -10,6 +10,7 @@ use axum::response::Response;
 use common::problem::Problem;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::body::{field_error, parse_id};
@@ -54,13 +55,16 @@ struct Item {
 }
 
 impl Item {
-    fn to_json(&self, kind: Option<&str>) -> Value {
+    fn to_json(&self, kind: Option<&str>, topic: Option<&str>) -> Value {
         let mut item = Map::new();
         item.insert("question_id".to_owned(), json!(self.question_id));
         item.insert("number".to_owned(), json!(self.number));
         item.insert("part".to_owned(), json!(self.part));
         if let Some(kind) = kind {
             item.insert("type".to_owned(), json!(kind));
+        }
+        if let Some(topic) = topic {
+            item.insert("topic".to_owned(), json!(topic));
         }
         item.insert("correct".to_owned(), json!(self.correct));
         item.insert("given".to_owned(), self.given.clone());
@@ -150,6 +154,49 @@ fn group_types(snapshot: Option<&Snapshot>) -> BTreeMap<Uuid, String> {
         .collect()
 }
 
+fn part_topic(snapshot: Option<&Snapshot>, part: u32) -> Option<&str> {
+    snapshot?
+        .parts
+        .iter()
+        .find(|info| u32::from(info.part) == part)?
+        .topic
+        .as_deref()
+}
+
+/// What the statistics need besides the questions. A field with no value is left out: an attempt
+/// saved before the section carried these facts has none.
+fn optional_fields(
+    submitted_at: Option<OffsetDateTime>,
+    grade: &grades::GradeRow,
+    snapshot: Option<&Snapshot>,
+) -> [(&'static str, Option<Value>); 7] {
+    [
+        ("submitted_at", submitted_at.map(|at| json!(timestamp(at)))),
+        ("max", Some(json!(grade.max))),
+        ("band", grade.band.map(|band| json!(band))),
+        (
+            "band_note",
+            grade.band_note.as_ref().map(|note| json!(note)),
+        ),
+        (
+            "band_table_version",
+            grade.band_table_version.map(|version| json!(version)),
+        ),
+        (
+            "source_kind",
+            snapshot
+                .and_then(|snapshot| snapshot.source_kind.as_ref())
+                .map(|kind| json!(kind)),
+        ),
+        (
+            "trust",
+            snapshot
+                .and_then(|snapshot| snapshot.trust.as_ref())
+                .map(|trust| json!(trust)),
+        ),
+    ]
+}
+
 /// `GET /internal/v1/attempts/{attempt_id}/detail`
 pub async fn get_attempt_detail(
     State(state): State<Arc<AppState>>,
@@ -186,9 +233,14 @@ pub async fn get_attempt_detail(
     items.sort_by_key(|item| item.number);
     let questions: Vec<Value> = items
         .iter()
-        .map(|item| item.to_json(types.get(&item.question_id).map(String::as_str)))
+        .map(|item| {
+            item.to_json(
+                types.get(&item.question_id).map(String::as_str),
+                part_topic(snapshot.as_ref(), item.part),
+            )
+        })
         .collect();
-    let body = json!({
+    let mut body = json!({
         "attempt_id": row.id,
         "user_id": row.user_id,
         "skill": row.skill,
@@ -202,6 +254,13 @@ pub async fn get_attempt_detail(
         "flags": grade.flags,
         "questions": questions,
     });
+    if let Some(map) = body.as_object_mut() {
+        for (name, value) in optional_fields(row.submitted_at, &grade, snapshot.as_ref()) {
+            if let Some(value) = value {
+                map.insert(name.to_owned(), value);
+            }
+        }
+    }
     Ok(Reply::json(StatusCode::OK, body).into_response())
 }
 

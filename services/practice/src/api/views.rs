@@ -7,7 +7,7 @@ use time::format_description::well_known::Rfc3339;
 use crate::domain::clock::remaining_ms;
 use crate::domain::practice::{self, Options};
 use crate::domain::rules::{LEASE_GONE_AFTER_MS, RULES};
-use crate::domain::snapshot::Snapshot;
+use crate::domain::snapshot::{PartInfo, Snapshot};
 use crate::store::attempts::AttemptRow;
 use crate::store::reveals::Revealed;
 use crate::store::save::{Current, Rejected};
@@ -147,7 +147,7 @@ pub fn content(row: &AttemptRow, snapshot: &Snapshot) -> Value {
         "version_id": snapshot.version_id,
         "section_id": snapshot.section_id,
         "skill": snapshot.skill,
-        "parts": snapshot.parts,
+        "parts": snapshot.parts.iter().map(PartInfo::for_client).collect::<Vec<_>>(),
         "audio": snapshot.audio,
         "questions": snapshot.questions,
         "rules": RULES,

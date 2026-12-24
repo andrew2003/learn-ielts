@@ -553,3 +553,69 @@ async fn f02_r12_group_choices_and_text_are_cleaned() {
     assert_eq!(group["instruction"].as_str().unwrap().chars().count(), 4000);
     assert!(!reply.text().contains("SECRETEXTRA"));
 }
+
+async fn topic_label(api: &Api, test: Uuid, part: i16, source: &str, value: &str) {
+    sqlx::query(
+        "INSERT INTO test_labels (test_id, field, skill, part, first_question, source, value, \
+         taxonomy_version, updated_at) VALUES ($1, 'topic', '', $2, 0, $3, $4, 1, now())",
+    )
+    .bind(test)
+    .bind(part)
+    .bind(source)
+    .bind(value)
+    .execute(&api.db.pool)
+    .await
+    .unwrap();
+}
+
+fn topics(body: &Value) -> Vec<Option<&str>> {
+    body["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|part| part.get("topic").map(|topic| topic.as_str().unwrap()))
+        .collect()
+}
+
+#[tokio::test]
+async fn f12_r04_snapshot_carries_source_trust_and_topic() {
+    let fx = finished(&TreeSpec::default()).await;
+    let read = || async {
+        let reply = snapshot(&fx.api, fx.section_id, fx.owner.user_id).await;
+        assert_eq!(reply.status, 200, "{}", reply.text());
+        reply.json()
+    };
+
+    let body = read().await;
+    assert_eq!(body["source_kind"], "user_upload");
+    assert_eq!(body["trust"], "unverified");
+    assert_eq!(topics(&body), [None, None, None, None]);
+
+    // A label of the whole test stands for every part; the owner's label wins over the AI's.
+    topic_label(&fx.api, fx.test_id, 0, "ai", "environment").await;
+    assert_eq!(topics(&read().await), [Some("environment"); 4]);
+    topic_label(&fx.api, fx.test_id, 0, "user", "travel").await;
+    assert_eq!(topics(&read().await), [Some("travel"); 4]);
+
+    // A label of one part is closer than the test's.
+    topic_label(&fx.api, fx.test_id, 2, "ai", "health").await;
+    topic_label(&fx.api, fx.test_id, 3, "ai", "work").await;
+    topic_label(&fx.api, fx.test_id, 3, "user", "education").await;
+    sqlx::query("UPDATE tests SET source_kind = 'official', trust = 'official' WHERE id = $1")
+        .bind(fx.test_id)
+        .execute(&fx.api.db.pool)
+        .await
+        .unwrap();
+    let body = read().await;
+    assert_eq!(
+        topics(&body),
+        [
+            Some("travel"),
+            Some("health"),
+            Some("education"),
+            Some("travel")
+        ]
+    );
+    assert_eq!(body["source_kind"], "official");
+    assert_eq!(body["trust"], "official");
+}

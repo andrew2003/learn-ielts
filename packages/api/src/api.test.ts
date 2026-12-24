@@ -917,6 +917,8 @@ const PRACTICE_L1 = [
   "GET /api/v1/admin/audit/practice",
 ];
 
+const PRACTICE_PROGRESS = ["GET /api/v1/history"];
+
 const PRACTICE_INTERNAL = [
   "GET /internal/v1/attempts/{attempt_id}",
   "GET /internal/v1/attempts/{attempt_id}/detail",
@@ -970,9 +972,15 @@ describe("t1_50 practice contract", () => {
       .map((o) => o.label)
       .sort();
 
-    expect(found).toEqual([...PRACTICE_L1, ...PRACTICE_INTERNAL].sort());
+    expect(found).toEqual([...PRACTICE_L1, ...PRACTICE_PROGRESS, ...PRACTICE_INTERNAL].sort());
     const text = readSpec("practice");
-    for (const left of ["/history", "/speaking", "/recordings", "/grades", "/submissions"]) {
+    for (const left of [
+      "/history/compare",
+      "/speaking",
+      "/recordings",
+      "/grades",
+      "/submissions",
+    ]) {
       expect(text, left).not.toContain(left);
     }
     expect(text.match(/\/admin[^\s:"]*/g)).toEqual(["/admin/audit/practice"]);
@@ -1094,9 +1102,17 @@ ${PROBLEM_RESPONSE}`;
         items: Object.keys(items).length > 0 ? shape(items) : null,
       };
     };
+    // The topic of a part is kept for the statistics and never sent to the exam client.
+    const internalOnly: Record<string, string> = { parts: "topic" };
     for (const name of ["parts", "audio", "questions", "rules"]) {
       const ours = asJson(asJson(content["properties"])[name]);
-      const theirs = asJson(asJson(snapshot["properties"])[name]);
+      const theirs = structuredClone(asJson(asJson(snapshot["properties"])[name]));
+      const internal = internalOnly[name];
+      if (internal !== undefined) {
+        const items = asJson(asJson(theirs["items"])["properties"]);
+        expect(Object.keys(items), name).toContain(internal);
+        Reflect.deleteProperty(items, internal);
+      }
       expect(shape(ours), name).toEqual(shape(theirs));
     }
     expect(content["required"]).toEqual(
@@ -2172,9 +2188,11 @@ describe("t2_06 practice attempt detail contract", () => {
       "number",
       "part",
       "question_id",
+      "topic",
       "type",
     ]);
     expect(question["required"]).not.toContain("type");
+    expect(question["required"]).not.toContain("topic");
     expectTypeOf<"/internal/v1/attempts/{attempt_id}/detail">().not.toExtend<keyof AppPaths>();
   });
 });

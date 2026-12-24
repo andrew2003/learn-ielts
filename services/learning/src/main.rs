@@ -143,6 +143,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
                 ids.clone(),
             );
             startup::spawn_profile_consumer(pool.clone(), url.clone(), clock.clone(), ids.clone());
+            startup::spawn_model_consumer(pool.clone(), url.clone(), clock.clone(), ids.clone());
             startup::spawn_contribution_consumer(
                 pool.clone(),
                 url.clone(),

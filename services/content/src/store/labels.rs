@@ -54,6 +54,11 @@ impl TestLabels {
         self.pick(FIELD_TOPIC, 0, 0)
     }
 
+    /// The topic of one part: its own label, else the one of the whole test.
+    pub fn part_topic(&self, part: i16) -> Option<Label> {
+        self.pick(FIELD_TOPIC, part, 0).or_else(|| self.topic())
+    }
+
     pub fn context(&self, part: i16) -> Option<Label> {
         self.pick(FIELD_CONTEXT, part, 0)
     }

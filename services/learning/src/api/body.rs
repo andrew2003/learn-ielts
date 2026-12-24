@@ -49,6 +49,11 @@ pub async fn read_body_up_to(body: Body, max: usize) -> Option<Bytes> {
     axum::body::to_bytes(body, max).await.ok()
 }
 
+/// The `422` of one bad field or query parameter.
+pub fn field_error(field: &str, code: &str) -> ApiError {
+    ApiError::from(Problem::validation(vec![FieldError::new(field, code)]))
+}
+
 /// A path id. One that is not a UUID names nothing, so it is a plain 404.
 pub fn parse_id(text: &str) -> ApiResult<uuid::Uuid> {
     uuid::Uuid::parse_str(text).map_err(|_| ApiError::not_found())

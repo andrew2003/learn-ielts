@@ -2798,9 +2798,12 @@ paths:
                 test_id: 0192f2a0-0000-7000-8000-000000000002
                 section_id: 0192f2a0-0000-7000-8000-000000000003
                 skill: listening
+                source_kind: user_upload
+                trust: unverified
                 parts:
                   - part: 1
                     title: Part 1
+                    topic: travel
                 audio:
                   - part: 1
                     media_id: 0192f2a0-0000-7000-8000-000000000001
@@ -7074,6 +7077,21 @@ components:
             - reading
             - writing
             - speaking
+        source_kind:
+          type: string
+          enum:
+            - official
+            - practice
+            - user_upload
+            - ai_made
+          description: Where the test came from.
+        trust:
+          type: string
+          enum:
+            - official
+            - recalled
+            - unverified
+          description: How far the content of the test can be trusted.
         parts:
           type: array
           items:
@@ -7087,6 +7105,9 @@ components:
                 maximum: 4
               title:
                 type: string
+              topic:
+                type: string
+                description: The topic label of the part (the owner's label wins over the AI's). Absent when none.
         audio:
           type: array
           items:

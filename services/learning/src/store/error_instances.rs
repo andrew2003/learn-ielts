@@ -3,7 +3,7 @@
 use common::taxonomy::Skill;
 use serde_json::Value;
 use sqlx::{PgConnection, Row};
-use time::OffsetDateTime;
+use time::{Date, OffsetDateTime};
 use uuid::Uuid;
 
 use super::StoreError;
@@ -513,4 +513,40 @@ pub async fn mark_guessed(
     .execute(conn)
     .await?;
     Ok(())
+}
+
+/// Counted errors of one day that share skill, code and cause.
+#[derive(Debug, sqlx::FromRow)]
+pub struct DailyCount {
+    pub day: Date,
+    pub skill: String,
+    pub code: String,
+    pub cause: String,
+    pub count: i64,
+}
+
+/// The counted errors of the days after `after` in the learner's zone, newest day first.
+pub async fn daily_counts(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    tz: &str,
+    after: Date,
+    limit: i64,
+) -> Result<Vec<DailyCount>, StoreError> {
+    let sql = concat!(
+        "SELECT (occurred_at AT TIME ZONE $2)::date AS day, skill, \
+         COALESCE(code, upper(question_type), 'OTHER') AS code, \
+         COALESCE(cause, 'NEEDS_CHECK') AS cause, count(*) AS count \
+         FROM error_instances WHERE user_id = $1 AND (occurred_at AT TIME ZONE $2)::date > $3 \
+         AND ",
+        crate::counted_sql!(),
+        " GROUP BY 1, 2, 3, 4 ORDER BY 1 DESC, 2, 3, 4 LIMIT $4"
+    );
+    Ok(sqlx::query_as(sql)
+        .bind(user_id)
+        .bind(tz)
+        .bind(after)
+        .bind(limit)
+        .fetch_all(conn)
+        .await?)
 }

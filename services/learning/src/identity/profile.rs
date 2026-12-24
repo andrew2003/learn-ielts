@@ -12,6 +12,7 @@ use crate::store::{profiles, zone};
 
 /// The zone used when the learner's is not known (Vietnam has no summer time).
 pub const DEFAULT_TZ: &str = "Asia/Ho_Chi_Minh";
+pub const DEFAULT_LOCALE: &str = "vi";
 pub const DEFAULT_MINUTES: i32 = 20;
 pub const DEFAULT_DAYS: i32 = 5;
 /// A copy younger than this, and not marked stale, is used as it is.
@@ -21,6 +22,8 @@ pub const FRESH_FOR: Duration = Duration::minutes(5);
 #[derive(Debug, Clone, PartialEq)]
 pub struct LearnerProfile {
     pub tz: String,
+    /// `vi` or `en`: the language of what the service writes for the learner.
+    pub locale: String,
     pub minutes_per_day: i32,
     pub days_per_week: i32,
     pub weakest_skill: Option<String>,
@@ -36,6 +39,7 @@ impl LearnerProfile {
     pub fn defaults() -> Self {
         Self {
             tz: DEFAULT_TZ.to_owned(),
+            locale: DEFAULT_LOCALE.to_owned(),
             minutes_per_day: DEFAULT_MINUTES,
             days_per_week: DEFAULT_DAYS,
             weakest_skill: None,
@@ -51,6 +55,7 @@ impl LearnerProfile {
     fn from_profile(profile: &Profile) -> Self {
         Self {
             tz: profile.tz.clone(),
+            locale: profile.locale.clone(),
             minutes_per_day: i32::from(profile.minutes_per_day),
             days_per_week: i32::from(profile.days_per_week),
             weakest_skill: profile.weakest_skill.clone(),

@@ -19,6 +19,7 @@ use super::idempotent::Reply;
 use crate::app::AppState;
 use crate::domain::library::reasons;
 use crate::domain::snapshot::{self, Ids};
+use crate::store::labels;
 use crate::store::library::{self, LibraryError};
 use crate::store::snapshots;
 use crate::store::tree::{StateFilter, load_latest_section};
@@ -53,11 +54,11 @@ pub async fn create_snapshot(
     let (test_id, skill) = library::section_test(&state.pool, user_id, section_id)
         .await?
         .ok_or_else(ApiError::not_found)?;
-    match library::get_test(&state.pool, user_id, test_id).await {
-        Ok(_) => {}
+    let test = match library::get_test(&state.pool, user_id, test_id).await {
+        Ok(test) => test,
         Err(LibraryError::Withdrawn) => return Err(test_withdrawn()),
         Err(other) => return Err(other.into()),
-    }
+    };
     let tree = load_latest_section(&state.pool, user_id, test_id, skill, StateFilter::Complete)
         .await?
         .ok_or_else(ApiError::not_found)?;
@@ -79,6 +80,17 @@ pub async fn create_snapshot(
     let question_ids = snapshots::question_ids(&state.pool, tree.head.version_id).await?;
     let file_ids: Vec<Uuid> = tree.content.audio.iter().map(|file| file.file_id).collect();
     let file_hashes = snapshots::file_hashes(&state.pool, user_id, &file_ids).await?;
+    let labels = labels::load(&state.pool, user_id, &[test_id])
+        .await?
+        .labels
+        .remove(&test_id)
+        .unwrap_or_default();
+    let topic_of = |part: i32| {
+        i16::try_from(part)
+            .ok()
+            .and_then(|part| labels.part_topic(part))
+            .map(|label| label.value)
+    };
     let built = snapshot::build(
         &tree.content,
         &Ids {
@@ -89,6 +101,9 @@ pub async fn create_snapshot(
             question_ids: &question_ids,
             answer_group_ids: &tree.answer_group_ids,
             file_hashes: &file_hashes,
+            source_kind: &test.source,
+            trust: &test.trust,
+            topic_of: &topic_of,
         },
     )
     .ok_or_else(|| {

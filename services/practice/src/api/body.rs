@@ -1,7 +1,7 @@
 //! Reading a request body: a size limit and strict JSON objects.
 
 use axum::body::{Body, Bytes};
-use axum::http::StatusCode;
+use axum::http::{StatusCode, Uri};
 use common::problem::{FieldError, Problem, code};
 use serde_json::{Map, Value};
 
@@ -20,6 +20,42 @@ pub async fn read_body(body: Body, limit: usize) -> ApiResult<Bytes> {
             "The request body is too large.",
         ))
     })
+}
+
+/// `%2F` becomes `/`, `+` becomes a space. A bad escape stays as written.
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        let escaped = bytes
+            .get(index + 1..index + 3)
+            .and_then(|pair| std::str::from_utf8(pair).ok())
+            .and_then(|hex| u8::from_str_radix(hex, 16).ok());
+        match (bytes[index], escaped) {
+            (b'%', Some(byte)) => {
+                out.push(byte);
+                index += 2;
+            }
+            (b'+', _) => out.push(b' '),
+            (other, _) => out.push(other),
+        }
+        index += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// The decoded pairs of a query string, in the order they were written.
+pub fn query_pairs(uri: &Uri) -> Vec<(String, String)> {
+    uri.query()
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| !pair.is_empty())
+        .map(|pair| {
+            let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+            (percent_decode(key), percent_decode(value))
+        })
+        .collect()
 }
 
 /// A path id. One that is not a UUID names nothing, so it is a plain 404.

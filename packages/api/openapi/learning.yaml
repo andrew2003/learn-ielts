@@ -6303,9 +6303,9 @@ paths:
             text/csv:
               schema:
                 type: string
-              example: "date,skill,code,count
+              example: "date,skill,code,cause,count
 
-                2026-12-21,listening,FORM_COMPLETION,2
+                2026-12-21,listening,FORM_COMPLETION,SPELLING,2
 
                 "
             application/pdf:
@@ -12657,6 +12657,7 @@ components:
           multipleOf: 0.5
         counted:
           type: boolean
+          description: "True only for the exams the estimate averages now (at most the 3 newest valid ones of the last 60 days). A valid exam that is not used has `counted: false` and `excluded: null`."
         excluded:
           type:
             - string

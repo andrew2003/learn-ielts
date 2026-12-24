@@ -15,6 +15,8 @@ use super::tree::SectionContent;
 pub struct PartOut {
     pub part: i32,
     pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub topic: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -125,6 +127,8 @@ pub struct SnapshotOut {
     pub test_id: Uuid,
     pub section_id: Uuid,
     pub skill: &'static str,
+    pub source_kind: String,
+    pub trust: String,
     pub parts: Vec<PartOut>,
     pub audio: Vec<AudioOut>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -144,6 +148,10 @@ pub struct Ids<'a> {
     pub answer_group_ids: &'a [Uuid],
     /// The SHA-256 of each audio file.
     pub file_hashes: &'a BTreeMap<Uuid, String>,
+    pub source_kind: &'a str,
+    pub trust: &'a str,
+    /// The topic label shown for a part, if it has one.
+    pub topic_of: &'a dyn Fn(i32) -> Option<String>,
 }
 
 /// The snapshot, or `None` when a question or a file has no stored id or hash (the data does not
@@ -219,11 +227,14 @@ pub fn build(content: &SectionContent, ids: &Ids<'_>) -> Option<SnapshotOut> {
         test_id: ids.test_id,
         section_id: ids.section_id,
         skill: ids.skill,
+        source_kind: ids.source_kind.to_owned(),
+        trust: ids.trust.to_owned(),
         parts: parts
             .into_iter()
             .map(|part| PartOut {
                 part,
                 title: format!("Part {part}"),
+                topic: (ids.topic_of)(part),
             })
             .collect(),
         audio,

@@ -106,6 +106,15 @@ pub fn spawn(state: Arc<AppState>, every: Duration) -> tokio::task::JoinHandle<(
                     "grading events swept"
                 );
             }
+            let progress = crate::progress::run_once(&state).await;
+            if progress.filled + progress.skipped + progress.failed > 0 {
+                tracing::info!(
+                    filled = progress.filled,
+                    skipped = progress.skipped,
+                    failed = progress.failed,
+                    "graded attempts kept for progress"
+                );
+            }
             tokio::time::sleep(every).await;
         }
     })

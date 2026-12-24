@@ -57,6 +57,9 @@ pub struct DetailQuestion {
     pub evidence: Option<Evidence>,
     #[serde(default)]
     pub group: Option<DetailGroup>,
+    /// The topic label of the part the question belongs to.
+    #[serde(default)]
+    pub topic: Option<String>,
 }
 
 /// The contract `AttemptDetail` of `practice`: every question the attempt covers.
@@ -75,6 +78,22 @@ pub struct AttemptDetail {
     #[serde(default)]
     pub flags: Vec<String>,
     pub questions: Vec<DetailQuestion>,
+    // What follows feeds the statistics. An attempt saved before `practice` kept these has none.
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub submitted_at: Option<OffsetDateTime>,
+    #[serde(default)]
+    pub max: Option<i32>,
+    #[serde(default)]
+    pub band: Option<f64>,
+    /// Why there is no band, such as `BELOW_4`.
+    #[serde(default)]
+    pub band_note: Option<String>,
+    #[serde(default)]
+    pub band_table_version: Option<i32>,
+    #[serde(default)]
+    pub source_kind: Option<String>,
+    #[serde(default)]
+    pub trust: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]

@@ -57,6 +57,7 @@ mod t4_40_study_plan;
 mod t5_02_study_days;
 mod t5_03_streak;
 mod t5_06_notify;
+mod t5_12_progress;
 mod t5_20_pack;
 mod t5_20_sync;
 mod t5_22_audit;

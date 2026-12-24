@@ -2270,9 +2270,21 @@ export interface components {
             section_id: string;
             /** @enum {string} */
             skill: "listening" | "reading" | "writing" | "speaking";
+            /**
+             * @description Where the test came from.
+             * @enum {string}
+             */
+            source_kind?: "official" | "practice" | "user_upload" | "ai_made";
+            /**
+             * @description How far the content of the test can be trusted.
+             * @enum {string}
+             */
+            trust?: "official" | "recalled" | "unverified";
             parts: {
                 part: number;
                 title?: string;
+                /** @description The topic label of the part (the owner's label wins over the AI's). Absent when none. */
+                topic?: string;
             }[];
             audio: {
                 part: number;
@@ -5202,10 +5214,13 @@ export interface operations {
                      *       "test_id": "0192f2a0-0000-7000-8000-000000000002",
                      *       "section_id": "0192f2a0-0000-7000-8000-000000000003",
                      *       "skill": "listening",
+                     *       "source_kind": "user_upload",
+                     *       "trust": "unverified",
                      *       "parts": [
                      *         {
                      *           "part": 1,
-                     *           "title": "Part 1"
+                     *           "title": "Part 1",
+                     *           "topic": "travel"
                      *         }
                      *       ],
                      *       "audio": [
