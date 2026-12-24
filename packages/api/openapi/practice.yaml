@@ -1551,6 +1551,69 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/audit/practice:
+    get:
+      operationId: listPracticeAudit
+      summary: Admin changes made in this service, newest first.
+      description: |
+        F14-R06. Admin only. Rows are written with the change they describe and can never be altered.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          description: The `next_cursor` of the previous page.
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: action
+          in: query
+          required: false
+          description: Only this action.
+          schema:
+            type: string
+            maxLength: 64
+        - name: actor_id
+          in: query
+          required: false
+          description: Only changes made by this person.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditPage"
+              example:
+                items: []
+                next_cursor: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -1636,6 +1699,71 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
   schemas:
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        next_cursor:
+          type: [string, "null"]
+    AuditEntry:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          at,
+          actor_id,
+          actor_role,
+          action,
+          target_type,
+          target_id,
+          before,
+          after,
+          reason,
+          trace_id,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        actor_id:
+          type: [string, "null"]
+          format: uuid
+          description: Who did it; null for a command run on the server.
+        actor_role:
+          type: string
+          enum: [admin, moderator, system]
+        action:
+          type: string
+          example: user.lock
+        target_type:
+          type: string
+          example: user
+        target_id:
+          type: string
+        before:
+          type: [object, "null"]
+          additionalProperties: true
+          description: Ids, codes, numbers and flags only; never text, email or content.
+        after:
+          type: [object, "null"]
+          additionalProperties: true
+          description: Ids, codes, numbers and flags only; never text, email or content.
+        reason:
+          type: [string, "null"]
+          maxLength: 200
+          description: What the admin typed; the only free text.
+        trace_id:
+          type: string
     Problem:
       type: object
       description: Error body, served as application/problem+json.

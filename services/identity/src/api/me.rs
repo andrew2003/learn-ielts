@@ -9,10 +9,10 @@ use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::response::Response;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use common::auth::Role;
 use common::problem::{FieldError, Problem, code};
 use common::trace::TraceId;
 use serde_json::{Value, json};
+use sqlx::PgConnection;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -26,6 +26,7 @@ use crate::domain::profile::{Locale, display_name};
 use crate::events;
 use crate::store::accounts::{self, ProfileChange, UserRecord};
 use crate::store::devices::{self, After};
+use crate::store::groups;
 use crate::store::prefs;
 use crate::store::sessions;
 
@@ -34,23 +35,27 @@ pub const MAX_PAGE_SIZE: i64 = 100;
 const MAX_TZ_CHARS: usize = 64;
 const NANOS_PER_MICRO: i128 = 1_000;
 
-async fn load_user(state: &AppState, caller: UserCaller) -> ApiResult<(UserRecord, Vec<Role>)> {
+async fn me_reply(
+    state: &AppState,
+    connection: &mut PgConnection,
+    user: &UserRecord,
+) -> ApiResult<Reply> {
+    let roles = accounts::roles_of(connection, user.id).await?;
+    let groups = groups::active_names(connection, user.id, state.clock.now()).await?;
+    Ok(
+        Reply::json(StatusCode::OK, views::me(user, &roles, &groups))
+            .with_header(header::ETAG, &views::etag(user.version)),
+    )
+}
+
+pub async fn get_me(State(state): State<Arc<AppState>>, caller: UserCaller) -> ApiResult<Response> {
     let mut connection = state.pool.acquire().await?;
     let user = accounts::get(&mut connection, caller.user_id)
         .await?
         .ok_or_else(|| ApiError::from(Problem::unauthenticated()))?;
-    let roles = accounts::roles_of(&mut connection, user.id).await?;
-    Ok((user, roles))
-}
-
-fn me_reply(user: &UserRecord, roles: &[Role]) -> Reply {
-    Reply::json(StatusCode::OK, views::me(user, roles))
-        .with_header(header::ETAG, &views::etag(user.version))
-}
-
-pub async fn get_me(State(state): State<Arc<AppState>>, caller: UserCaller) -> ApiResult<Response> {
-    let (user, roles) = load_user(&state, caller).await?;
-    Ok(me_reply(&user, &roles).into_response())
+    Ok(me_reply(&state, &mut connection, &user)
+        .await?
+        .into_response())
 }
 
 pub async fn update_me(
@@ -200,8 +205,7 @@ async fn patch_profile(
         _ => user.locale.clone(),
     };
     if changed.is_empty() {
-        let roles = accounts::roles_of(&mut transaction, user.id).await?;
-        return Ok(me_reply(&user, &roles));
+        return me_reply(state, &mut transaction, &user).await;
     }
     accounts::update_profile(
         &mut transaction,
@@ -225,8 +229,6 @@ async fn patch_profile(
         trace_id,
     )
     .await?;
-    let roles = accounts::roles_of(&mut transaction, user.id).await?;
-    transaction.commit().await?;
     let updated = UserRecord {
         display_name: new_name,
         tz: new_tz,
@@ -234,7 +236,9 @@ async fn patch_profile(
         version,
         ..user
     };
-    Ok(me_reply(&updated, &roles))
+    let reply = me_reply(state, &mut transaction, &updated).await?;
+    transaction.commit().await?;
+    Ok(reply)
 }
 
 fn bad_query(field: &str) -> ApiError {

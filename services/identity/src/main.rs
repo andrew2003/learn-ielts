@@ -15,8 +15,13 @@ fn main() -> ExitCode {
     match args.first().map(String::as_str) {
         None => common::server::run_with(SERVICE, DEFAULT_PORT, start),
         Some("create-admin") => cli::run_create_admin(&args[1..]),
+        Some("create-staff") => cli::run_create_staff(&args[1..]),
+        Some("reset-2fa") => cli::run_reset_two_factor(&args[1..]),
         Some(_) => {
-            eprintln!("identity: unknown command; use no argument to serve, or `create-admin`");
+            eprintln!(
+                "identity: unknown command; use no argument to serve, or `create-admin`, \
+                 `create-staff`, `reset-2fa`"
+            );
             ExitCode::FAILURE
         }
     }
@@ -30,8 +35,8 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         resolve_keys(&mut config, bound, &random).map_err(|error| fail(error.to_string()))?;
     if keys.identity_key_is_temporary {
         tracing::warn!(
-            "IDENTITY_SECRET_KEY is not set: a key for this run only is used; access tokens and \
-             pending codes stop working at restart"
+            "IDENTITY_SECRET_KEY is not set: a key for this run only is used; access tokens, \
+             pending codes and two-step sign-in stop working at restart (run reset-2fa then)"
         );
     }
     let pool = startup::open_database(&config)

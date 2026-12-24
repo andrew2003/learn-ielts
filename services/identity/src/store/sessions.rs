@@ -15,7 +15,14 @@ const INSERT_TOKEN: &str =
     "INSERT INTO refresh_tokens (token_hash, session_id, issued_at) VALUES ($1, $2, $3)";
 const SESSION_OF_TOKEN: &str = "SELECT session_id FROM refresh_tokens WHERE token_hash = $1";
 const LOCK_SESSION: &str = "SELECT id, user_id, device_id, created_at, expires_at, revoked_at, \
-    current_token_hash, previous_token_hash, rotated_at FROM sessions WHERE id = $1 FOR UPDATE";
+    current_token_hash, previous_token_hash, rotated_at, two_factor_at \
+    FROM sessions WHERE id = $1 FOR UPDATE";
+const MARK_TWO_FACTOR: &str = "UPDATE sessions SET two_factor_at = $3 \
+    WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL";
+const PASSED_TWO_FACTOR: &str = "SELECT two_factor_at IS NOT NULL FROM sessions \
+    WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL";
+const REVOKE_ALL: &str = "UPDATE sessions SET revoked_at = $2, revoked_reason = 'admin' \
+    WHERE user_id = $1 AND revoked_at IS NULL RETURNING id, device_id";
 const MARK_TOKEN_ROTATED: &str = "UPDATE refresh_tokens SET rotated_at = $2 WHERE token_hash = $1";
 const DELETE_OLD_TOKENS: &str = "DELETE FROM refresh_tokens WHERE session_id = $1 AND rotated_at IS NOT NULL AND rotated_at < $2";
 const ROTATE_SESSION: &str = "UPDATE sessions SET previous_token_hash = current_token_hash, \
@@ -110,6 +117,7 @@ pub struct SessionRow {
     pub current_token_hash: Vec<u8>,
     pub previous_token_hash: Option<Vec<u8>>,
     pub rotated_at: Option<OffsetDateTime>,
+    pub two_factor_at: Option<OffsetDateTime>,
 }
 
 /// Row lock: two refreshes of one session queue behind each other.
@@ -211,6 +219,49 @@ pub async fn revoke_device(
         .bind(device_id)
         .bind(now)
         .fetch_optional(connection)
+        .await
+}
+
+/// Records that the live session passed the second factor. `false` when there is no such session.
+pub async fn mark_two_factor(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    session_id: Uuid,
+    now: OffsetDateTime,
+) -> Result<bool, sqlx::Error> {
+    let done = sqlx::query(MARK_TWO_FACTOR)
+        .bind(session_id)
+        .bind(user_id)
+        .bind(now)
+        .execute(connection)
+        .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// `None` when the user has no such live session.
+pub async fn passed_two_factor(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    session_id: Uuid,
+) -> Result<Option<bool>, sqlx::Error> {
+    sqlx::query_scalar(PASSED_TWO_FACTOR)
+        .bind(session_id)
+        .bind(user_id)
+        .fetch_optional(connection)
+        .await
+}
+
+/// Ends every live session of the user on behalf of an administrator: `(session, device)` of
+/// each one ended now.
+pub async fn revoke_all(
+    connection: &mut PgConnection,
+    user_id: Uuid,
+    now: OffsetDateTime,
+) -> Result<Vec<(Uuid, Uuid)>, sqlx::Error> {
+    sqlx::query_as(REVOKE_ALL)
+        .bind(user_id)
+        .bind(now)
+        .fetch_all(connection)
         .await
 }
 

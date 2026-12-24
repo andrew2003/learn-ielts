@@ -4,7 +4,10 @@
 use common::events::{EnqueueError, NewEvent, Outbox};
 use serde_json::json;
 use sqlx::{Postgres, Transaction};
+use time::OffsetDateTime;
 use uuid::Uuid;
+
+use crate::store::sessions;
 
 pub async fn user_created(
     outbox: &Outbox,
@@ -48,6 +51,30 @@ pub async fn session_revoked(
         )
         .await
         .map(|_| ())
+}
+
+/// Ends every session of the user, as an administrator or a server command does, and announces
+/// each one. Returns how many ended.
+pub async fn sign_out_everywhere(
+    outbox: &Outbox,
+    transaction: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    now: OffsetDateTime,
+    trace_id: &str,
+) -> Result<usize, EnqueueError> {
+    let ended = sessions::revoke_all(transaction, user_id, now).await?;
+    for (session_id, device_id) in &ended {
+        session_revoked(
+            outbox,
+            transaction,
+            user_id,
+            *session_id,
+            *device_id,
+            trace_id,
+        )
+        .await?;
+    }
+    Ok(ended.len())
 }
 
 pub async fn profile_updated(

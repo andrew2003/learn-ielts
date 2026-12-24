@@ -7,8 +7,10 @@ use std::sync::Arc;
 use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::{Path, State};
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
+use common::audit::{self, Actor, Code, Entry, Fields, Value as Kept};
+use common::auth::Role;
 use common::problem::{FieldError, Problem};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -228,6 +230,65 @@ impl Write {
     }
 }
 
+struct Change {
+    action: &'static str,
+    before: Fields,
+    after: Fields,
+    reason: Option<String>,
+}
+
+impl Write {
+    /// The line of the audit log, in the transaction of the change. `version` names the profile
+    /// that changed; without it the change is one of the whole task.
+    async fn audit(
+        &mut self,
+        state: &AppState,
+        task: &str,
+        version: Option<u32>,
+        change: Change,
+    ) -> ApiResult<()> {
+        let (target_type, id) = match version {
+            Some(version) => ("ai_profile", format!("{task}:{version}")),
+            None => ("ai_task", task.to_owned()),
+        };
+        let entry = Entry {
+            actor: Actor::Person {
+                id: self.actor,
+                role: Role::Admin,
+            },
+            action: change.action,
+            target_type,
+            target_id: Code::new(&id).ok_or_else(|| ApiError::from(Problem::internal()))?,
+            before: change.before,
+            after: change.after,
+            reason: change.reason,
+        };
+        audit::record(
+            &mut self.transaction,
+            state.ids.next_id(),
+            state.clock.now(),
+            &entry,
+        )
+        .await?;
+        Ok(())
+    }
+}
+
+/// A field whose text is a code; other text is left out of the log.
+fn named(name: &'static str, text: &str) -> Fields {
+    Code::new(text)
+        .map(|code| (name, Kept::Code(code)))
+        .into_iter()
+        .collect()
+}
+
+fn numbered(name: &'static str, number: Option<u32>) -> Fields {
+    number
+        .map(|number| (name, Kept::Int(i64::from(number))))
+        .into_iter()
+        .collect()
+}
+
 fn json_of<T: serde::Serialize>(value: &T) -> ApiResult<Value> {
     serde_json::to_value(value).map_err(|error| {
         tracing::error!(error = %error, "cannot write an answer");
@@ -288,6 +349,16 @@ pub async fn create_profile(
         Begun::Run(write) => write,
         Begun::Repeated(response) => return Ok(response),
     };
+    let mut after = named("provider", &request.provider);
+    after.extend(named("model", &request.model));
+    after.extend(numbered("prompt_version", Some(request.prompt_version)));
+    after.extend(named("mode", &request.mode));
+    let change = Change {
+        action: "ai.profile_create",
+        before: Vec::new(),
+        after,
+        reason: request.reason.clone(),
+    };
     let draft = flow::Draft {
         task: kind.name,
         provider: request.provider,
@@ -301,6 +372,9 @@ pub async fn create_profile(
     let version = flow::create_draft(&mut write.transaction, draft, &actor, state.clock.now())
         .await
         .map_err(flow_error)?;
+    write
+        .audit(&state, kind.name, Some(version), change)
+        .await?;
     write
         .answer_version(StatusCode::CREATED, kind.name, version)
         .await
@@ -370,6 +444,18 @@ pub async fn advance(
             write.answer(status, json_of(&problem)?).await
         }
         None => {
+            let change = Change {
+                action: "ai.profile_advance",
+                before: named("stage", expected.as_str()),
+                after: expected
+                    .next()
+                    .map(|stage| named("stage", stage.as_str()))
+                    .unwrap_or_default(),
+                reason: None,
+            };
+            write
+                .audit(&state, kind.name, Some(version), change)
+                .await?;
             write
                 .answer_version(StatusCode::OK, kind.name, version)
                 .await
@@ -392,7 +478,11 @@ pub async fn discard(
         Begun::Repeated(response) => return Ok(response),
     };
     let actor = caller.user_id.to_string();
-    flow::discard(
+    // The same lock as the discard takes, so the stage read here is the one it changes.
+    profiles::lock_active(&mut write.transaction, kind.name).await?;
+    let stored = i32::try_from(version).map_err(|_| ApiError::not_found())?;
+    let stage = flow::stage_of(&mut write.transaction, kind.name, stored).await?;
+    let dropped = flow::discard(
         &mut write.transaction,
         kind.name,
         version,
@@ -401,6 +491,19 @@ pub async fn discard(
     )
     .await
     .map_err(flow_error)?;
+    if dropped {
+        let change = Change {
+            action: "ai.profile_discard",
+            before: stage
+                .map(|stage| named("stage", stage.as_str()))
+                .unwrap_or_default(),
+            after: named("stage", Stage::Discarded.as_str()),
+            reason: None,
+        };
+        write
+            .audit(&state, kind.name, Some(version), change)
+            .await?;
+    }
     write
         .answer_version(StatusCode::OK, kind.name, version)
         .await
@@ -449,7 +552,8 @@ pub async fn rollback(
         Begun::Repeated(response) => return Ok(response),
     };
     let actor = caller.user_id.to_string();
-    profiles::rollback_in(
+    let from = profiles::lock_active(&mut write.transaction, kind.name).await?;
+    let target = profiles::rollback_in(
         &mut write.transaction,
         kind.name,
         request.to_version,
@@ -459,6 +563,13 @@ pub async fn rollback(
     )
     .await
     .map_err(store_error)?;
+    let change = Change {
+        action: "ai.rollback",
+        before: numbered("version", from.and_then(|from| u32::try_from(from).ok())),
+        after: numbered("version", Some(target.version)),
+        reason: request.reason.clone(),
+    };
+    write.audit(&state, kind.name, None, change).await?;
     write.answer_task(kind).await
 }
 
@@ -497,7 +608,7 @@ pub async fn set_fallback(
         Begun::Repeated(response) => return Ok(response),
     };
     let actor = caller.user_id.to_string();
-    flow::set_fallback(
+    let previous = flow::set_fallback(
         &mut write.transaction,
         kind.name,
         version,
@@ -506,6 +617,15 @@ pub async fn set_fallback(
     )
     .await
     .map_err(flow_error)?;
+    if previous != version {
+        let change = Change {
+            action: "ai.fallback",
+            before: numbered("fallback_version", previous),
+            after: numbered("fallback_version", version),
+            reason: None,
+        };
+        write.audit(&state, kind.name, None, change).await?;
+    }
     write.answer_task(kind).await
 }
 
@@ -515,4 +635,20 @@ pub async fn list_providers(
     _caller: AdminCaller,
 ) -> ApiResult<Response> {
     Ok(Json(json!({"items": state.providers})).into_response())
+}
+
+/// `GET /api/v1/admin/audit/ai-media`
+pub async fn list_audit(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Response {
+    audit::serve(
+        &state.pool,
+        &state.internal_key,
+        state.clock.now(),
+        &headers,
+        &uri,
+    )
+    .await
 }

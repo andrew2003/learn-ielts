@@ -119,6 +119,7 @@ fn routes() -> Routes {
             "/api/v1/content-reports",
             post(reports::create_content_report),
         ),
+        ("/api/v1/admin/audit/content", get(review_queue::list_audit)),
         (
             "/api/v1/admin/content/queue",
             get(review_queue::list_review_queue),

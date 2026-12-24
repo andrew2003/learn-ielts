@@ -376,3 +376,153 @@ async fn f14_r12_rollback_goes_back_to_the_version_before() {
         .await;
     assert_eq!(forward.json()["active"]["version"], 2, "{}", forward.text());
 }
+
+async fn audit_rows(api: &Api) -> Vec<Value> {
+    sqlx::query_scalar(
+        "SELECT jsonb_build_object('actor_id', actor_id, 'actor_role', actor_role, \
+             'action', action, 'target_type', target_type, 'target_id', target_id, \
+             'before', before, 'after', after, 'reason', reason) \
+         FROM audit_log ORDER BY id",
+    )
+    .fetch_all(&api.db.pool)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn f14_r06_each_admin_write_logs_once() {
+    let api = Api::new().await;
+    let admin = Admin::new(&api);
+    let row = |action: &str, target: &str, id: &str, before: Value, after: Value| {
+        json!({
+            "actor_id": admin.caller.user_id,
+            "actor_role": "admin",
+            "action": action,
+            "target_type": target,
+            "target_id": id,
+            "before": before,
+            "after": after,
+            "reason": null,
+        })
+    };
+    let profile = |action: &str, version: u64, before: Value, after: Value| {
+        let id = format!("{TASK}:{version}");
+        row(action, "ai_profile", &id, before, after)
+    };
+    let task =
+        |action: &str, before: Value, after: Value| row(action, "ai_task", TASK, before, after);
+
+    // Nothing that is refused is written.
+    let bad = admin
+        .post(&advance_path(TASK, 9), &json!({"expected_stage": "draft"}))
+        .await;
+    assert_eq!(bad.status, 404, "{}", bad.text());
+    let nothing = admin.post(&rollback_path(TASK), &json!({})).await;
+    assert_eq!(nothing.status, 409, "{}", nothing.text());
+    assert_eq!(audit_rows(&api).await, Vec::<Value>::new());
+
+    let mut body = draft_body("model-two");
+    body["reason"] = json!("cheaper");
+    let key = Uuid::now_v7();
+    for _ in 0..2 {
+        let made = admin
+            .send_with_key(post(&profiles_path(TASK)), key, &body)
+            .await;
+        assert_eq!(made.status, 201, "{}", made.text());
+    }
+    let after = json!({
+        "provider": body["provider"],
+        "model": "model-two",
+        "prompt_version": body["prompt_version"],
+        "mode": body["mode"],
+    });
+    let mut created = profile("ai.profile_create", 2, Value::Null, after);
+    created["reason"] = json!("cheaper");
+    assert_eq!(audit_rows(&api).await, std::slice::from_ref(&created));
+
+    let started = admin
+        .advance(TASK, 2, &json!({"expected_stage": "draft"}))
+        .await;
+    assert_eq!(started.status, 200, "{}", started.text());
+    let stale = admin
+        .advance(TASK, 2, &json!({"expected_stage": "draft"}))
+        .await;
+    assert_eq!(stale.status, 409, "{}", stale.text());
+    assert_eq!(
+        audit_rows(&api).await[1..],
+        [profile(
+            "ai.profile_advance",
+            2,
+            json!({"stage": "draft"}),
+            json!({"stage": "capability"}),
+        )]
+    );
+
+    admin.walk(TASK, 2, "active").await;
+    let walked = audit_rows(&api).await;
+    assert_eq!(walked.len(), 6);
+    assert_eq!(walked[5]["after"], json!({"stage": "active"}));
+
+    for _ in 0..2 {
+        let chosen = admin
+            .put(&fallback_path(TASK), &json!({"version": 1}))
+            .await;
+        assert_eq!(chosen.status, 200, "{}", chosen.text());
+    }
+    let cleared = admin
+        .put(&fallback_path(TASK), &json!({"version": null}))
+        .await;
+    assert_eq!(cleared.status, 200, "{}", cleared.text());
+
+    let third = admin.draft(TASK, "model-three").await;
+    for _ in 0..2 {
+        let dropped = admin.post(&discard_path(TASK, third), &json!({})).await;
+        assert_eq!(dropped.status, 200, "{}", dropped.text());
+    }
+    let back = admin
+        .post(&rollback_path(TASK), &json!({"reason": "worse"}))
+        .await;
+    assert_eq!(back.status, 200, "{}", back.text());
+
+    let rows = audit_rows(&api).await;
+    let mut rolled_back = task("ai.rollback", json!({"version": 2}), json!({"version": 1}));
+    rolled_back["reason"] = json!("worse");
+    assert_eq!(rows.len(), 11, "{rows:#?}");
+    assert_eq!(
+        rows[6..8],
+        [
+            task("ai.fallback", Value::Null, json!({"fallback_version": 1})),
+            task("ai.fallback", json!({"fallback_version": 1}), Value::Null),
+        ]
+    );
+    assert_eq!(rows[8]["action"], "ai.profile_create");
+    assert_eq!(
+        rows[9..],
+        [
+            profile(
+                "ai.profile_discard",
+                third,
+                json!({"stage": "draft"}),
+                json!({"stage": "discarded"}),
+            ),
+            rolled_back,
+        ]
+    );
+}
+
+#[tokio::test]
+async fn f14_r06_only_an_admin_reads_the_ai_audit_log() {
+    let api = Api::new().await;
+    let admin = Admin::new(&api);
+    admin.draft(TASK, "model-two").await;
+    let path = "/api/v1/admin/audit/ai-media";
+    for role in [Role::Learner, Role::Moderator] {
+        let request = api.signed(get(path), Caller::new(), vec![role], true);
+        let refused = api.send(request).await;
+        assert_eq!(refused.status, 403, "{}", refused.text());
+    }
+    let page = admin.get(path).await;
+    assert_eq!(page.status, 200, "{}", page.text());
+    assert_eq!(page.json()["items"][0]["action"], "ai.profile_create");
+    assert_eq!(page.json()["next_cursor"], Value::Null);
+}

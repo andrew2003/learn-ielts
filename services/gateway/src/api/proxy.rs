@@ -12,20 +12,21 @@ use common::trace;
 use http_body_util::{Full, LengthLimitError};
 
 use super::errors::{payload_too_large, upstream_timeout, upstream_unavailable};
-use super::headers::{strip_hop_by_hop, strip_internal_response_headers};
+use super::headers::{STEP_UP_HEADER, strip_hop_by_hop, strip_internal_response_headers};
 use crate::app::AppState;
 use crate::config::MAX_BODY_BYTES;
 use crate::domain::routes::Upstream;
 use crate::upstream::ForwardError;
 
 /// Sends `request` to `upstream`. `identity` is who the gateway found in the token (none on a
-/// public route). The service gets the gateway's own signed claim of that identity and nothing
-/// the client said about itself.
+/// public route), `confirmed` whether that person also sent a valid step-up token. The service
+/// gets the gateway's own signed claim of both and nothing the client said about itself.
 pub async fn forward(
     state: &AppState,
     upstream: Upstream,
     request: Request,
     identity: Option<&AccessClaims>,
+    confirmed: bool,
 ) -> Response {
     let Some(base) = state.config.url_of(upstream) else {
         return upstream_unavailable();
@@ -57,6 +58,7 @@ pub async fn forward(
     strip_hop_by_hop(&mut parts.headers);
     parts.headers.remove(header::HOST);
     parts.headers.remove(header::CONTENT_LENGTH);
+    parts.headers.remove(STEP_UP_HEADER);
     let trace_id = trace::current();
     if let Ok(value) = HeaderValue::from_str(&trace_id) {
         parts
@@ -64,7 +66,7 @@ pub async fn forward(
             .insert(HeaderName::from_static("x-trace-id"), value);
     }
     if let Some(claims) = identity {
-        let internal = InternalClaims::for_service("gateway", &trace_id, state.clock.now())
+        let mut internal = InternalClaims::for_service("gateway", &trace_id, state.clock.now())
             .with_user(
                 claims.sub,
                 claims.sid,
@@ -72,6 +74,9 @@ pub async fn forward(
                 claims.roles.clone(),
                 claims.groups.clone(),
             );
+        if confirmed {
+            internal = internal.with_step_up();
+        }
         let Ok(token) = state.config.internal_key.sign(&internal) else {
             return Problem::internal().into_response();
         };

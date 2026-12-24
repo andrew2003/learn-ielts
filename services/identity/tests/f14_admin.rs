@@ -5,8 +5,8 @@ mod support;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use serde_json::json;
-use support::{Harness, database_url, get, identity_pool, patch, post, provisioned_database};
+use serde_json::{Value, json};
+use support::{Harness, database_url, get, identity_pool, patch, post, provisioned_database, put};
 use test_support::{Bind, Process};
 use uuid::Uuid;
 
@@ -234,42 +234,13 @@ fn contract_paths() -> BTreeSet<String> {
     paths
 }
 
-/// Paths of the contract that this service does not serve yet.
-const NOT_SERVED_YET: [&str; 14] = [
-    "/api/v1/auth/2fa",
-    "/api/v1/auth/2fa/setup",
-    "/api/v1/auth/2fa/verify",
-    "/api/v1/auth/2fa/recovery",
-    "/api/v1/auth/step-up",
-    "/api/v1/admin/users",
-    "/api/v1/admin/users/{user_id}",
-    "/api/v1/admin/users/{user_id}/lock",
-    "/api/v1/admin/users/{user_id}/unlock",
-    "/api/v1/admin/users/{user_id}/roles",
-    "/api/v1/admin/users/{user_id}/groups",
-    "/api/v1/admin/groups",
-    "/api/v1/admin/groups/{group_id}",
-    "/internal/v1/users/{user_id}/limits",
-];
-
 #[tokio::test]
 async fn f14_r06_no_api_route_can_make_an_admin() {
     let harness = Harness::new().await;
     let contract = contract_paths();
-    assert_eq!(
-        contract.len(),
-        13 + NOT_SERVED_YET.len(),
-        "twelve served routes, /health and the ones not served yet: {contract:?}"
-    );
-    for path in NOT_SERVED_YET {
-        assert!(
-            contract.contains(path),
-            "{path} is listed but not in the contract"
-        );
-    }
     let mut expected: BTreeSet<String> = contract
         .into_iter()
-        .filter(|path| path != "/health" && !NOT_SERVED_YET.contains(&path.as_str()))
+        .filter(|path| path != "/health")
         .collect();
     expected.insert("/ready".to_owned());
     let served: BTreeSet<String> = identity::api::route_paths()
@@ -282,8 +253,6 @@ async fn f14_r06_no_api_route_can_make_an_admin() {
     );
 
     for path in [
-        "/api/v1/admin/users",
-        "/api/v1/admin/users/1/roles",
         "/api/v1/auth/register",
         "/api/v1/auth/admin",
         "/api/v1/auth/staff",
@@ -302,6 +271,27 @@ async fn f14_r06_no_api_route_can_make_an_admin() {
     }
 
     let signed = harness.sign_in("hostile@example.test").await;
+    for request in [
+        get("/api/v1/admin/users"),
+        get("/api/v1/admin/audit/identity"),
+    ] {
+        let reply = harness.send(harness.as_user(request, signed.caller)).await;
+        assert_eq!(reply.status, 403, "{}", reply.text());
+    }
+    let roles = harness
+        .send(
+            harness.as_user(
+                put(&format!(
+                    "/api/v1/admin/users/{}/roles",
+                    signed.caller.user_id
+                ))
+                .fresh_key()
+                .json(&json!({"roles": ["admin"]})),
+                signed.caller,
+            ),
+        )
+        .await;
+    assert_eq!(roles.status, 403, "{}", roles.text());
     for hostile in [
         json!({"roles": ["admin"]}),
         json!({"account_type": "staff"}),
@@ -351,5 +341,221 @@ async fn f14_r06_no_api_route_can_make_an_admin() {
         harness.verify(&challenge, &mail_code).await.status,
         200,
         "the refused bodies did not use up the code"
+    );
+}
+
+async fn command(url: &str, args: &[&str]) -> test_support::Finished {
+    let url = url.to_owned();
+    let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+    tokio::task::spawn_blocking(move || {
+        let args: Vec<&str> = args.iter().map(String::as_str).collect();
+        run_cli(&args, &[("DATABASE_URL", &url)])
+    })
+    .await
+    .unwrap()
+}
+
+fn assert_refused(finished: &test_support::Finished, args: &[&str]) {
+    assert_eq!(finished.code, Some(1), "{args:?}: {:?}", finished.stderr);
+    assert_eq!(finished.stderr.len(), 1, "{args:?}: {:?}", finished.stderr);
+}
+
+async fn roles_in_database(harness: &Harness, id: Uuid) -> Vec<String> {
+    sqlx::query_scalar("SELECT role FROM user_roles WHERE user_id = $1 ORDER BY role")
+        .bind(id)
+        .fetch_all(&harness.pool)
+        .await
+        .unwrap()
+}
+
+async fn role_changes(harness: &Harness, action: &str) -> Vec<(Option<Value>, Option<Value>)> {
+    sqlx::query_as("SELECT before, after FROM audit_log WHERE action = $1 ORDER BY at, id")
+        .bind(action)
+        .fetch_all(&harness.pool)
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn f14_r08_create_admin_adds_the_role_to_a_moderator() {
+    let harness = Harness::new().await;
+    let url = database_url(&harness.db);
+    let email = "both.roles@example.test";
+    let moderator = harness.staff(email, "moderator").await;
+    let id = moderator.caller.user_id;
+    let args = ["create-admin", "--email", email];
+
+    let added = command(&url, &args).await;
+
+    assert_eq!(added.code, Some(0), "{:?}", added.stderr);
+    assert_eq!(added.stdout[0].trim(), id.to_string());
+    assert_eq!(
+        roles_in_database(&harness, id).await,
+        ["admin", "moderator"]
+    );
+    assert_eq!(harness.refresh_with(&moderator.refresh).await.status, 401);
+    let change = [(
+        Some(json!({"roles": ["moderator"]})),
+        Some(json!({"roles": ["admin", "moderator"]})),
+    )];
+    assert_eq!(role_changes(&harness, "user.create_admin").await, change);
+
+    let signed = harness.sign_in_staff(email).await;
+    let again = command(&url, &args).await;
+
+    assert_eq!(again.code, Some(0), "{:?}", again.stderr);
+    assert_eq!(again.stdout[0].trim(), format!("already exists: {id}"));
+    assert_eq!(harness.refresh_with(&signed.refresh).await.status, 200);
+    assert_eq!(role_changes(&harness, "user.create_admin").await, change);
+    assert_eq!(
+        harness
+            .events_named("identity.session.revoked.v1")
+            .await
+            .len(),
+        1
+    );
+    assert_eq!(staff_count(&harness.pool).await, 1);
+}
+
+#[tokio::test]
+async fn f14_r08_a_locked_account_stays_locked_when_a_command_adds_a_role() {
+    let harness = Harness::new().await;
+    let url = database_url(&harness.db);
+    let email = "locked.helper@example.test";
+    let id = harness.make_staff(email, "admin").await;
+    sqlx::query("UPDATE users SET status = 'locked' WHERE id = $1")
+        .bind(id)
+        .execute(&harness.pool)
+        .await
+        .unwrap();
+
+    let added = command(
+        &url,
+        &["create-staff", "--email", email, "--role", "moderator"],
+    )
+    .await;
+
+    assert_eq!(added.code, Some(0), "{:?}", added.stderr);
+    assert_eq!(
+        roles_in_database(&harness, id).await,
+        ["admin", "moderator"]
+    );
+    assert_eq!(
+        harness
+            .count("SELECT count(*) FROM users WHERE status = 'locked'")
+            .await,
+        1
+    );
+}
+
+#[tokio::test]
+async fn f14_r08_create_staff_makes_a_moderator_or_an_admin() {
+    let harness = Harness::new().await;
+    let url = database_url(&harness.db);
+    let email = "helper.person@example.test";
+    let args = ["create-staff", "--email", email, "--role", "moderator"];
+
+    let made = command(&url, &args).await;
+
+    assert_eq!(made.code, Some(0), "{:?}", made.stderr);
+    let id = Uuid::parse_str(made.stdout[0].trim()).unwrap();
+    assert!(!made.stdout.join("\n").contains(email));
+    let again = command(
+        &url,
+        &["create-staff", "--role", "moderator", "--email", email],
+    )
+    .await;
+    assert_eq!(again.code, Some(0), "{:?}", again.stderr);
+    assert!(
+        again.stdout.join("\n").contains("already exists"),
+        "{:?}",
+        again.stdout
+    );
+    assert_eq!(roles_in_database(&harness, id).await, ["moderator"]);
+    assert_eq!(
+        harness.audit_rows().await,
+        [(
+            "user.create_staff".to_owned(),
+            None,
+            "system".to_owned(),
+            id.to_string()
+        )]
+    );
+    assert_eq!(
+        role_changes(&harness, "user.create_staff").await,
+        [(None, Some(json!({"roles": ["moderator"]})))]
+    );
+    let signed = harness.sign_in_staff(email).await;
+    assert_eq!(signed.body["user"]["roles"], json!(["moderator"]));
+
+    for args in [
+        &["create-staff", "--email", "x@y.test"][..],
+        &["create-staff", "--email", "x@y.test", "--role", "learner"],
+        &["create-staff", "--email", "x@y.test", "--role", "owner"],
+        &["create-staff", "--email", "nonsense", "--role", "admin"],
+        &["create-staff", "--role", "admin"],
+        &["reset-2fa"],
+        &["reset-2fa", "--email", "nobody@example.test"],
+    ] {
+        assert_refused(&command(&url, args).await, args);
+    }
+    assert_eq!(staff_count(&harness.pool).await, 1);
+}
+
+#[tokio::test]
+async fn f14_r07_reset_2fa_turns_two_step_sign_in_off() {
+    let harness = Harness::new().await;
+    let url = database_url(&harness.db);
+    let email = "lost.phone@example.test";
+    let staff = harness.staff(email, "admin").await;
+    harness.enable_two_factor(&staff).await;
+
+    let done = command(&url, &["reset-2fa", "--email", "Lost.Phone@example.test"]).await;
+
+    assert_eq!(done.code, Some(0), "{:?}", done.stderr);
+    assert_eq!(done.stdout[0].trim(), staff.caller.user_id.to_string());
+    let left: i64 = harness
+        .count("SELECT (SELECT count(*) FROM staff_totp) + (SELECT count(*) FROM staff_recovery_codes)")
+        .await;
+    assert_eq!(left, 0);
+    assert_eq!(harness.refresh_with(&staff.refresh).await.status, 401);
+    assert_eq!(
+        harness
+            .events_named("identity.session.revoked.v1")
+            .await
+            .len(),
+        1
+    );
+    // The command reads the real clock and the harness does not, so rows are not ordered here.
+    let rows = harness.audit_rows().await;
+    assert_eq!(rows.len(), 2, "turned on, then reset: {rows:?}");
+    let reset = (
+        "user.2fa_reset".to_owned(),
+        None,
+        "system".to_owned(),
+        staff.caller.user_id.to_string(),
+    );
+    assert!(rows.contains(&reset), "{rows:?}");
+    let fresh = harness.sign_in_staff(email).await;
+    harness.enable_two_factor(&fresh).await;
+}
+
+#[tokio::test]
+async fn f14_r06_create_admin_is_recorded() {
+    let harness = Harness::new().await;
+    let url = database_url(&harness.db);
+
+    let made = command(&url, &["create-admin", "--email", "owner@example.test"]).await;
+    command(&url, &["create-admin", "--email", "owner@example.test"]).await;
+
+    let id = made.stdout[0].trim().to_owned();
+    assert_eq!(
+        harness.audit_rows().await,
+        [(
+            "user.create_admin".to_owned(),
+            None,
+            "system".to_owned(),
+            id
+        )]
     );
 }

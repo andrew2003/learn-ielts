@@ -354,6 +354,7 @@ describe("slice 1 contract", () => {
         "PATCH /api/v1/admin/groups/{group_id}",
         "DELETE /api/v1/admin/groups/{group_id}",
         "GET /internal/v1/users/{user_id}/limits",
+        "GET /api/v1/admin/audit/identity",
       ].sort(),
     );
   });
@@ -476,6 +477,7 @@ describe("t1_21_create_gateway_client_accepts_fetch", () => {
 
 const CONTENT_L1 = [
   "GET /health",
+  "GET /api/v1/admin/audit/content",
   "POST /api/v1/uploads",
   "GET /api/v1/uploads/{upload_id}",
   "POST /api/v1/uploads/{upload_id}/complete",
@@ -912,6 +914,7 @@ const PRACTICE_L1 = [
   "POST /api/v1/attempts/{attempt_id}/reveal",
   "POST /api/v1/attempts/{attempt_id}/retake",
   "POST /api/v1/sync/attempts",
+  "GET /api/v1/admin/audit/practice",
 ];
 
 const PRACTICE_INTERNAL = [
@@ -969,16 +972,10 @@ describe("t1_50 practice contract", () => {
 
     expect(found).toEqual([...PRACTICE_L1, ...PRACTICE_INTERNAL].sort());
     const text = readSpec("practice");
-    for (const left of [
-      "/history",
-      "/speaking",
-      "/recordings",
-      "/admin",
-      "/grades",
-      "/submissions",
-    ]) {
+    for (const left of ["/history", "/speaking", "/recordings", "/grades", "/submissions"]) {
       expect(text, left).not.toContain(left);
     }
+    expect(text.match(/\/admin[^\s:"]*/g)).toEqual(["/admin/audit/practice"]);
     expect(text.match(/\/internal\/[^\s:"]*/g)).toEqual(
       PRACTICE_INTERNAL.map((label) => label.split(" ")[1]),
     );
@@ -1618,6 +1615,7 @@ type PublicPracticeCheck = Pick<AppPaths, "/api/v1/attempts">;
 
 const LEARNING_OPERATION_IDS = [
   "learningHealth",
+  "listLearningAudit",
   "listDiagnosisQueue",
   "getDiagnosisPrompt",
   "suggestDiagnosisCause",
@@ -2385,5 +2383,57 @@ describe("t2_31 contract: YouTube embed, bad files and whole-exam originals", ()
     expect(Object.keys(asJson(stored["properties"]))).toEqual(["skill", "pages"]);
     expect(schema("TestDetail")["required"]).not.toContain("stored_originals");
     expectTypeOf<AppPaths>().toHaveProperty("/api/v1/imports/{import_id}/originals");
+  });
+});
+
+describe("admin audit contract", () => {
+  const AUDITED = ["identity", "content", "practice", "learning", "ai-media"] as const;
+
+  it("f14_r06_every_audited_service_serves_the_same_audit_read", () => {
+    const shapes = AUDITED.map((service) => {
+      const doc = docOf(service);
+      const read = operations(doc).find((o) => o.path === `/api/v1/admin/audit/${service}`);
+      const responses = read?.op["responses"] as Record<string, unknown>;
+
+      expect(read?.method, service).toBe("get");
+      expect(read?.op["security"], service).toEqual([{ cookieAuth: [] }, { bearerAuth: [] }]);
+      expect(Object.keys(responses), service).toEqual(
+        expect.arrayContaining(["200", "401", "403", "422"]),
+      );
+      return JSON.stringify([
+        read?.op["parameters"],
+        doc.components.schemas["AuditPage"],
+        doc.components.schemas["AuditEntry"],
+      ]);
+    });
+
+    expect(new Set(shapes).size).toBe(1);
+  });
+
+  it("f14_r06_no_audit_path_can_write", () => {
+    for (const service of AUDITED) {
+      const methods = Object.keys(docOf(service).paths[`/api/v1/admin/audit/${service}`] ?? {});
+
+      expect(methods, service).toEqual(["get"]);
+    }
+  });
+
+  it("f10_r03_a_sign_in_code_may_name_the_account_type", () => {
+    const request = JSON.parse(
+      JSON.stringify(docOf("identity").paths["/api/v1/auth/otp"]?.["post"]),
+    ) as {
+      requestBody: {
+        content: {
+          "application/json": {
+            schema: { required: string[]; properties: Record<string, { enum?: string[] }> };
+          };
+        };
+      };
+    };
+    const schema = request.requestBody.content["application/json"].schema;
+
+    expect(schema.required).toEqual(["email", "locale"]);
+    expect(schema.properties["account"]?.enum).toEqual(["learner", "staff"]);
+    expect(schema.properties["account"]).not.toHaveProperty("default");
   });
 });

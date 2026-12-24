@@ -5,7 +5,7 @@ pub mod internal;
 
 pub use access::{
     ACCESS_TOKEN_TTL_SECS, AccessClaims, AccessTokenSigner, AccessTokenVerifier, ISSUER, Jwk, Jwks,
-    Role, VerifyError,
+    Role, STEP_UP_TTL_SECS, StepUpClaims, VerifyError,
 };
 pub use internal::{
     INTERNAL_AUTH_HEADER, INTERNAL_TOKEN_TTL_SECS, InternalClaims, InternalKey, InternalKeyError,

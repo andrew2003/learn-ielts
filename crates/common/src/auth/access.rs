@@ -15,6 +15,11 @@ use uuid::Uuid;
 pub const ISSUER: &str = "learn-ielts-identity";
 /// Lifetime of an access token.
 pub const ACCESS_TOKEN_TTL_SECS: i64 = 600;
+/// Lifetime of a step-up token: how long "confirmed a moment ago" lasts.
+pub const STEP_UP_TTL_SECS: i64 = 300;
+/// Header `typ` of a step-up token; it keeps the two tokens apart although one key signs both.
+const STEP_UP_TYPE: &str = "stepup+jwt";
+const STEP_UP_PURPOSE: &str = "step_up";
 /// Clock difference between services that is still accepted.
 const LEEWAY_SECS: i64 = 5;
 const KEY_ID_HEX_LEN: usize = 16;
@@ -62,6 +67,9 @@ pub struct AccessClaims {
     pub did: Uuid,
     pub roles: Vec<Role>,
     pub groups: Vec<String>,
+    /// The session passed the second sign-in factor.
+    #[serde(default)]
+    pub mfa: bool,
     pub iat: i64,
     pub exp: i64,
     pub jti: Uuid,
@@ -86,9 +94,34 @@ impl AccessClaims {
             did: device,
             roles,
             groups,
+            mfa: false,
             iat,
             exp: iat + ACCESS_TOKEN_TTL_SECS,
             jti: token_id,
+        }
+    }
+}
+
+/// Proof that the person of one session confirmed with the second factor just now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StepUpClaims {
+    pub purpose: String,
+    pub sub: Uuid,
+    pub sid: Uuid,
+    pub iat: i64,
+    pub exp: i64,
+}
+
+impl StepUpClaims {
+    /// Claims issued at `now`, valid for [`STEP_UP_TTL_SECS`].
+    pub fn issue(now: OffsetDateTime, user: Uuid, session: Uuid) -> Self {
+        let iat = now.unix_timestamp();
+        Self {
+            purpose: STEP_UP_PURPOSE.to_owned(),
+            sub: user,
+            sid: session,
+            iat,
+            exp: iat + STEP_UP_TTL_SECS,
         }
     }
 }
@@ -167,6 +200,13 @@ impl AccessTokenSigner {
         jsonwebtoken::encode(&header, claims, &self.encoding).map_err(SignError)
     }
 
+    pub fn sign_step_up(&self, claims: &StepUpClaims) -> Result<String, SignError> {
+        let mut header = Header::new(Algorithm::EdDSA);
+        header.kid = Some(self.kid.clone());
+        header.typ = Some(STEP_UP_TYPE.to_owned());
+        jsonwebtoken::encode(&header, claims, &self.encoding).map_err(SignError)
+    }
+
     pub fn jwks(&self) -> Jwks {
         Jwks {
             keys: vec![Jwk {
@@ -201,11 +241,19 @@ impl AccessTokenVerifier {
         Self { keys }
     }
 
-    /// The algorithm is pinned to EdDSA: a token that says `none` or `HS256` is never accepted.
-    pub fn verify(&self, token: &str, now: OffsetDateTime) -> Result<AccessClaims, VerifyError> {
+    /// The signed claims of a token whose header `typ` passes `accepts`. The algorithm is pinned
+    /// to EdDSA: a token that says `none` or `HS256` is never accepted.
+    fn signed<T: serde::de::DeserializeOwned>(
+        &self,
+        token: &str,
+        accepts: impl Fn(Option<&str>) -> bool,
+    ) -> Result<T, VerifyError> {
         let header = jsonwebtoken::decode_header(token).map_err(|_| VerifyError::Malformed)?;
         if header.alg != Algorithm::EdDSA {
             return Err(VerifyError::BadSignature);
+        }
+        if !accepts(header.typ.as_deref()) {
+            return Err(VerifyError::Malformed);
         }
         let kid = header.kid.ok_or(VerifyError::Malformed)?;
         let key = self.keys.get(&kid).ok_or(VerifyError::UnknownKey)?;
@@ -214,7 +262,7 @@ impl AccessTokenVerifier {
         validation.validate_exp = false;
         validation.required_spec_claims.clear();
         let data =
-            jsonwebtoken::decode::<AccessClaims>(token, key, &validation).map_err(|error| {
+            jsonwebtoken::decode::<T>(token, key, &validation).map_err(|error| {
                 match error.kind() {
                     jsonwebtoken::errors::ErrorKind::InvalidSignature
                     | jsonwebtoken::errors::ErrorKind::InvalidAlgorithm
@@ -224,9 +272,28 @@ impl AccessTokenVerifier {
                     _ => VerifyError::Malformed,
                 }
             })?;
-        let claims = data.claims;
+        Ok(data.claims)
+    }
+
+    pub fn verify(&self, token: &str, now: OffsetDateTime) -> Result<AccessClaims, VerifyError> {
+        let claims: AccessClaims = self.signed(token, |typ| typ != Some(STEP_UP_TYPE))?;
         if claims.iss != ISSUER {
             return Err(VerifyError::BadSignature);
+        }
+        if now.unix_timestamp() > claims.exp + LEEWAY_SECS {
+            return Err(VerifyError::Expired);
+        }
+        Ok(claims)
+    }
+
+    pub fn verify_step_up(
+        &self,
+        token: &str,
+        now: OffsetDateTime,
+    ) -> Result<StepUpClaims, VerifyError> {
+        let claims: StepUpClaims = self.signed(token, |typ| typ == Some(STEP_UP_TYPE))?;
+        if claims.purpose != STEP_UP_PURPOSE {
+            return Err(VerifyError::Malformed);
         }
         if now.unix_timestamp() > claims.exp + LEEWAY_SECS {
             return Err(VerifyError::Expired);
@@ -369,6 +436,56 @@ mod tests {
         let again = self::signer(7).jwks();
         assert_eq!(again, jwks);
         assert_ne!(self::signer(8).jwks().keys[0].kid, key.kid);
+    }
+
+    fn step_up(at: OffsetDateTime) -> StepUpClaims {
+        StepUpClaims::issue(at, Uuid::from_u128(1), Uuid::from_u128(2))
+    }
+
+    #[test]
+    fn f14_r07_step_up_token_round_trip_and_five_minutes() {
+        let signer = signer(7);
+        let verifier = AccessTokenVerifier::from_jwks(&signer.jwks());
+        let expected = step_up(now());
+        let token = signer.sign_step_up(&expected).unwrap();
+
+        assert_eq!(verifier.verify_step_up(&token, now()).unwrap(), expected);
+        assert_eq!(expected.exp - expected.iat, 300);
+        assert_eq!(expected.purpose, "step_up");
+        let late = now() + Duration::seconds(STEP_UP_TTL_SECS + LEEWAY_SECS + 1);
+        assert_eq!(
+            verifier.verify_step_up(&token, late),
+            Err(VerifyError::Expired)
+        );
+    }
+
+    #[test]
+    fn f14_r07_step_up_and_access_tokens_are_not_interchangeable() {
+        let signer = signer(7);
+        let verifier = AccessTokenVerifier::from_jwks(&signer.jwks());
+        let access = signer.sign(&claims(now())).unwrap();
+        let proof = signer.sign_step_up(&step_up(now())).unwrap();
+
+        assert_eq!(
+            verifier.verify_step_up(&access, now()),
+            Err(VerifyError::Malformed)
+        );
+        assert_eq!(verifier.verify(&proof, now()), Err(VerifyError::Malformed));
+        assert_eq!(
+            jsonwebtoken::decode_header(&proof).unwrap().typ.as_deref(),
+            Some("stepup+jwt")
+        );
+    }
+
+    #[test]
+    fn f14_r07_an_access_token_without_the_second_factor_claim_has_none() {
+        let mut json = serde_json::to_value(claims(now())).unwrap();
+        assert_eq!(json["mfa"], false);
+        json.as_object_mut().unwrap().remove("mfa");
+
+        let read: AccessClaims = serde_json::from_value(json).unwrap();
+
+        assert!(!read.mfa);
     }
 
     #[test]

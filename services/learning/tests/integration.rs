@@ -59,6 +59,7 @@ mod t5_03_streak;
 mod t5_06_notify;
 mod t5_20_pack;
 mod t5_20_sync;
+mod t5_22_audit;
 mod t5_43_fsrs;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the

@@ -78,3 +78,41 @@ test("f14_r07_a_learner_gets_403_on_admin_ai_calls", async () => {
   expect(after.status).toBe(200);
   expect(after.json).toEqual(before.json);
 });
+
+test("f14_r08_a_learner_gets_403_on_admin_user_calls", async () => {
+  const me = () => learner.client.send("GET", "/api/v1/me", { jar: learner.jar });
+  const before = await me();
+  expect(before.status).toBe(200);
+
+  // Against their own account: even there a learner may change nothing through these calls.
+  const user = `/api/v1/admin/users/${learner.userId}`;
+  const group = `/api/v1/admin/groups/${randomUUID()}`;
+  const settings = { name: "Mine", limits: { ai_jobs_per_day: 1 }, flags: {} };
+  const calls: { method: string; path: string; body?: unknown }[] = [
+    { method: "GET", path: "/api/v1/admin/users" },
+    { method: "GET", path: user },
+    { method: "POST", path: `${user}/lock`, body: { reason: "not mine to lock" } },
+    { method: "POST", path: `${user}/unlock`, body: {} },
+    { method: "PUT", path: `${user}/roles`, body: { roles: ["admin"] } },
+    { method: "PUT", path: `${user}/groups`, body: { groups: [] } },
+    { method: "GET", path: "/api/v1/admin/groups" },
+    { method: "POST", path: "/api/v1/admin/groups", body: settings },
+    { method: "PATCH", path: group, body: settings },
+    { method: "DELETE", path: group },
+    { method: "GET", path: "/api/v1/admin/audit/identity" },
+    { method: "GET", path: "/api/v1/admin/audit/content" },
+  ];
+  for (const { method, path, body } of calls) {
+    const reply = await learner.client.send(method, path, {
+      jar: learner.jar,
+      ...(body === undefined ? {} : { body }),
+    });
+    expect(reply.status, `${method} ${path}: ${reply.text}`).toBe(403);
+    expect(reply.contentType, path).toContain("application/problem+json");
+    expect(textField(reply.json, "code"), path).toBe("FORBIDDEN");
+  }
+
+  const after = await me();
+  expect(after.status).toBe(200);
+  expect(after.json).toEqual(before.json);
+});

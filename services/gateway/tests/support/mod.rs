@@ -15,7 +15,7 @@ use axum::http::{HeaderMap, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use base64::Engine;
 use common::auth::{
-    AccessClaims, AccessTokenSigner, INTERNAL_AUTH_HEADER, InternalKey, Jwks, Role,
+    AccessClaims, AccessTokenSigner, INTERNAL_AUTH_HEADER, InternalKey, Jwks, Role, StepUpClaims,
 };
 use common::events::Clock;
 use gateway::config::{Config, Origins};
@@ -126,6 +126,23 @@ impl Signer {
 
     pub fn token_for(&self, claims: &AccessClaims) -> String {
         self.signer.sign(claims).unwrap()
+    }
+
+    /// The token of a staff member who has passed the second factor.
+    pub fn staff_token(&self, person: Person, role: Role) -> String {
+        let mut claims = self.claims(person, vec![role]);
+        claims.mfa = true;
+        self.token_for(&claims)
+    }
+
+    pub fn step_up_token(&self, person: Person) -> String {
+        self.signer
+            .sign_step_up(&StepUpClaims::issue(
+                self.clock.now(),
+                person.user,
+                person.session,
+            ))
+            .unwrap()
     }
 }
 
@@ -667,6 +684,11 @@ impl Harness {
     /// A signed-in request for `person`.
     pub fn as_person(&self, request: Req, person: Person) -> Req {
         request.bearer(&self.signer.token(person))
+    }
+
+    /// A request of an admin who has passed the second factor.
+    pub fn as_admin(&self, request: Req, person: Person) -> Req {
+        request.bearer(&self.signer.staff_token(person, Role::Admin))
     }
 
     pub async fn open_stream(&self, request: Req) -> Stream {

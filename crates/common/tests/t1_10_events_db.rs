@@ -103,6 +103,7 @@ async fn t1_10_shared_tables_exist_in_every_service_schema() {
             [
                 "_common_migrations",
                 "_sqlx_migrations",
+                "audit_log",
                 "dead_letters",
                 "outbox_events",
                 "processed_events"

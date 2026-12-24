@@ -1191,3 +1191,113 @@ async fn f14_r01_writes_need_an_idempotency_key() {
         assert_eq!(reply.code(), "IDEMPOTENCY_KEY_REQUIRED");
     }
 }
+
+async fn audit_rows(api: &Api) -> Vec<Value> {
+    sqlx::query_scalar(
+        "SELECT jsonb_build_object('actor_id', actor_id, 'actor_role', actor_role, \
+             'action', action, 'target_type', target_type, 'target_id', target_id, \
+             'before', before, 'after', after, 'reason', reason) \
+         FROM audit_log ORDER BY id",
+    )
+    .fetch_all(&api.db.pool)
+    .await
+    .unwrap()
+}
+
+async fn audit_page(api: &Api, caller: Caller, role: Role, query: &str) -> support::Reply {
+    let path = format!("/api/v1/admin/audit/content{query}");
+    api.send(as_role(api, get(&path), caller, role)).await
+}
+
+#[tokio::test]
+async fn f14_r06_each_admin_write_logs_once() {
+    let api = Api::with_memory().await;
+    let (owner, staff) = (Caller::new(), Caller::new());
+    let made = contributed(&api, owner, "Test 1").await;
+    let item = open_item(&api, made.test).await;
+    let decision = format!("{}/decision", item_path(item));
+    let approve_it = json!({"decision": "approve", "seen_version_ids": [made.version]});
+
+    let unclaimed = decide(&api, staff, item, &approve_it).await;
+    assert_eq!(unclaimed.status, 409, "{}", unclaimed.text());
+    assert_eq!(claim(&api, staff, item).await.status, 200);
+    assert_eq!(audit_rows(&api).await, Vec::<Value>::new());
+
+    let key = Uuid::now_v7();
+    for _ in 0..2 {
+        let request = post(&decision).key(key).json(&approve_it);
+        let decided = api
+            .send(as_role(&api, request, staff, Role::Moderator))
+            .await;
+        assert_eq!(decided.status, 200, "{}", decided.text());
+    }
+    let decided = json!({
+        "actor_id": staff.user_id,
+        "actor_role": "moderator",
+        "action": "content.review_decision",
+        "target_type": "review_item",
+        "target_id": item.to_string(),
+        "before": {"state": "open"},
+        "after": {"state": "approved", "kind": "contribution", "test_id": made.test},
+        "reason": null,
+    });
+    assert_eq!(audit_rows(&api).await, std::slice::from_ref(&decided));
+
+    let long = "r".repeat(400);
+    let taken = staff_post(
+        &api,
+        staff,
+        &format!("/api/v1/admin/content/tests/{}/takedown", made.test),
+        &json!({"reason": long}),
+    )
+    .await;
+    assert_eq!(taken.status, 204, "{}", taken.text());
+    assert_eq!(takedown(&api, staff, made.test).await.status, 204);
+    assert_eq!(reinstate(&api, staff, made.test).await.status, 204);
+    assert_eq!(reinstate(&api, staff, made.test).await.status, 204);
+    assert_eq!(takedown(&api, staff, Uuid::now_v7()).await.status, 404);
+
+    let rows = audit_rows(&api).await;
+    let change = |action: &str, before: bool, reason: Value| {
+        json!({
+            "actor_id": staff.user_id,
+            "actor_role": "moderator",
+            "action": action,
+            "target_type": "test",
+            "target_id": made.test.to_string(),
+            "before": {"withdrawn": before},
+            "after": {"withdrawn": !before},
+            "reason": reason,
+        })
+    };
+    assert_eq!(
+        rows,
+        [
+            decided,
+            change("content.test_takedown", false, json!("r".repeat(200))),
+            change("content.test_reinstate", true, Value::Null),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn f14_r06_only_an_admin_reads_the_content_audit_log() {
+    let api = Api::with_memory().await;
+    let (owner, staff) = (Caller::new(), Caller::new());
+    let made = shared(&api, owner, staff, "Test 1").await;
+    assert_eq!(takedown(&api, staff, made.test).await.status, 204);
+
+    for role in [Role::Learner, Role::Moderator] {
+        let refused = audit_page(&api, staff, role, "").await;
+        assert_eq!(refused.status, 403, "{}", refused.text());
+    }
+    let admin = Caller::new();
+    let page = audit_page(&api, admin, Role::Admin, "?limit=1").await;
+    assert_eq!(page.status, 200, "{}", page.text());
+    let body = page.json();
+    assert_eq!(body["items"][0]["action"], "content.test_takedown");
+    let cursor = body["next_cursor"].as_str().unwrap();
+    let rest = audit_page(&api, admin, Role::Admin, &format!("?cursor={cursor}")).await;
+    assert_eq!(rest.json()["items"][0]["action"], "content.review_decision");
+    assert_eq!(rest.json()["next_cursor"], Value::Null);
+}

@@ -107,7 +107,7 @@ async fn version_of(
         .ok_or(FlowError::UnknownVersion)
 }
 
-async fn stage_of(
+pub(crate) async fn stage_of(
     connection: &mut PgConnection,
     task: &str,
     version: i32,
@@ -331,14 +331,15 @@ async fn refuse(
     Ok(Some(refusal))
 }
 
-/// Drops a version that was never active. Dropping it twice is the same as once.
+/// Drops a version that was never active. Dropping it twice is the same as once; `false` says
+/// that nothing changed.
 pub async fn discard(
     tx: &mut Transaction<'_, Postgres>,
     task: &str,
     version: u32,
     actor: &str,
     now: OffsetDateTime,
-) -> Result<(), FlowError> {
+) -> Result<bool, FlowError> {
     locked(tx, task).await?;
     version_of(tx, task, version).await?;
     let version = version_i32(version);
@@ -346,7 +347,7 @@ pub async fn discard(
         return Err(FlowError::Refused(Refusal::VersionWasActive));
     }
     if stage_of(tx, task, version).await? == Some(Stage::Discarded) {
-        return Ok(());
+        return Ok(false);
     }
     sqlx::query(
         "INSERT INTO ai_profile_flow (task, version, stage, started_at, updated_at) \
@@ -370,17 +371,18 @@ pub async fn discard(
         now,
     };
     log_step(tx, &step).await?;
-    Ok(())
+    Ok(true)
 }
 
-/// Chooses, or with `None` removes, the version a job moves to when its provider is out.
+/// Chooses, or with `None` removes, the version a job moves to when its provider is out. The
+/// answer is the choice that was there before.
 pub async fn set_fallback(
     tx: &mut Transaction<'_, Postgres>,
     task: &str,
     version: Option<u32>,
     actor: &str,
     now: OffsetDateTime,
-) -> Result<(), FlowError> {
+) -> Result<Option<u32>, FlowError> {
     let current = locked(tx, task).await?;
     if let Some(version) = version {
         if is_grading(task) {
@@ -395,6 +397,11 @@ pub async fn set_fallback(
             return Err(FlowError::Refused(Refusal::NeverActive));
         }
     }
+    let previous: Option<Option<i32>> =
+        sqlx::query_scalar("SELECT fallback_version FROM ai_task_settings WHERE task = $1")
+            .bind(task)
+            .fetch_optional(&mut **tx)
+            .await?;
     sqlx::query(
         "INSERT INTO ai_task_settings (task, fallback_version, updated_at, updated_by) \
          VALUES ($1, $2, $3, $4) ON CONFLICT (task) DO UPDATE SET \
@@ -407,5 +414,5 @@ pub async fn set_fallback(
     .bind(actor)
     .execute(&mut **tx)
     .await?;
-    Ok(())
+    Ok(previous.flatten().map(to_u32))
 }

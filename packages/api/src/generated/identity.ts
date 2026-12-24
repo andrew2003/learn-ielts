@@ -549,10 +549,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Admin changes made in this service, newest first.
+         * @description F14-R06. Admin only. Rows are written with the change they describe and can never be altered.
+         */
+        get: operations["listIdentityAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AuditPage: {
+            items: components["schemas"]["AuditEntry"][];
+            next_cursor: string | null;
+        };
+        AuditEntry: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            /**
+             * Format: uuid
+             * @description Who did it; null for a command run on the server.
+             */
+            actor_id: string | null;
+            /** @enum {string} */
+            actor_role: "admin" | "moderator" | "system";
+            /** @example user.lock */
+            action: string;
+            /** @example user */
+            target_type: string;
+            target_id: string;
+            /** @description Ids, codes, numbers and flags only; never text, email or content. */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /** @description Ids, codes, numbers and flags only; never text, email or content. */
+            after: {
+                [key: string]: unknown;
+            } | null;
+            /** @description What the admin typed; the only free text. */
+            reason: string | null;
+            trace_id: string;
+        };
         DeviceInfo: {
             name: string;
             /** @description One of web, desktop, ios, android. The client shows "Other" for an unknown value. */
@@ -936,6 +989,11 @@ export interface operations {
                     email: string;
                     /** @enum {string} */
                     locale: "vi" | "en";
+                    /**
+                     * @description Which account to sign in to; learner when absent. A staff code never creates an account.
+                     * @enum {string}
+                     */
+                    account?: "learner" | "staff";
                 };
             };
         };
@@ -1842,7 +1900,7 @@ export interface operations {
     listUsers: {
         parameters: {
             query?: {
-                /** @description Part of the email or name. */
+                /** @description Start of the email or name, ignoring case. */
                 q?: string;
                 /** @description Only accounts with this role. */
                 role?: components["schemas"]["Role"];
@@ -2336,6 +2394,48 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listIdentityAudit: {
+        parameters: {
+            query?: {
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: string;
+                /** @description Page size. */
+                limit?: number;
+                /** @description Only this action. */
+                action?: string;
+                /** @description Only changes made by this person. */
+                actor_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [],
+                     *       "next_cursor": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];

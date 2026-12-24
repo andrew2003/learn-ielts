@@ -11,11 +11,12 @@ const RECENT: &str = "SELECT created_at FROM otp_codes \
     WHERE email = $1 AND mail_failed_at IS NULL AND created_at > $2 \
     ORDER BY created_at DESC LIMIT $3";
 const INSERT: &str = "INSERT INTO otp_codes \
-    (challenge_id, email, locale, code_hmac, created_at, expires_at) VALUES ($1, $2, $3, $4, $5, $6)";
+    (challenge_id, email, locale, code_hmac, created_at, expires_at, account_type) \
+    VALUES ($1, $2, $3, $4, $5, $6, $7)";
 const CLAIM_TRY: &str = "UPDATE otp_codes SET attempts = attempts + 1 \
     WHERE challenge_id = $1 AND consumed_at IS NULL AND canceled_at IS NULL \
       AND attempts < 5 AND expires_at > $2 \
-    RETURNING email, locale, code_hmac, attempts";
+    RETURNING email, locale, code_hmac, attempts, account_type";
 const LOOKUP: &str = "SELECT consumed_at, canceled_at, mail_failed_at, attempts, expires_at \
     FROM otp_codes WHERE challenge_id = $1";
 const CANCEL: &str =
@@ -29,6 +30,7 @@ pub struct NewChallenge<'a> {
     pub id: Uuid,
     pub email: &'a str,
     pub locale: &'a str,
+    pub account_type: &'a str,
     pub code_hmac: &'a [u8],
     pub now: OffsetDateTime,
     pub expires_at: OffsetDateTime,
@@ -79,6 +81,7 @@ pub async fn create_challenge(
         .bind(challenge.code_hmac)
         .bind(challenge.now)
         .bind(challenge.expires_at)
+        .bind(challenge.account_type)
         .execute(&mut *transaction)
         .await?;
     transaction.commit().await?;
@@ -105,6 +108,7 @@ pub struct ClaimedTry {
     pub locale: String,
     pub code_hmac: Vec<u8>,
     pub attempts: i32,
+    pub account_type: String,
 }
 
 #[derive(Debug)]

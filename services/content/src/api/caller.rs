@@ -56,6 +56,8 @@ impl FromRequestParts<Arc<AppState>> for UserCaller {
 #[derive(Debug, Clone, Copy)]
 pub struct StaffCaller {
     pub user_id: Uuid,
+    /// The higher of the two staff roles when the person has both.
+    pub role: Role,
 }
 
 impl FromRequestParts<Arc<AppState>> for StaffCaller {
@@ -69,18 +71,17 @@ impl FromRequestParts<Arc<AppState>> for StaffCaller {
         let (user_id, _, _) = claims
             .user()
             .ok_or_else(|| ApiError::from(Problem::unauthenticated()))?;
-        let is_staff = claims
-            .roles
-            .iter()
-            .any(|role| matches!(role, Role::Moderator | Role::Admin));
-        if !is_staff {
-            return Err(ApiError::new(
-                StatusCode::FORBIDDEN,
-                code::FORBIDDEN,
-                "This is for moderators.",
-            ));
-        }
-        Ok(Self { user_id })
+        let role = [Role::Admin, Role::Moderator]
+            .into_iter()
+            .find(|role| claims.roles.contains(role))
+            .ok_or_else(|| {
+                ApiError::new(
+                    StatusCode::FORBIDDEN,
+                    code::FORBIDDEN,
+                    "This is for moderators.",
+                )
+            })?;
+        Ok(Self { user_id, role })
     }
 }
 
