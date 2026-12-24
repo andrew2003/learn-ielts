@@ -19,6 +19,7 @@ import onboardingText from "../../../apps/web/src/features/onboarding/locales/en
 import planText from "../../../apps/web/src/features/plan/locales/en.json" with { type: "json" };
 import settingsText from "../../../apps/web/src/features/settings/locales/en.json" with { type: "json" };
 import vocabText from "../../../apps/web/src/features/vocab/locales/en.json" with { type: "json" };
+import grammarText from "../../../apps/web/src/features/grammar/locales/en.json" with { type: "json" };
 
 export const diagnosis = diagnosisText;
 export const errorBook = errorsText;
@@ -32,3 +33,4 @@ export const home = homeText;
 export const onboarding = onboardingText;
 export const plan = planText;
 export const settings = settingsText;
+export const grammar = grammarText;

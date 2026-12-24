@@ -1,8 +1,8 @@
-//! Grammar sessions (F08-R01, R03, R07, R08, R11): start or resume a lesson or a review of a
-//! topic, answer its exercises, get them graded by rule (or an own sentence commented by AI),
-//! disagree with that comment, and finish. Every query carries the caller's `user_id`, and the
-//! answer keys leave only together with an answer. Exercise texts, typed values, accepted
-//! answers, sentences and comments are never logged.
+//! Grammar sessions (F08-R01, R03, R07, R08, R09, R11): start or resume a lesson, a review or a
+//! game round of a topic, answer its exercises, get them graded by rule (or an own sentence
+//! commented by AI), disagree with that comment, and finish. Every query carries the caller's
+//! `user_id`, and the answer keys leave only together with an answer. Exercise texts, typed
+//! values, accepted answers, sentences and comments are never logged.
 
 use std::sync::Arc;
 
@@ -40,8 +40,10 @@ use crate::vocab::schedule::{day_start, local_date};
 
 /// Exercises of practice a session asks.
 const PRACTICE_COUNT: usize = 8;
-/// Fewer practice exercises than this and the topic is not ready for a session.
+/// Fewer practice exercises than this and the topic is not ready for a lesson or a review.
 const MIN_PRACTICE: usize = 6;
+/// Fewer exercises of its kind than this and a topic has no game round.
+const MIN_GAME: usize = 4;
 /// Answers one session keeps.
 const MAX_ANSWERS: i64 = 100;
 /// Own sentences whose comment is looked at in one read.
@@ -304,10 +306,11 @@ async fn try_open(
     {
         return Err(ApiError::not_found());
     }
-    let pool = grammar::practice_pool(&mut tx, user_id, topic_code, None)
+    let game = mode.game_kind();
+    let pool = grammar::practice_pool(&mut tx, user_id, topic_code, game)
         .await
         .map_err(store_error)?;
-    if pool.len() < MIN_PRACTICE {
+    if pool.len() < game.map_or(MIN_PRACTICE, |_| MIN_GAME) {
         return Err(not_enough());
     }
     let session_id = state.ids.next_id();
@@ -642,6 +645,50 @@ async fn repeated_since(
         .any(|found| row.error_codes.contains(&found.code)))
 }
 
+fn level_text(level: Option<Mastery>) -> &'static str {
+    level.map_or("not_started", Mastery::as_str)
+}
+
+fn summary_json(
+    (answered, correct): (i64, i64),
+    before: &str,
+    after: Option<Mastery>,
+    next_review_at: Option<OffsetDateTime>,
+) -> ApiResult<Value> {
+    Ok(json!({
+        "answered": answered,
+        "correct": correct,
+        "mastery_before": before,
+        "mastery_after": level_text(after),
+        "next_review_at": match next_review_at {
+            Some(at) => Value::String(rfc3339(at)?),
+            None => Value::Null,
+        },
+    }))
+}
+
+/// A game is only scored: the topic stays where it is.
+async fn finish_game(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    session: &SessionRow,
+    now: OffsetDateTime,
+) -> ApiResult<()> {
+    let totals = store::first_answer_totals(conn, user_id, session.session_id)
+        .await
+        .map_err(store_error)?;
+    let current = grammar::mastery(conn, user_id, &session.topic_code)
+        .await
+        .map_err(store_error)?;
+    let level = current.as_ref().map(|row| row.level);
+    let next_review_at = current.as_ref().and_then(|row| row.next_review_at);
+    let before = level_text(level);
+    let summary = summary_json(totals, before, level, next_review_at)?;
+    store::finish_session(conn, user_id, session.session_id, before, &summary, now)
+        .await
+        .map_err(store_error)
+}
+
 /// What finishing does to the topic, and the session's summary. One transaction with the
 /// caller's: the session row is already locked.
 async fn finish_session(
@@ -651,6 +698,13 @@ async fn finish_session(
     tz: &str,
     now: OffsetDateTime,
 ) -> ApiResult<()> {
+    let kind = match session.mode {
+        SessionMode::Lesson => Kind::Lesson,
+        SessionMode::Review => Kind::Review,
+        SessionMode::GameFixError | SessionMode::GameReorder => {
+            return finish_game(conn, user_id, session, now).await;
+        }
+    };
     let topic = session.topic_code.as_str();
     store::lock_topic(conn, user_id, topic)
         .await
@@ -661,10 +715,6 @@ async fn finish_session(
     let current = grammar::mastery(conn, user_id, topic)
         .await
         .map_err(store_error)?;
-    let kind = match session.mode {
-        SessionMode::Lesson => Kind::Lesson,
-        SessionMode::Review => Kind::Review,
-    };
     let today = local_date(now);
     let mut recent: Vec<Round> = Vec::new();
     if mastery::records_result(kind, answered) {
@@ -758,18 +808,8 @@ async fn finish_session(
             }
         }
     }
-    let level_text = |level: Option<Mastery>| level.map_or("not_started", Mastery::as_str);
     let before = level_text(current.as_ref().map(|row| row.level));
-    let summary = json!({
-        "answered": answered,
-        "correct": correct,
-        "mastery_before": before,
-        "mastery_after": level_text(after),
-        "next_review_at": match next_review_at {
-            Some(at) => Value::String(rfc3339(at)?),
-            None => Value::Null,
-        },
-    });
+    let summary = summary_json((answered, correct), before, after, next_review_at)?;
     store::finish_session(conn, user_id, session.session_id, before, &summary, now)
         .await
         .map_err(store_error)
@@ -812,7 +852,7 @@ async fn update(
         }
     }
     if change.finish {
-        if step != LessonStep::WrapUp {
+        if session.mode.game_kind().is_none() && step != LessonStep::WrapUp {
             return Err(refused("finished", "STEP_NOT_REACHED"));
         }
         finish_session(&mut tx, user_id, &session, &tz, now).await?;
@@ -940,16 +980,18 @@ async fn record(
         }
         graded => {
             let correct = grade::is_correct(graded, &exercise.pieces, &exercise.accepted);
-            let first = !store::has_counted(&mut tx, user_id, session_id, exercise.exercise_id)
-                .await
-                .map_err(store_error)?
+            // A game answer never counts: no error, review or mastery comes from it.
+            let counts = session.mode.game_kind().is_none()
+                && !store::has_counted(&mut tx, user_id, session_id, exercise.exercise_id)
+                    .await
+                    .map_err(store_error)?
                 && !reports::is_reported(&mut tx, user_id, exercise.exercise_id)
                     .await
                     .map_err(store_error)?;
             (
                 given.value.clone(),
                 Some(correct),
-                first,
+                counts,
                 Some(exercise.error_code.as_str()),
             )
         }
@@ -1102,7 +1144,7 @@ mod tests {
     fn f08_r01_a_start_request_is_a_closed_object() {
         assert!(start_request(br#"{"topic_code":"GR-2-04","mode":"lesson"}"#).is_ok());
         for bad in [
-            r#"{"topic_code":"GR-2-04","mode":"game_reorder"}"#,
+            r#"{"topic_code":"GR-2-04","mode":"game_puzzle"}"#,
             r#"{"topic_code":"GR-9-04","mode":"lesson"}"#,
             r#"{"topic_code":"GR-2-04"}"#,
             r#"{"topic_code":"GR-2-04","mode":"lesson","user_id":"x"}"#,

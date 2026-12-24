@@ -108,10 +108,12 @@ text_enum! {
 }
 
 text_enum! {
-    /// The kinds of session this service serves. The game modes are not served yet.
+    /// The kinds of session. A game is a round of one kind of exercise (F08-R09).
     SessionMode {
         Lesson => "lesson",
         Review => "review",
+        GameFixError => "game_fix_error",
+        GameReorder => "game_reorder",
     }
 }
 
@@ -137,6 +139,16 @@ impl SessionMode {
                 LessonStep::WrapUp,
             ],
             Self::Review => &[LessonStep::Practice, LessonStep::WrapUp],
+            Self::GameFixError | Self::GameReorder => &[LessonStep::Practice],
+        }
+    }
+
+    /// The one kind of exercise a game asks; `None` for a lesson or a review.
+    pub fn game_kind(self) -> Option<ExerciseKind> {
+        match self {
+            Self::GameFixError => Some(ExerciseKind::FixError),
+            Self::GameReorder => Some(ExerciseKind::Reorder),
+            Self::Lesson | Self::Review => None,
         }
     }
 
@@ -145,8 +157,11 @@ impl SessionMode {
     }
 
     /// Steps move forward one at a time and back to any earlier one. A step the mode does not
-    /// have is never a place to move to.
+    /// have is never a place to move to, and a game has no steps to move between.
     pub fn can_move(self, from: LessonStep, to: LessonStep) -> bool {
+        if self.game_kind().is_some() {
+            return false;
+        }
         let steps = self.steps();
         let (Some(here), Some(there)) = (
             steps.iter().position(|step| *step == from),
@@ -177,6 +192,22 @@ mod tests {
         assert!(review.can_move(WrapUp, Practice));
         assert!(!review.can_move(Practice, Use));
         assert!(!review.can_move(Practice, Examples));
+    }
+
+    #[test]
+    fn f08_r09_a_game_asks_one_kind_and_never_moves() {
+        use LessonStep::*;
+        assert_eq!(SessionMode::Lesson.game_kind(), None);
+        assert_eq!(SessionMode::Review.game_kind(), None);
+        for (mode, kind) in [
+            (SessionMode::GameFixError, ExerciseKind::FixError),
+            (SessionMode::GameReorder, ExerciseKind::Reorder),
+        ] {
+            assert_eq!(mode.game_kind(), Some(kind));
+            assert_eq!(mode.first_step(), Practice);
+            assert!(!mode.can_move(Practice, Practice));
+            assert!(!mode.can_move(Practice, WrapUp));
+        }
     }
 
     #[test]

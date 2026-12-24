@@ -47,6 +47,7 @@ mod t4_05_grammar_answers;
 mod t4_08_grammar_mastery;
 mod t4_09_today;
 mod t4_10_placement;
+mod t4_14_grammar_games;
 mod t4_15_reports;
 mod t4_17_planner;
 mod t4_18_daily;
