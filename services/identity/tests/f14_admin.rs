@@ -234,18 +234,42 @@ fn contract_paths() -> BTreeSet<String> {
     paths
 }
 
+/// Paths of the contract that this service does not serve yet.
+const NOT_SERVED_YET: [&str; 14] = [
+    "/api/v1/auth/2fa",
+    "/api/v1/auth/2fa/setup",
+    "/api/v1/auth/2fa/verify",
+    "/api/v1/auth/2fa/recovery",
+    "/api/v1/auth/step-up",
+    "/api/v1/admin/users",
+    "/api/v1/admin/users/{user_id}",
+    "/api/v1/admin/users/{user_id}/lock",
+    "/api/v1/admin/users/{user_id}/unlock",
+    "/api/v1/admin/users/{user_id}/roles",
+    "/api/v1/admin/users/{user_id}/groups",
+    "/api/v1/admin/groups",
+    "/api/v1/admin/groups/{group_id}",
+    "/internal/v1/users/{user_id}/limits",
+];
+
 #[tokio::test]
 async fn f14_r06_no_api_route_can_make_an_admin() {
     let harness = Harness::new().await;
     let contract = contract_paths();
     assert_eq!(
         contract.len(),
-        13,
-        "the contract has twelve routes and /health: {contract:?}"
+        13 + NOT_SERVED_YET.len(),
+        "twelve served routes, /health and the ones not served yet: {contract:?}"
     );
+    for path in NOT_SERVED_YET {
+        assert!(
+            contract.contains(path),
+            "{path} is listed but not in the contract"
+        );
+    }
     let mut expected: BTreeSet<String> = contract
         .into_iter()
-        .filter(|path| path != "/health")
+        .filter(|path| path != "/health" && !NOT_SERVED_YET.contains(&path.as_str()))
         .collect();
     expected.insert("/ready".to_owned());
     let served: BTreeSet<String> = identity::api::route_paths()

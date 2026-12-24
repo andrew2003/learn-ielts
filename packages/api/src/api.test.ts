@@ -338,6 +338,22 @@ describe("slice 1 contract", () => {
         "GET /internal/v1/users/{user_id}/profile",
         "GET /internal/v1/jwks",
         "GET /internal/v1/sessions/revoked",
+        "GET /api/v1/auth/2fa",
+        "POST /api/v1/auth/2fa/setup",
+        "POST /api/v1/auth/2fa/verify",
+        "POST /api/v1/auth/2fa/recovery",
+        "POST /api/v1/auth/step-up",
+        "GET /api/v1/admin/users",
+        "GET /api/v1/admin/users/{user_id}",
+        "POST /api/v1/admin/users/{user_id}/lock",
+        "POST /api/v1/admin/users/{user_id}/unlock",
+        "PUT /api/v1/admin/users/{user_id}/roles",
+        "PUT /api/v1/admin/users/{user_id}/groups",
+        "GET /api/v1/admin/groups",
+        "POST /api/v1/admin/groups",
+        "PATCH /api/v1/admin/groups/{group_id}",
+        "DELETE /api/v1/admin/groups/{group_id}",
+        "GET /internal/v1/users/{user_id}/limits",
       ].sort(),
     );
   });
@@ -1670,6 +1686,34 @@ const LEARNING_OPERATION_IDS = [
   "startGuidedSession",
   "getGuidedSession",
   "updateGuidedSession",
+  "getProgressOverview",
+  "getSkillProgress",
+  "getGrammarProgress",
+  "listReports",
+  "getReport",
+  "exportProgress",
+  "exportErrors",
+  "getStreak",
+  "getRewards",
+  "updateRewards",
+  "chooseWeeklyChallenge",
+  "compensateStreak",
+  "listNotifications",
+  "markNotificationsRead",
+  "snoozeNotification",
+  "getNotificationSettings",
+  "saveNotificationSettings",
+  "addPushSubscription",
+  "removePushSubscription",
+  "setChannelOrder",
+  "testNotification",
+  "createTelegramLink",
+  "removeTelegramLink",
+  "createCalendarFeed",
+  "removeCalendarFeed",
+  "pushSyncChanges",
+  "getSyncChanges",
+  "getSyncPack",
 ];
 
 const LEARNING_PROBLEM_CODES = [
@@ -1948,12 +1992,16 @@ describe("t2_02 learning contract", () => {
       const success = Object.entries(responses).filter(([status]) => status.startsWith("2"));
       expect(success.length, op.label).toBeGreaterThan(0);
       // A 204 has no body, so there is nothing to give an example of.
+      // Every content type counts: a file download shows its example under its own type.
       for (const [status, response] of success.filter(([code]) => code !== "204")) {
-        const body = jsonContentOf(doc, response);
-        expect(
-          body !== undefined && ("example" in body || "examples" in body),
-          `${op.label} ${status}`,
-        ).toBe(true);
+        const bodies = Object.values(asJson(asJson(derefLearning(doc, response))["content"]));
+        expect(bodies.length, `${op.label} ${status}`).toBeGreaterThan(0);
+        for (const body of bodies) {
+          expect(
+            "example" in asJson(body) || "examples" in asJson(body),
+            `${op.label} ${status}`,
+          ).toBe(true);
+        }
       }
       const request = isJson(op.operation["requestBody"]) ? op.operation["requestBody"] : undefined;
       if (request !== undefined) {
