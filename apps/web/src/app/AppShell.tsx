@@ -1,9 +1,10 @@
-import { Badge, Icon, OfflineBanner } from "@learn-ielts/ui";
+import { Badge, Icon } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import type { MouseEvent } from "react";
 
 import { RunBar } from "../features/home/RunBar";
+import { ShellStatus } from "../features/offline/ShellStatus";
 import { AddWordButton } from "../features/vocab/AddWordButton";
 import { AccountSettingsSync } from "./AccountSettingsSync";
 import { APP_NAME } from "./app-name";
@@ -11,7 +12,6 @@ import { DESKTOP_MENU, PHONE_BAR } from "./nav-config";
 import type { NavItem } from "./nav-config";
 import { PreferenceSwitches } from "./PreferenceSwitches";
 import { RouteErrorBoundary } from "./RouteErrorBoundary";
-import { useOnlineStatus } from "./useOnlineStatus";
 
 function NavEntry({ entry, showSoon }: { entry: NavItem; showSoon: boolean }) {
   const { t } = useTranslation("app");
@@ -28,7 +28,6 @@ function NavEntry({ entry, showSoon }: { entry: NavItem; showSoon: boolean }) {
 
 export function AppShell() {
   const { t } = useTranslation("app");
-  const online = useOnlineStatus();
   const location = useLocation();
 
   const skip = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -42,7 +41,6 @@ export function AppShell() {
       <a className="shell__skip" href="#main" onClick={skip}>
         {t("skip")}
       </a>
-      {online ? null : <OfflineBanner>{t("states.offline")}</OfflineBanner>}
       <header className="shell__header">
         <span className="shell__brand">{APP_NAME}</span>
         <div className="shell__tools">
@@ -62,6 +60,7 @@ export function AppShell() {
         </ul>
       </nav>
       <main id="main" className="shell__main" tabIndex={-1}>
+        <ShellStatus />
         <RouteErrorBoundary key={location.pathname}>
           <Outlet />
         </RouteErrorBoundary>

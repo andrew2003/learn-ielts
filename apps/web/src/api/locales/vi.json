@@ -4,6 +4,7 @@
     "UNAUTHENTICATED": "Hãy đăng nhập lại.",
     "FORBIDDEN": "Bạn không có quyền làm việc này.",
     "NOT_FOUND": "Không tìm thấy.",
+    "EXAM_IN_PROGRESS": "Bạn đang có bài thi chưa nộp. Hãy nộp bài trước.",
     "VALIDATION_FAILED": "Hãy kiểm tra lại những gì bạn đã gõ.",
     "RATE_LIMITED": "Quá nhiều yêu cầu. Hãy chờ một lát rồi thử lại.",
     "INTERNAL": "Hệ thống đang gặp lỗi.",

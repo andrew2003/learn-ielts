@@ -40,6 +40,14 @@ export class NetworkError extends Error {
   }
 }
 
+/** The connection is gone and this device holds nothing to show instead. */
+export class NotDownloadedError extends NetworkError {
+  constructor() {
+    super();
+    this.name = "NotDownloadedError";
+  }
+}
+
 interface ProblemBody {
   code?: unknown;
   trace_id?: unknown;

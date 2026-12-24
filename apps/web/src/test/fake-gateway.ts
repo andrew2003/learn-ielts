@@ -7,6 +7,7 @@ import { FakeGrammar } from "./fake-grammar";
 import { FakeIdentity } from "./fake-identity";
 import { FakeLearning } from "./fake-learning";
 import { FakePractice } from "./fake-practice";
+import { FakeSyncServer } from "./fake-sync";
 import { FakeVocabulary } from "./fake-vocabulary";
 
 type Schemas = IdentityComponents["schemas"];
@@ -89,6 +90,7 @@ export class FakeGateway {
   readonly grammar = new FakeGrammar();
   readonly identity = new FakeIdentity();
   readonly daily = new FakeDaily();
+  readonly sync = new FakeSyncServer(this.vocabulary);
   me: Me;
   devices: Device[];
   signedIn: boolean;
@@ -361,6 +363,10 @@ export class FakeGateway {
           );
           if (collocationAnswer !== null) {
             return collocationAnswer;
+          }
+          const syncAnswer = this.sync.handle(endpoint.split(" ")[0] ?? "GET", url, body, headers);
+          if (syncAnswer !== null) {
+            return syncAnswer;
           }
           const vocabularyAnswer = this.vocabulary.handle(
             endpoint.split(" ")[0] ?? "GET",

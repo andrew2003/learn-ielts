@@ -85,6 +85,18 @@ function write(userId: string, ops: ReviewOp[]): void {
   changed();
 }
 
+/** Drops what waits, for a learner who signed out. */
+export function clearOutbox(userId: string): void {
+  volatile.delete(userId);
+  notices.delete(userId);
+  try {
+    localStorage.removeItem(outboxKey(userId));
+  } catch {
+    // A browser without storage holds nothing to drop.
+  }
+  changed();
+}
+
 export const outboxIsVolatile = (userId: string): boolean => volatile.has(userId);
 
 export const outboxNotices = (userId: string): OutboxNotices => notices.get(userId) ?? NO_NOTICES;

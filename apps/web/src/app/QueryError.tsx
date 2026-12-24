@@ -1,8 +1,9 @@
-import { ErrorState } from "@learn-ielts/ui";
+import { EmptyState, ErrorState } from "@learn-ielts/ui";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { errorText } from "../api/error-text";
-import { ApiError, NetworkError } from "../api/errors";
+import { ApiError, NetworkError, NotDownloadedError } from "../api/errors";
 
 export interface QueryErrorProps {
   error: unknown;
@@ -14,6 +15,18 @@ export interface QueryErrorProps {
 export function QueryError({ error, onRetry, page = false }: QueryErrorProps) {
   const { t } = useTranslation("app");
   const retry = onRetry === undefined ? {} : { onRetry, retryLabel: t("states.retry") };
+  if (error instanceof NotDownloadedError) {
+    return (
+      <EmptyState
+        message={t("states.notDownloaded")}
+        action={
+          <Link className="ui-button ui-button--primary" to="/settings#offline">
+            {t("states.openOffline")}
+          </Link>
+        }
+      />
+    );
+  }
   if (error instanceof NetworkError) {
     return (
       <ErrorState

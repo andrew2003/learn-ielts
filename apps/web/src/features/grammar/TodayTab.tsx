@@ -6,8 +6,10 @@ import { Link } from "react-router";
 import { useApi } from "../../api/context";
 import type { GrammarTodayItem } from "../../api/grammar";
 import { QueryError } from "../../app/QueryError";
+import { useOnlineStatus } from "../../app/useOnlineStatus";
 import { useExplainLanguages } from "./explain-lang";
 import { MasteryBadge, reasonText } from "./labels";
+import { OfflineTopics, unreachable } from "./OfflineGrammar";
 import { STEPS, grammarKeys } from "./query";
 import { titleOf } from "./text";
 
@@ -20,6 +22,10 @@ export function TodayTab() {
   const languages = useExplainLanguages();
   const query = useQuery({ queryKey: grammarKeys.today, queryFn: () => api.getGrammarToday() });
   const retry = () => void query.refetch();
+  const online = useOnlineStatus();
+  if (unreachable(query.data, query.error, online)) {
+    return <OfflineTopics />;
+  }
   if (query.data === undefined) {
     return query.isError ? (
       <QueryError error={query.error} onRetry={retry} />

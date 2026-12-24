@@ -56,7 +56,8 @@
     "lookupFailed": "Chưa tra được. Bạn vẫn lưu được từ này.",
     "saveFailed": "Chưa lưu được từ. Thử lại.",
     "cambridge": "Xem trên Cambridge",
-    "sources": "Nguồn từ điển"
+    "sources": "Nguồn từ điển",
+    "offline": "Bạn đang ngoại tuyến. Hãy tự nhập nghĩa và câu; từ sẽ được gửi sau."
   },
   "list": {
     "search": "Tìm từ",

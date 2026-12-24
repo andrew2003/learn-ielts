@@ -6,8 +6,12 @@ import type { createBrowserRouter } from "react-router";
 
 import { ApiProvider } from "../api/context";
 import { createApiClient } from "../api/client";
-import type { ApiClient } from "../api/client";
-import { markSignedOut } from "../api/session";
+import type { ApiClient, Me } from "../api/client";
+import { ME_KEY, markSignedOut } from "../api/session";
+import { withOffline } from "../features/offline/api";
+import { OfflineSync } from "../features/offline/OfflineSync";
+import { purgeDownloaded } from "../features/offline/purge";
+import { allowOfflineQueries } from "../features/offline/query-defaults";
 import { i18n } from "../i18n/setup";
 import type { Language } from "../i18n/setup";
 import { APP_VERSION } from "./app-name";
@@ -33,11 +37,18 @@ export function App({ router, client, queryClient, language, fontScale, theme }:
   const [state] = useState(() => {
     const queries =
       queryClient ?? new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    allowOfflineQueries(queries);
+    const signedIn = () => queries.getQueryData<Me | null>(ME_KEY)?.id ?? null;
     const onSessionLost = () => {
+      const userId = signedIn();
+      if (userId !== null) {
+        void purgeDownloaded(userId);
+      }
       markSignedOut(queries);
     };
-    const api =
+    const remote =
       client?.(onSessionLost) ?? createApiClient({ appVersion: APP_VERSION, onSessionLost });
+    const api = withOffline(remote, signedIn);
     return { queries, api, router: router ?? createAppRouter() };
   });
   return (
@@ -51,6 +62,7 @@ export function App({ router, client, queryClient, language, fontScale, theme }:
           <ApiProvider api={state.api}>
             <ToastProvider>
               <AccountPreferencesSync />
+              <OfflineSync />
               <RouterProvider router={state.router} />
             </ToastProvider>
           </ApiProvider>

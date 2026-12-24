@@ -10,6 +10,7 @@
   "loading": "Đang tải…",
   "retry": "Thử lại",
   "offline": "Bạn đang ngoại tuyến. Nội dung đã tải vẫn xem được, nhưng chưa làm bài được.",
+  "offlineDownloaded": "Bạn đang ngoại tuyến. Bạn học được các chủ điểm đã tải; câu trả lời sẽ được gửi sau.",
   "close": "Đóng",
   "reason": {
     "REVIEW_DUE": "Đến lúc ôn lại chủ điểm này.",
@@ -229,5 +230,10 @@
     "offline": "Bạn đang ngoại tuyến. Trò chơi cần có mạng.",
     "play": "Trò chơi",
     "linkLabel": "{{game}}: {{title}}"
+  },
+  "downloaded": {
+    "title": "Chủ điểm đã tải",
+    "none": "Bản tải về không có chủ điểm nào.",
+    "missing": "Chủ điểm này chưa được tải. Hãy mở khi có mạng."
   }
 }
