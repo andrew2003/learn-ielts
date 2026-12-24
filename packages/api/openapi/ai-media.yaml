@@ -356,6 +356,421 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks:
+    get:
+      operationId: listAiTasks
+      summary: Every AI task and the profile it runs with.
+      description: |
+        F14-R02, F14-R11. Admin only. One entry for each kind of job that uses an AI profile.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTaskList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/profiles:
+    get:
+      operationId: listAiProfiles
+      summary: The versions of the profile of a task, newest first.
+      description: |
+        F14-R02. Admin only. At most 200 versions. A version made at start-up or by the server command is `active` or `retired`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiProfileList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createAiProfile
+      summary: Add a draft version.
+      description: |
+        F14-R02. Admin only. The draft gets the next version number and changes nothing: new jobs keep the active version.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiProfileDraft"
+            example:
+              provider: claude
+              model: example-model
+              prompt_version: 1
+              mode: minutes
+              reason: Try a cheaper model
+      responses:
+        "201":
+          description: The draft.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiProfileVersion"
+              example:
+                version: 2
+                provider: claude
+                model: example-model
+                params: {}
+                prompt_version: 1
+                mode: minutes
+                stage: draft
+                percent: null
+                shadow_limit: null
+                created_at: "2026-12-29T08:00:00Z"
+                created_by: 0192fd00-0000-7000-8000-000000000001
+                reason: Try a cheaper model
+                active: false
+                ever_active: false
+                steps:
+                  - at: "2026-12-29T08:00:00Z"
+                    step: draft
+                    outcome: pass
+                    reason_code: null
+                    actor: 0192fd00-0000-7000-8000-000000000001
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid (VALIDATION_FAILED), the provider cannot do this task (CAPABILITY_MISSING), or the task has no active profile yet (NO_PROFILE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/profiles/{version}/advance:
+    post:
+      operationId: advanceAiProfile
+      summary: Move a version one step towards active.
+      description: |
+        F14-R03. Admin only, confirmed again. The steps are draft, capability, calibration, shadow, canary, active, one at a time; each is logged with its outcome. A grading task stops at `CALIBRATION_REQUIRED`. `expected_stage` is the stage the caller saw. Only one version of a task can be between `capability` and `canary`. The step to `active` needs `confirm` with the task name.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/AiVersionPath"
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiAdvanceRequest"
+            example:
+              expected_stage: canary
+              confirm: vocab.autofill
+      responses:
+        "200":
+          description: The version after the step.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiProfileVersion"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The version is not at `expected_stage` (STAGE_CHANGED), another version is in progress (CANDIDATE_IN_PROGRESS), a grading task has no calibration (CALIBRATION_REQUIRED), every shadow job failed (SHADOW_FAILED), every canary job failed (CANARY_FAILED), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid (VALIDATION_FAILED), the provider is not available for this task (CAPABILITY_MISSING), or `confirm` is not the task name (CONFIRMATION_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/profiles/{version}/discard:
+    post:
+      operationId: discardAiProfile
+      summary: Drop a version that was never active.
+      description: |
+        F14-R03. Admin only. Jobs that were already accepted keep their profile.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/AiVersionPath"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: The discarded version.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiProfileVersion"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The version is or was active (VERSION_WAS_ACTIVE), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/profiles/{version}/impact:
+    get:
+      operationId: getAiProfileImpact
+      summary: How a version differs from the active one and how its jobs went.
+      description: |
+        F14-R03. Admin only. Numbers only: no input or output of a job.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/AiVersionPath"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiImpact"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/rollback:
+    post:
+      operationId: rollbackAiTask
+      summary: Go back to a version that was active before.
+      description: |
+        F14-R03, F14-R12. Admin only, confirmed again. Without `to_version` the version that was active before the current one. Jobs that were already accepted keep their profile.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiRollbackRequest"
+            example:
+              reason: Worse answers
+      responses:
+        "200":
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTask"
+              example:
+                task: vocab.autofill
+                capability: llm
+                grading: false
+                shadow_supported: true
+                active:
+                  version: 1
+                  provider: fake
+                  model: fake-llm
+                  params: {}
+                  prompt_version: 1
+                  mode: now
+                candidate: null
+                fallback_version: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: There is nothing to go back to (NOTHING_TO_GO_BACK), the version was never active (NEVER_ACTIVE), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid (VALIDATION_FAILED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/tasks/{task}/fallback:
+    put:
+      operationId: setAiTaskFallback
+      summary: Choose the version used when the provider is out.
+      description: |
+        F14-R03. Admin only, confirmed again. Only a version that has been active. `null` removes it. A grading task has none: its jobs wait for the provider.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AiTaskPath"
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiFallbackRequest"
+            example:
+              version: 1
+      responses:
+        "200":
+          description: The task.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTask"
+              example:
+                task: vocab.autofill
+                capability: llm
+                grading: false
+                shadow_supported: true
+                active:
+                  version: 1
+                  provider: fake
+                  model: fake-llm
+                  params: {}
+                  prompt_version: 1
+                  mode: now
+                candidate: null
+                fallback_version: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: A field is invalid (VALIDATION_FAILED), a grading task has no fallback (GRADING_HAS_NO_FALLBACK), the version was never active (NEVER_ACTIVE), or it is the active one (SAME_AS_ACTIVE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/ai/providers:
+    get:
+      operationId: listAiProviders
+      summary: The providers and whether they are set up.
+      description: |
+        F14-R02. Admin only. Of an API key only the last four characters are ever shown, and nothing at all of a key shorter than 12 characters.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiProviderList"
+              example:
+                items:
+                  - provider: claude
+                    capabilities: [llm]
+                    configured: true
+                    key_last4: "x9Qz"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -394,6 +809,28 @@ components:
       schema:
         type: string
         format: uuid
+    AiTaskPath:
+      name: task
+      in: path
+      required: true
+      description: Name of an AI task, for example `vocab.autofill`.
+      schema:
+        type: string
+    AiVersionPath:
+      name: version
+      in: path
+      required: true
+      description: Version number of the profile of the task.
+      schema:
+        type: integer
+        minimum: 1
+    StepUp:
+      name: X-Step-Up
+      in: header
+      required: true
+      description: "`step_up_token` of `stepUp`, valid for 5 minutes."
+      schema:
+        type: string
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST or IDEMPOTENCY_KEY_REQUIRED).
@@ -413,6 +850,27 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
+    StepUpForbidden:
+      description: The caller may not do this, or must confirm again (codes FORBIDDEN, STEP_UP_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            FORBIDDEN:
+              value:
+                type: about:blank
+                title: Not allowed
+                status: 403
+                code: FORBIDDEN
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+            STEP_UP_REQUIRED:
+              value:
+                type: about:blank
+                title: Confirm again to continue
+                status: 403
+                code: STEP_UP_REQUIRED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
     NotFound:
       description: The record does not exist or is not the caller's (code NOT_FOUND).
       content:
@@ -1678,3 +2136,311 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/TrapMarkQuestion"
+    AiCapability:
+      type: string
+      enum: [llm, stt, tts]
+    AiProfileStage:
+      type: string
+      description: >-
+        Where a version is. `retired`: it was active once. `discarded`: it was dropped before it
+        was ever active.
+      enum: [draft, capability, calibration, shadow, canary, active, retired, discarded]
+    AiProfile:
+      type: object
+      additionalProperties: false
+      required: [version, provider, model, params, prompt_version, mode]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        provider:
+          type: string
+        model:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        prompt_version:
+          type: integer
+          minimum: 1
+        mode:
+          $ref: "#/components/schemas/JobPriority"
+    AiProfileStep:
+      type: object
+      additionalProperties: false
+      required: [at, step, outcome, reason_code, actor]
+      properties:
+        at:
+          type: string
+          format: date-time
+        step:
+          $ref: "#/components/schemas/AiProfileStage"
+        outcome:
+          type: string
+          enum: [pass, fail, skipped]
+        reason_code:
+          type: [string, "null"]
+          description: >-
+            Why, as a fixed code: CAPABILITY_MISSING, CALIBRATION_REQUIRED, NOT_GRADING,
+            NOT_SUPPORTED, NO_SAMPLE, SHADOW_FAILED or CANARY_FAILED.
+        actor:
+          type: string
+    AiProfileVersion:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          version,
+          provider,
+          model,
+          params,
+          prompt_version,
+          mode,
+          stage,
+          percent,
+          shadow_limit,
+          created_at,
+          created_by,
+          reason,
+          active,
+          ever_active,
+          steps,
+        ]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        provider:
+          type: string
+        model:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        prompt_version:
+          type: integer
+          minimum: 1
+        mode:
+          $ref: "#/components/schemas/JobPriority"
+        stage:
+          $ref: "#/components/schemas/AiProfileStage"
+        percent:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 50
+          description: Share of the users on this version while it is in `canary`.
+        shadow_limit:
+          type: [integer, "null"]
+          minimum: 1
+          maximum: 100
+          description: How many jobs at most are run a second time while it is in `shadow`.
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+        reason:
+          type: [string, "null"]
+        active:
+          type: boolean
+        ever_active:
+          type: boolean
+        steps:
+          type: array
+          description: Oldest first.
+          items:
+            $ref: "#/components/schemas/AiProfileStep"
+    AiProfileList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiProfileVersion"
+    AiTask:
+      type: object
+      additionalProperties: false
+      required: [task, capability, grading, shadow_supported, active, candidate, fallback_version]
+      properties:
+        task:
+          type: string
+        capability:
+          $ref: "#/components/schemas/AiCapability"
+        grading:
+          type: boolean
+          description: A grading task needs calibration and has no fallback.
+        shadow_supported:
+          type: boolean
+          description: Whether a second run of a job has no side effect, so the shadow step can run.
+        active:
+          oneOf:
+            - $ref: "#/components/schemas/AiProfile"
+            - type: "null"
+        candidate:
+          description: The version between `capability` and `canary`, if any.
+          oneOf:
+            - $ref: "#/components/schemas/AiProfileVersion"
+            - type: "null"
+        fallback_version:
+          type: [integer, "null"]
+          minimum: 1
+    AiTaskList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiTask"
+    AiProfileDraft:
+      type: object
+      additionalProperties: false
+      required: [provider, model, prompt_version, mode]
+      properties:
+        provider:
+          type: string
+        model:
+          type: string
+          minLength: 1
+          maxLength: 100
+        prompt_version:
+          type: integer
+          minimum: 1
+        mode:
+          $ref: "#/components/schemas/JobPriority"
+        params:
+          type: object
+          additionalProperties: true
+          description: At most 2048 bytes. Left out means none.
+        reason:
+          type: string
+          maxLength: 200
+    AiAdvanceRequest:
+      type: object
+      additionalProperties: false
+      required: [expected_stage]
+      properties:
+        expected_stage:
+          type: string
+          enum: [draft, capability, calibration, shadow, canary]
+        percent:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: Used by the step to `canary`; 10 when left out.
+        shadow_limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Used by the step to `shadow`; 20 when left out.
+        confirm:
+          type: string
+          description: The task name, needed by the step to `active`.
+    AiRollbackRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        to_version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 200
+    AiFallbackRequest:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version:
+          type: [integer, "null"]
+          minimum: 1
+    AiStats:
+      type: object
+      additionalProperties: false
+      required: [jobs, succeeded, failed, avg_input_tokens, avg_output_tokens, cost_usd]
+      properties:
+        jobs:
+          type: integer
+          minimum: 0
+        succeeded:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+          description: Failed jobs, and jobs that had to move to the fallback.
+        avg_input_tokens:
+          type: [number, "null"]
+        avg_output_tokens:
+          type: [number, "null"]
+        cost_usd:
+          type: [number, "null"]
+    AiImpact:
+      type: object
+      additionalProperties: false
+      required: [task, version, active_version, changes, candidate, baseline, shadow]
+      properties:
+        task:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        active_version:
+          type: integer
+          minimum: 1
+        changes:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, from, to]
+            properties:
+              field:
+                type: string
+                enum: [provider, model, prompt_version, mode, params]
+              from:
+                type: string
+              to:
+                type: string
+        candidate:
+          $ref: "#/components/schemas/AiStats"
+        baseline:
+          $ref: "#/components/schemas/AiStats"
+        shadow:
+          type: object
+          additionalProperties: false
+          required: [compared, same_output]
+          properties:
+            compared:
+              type: integer
+              minimum: 0
+            same_output:
+              type: integer
+              minimum: 0
+    AiProvider:
+      type: object
+      additionalProperties: false
+      required: [provider, capabilities, configured, key_last4]
+      properties:
+        provider:
+          type: string
+        capabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiCapability"
+        configured:
+          type: boolean
+          description: Whether this service can call the provider now.
+        key_last4:
+          type: [string, "null"]
+          minLength: 4
+          maxLength: 4
+    AiProviderList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiProvider"

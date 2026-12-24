@@ -48,3 +48,33 @@ test("f14_r08_a_learner_gets_403_on_admin_content_calls", async () => {
 
   expect(await ownTest()).toEqual(before);
 });
+
+test("f14_r07_a_learner_gets_403_on_admin_ai_calls", async () => {
+  const task = `/api/v1/admin/ai/tasks/tts.synthesize`;
+  const voices = () => learner.client.send("GET", "/api/v1/voices", { jar: learner.jar });
+  const before = await voices();
+  expect(before.status).toBe(200);
+
+  const profile = { provider: "piper", model: "another-model", prompt_version: 1, mode: "now" };
+  const calls: { method: string; path: string; body?: unknown }[] = [
+    { method: "GET", path: "/api/v1/admin/ai/tasks" },
+    { method: "GET", path: "/api/v1/admin/ai/providers" },
+    { method: "GET", path: `${task}/profiles` },
+    { method: "POST", path: `${task}/profiles`, body: profile },
+    { method: "POST", path: `${task}/profiles/1/advance`, body: { expected_stage: "draft" } },
+    { method: "POST", path: `${task}/profiles/1/discard`, body: {} },
+    { method: "GET", path: `${task}/profiles/1/impact` },
+    { method: "POST", path: `${task}/rollback`, body: {} },
+    { method: "PUT", path: `${task}/fallback`, body: { version: null } },
+  ];
+  for (const { method, path, body } of calls) {
+    const reply = await learner.client.send(method, path, { jar: learner.jar, body });
+    expect(reply.status, `${method} ${path}`).toBe(403);
+    expect(reply.contentType).toContain("application/problem+json");
+    expect(textField(reply.json, "code")).toBe("FORBIDDEN");
+  }
+
+  const after = await voices();
+  expect(after.status).toBe(200);
+  expect(after.json).toEqual(before.json);
+});

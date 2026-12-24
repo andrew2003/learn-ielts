@@ -6,13 +6,14 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderValue, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{MethodRouter, get, post};
+use axum::routing::{MethodRouter, get, post, put};
 use axum::{Json, Router};
 use common::problem::Problem;
 use serde_json::json;
 
 use crate::app::AppState;
 
+pub mod admin;
 pub mod caller;
 pub mod error;
 pub mod jobs;
@@ -27,6 +28,32 @@ fn routes() -> Routes {
         ("/api/v1/jobs/{job_id}", get(jobs::get_job)),
         ("/api/v1/jobs/{job_id}/cancel", post(jobs::cancel_job)),
         ("/api/v1/voices", get(tts::list_voices)),
+        ("/api/v1/admin/ai/tasks", get(admin::list_tasks)),
+        (
+            "/api/v1/admin/ai/tasks/{task}/profiles",
+            get(admin::list_profiles).post(admin::create_profile),
+        ),
+        (
+            "/api/v1/admin/ai/tasks/{task}/profiles/{version}/advance",
+            post(admin::advance),
+        ),
+        (
+            "/api/v1/admin/ai/tasks/{task}/profiles/{version}/discard",
+            post(admin::discard),
+        ),
+        (
+            "/api/v1/admin/ai/tasks/{task}/profiles/{version}/impact",
+            get(admin::impact),
+        ),
+        (
+            "/api/v1/admin/ai/tasks/{task}/rollback",
+            post(admin::rollback),
+        ),
+        (
+            "/api/v1/admin/ai/tasks/{task}/fallback",
+            put(admin::set_fallback),
+        ),
+        ("/api/v1/admin/ai/providers", get(admin::list_providers)),
         ("/internal/v1/jobs", post(jobs::create_job)),
         (
             "/internal/v1/jobs/{job_id}/result",

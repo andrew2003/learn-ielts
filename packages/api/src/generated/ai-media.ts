@@ -161,6 +161,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/ai/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every AI task and the profile it runs with.
+         * @description F14-R02, F14-R11. Admin only. One entry for each kind of job that uses an AI profile.
+         */
+        get: operations["listAiTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The versions of the profile of a task, newest first.
+         * @description F14-R02. Admin only. At most 200 versions. A version made at start-up or by the server command is `active` or `retired`.
+         */
+        get: operations["listAiProfiles"];
+        put?: never;
+        /**
+         * Add a draft version.
+         * @description F14-R02. Admin only. The draft gets the next version number and changes nothing: new jobs keep the active version.
+         */
+        post: operations["createAiProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/profiles/{version}/advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a version one step towards active.
+         * @description F14-R03. Admin only, confirmed again. The steps are draft, capability, calibration, shadow, canary, active, one at a time; each is logged with its outcome. A grading task stops at `CALIBRATION_REQUIRED`. `expected_stage` is the stage the caller saw. Only one version of a task can be between `capability` and `canary`. The step to `active` needs `confirm` with the task name.
+         */
+        post: operations["advanceAiProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/profiles/{version}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drop a version that was never active.
+         * @description F14-R03. Admin only. Jobs that were already accepted keep their profile.
+         */
+        post: operations["discardAiProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/profiles/{version}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a version differs from the active one and how its jobs went.
+         * @description F14-R03. Admin only. Numbers only: no input or output of a job.
+         */
+        get: operations["getAiProfileImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go back to a version that was active before.
+         * @description F14-R03, F14-R12. Admin only, confirmed again. Without `to_version` the version that was active before the current one. Jobs that were already accepted keep their profile.
+         */
+        post: operations["rollbackAiTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/tasks/{task}/fallback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the version used when the provider is out.
+         * @description F14-R03. Admin only, confirmed again. Only a version that has been active. `null` removes it. A grading task has none: its jobs wait for the provider.
+         */
+        put: operations["setAiTaskFallback"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The providers and whether they are set up.
+         * @description F14-R02. Admin only. Of an API key only the last four characters are ever shown, and nothing at all of a key shorter than 12 characters.
+         */
+        get: operations["listAiProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -721,6 +885,138 @@ export interface components {
             min_confidence: number;
             questions: components["schemas"]["TrapMarkQuestion"][];
         };
+        /** @enum {string} */
+        AiCapability: "llm" | "stt" | "tts";
+        /**
+         * @description Where a version is. `retired`: it was active once. `discarded`: it was dropped before it was ever active.
+         * @enum {string}
+         */
+        AiProfileStage: "draft" | "capability" | "calibration" | "shadow" | "canary" | "active" | "retired" | "discarded";
+        AiProfile: {
+            version: number;
+            provider: string;
+            model: string;
+            params: {
+                [key: string]: unknown;
+            };
+            prompt_version: number;
+            mode: components["schemas"]["JobPriority"];
+        };
+        AiProfileStep: {
+            /** Format: date-time */
+            at: string;
+            step: components["schemas"]["AiProfileStage"];
+            /** @enum {string} */
+            outcome: "pass" | "fail" | "skipped";
+            /** @description Why, as a fixed code: CAPABILITY_MISSING, CALIBRATION_REQUIRED, NOT_GRADING, NOT_SUPPORTED, NO_SAMPLE, SHADOW_FAILED or CANARY_FAILED. */
+            reason_code: string | null;
+            actor: string;
+        };
+        AiProfileVersion: {
+            version: number;
+            provider: string;
+            model: string;
+            params: {
+                [key: string]: unknown;
+            };
+            prompt_version: number;
+            mode: components["schemas"]["JobPriority"];
+            stage: components["schemas"]["AiProfileStage"];
+            /** @description Share of the users on this version while it is in `canary`. */
+            percent: number | null;
+            /** @description How many jobs at most are run a second time while it is in `shadow`. */
+            shadow_limit: number | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by: string;
+            reason: string | null;
+            active: boolean;
+            ever_active: boolean;
+            /** @description Oldest first. */
+            steps: components["schemas"]["AiProfileStep"][];
+        };
+        AiProfileList: {
+            items: components["schemas"]["AiProfileVersion"][];
+        };
+        AiTask: {
+            task: string;
+            capability: components["schemas"]["AiCapability"];
+            /** @description A grading task needs calibration and has no fallback. */
+            grading: boolean;
+            /** @description Whether a second run of a job has no side effect, so the shadow step can run. */
+            shadow_supported: boolean;
+            active: components["schemas"]["AiProfile"] | null;
+            /** @description The version between `capability` and `canary`, if any. */
+            candidate: components["schemas"]["AiProfileVersion"] | null;
+            fallback_version: number | null;
+        };
+        AiTaskList: {
+            items: components["schemas"]["AiTask"][];
+        };
+        AiProfileDraft: {
+            provider: string;
+            model: string;
+            prompt_version: number;
+            mode: components["schemas"]["JobPriority"];
+            /** @description At most 2048 bytes. Left out means none. */
+            params?: {
+                [key: string]: unknown;
+            };
+            reason?: string;
+        };
+        AiAdvanceRequest: {
+            /** @enum {string} */
+            expected_stage: "draft" | "capability" | "calibration" | "shadow" | "canary";
+            /** @description Used by the step to `canary`; 10 when left out. */
+            percent?: number;
+            /** @description Used by the step to `shadow`; 20 when left out. */
+            shadow_limit?: number;
+            /** @description The task name, needed by the step to `active`. */
+            confirm?: string;
+        };
+        AiRollbackRequest: {
+            to_version?: number;
+            reason?: string;
+        };
+        AiFallbackRequest: {
+            version: number | null;
+        };
+        AiStats: {
+            jobs: number;
+            succeeded: number;
+            /** @description Failed jobs, and jobs that had to move to the fallback. */
+            failed: number;
+            avg_input_tokens: number | null;
+            avg_output_tokens: number | null;
+            cost_usd: number | null;
+        };
+        AiImpact: {
+            task: string;
+            version: number;
+            active_version: number;
+            changes: {
+                /** @enum {string} */
+                field: "provider" | "model" | "prompt_version" | "mode" | "params";
+                from: string;
+                to: string;
+            }[];
+            candidate: components["schemas"]["AiStats"];
+            baseline: components["schemas"]["AiStats"];
+            shadow: {
+                compared: number;
+                same_output: number;
+            };
+        };
+        AiProvider: {
+            provider: string;
+            capabilities: components["schemas"]["AiCapability"][];
+            /** @description Whether this service can call the provider now. */
+            configured: boolean;
+            key_last4: string | null;
+        };
+        AiProviderList: {
+            items: components["schemas"]["AiProvider"][];
+        };
     };
     responses: {
         /** @description The request is malformed (code BAD_REQUEST or IDEMPOTENCY_KEY_REQUIRED). */
@@ -743,6 +1039,15 @@ export interface components {
         };
         /** @description The caller may not do this (code FORBIDDEN). */
         Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The caller may not do this, or must confirm again (codes FORBIDDEN, STEP_UP_REQUIRED). */
+        StepUpForbidden: {
             headers: {
                 [name: string]: unknown;
             };
@@ -785,6 +1090,12 @@ export interface components {
         WebRequest: "ielts-web";
         /** @description Id of the job. A job that is not the caller's answers 404. */
         JobId: string;
+        /** @description Name of an AI task, for example `vocab.autofill`. */
+        AiTaskPath: string;
+        /** @description Version number of the profile of the task. */
+        AiVersionPath: number;
+        /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+        StepUp: string;
     };
     requestBodies: never;
     headers: never;
@@ -1221,6 +1532,491 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listAiTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiTaskList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listAiProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProfileList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createAiProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "provider": "claude",
+                 *       "model": "example-model",
+                 *       "prompt_version": 1,
+                 *       "mode": "minutes",
+                 *       "reason": "Try a cheaper model"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AiProfileDraft"];
+            };
+        };
+        responses: {
+            /** @description The draft. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "version": 2,
+                     *       "provider": "claude",
+                     *       "model": "example-model",
+                     *       "params": {},
+                     *       "prompt_version": 1,
+                     *       "mode": "minutes",
+                     *       "stage": "draft",
+                     *       "percent": null,
+                     *       "shadow_limit": null,
+                     *       "created_at": "2026-12-29T08:00:00Z",
+                     *       "created_by": "0192fd00-0000-7000-8000-000000000001",
+                     *       "reason": "Try a cheaper model",
+                     *       "active": false,
+                     *       "ever_active": false,
+                     *       "steps": [
+                     *         {
+                     *           "at": "2026-12-29T08:00:00Z",
+                     *           "step": "draft",
+                     *           "outcome": "pass",
+                     *           "reason_code": null,
+                     *           "actor": "0192fd00-0000-7000-8000-000000000001"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiProfileVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (VALIDATION_FAILED), the provider cannot do this task (CAPABILITY_MISSING), or the task has no active profile yet (NO_PROFILE). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    advanceAiProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+                "X-Step-Up": components["parameters"]["StepUp"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+                /** @description Version number of the profile of the task. */
+                version: components["parameters"]["AiVersionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "expected_stage": "canary",
+                 *       "confirm": "vocab.autofill"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AiAdvanceRequest"];
+            };
+        };
+        responses: {
+            /** @description The version after the step. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProfileVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["StepUpForbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The version is not at `expected_stage` (STAGE_CHANGED), another version is in progress (CANDIDATE_IN_PROGRESS), a grading task has no calibration (CALIBRATION_REQUIRED), every shadow job failed (SHADOW_FAILED), every canary job failed (CANARY_FAILED), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (VALIDATION_FAILED), the provider is not available for this task (CAPABILITY_MISSING), or `confirm` is not the task name (CONFIRMATION_MISMATCH). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    discardAiProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+                /** @description Version number of the profile of the task. */
+                version: components["parameters"]["AiVersionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The discarded version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiProfileVersion"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The version is or was active (VERSION_WAS_ACTIVE), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getAiProfileImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+                /** @description Version number of the profile of the task. */
+                version: components["parameters"]["AiVersionPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiImpact"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    rollbackAiTask: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+                "X-Step-Up": components["parameters"]["StepUp"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Worse answers"
+                 *     }
+                 */
+                "application/json": components["schemas"]["AiRollbackRequest"];
+            };
+        };
+        responses: {
+            /** @description The task. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "task": "vocab.autofill",
+                     *       "capability": "llm",
+                     *       "grading": false,
+                     *       "shadow_supported": true,
+                     *       "active": {
+                     *         "version": 1,
+                     *         "provider": "fake",
+                     *         "model": "fake-llm",
+                     *         "params": {},
+                     *         "prompt_version": 1,
+                     *         "mode": "now"
+                     *       },
+                     *       "candidate": null,
+                     *       "fallback_version": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiTask"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["StepUpForbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description There is nothing to go back to (NOTHING_TO_GO_BACK), the version was never active (NEVER_ACTIVE), or the Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (VALIDATION_FAILED). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    setAiTaskFallback: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+                "X-Step-Up": components["parameters"]["StepUp"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Name of an AI task, for example `vocab.autofill`. */
+                task: components["parameters"]["AiTaskPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "version": 1
+                 *     }
+                 */
+                "application/json": components["schemas"]["AiFallbackRequest"];
+            };
+        };
+        responses: {
+            /** @description The task. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "task": "vocab.autofill",
+                     *       "capability": "llm",
+                     *       "grading": false,
+                     *       "shadow_supported": true,
+                     *       "active": {
+                     *         "version": 1,
+                     *         "provider": "fake",
+                     *         "model": "fake-llm",
+                     *         "params": {},
+                     *         "prompt_version": 1,
+                     *         "mode": "now"
+                     *       },
+                     *       "candidate": null,
+                     *       "fallback_version": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiTask"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["StepUpForbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The Idempotency-Key was used for another request (IDEMPOTENCY_MISMATCH). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description A field is invalid (VALIDATION_FAILED), a grading task has no fallback (GRADING_HAS_NO_FALLBACK), the version was never active (NEVER_ACTIVE), or it is the active one (SAME_AS_ACTIVE). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listAiProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "provider": "claude",
+                     *           "capabilities": [
+                     *             "llm"
+                     *           ],
+                     *           "configured": true,
+                     *           "key_last4": "x9Qz"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AiProviderList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
         };

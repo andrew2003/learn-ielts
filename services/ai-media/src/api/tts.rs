@@ -26,8 +26,9 @@ use crate::domain::tts::{
     KIND, Owner, TextProblem, Unit, dedupe_key, normalise, resolve_voice, resource_id, text_sha256,
 };
 use crate::domain::voices::{MAX_VOICE_ID_CHARS, voices_of};
-use crate::store::jobs::{self, Created, NewJob};
-use crate::store::{profiles, tts as audio_store};
+use crate::store::assign::assign;
+use crate::store::jobs::{self, Created, NewJob, Shadow};
+use crate::store::tts as audio_store;
 
 /// The accents a caller may ask for by name, without knowing the voices.
 const REQUESTABLE_ACCENTS: [&str; 3] = ["british", "american", "australian"];
@@ -183,9 +184,10 @@ pub async fn synthesize_speech(
     let key = idempotency_key(&headers)?;
     let bytes = read_body(body).await?;
     let request = parse_request(&bytes)?;
-    let profile = profiles::active(&state.pool, TTS_TASK)
+    let assigned = assign(&state.pool, TTS_TASK, request.owner.user_id())
         .await?
         .ok_or_else(problems::no_profile)?;
+    let profile = assigned.profile;
     let (voices, default_voice) =
         voices_of(&profile.params).ok_or_else(|| ApiError::from(Problem::unavailable()))?;
     let known = |id: &str| voices.iter().any(|voice| voice.id == id);
@@ -231,6 +233,11 @@ pub async fn synthesize_speech(
         request_hash: Sha256::digest(&bytes).to_vec(),
         input,
         profile: Some(profile),
+        fallback: assigned.fallback,
+        shadow: assigned.shadow.map(|profile| Shadow {
+            id: state.ids.next_id(),
+            profile,
+        }),
         trace_id: common::trace::current(),
         now: state.clock.now(),
     };
@@ -308,11 +315,12 @@ pub async fn link_speech(
 /// `GET /api/v1/voices`.
 pub async fn list_voices(
     State(state): State<Arc<AppState>>,
-    _caller: UserCaller,
+    caller: UserCaller,
 ) -> ApiResult<Response> {
-    let profile = profiles::active(&state.pool, TTS_TASK)
+    let profile = assign(&state.pool, TTS_TASK, Some(caller.user_id))
         .await?
-        .ok_or_else(|| ApiError::from(Problem::unavailable()))?;
+        .ok_or_else(|| ApiError::from(Problem::unavailable()))?
+        .profile;
     let (voices, _) =
         voices_of(&profile.params).ok_or_else(|| ApiError::from(Problem::unavailable()))?;
     Ok(Json(json!({"items": voices})).into_response())

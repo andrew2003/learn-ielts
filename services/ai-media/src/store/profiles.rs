@@ -1,13 +1,18 @@
 //! AI profiles in the database. A version is an immutable row; "active" is a pointer per task.
-//! `set` and `rollback` lock the pointer row, so two of them at once get two versions and the
+//! Every change of a task locks its pointer row, so two of them at once get two versions and the
 //! pointer ends on the last one committed. No row of `ai_profiles` or `ai_profile_log` is ever
-//! updated or deleted.
+//! updated or deleted. Every move of the pointer after the seed writes an event.
 
-use serde_json::{Map, Value};
+use std::sync::Arc;
+
+use common::db::Service;
+use common::events::{Clock, EnqueueError, NewEvent, Outbox, UuidV7Generator};
+use serde_json::{Map, Value, json};
 use sqlx::postgres::PgRow;
-use sqlx::{PgPool, Postgres, Row, Transaction};
+use sqlx::{PgConnection, PgPool, Postgres, Row, Transaction};
 use time::OffsetDateTime;
 
+use crate::domain::flow::{Refusal, is_grading};
 use crate::domain::profile::{
     Profile, ProfileError, Profiles, STATE_ACTIVE, validate, validate_reason,
 };
@@ -15,7 +20,9 @@ use crate::domain::profile::{
 pub const ACTION_SEED: &str = "seed";
 pub const ACTION_SET: &str = "set";
 pub const ACTION_ROLLBACK: &str = "rollback";
+pub const ACTION_ACTIVATE: &str = "activate";
 pub const SEED_ACTOR: &str = "startup";
+pub const ACTIVATED: &str = "ai-media.profile.activated.v1";
 const MAX_LOG_LIMIT: i64 = 200;
 
 #[derive(Debug, thiserror::Error)]
@@ -34,6 +41,15 @@ pub enum ProfileStoreError {
     UnknownVersion { task: String },
     #[error("`{task}`: that version is already the active one")]
     AlreadyActive { task: String },
+    #[error("`{task}`: {code}, that version was never active", code = Refusal::NeverActive.code())]
+    NeverActive { task: String },
+    #[error(
+        "`{task}`: {code}, a grading task changes only after calibration",
+        code = Refusal::CalibrationRequired.code()
+    )]
+    CalibrationRequired { task: String },
+    #[error("event error: {0}")]
+    Event(#[from] EnqueueError),
 }
 
 /// What a `set` changes. A field left `None` keeps the value of the active version.
@@ -76,10 +92,10 @@ pub struct SeedReport {
     pub differing: Vec<String>,
 }
 
-const COLUMNS: &str = "p.task, p.version, p.provider, p.model, p.params, p.prompt_version, \
+pub(crate) const COLUMNS: &str = "p.task, p.version, p.provider, p.model, p.params, p.prompt_version, \
     p.mode, p.limits, p.fallback, p.created_at, p.created_by, p.reason";
 
-fn to_u32(value: i32) -> u32 {
+pub(crate) fn to_u32(value: i32) -> u32 {
     u32::try_from(value).unwrap_or(1)
 }
 
@@ -90,7 +106,7 @@ fn to_map(value: Value) -> Map<String, Value> {
     }
 }
 
-fn version_of(row: &PgRow, active: bool) -> Result<StoredVersion, sqlx::Error> {
+pub(crate) fn version_of(row: &PgRow, active: bool) -> Result<StoredVersion, sqlx::Error> {
     Ok(StoredVersion {
         profile: Profile {
             task: row.try_get("task")?,
@@ -111,7 +127,7 @@ fn version_of(row: &PgRow, active: bool) -> Result<StoredVersion, sqlx::Error> {
     })
 }
 
-fn version_i32(version: u32) -> i32 {
+pub(crate) fn version_i32(version: u32) -> i32 {
     i32::try_from(version).unwrap_or(i32::MAX)
 }
 
@@ -188,7 +204,7 @@ pub async fn log(
         .collect()
 }
 
-async fn insert_version(
+pub(crate) async fn insert_version(
     tx: &mut Transaction<'_, Postgres>,
     profile: &Profile,
     actor: &str,
@@ -301,18 +317,48 @@ pub async fn seed_missing(
 }
 
 /// Locks the pointer of the task and returns its active version.
-async fn lock_active(
-    tx: &mut Transaction<'_, Postgres>,
+pub(crate) async fn lock_active(
+    connection: &mut PgConnection,
     task: &str,
 ) -> Result<Option<i32>, sqlx::Error> {
     sqlx::query_scalar("SELECT version FROM ai_profile_active WHERE task = $1 FOR UPDATE")
         .bind(task)
-        .fetch_optional(&mut **tx)
+        .fetch_optional(connection)
         .await
 }
 
-async fn load_version(
-    tx: &mut Transaction<'_, Postgres>,
+/// The number of the next version of a task.
+pub(crate) async fn next_version(
+    connection: &mut PgConnection,
+    task: &str,
+) -> Result<i32, sqlx::Error> {
+    let top: Option<i32> =
+        sqlx::query_scalar("SELECT max(version) FROM ai_profiles WHERE task = $1")
+            .bind(task)
+            .fetch_one(connection)
+            .await?;
+    Ok(top.unwrap_or(0).saturating_add(1))
+}
+
+/// Whether the version is, or has been, the active one.
+pub(crate) async fn ever_active(
+    connection: &mut PgConnection,
+    task: &str,
+    version: i32,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM ai_profile_log \
+             WHERE task = $1 AND (to_version = $2 OR from_version = $2)) \
+         OR EXISTS (SELECT 1 FROM ai_profile_active WHERE task = $1 AND version = $2)",
+    )
+    .bind(task)
+    .bind(version)
+    .fetch_one(connection)
+    .await
+}
+
+pub(crate) async fn load_version(
+    connection: &mut PgConnection,
     task: &str,
     version: i32,
 ) -> Result<Option<Profile>, sqlx::Error> {
@@ -320,7 +366,7 @@ async fn load_version(
     let row = sqlx::query(sqlx::AssertSqlSafe(sql))
         .bind(task)
         .bind(version)
-        .fetch_optional(&mut **tx)
+        .fetch_optional(connection)
         .await?;
     row.map(|row| version_of(&row, true).map(|stored| stored.profile))
         .transpose()
@@ -353,6 +399,78 @@ fn apply(base: &Profile, change: &Change) -> Profile {
     next
 }
 
+/// A clock that shows the time the caller already decided on.
+struct At(OffsetDateTime);
+
+impl Clock for At {
+    fn now(&self) -> OffsetDateTime {
+        self.0
+    }
+}
+
+/// One move of the pointer of a task.
+pub(crate) struct Move<'a> {
+    pub task: &'a str,
+    pub action: &'a str,
+    pub from: i32,
+    pub to: i32,
+    pub actor: &'a str,
+    pub reason: Option<&'a str>,
+    pub now: OffsetDateTime,
+}
+
+/// Moves the pointer, which the caller has locked, writes the log and the event, and drops a
+/// fallback that is now the active version.
+pub(crate) async fn move_pointer(
+    tx: &mut Transaction<'_, Postgres>,
+    change: &Move<'_>,
+) -> Result<(), ProfileStoreError> {
+    sqlx::query("UPDATE ai_profile_active SET version = $2 WHERE task = $1")
+        .bind(change.task)
+        .bind(change.to)
+        .execute(&mut **tx)
+        .await?;
+    let entry = Entry {
+        task: change.task,
+        action: change.action,
+        from: Some(change.from),
+        to: change.to,
+        actor: change.actor,
+        reason: change.reason,
+        now: change.now,
+    };
+    write_log(tx, &entry).await?;
+    sqlx::query(
+        "UPDATE ai_task_settings SET fallback_version = NULL, updated_at = $3, updated_by = $4 \
+         WHERE task = $1 AND fallback_version = $2",
+    )
+    .bind(change.task)
+    .bind(change.to)
+    .bind(change.now)
+    .bind(change.actor)
+    .execute(&mut **tx)
+    .await?;
+    let outbox = Outbox::with_sources(
+        Service::AiMedia,
+        Arc::new(At(change.now)),
+        Arc::new(UuidV7Generator),
+    );
+    let event = NewEvent {
+        name: ACTIVATED.to_owned(),
+        payload: json!({"task": change.task, "profile_version": change.to}),
+        user_id: None,
+        trace_id: common::trace::current(),
+    };
+    outbox.enqueue(tx, event).await?;
+    Ok(())
+}
+
+fn no_profile(task: &str) -> ProfileStoreError {
+    ProfileStoreError::NoProfile {
+        task: task.to_owned(),
+    }
+}
+
 /// Adds version `max + 1` made from the active one and moves the pointer to it.
 pub async fn set(
     pool: &PgPool,
@@ -362,21 +480,21 @@ pub async fn set(
     reason: Option<&str>,
     now: OffsetDateTime,
 ) -> Result<Profile, ProfileStoreError> {
+    if is_grading(task) {
+        return Err(ProfileStoreError::CalibrationRequired {
+            task: task.to_owned(),
+        });
+    }
     if let Some(reason) = reason {
         validate_reason(task, reason)?;
     }
     let mut tx = pool.begin().await?;
-    let current =
-        lock_active(&mut tx, task)
-            .await?
-            .ok_or_else(|| ProfileStoreError::NoProfile {
-                task: task.to_owned(),
-            })?;
-    let base = load_version(&mut tx, task, current).await?.ok_or_else(|| {
-        ProfileStoreError::NoProfile {
-            task: task.to_owned(),
-        }
-    })?;
+    let current = lock_active(&mut tx, task)
+        .await?
+        .ok_or_else(|| no_profile(task))?;
+    let base = load_version(&mut tx, task, current)
+        .await?
+        .ok_or_else(|| no_profile(task))?;
     let mut next = apply(&base, change);
     validate(&next)?;
     if same_content(&base, &next) {
@@ -384,37 +502,42 @@ pub async fn set(
             task: task.to_owned(),
         });
     }
-    let top: Option<i32> =
-        sqlx::query_scalar("SELECT max(version) FROM ai_profiles WHERE task = $1")
-            .bind(task)
-            .fetch_one(&mut *tx)
-            .await?;
-    let version = top.unwrap_or(current).saturating_add(1);
+    let version = next_version(&mut tx, task).await?;
     next.version = to_u32(version);
     insert_version(&mut tx, &next, actor, reason, now).await?;
-    sqlx::query("UPDATE ai_profile_active SET version = $2 WHERE task = $1")
-        .bind(task)
-        .bind(version)
-        .execute(&mut *tx)
-        .await?;
-    let entry = Entry {
+    let change = Move {
         task,
         action: ACTION_SET,
-        from: Some(current),
+        from: current,
         to: version,
         actor,
         reason,
         now,
     };
-    write_log(&mut tx, &entry).await?;
+    move_pointer(&mut tx, &change).await?;
     tx.commit().await?;
     Ok(next)
 }
 
-/// Moves the pointer to an existing version: `to`, else the version that was active before the
-/// current one was made by a `set`. Nothing is added or removed.
+/// Moves the pointer to a version that was active before: `to`, else the one that was active
+/// before the current one took over. Nothing is added or removed.
 pub async fn rollback(
     pool: &PgPool,
+    task: &str,
+    to: Option<u32>,
+    actor: &str,
+    reason: Option<&str>,
+    now: OffsetDateTime,
+) -> Result<Profile, ProfileStoreError> {
+    let mut tx = pool.begin().await?;
+    let profile = rollback_in(&mut tx, task, to, actor, reason, now).await?;
+    tx.commit().await?;
+    Ok(profile)
+}
+
+/// [`rollback`] inside the caller's transaction.
+pub async fn rollback_in(
+    tx: &mut Transaction<'_, Postgres>,
     task: &str,
     to: Option<u32>,
     actor: &str,
@@ -424,23 +547,20 @@ pub async fn rollback(
     if let Some(reason) = reason {
         validate_reason(task, reason)?;
     }
-    let mut tx = pool.begin().await?;
-    let current =
-        lock_active(&mut tx, task)
-            .await?
-            .ok_or_else(|| ProfileStoreError::NoProfile {
-                task: task.to_owned(),
-            })?;
+    let current = lock_active(tx, task)
+        .await?
+        .ok_or_else(|| no_profile(task))?;
     let target = match to {
         Some(version) => version_i32(version),
         None => {
             let from: Option<Option<i32>> = sqlx::query_scalar(
                 "SELECT from_version FROM ai_profile_log \
-                 WHERE task = $1 AND action = 'set' AND to_version = $2 ORDER BY id DESC LIMIT 1",
+                 WHERE task = $1 AND action IN ('set', 'activate') AND to_version = $2 \
+                 ORDER BY id DESC LIMIT 1",
             )
             .bind(task)
             .bind(current)
-            .fetch_optional(&mut *tx)
+            .fetch_optional(&mut **tx)
             .await?;
             from.flatten()
                 .ok_or_else(|| ProfileStoreError::NothingToGoBack {
@@ -453,26 +573,26 @@ pub async fn rollback(
             task: task.to_owned(),
         });
     }
-    let profile = load_version(&mut tx, task, target).await?.ok_or_else(|| {
-        ProfileStoreError::UnknownVersion {
+    let profile =
+        load_version(tx, task, target)
+            .await?
+            .ok_or_else(|| ProfileStoreError::UnknownVersion {
+                task: task.to_owned(),
+            })?;
+    if !ever_active(tx, task, target).await? {
+        return Err(ProfileStoreError::NeverActive {
             task: task.to_owned(),
-        }
-    })?;
-    sqlx::query("UPDATE ai_profile_active SET version = $2 WHERE task = $1")
-        .bind(task)
-        .bind(target)
-        .execute(&mut *tx)
-        .await?;
-    let entry = Entry {
+        });
+    }
+    let change = Move {
         task,
         action: ACTION_ROLLBACK,
-        from: Some(current),
+        from: current,
         to: target,
         actor,
         reason,
         now,
     };
-    write_log(&mut tx, &entry).await?;
-    tx.commit().await?;
+    move_pointer(tx, &change).await?;
     Ok(profile)
 }

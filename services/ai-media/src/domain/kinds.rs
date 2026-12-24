@@ -10,6 +10,16 @@ pub enum Capability {
 }
 
 impl Capability {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::File => "file",
+            Self::Compute => "compute",
+            Self::Llm => "llm",
+            Self::Stt => "stt",
+            Self::Tts => "tts",
+        }
+    }
+
     /// Only these need an AI profile.
     pub const fn needs_profile(self) -> bool {
         matches!(self, Self::Llm | Self::Stt | Self::Tts)

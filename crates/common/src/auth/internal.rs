@@ -31,6 +31,9 @@ pub struct InternalClaims {
     pub roles: Vec<Role>,
     #[serde(default)]
     pub groups: Vec<String>,
+    /// The person confirmed again a moment ago, so a dangerous action may run.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub step_up: bool,
     pub trace_id: String,
     pub iat: i64,
     pub exp: i64,
@@ -47,6 +50,7 @@ impl InternalClaims {
             did: None,
             roles: Vec::new(),
             groups: Vec::new(),
+            step_up: false,
             trace_id: trace_id.to_owned(),
             iat,
             exp: iat + INTERNAL_TOKEN_TTL_SECS,
@@ -67,6 +71,12 @@ impl InternalClaims {
         self.did = Some(device);
         self.roles = roles;
         self.groups = groups;
+        self
+    }
+
+    #[must_use]
+    pub fn with_step_up(mut self) -> Self {
+        self.step_up = true;
         self
     }
 
@@ -181,6 +191,21 @@ mod tests {
         let token = key.sign(&claims).unwrap();
         assert_eq!(key.verify(&token, now()).unwrap(), claims);
         assert_eq!(claims.exp - claims.iat, INTERNAL_TOKEN_TTL_SECS);
+    }
+
+    #[test]
+    fn f14_r07_step_up_is_off_unless_the_token_says_so() {
+        let key = key(1);
+        let plain = user_claims();
+        let confirmed = user_claims().with_step_up();
+        assert!(!plain.step_up);
+        assert!(confirmed.step_up);
+        let text = serde_json::to_string(&plain).unwrap();
+        assert!(!text.contains("step_up"), "{text}");
+        for claims in [plain, confirmed] {
+            let token = key.sign(&claims).unwrap();
+            assert_eq!(key.verify(&token, now()).unwrap(), claims);
+        }
     }
 
     #[test]

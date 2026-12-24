@@ -311,4 +311,32 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
   { operation: "PUT /api/v1/admin/users/{user_id}/groups", deferred: "T-5-22" },
   { operation: "PATCH /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
   { operation: "DELETE /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
+  {
+    operation: "GET /api/v1/admin/ai/tasks/{task}/profiles",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/ai/tasks/{task}/profiles",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/ai/tasks/{task}/profiles/{version}/advance",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/ai/tasks/{task}/profiles/{version}/discard",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "GET /api/v1/admin/ai/tasks/{task}/profiles/{version}/impact",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/ai/tasks/{task}/rollback",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
+  {
+    operation: "PUT /api/v1/admin/ai/tasks/{task}/fallback",
+    test: "f14_r07_a_learner_gets_403_on_admin_ai_calls",
+  },
 ];

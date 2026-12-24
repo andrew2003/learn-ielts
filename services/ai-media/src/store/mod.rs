@@ -3,8 +3,12 @@
 
 use common::events::EnqueueError;
 
+pub mod admin_views;
+pub mod assign;
 pub mod events;
+pub mod flow;
 pub mod grammar_pool;
+pub mod idempotency;
 pub mod jobs;
 pub mod night_window;
 pub mod profiles;

@@ -3,10 +3,14 @@
 
 use std::sync::Arc;
 
+use serde::Serialize;
+
 use crate::domain::codes::{JobCode, JobError};
+use crate::domain::kinds::Capability;
 use crate::domain::profile::{
-    PROVIDER_CLAUDE, PROVIDER_FAKE, PROVIDER_WHISPER_LOCAL, ProfileSnapshot,
+    PROVIDER_CLAUDE, PROVIDER_FAKE, PROVIDER_WHISPER_LOCAL, ProfileSnapshot, allowed_providers,
 };
+use crate::secret::Secret;
 
 pub mod claude;
 pub mod fake;
@@ -24,6 +28,48 @@ use llm::LlmClient;
 use stt::{FakeStt, SttEngine};
 use tts::{FakeTts, TtsEngine};
 use whisper_local::{WhisperLocal, WhisperSettings};
+
+/// A key shorter than this shows nothing: four characters would be too much of it.
+const MIN_KEY_CHARS_TO_SHOW: usize = 12;
+const SHOWN_KEY_CHARS: usize = 4;
+
+/// What an administrator may know about a provider.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProviderStatus {
+    pub provider: &'static str,
+    pub capabilities: Vec<&'static str>,
+    /// Whether this process can call it.
+    pub configured: bool,
+    pub key_last4: Option<String>,
+}
+
+fn last4(key: &Secret) -> Option<String> {
+    let count = key.expose().chars().count();
+    (count >= MIN_KEY_CHARS_TO_SHOW)
+        .then(|| key.expose().chars().skip(count - SHOWN_KEY_CHARS).collect())
+}
+
+/// Every provider the code knows. Only the last characters of a key are kept.
+pub fn provider_statuses(
+    adapters: &AdapterSet,
+    anthropic_key: Option<&Secret>,
+) -> Vec<ProviderStatus> {
+    [PROVIDER_CLAUDE, PROVIDER_FAKE, PROVIDER_WHISPER_LOCAL]
+        .into_iter()
+        .map(|provider| ProviderStatus {
+            provider,
+            capabilities: [Capability::Llm, Capability::Stt, Capability::Tts]
+                .into_iter()
+                .filter(|capability| allowed_providers(*capability).contains(&provider))
+                .map(Capability::as_str)
+                .collect(),
+            configured: adapters.has(provider),
+            key_last4: anthropic_key
+                .filter(|_| provider == PROVIDER_CLAUDE)
+                .and_then(last4),
+        })
+        .collect()
+}
 
 /// `fake` never uses a network or a child process, whatever the profiles say.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,6 +190,16 @@ impl AdapterSet {
 
     pub fn mode(&self) -> Mode {
         self.mode
+    }
+
+    /// Whether a client of this provider was built.
+    pub fn has(&self, provider: &str) -> bool {
+        match provider {
+            PROVIDER_FAKE => true,
+            PROVIDER_CLAUDE => self.claude.is_some(),
+            PROVIDER_WHISPER_LOCAL => self.whisper.is_some(),
+            _ => false,
+        }
     }
 
     /// The model client of the profile the job was accepted with; the live profile file does

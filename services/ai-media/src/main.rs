@@ -3,7 +3,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use ai_media::adapters::object_store::{ObjectStore, S3Store};
-use ai_media::adapters::{AdapterSet, RealFactory};
+use ai_media::adapters::{AdapterSet, RealFactory, provider_statuses};
 use ai_media::app::{AppState, router};
 use ai_media::config::{Config, resolve_internal_key, resolve_s3};
 use ai_media::domain::profile::Profiles;
@@ -38,6 +38,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
             .map_err(|error| fail(error.to_string()))?,
     );
     tracing::info!(mode = ?adapters.mode(), "model and speech adapters ready");
+    let providers = provider_statuses(&adapters, config.anthropic_key.as_ref());
     let pool = startup::open_database(&config)
         .await
         .map_err(|error| fail(error.to_string()))?;
@@ -139,6 +140,7 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
         outbox,
         store,
         wake,
+        providers,
     };
     Ok(router(Arc::new(state)))
 }
