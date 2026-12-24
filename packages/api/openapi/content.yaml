@@ -1820,7 +1820,10 @@ paths:
       operationId: completeImport
       summary: Finish the import and make the tests.
       description: |
-        Visibility `contribute` is built in slice 5 and answers 422 with `errors[]` `{field: visibility, code: NOT_AVAILABLE}` until then. A record that is not the caller's answers 404, never 403.
+        Visibility `contribute` offers the finished test for review and opens one item in the review queue. It answers 422
+        `COPYRIGHT_BLOCKED`, leaving the draft a draft, when the test comes from a book, is marked official, or a publisher
+        name is in its title, the title of its book or a file name (F01-R19). A record that is not the caller's answers
+        404, never 403.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -1903,17 +1906,6 @@ paths:
                     status: 422
                     code: COPYRIGHT_BLOCKED
                     trace_id: 0192f3c0-0000-7000-8000-000000000000
-                notAvailable:
-                  summary: This visibility is not available yet.
-                  value:
-                    type: about:blank
-                    title: This visibility is not available yet.
-                    status: 422
-                    code: NOT_AVAILABLE
-                    trace_id: 0192f3c0-0000-7000-8000-000000000000
-                    errors:
-                      - field: visibility
-                        code: NOT_AVAILABLE
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "500":
@@ -2183,8 +2175,9 @@ paths:
         person's own and no AI ever overwrites it: `null` clears it and the AI's label (if any) shows again. A code
         that is not on the list answers 422 `INVALID` with the field path; a part or group the test does not have
         answers 422 `UNKNOWN_TARGET`. Question types are accepted for the groups of a Listening section only for now.
-        Visibility cannot be changed here. A test that is not the caller's, a trashed one or a draft answers 404; a
-        withdrawn one 410.
+        `visibility` offers the test for review (`contribute`) or takes it back (`private`, which cancels the open review
+        items and ends sharing). A publisher name or a book source answers 422 `COPYRIGHT_BLOCKED` when the test is or
+        becomes `contribute`. A test that is not the caller's, a trashed one or a draft answers 404; a withdrawn one 410.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -2363,6 +2356,8 @@ paths:
         Within 30 days of the deletion. The test comes back with its labels and sections unchanged. A test that is
         unknown, not the caller's, not in the trash or older than 30 days answers 404. When the number of the test in
         its book was taken meanwhile it answers 409 `NUMBER_TAKEN` and stays in the trash.
+        A test withdrawn meanwhile leaves the trash and answers 200; it stays hidden, `GET` answers 410, until it is
+        reinstated.
       security:
         - cookieAuth: []
         - bearerAuth: []
@@ -3672,6 +3667,376 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/content-reports:
+    post:
+      operationId: createContentReport
+      summary: Report a fault of a shared test.
+      description: |
+        F14-R01. Only a shared, not withdrawn, not deleted test can be reported, or a question of one of its finished
+        versions. The caller's own test that is not shared answers 409 `NOT_SHARED`; any other test the caller cannot
+        report answers 404. Sending the same reason for the same target again while the report is open answers 200 with
+        the same id. A user may send 20 reports in any 24 hours. `suggested_accepted` is only for `wrong_answer`. A
+        report never hides the test by itself.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContentReportRequest"
+            example:
+              target:
+                type: question
+                id: 0192f2a0-0000-7000-8000-000000000009
+              reason: wrong_answer
+              detail: The speaker says library.
+              suggested_accepted:
+                - library
+      responses:
+        "200":
+          description: This report is already open.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentReportCreated"
+              example:
+                report_id: 0192f2a0-0000-7000-8000-0000000000d1
+        "201":
+          description: The report was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContentReportCreated"
+              example:
+                report_id: 0192f2a0-0000-7000-8000-0000000000d1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The caller's own test is not shared (code NOT_SHARED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/queue:
+    get:
+      operationId: listReviewQueue
+      summary: The open items of the review queue.
+      description: |
+        Role moderator or admin, else 403. Ordered by priority (copyright reports first, then questions reported by three
+        or more people, then contributions, then the rest) and by age inside one priority. No reporter is ever named.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - contribution
+              - report
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of the queue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewQueuePage"
+              example:
+                items:
+                  - id: 0192f2a0-0000-7000-8000-0000000000e1
+                    kind: report
+                    priority: 1
+                    test_id: 0192f2a0-0000-7000-8000-000000000002
+                    test_title: Test 1
+                    target_type: test
+                    target_id: 0192f2a0-0000-7000-8000-000000000002
+                    report_count: 2
+                    reasons:
+                      - copyright
+                    claimed_until: null
+                    claimed_by_me: false
+                    claimed_by_other: false
+                    created_at: "2026-12-24T08:00:00Z"
+                next_cursor: null
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/queue/{item_id}:
+    parameters:
+      - $ref: "#/components/parameters/ReviewItemId"
+    get:
+      operationId: getReviewItem
+      summary: One open item with its content.
+      description: |
+        Role moderator or admin, else 403. An item that was decided, cancelled or never existed answers 404. The sections
+        are the latest finished versions with the contributor's effective answers; the links to pages and audio expire.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: The item.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewItemDetail"
+              example:
+                id: 0192f2a0-0000-7000-8000-0000000000e1
+                kind: contribution
+                priority: 3
+                test_id: 0192f2a0-0000-7000-8000-000000000002
+                test_title: Test 1
+                target_type: test
+                target_id: 0192f2a0-0000-7000-8000-000000000002
+                report_count: 0
+                reasons: []
+                claimed_until: null
+                claimed_by_me: false
+                claimed_by_other: false
+                created_at: "2026-12-24T08:00:00Z"
+                reports: []
+                sections:
+                  - section_id: 0192f2a0-0000-7000-8000-000000000003
+                    skill: listening
+                    version_id: 0192f2a0-0000-7000-8000-000000000004
+                    preview:
+                      skill: listening
+                      revision: 1
+                      parts: []
+                      questions: []
+                      warnings: []
+                media:
+                  - kind: audio
+                    label: part-1
+                    url: http://127.0.0.1:19091/learn-ielts-uploads/uploads/a?signature=x
+                    expires_at: "2026-12-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/queue/{item_id}/claim:
+    parameters:
+      - $ref: "#/components/parameters/ReviewItemId"
+    post:
+      operationId: claimReviewItem
+      summary: Take an item for 15 minutes.
+      description: |
+        Role moderator or admin, else 403. Claiming an item the caller already holds renews the claim. A live claim of
+        another moderator answers 409 `ALREADY_CLAIMED`; a decided or cancelled item 409 `ALREADY_DECIDED`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: The claim.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewClaim"
+              example:
+                claimed_until: "2026-12-24T08:15:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The item is taken or closed.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/queue/{item_id}/decision:
+    parameters:
+      - $ref: "#/components/parameters/ReviewItemId"
+    post:
+      operationId: decideReviewItem
+      summary: Approve, return or reject an item.
+      description: |
+        Role moderator or admin, else 403. The caller must hold the live claim (409 `NOT_CLAIMED`); a closed item answers
+        409 `ALREADY_DECIDED`. `return` and `reject` need a reason. A contribution also needs `seen_version_ids`, the ids
+        of the versions the moderator read; when the test has other finished versions now it answers 409
+        `CONTENT_CHANGED`. Approving a contribution marks the test as shared; returning or rejecting it makes it private.
+        A report takes `approve` (accepted) or `reject` only and never changes the test. `approve_edited` answers 422
+        `NOT_AVAILABLE`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewDecisionRequest"
+            example:
+              decision: return
+              reason: The answer key does not match the audio.
+              seen_version_ids:
+                - 0192f2a0-0000-7000-8000-000000000004
+      responses:
+        "200":
+          description: The decision was recorded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewDecisionResult"
+              example:
+                item_id: 0192f2a0-0000-7000-8000-0000000000e1
+                state: returned
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The item cannot be decided now.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/tests/{test_id}/takedown:
+    parameters:
+      - $ref: "#/components/parameters/AdminTestId"
+    post:
+      operationId: takeDownTest
+      summary: Hide a shared test after a complaint.
+      description: |
+        F11-R03. Role moderator or admin, else 403. Only a shared test (else 404). The test is withdrawn for everybody,
+        its owner included (410 `WITHDRAWN`), and `content.test.withdrawn.v1` is sent once; taking it down again changes
+        nothing.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TakedownRequest"
+            example:
+              reason: A rights holder complained.
+      responses:
+        "204":
+          description: The test is withdrawn.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/content/tests/{test_id}/restore:
+    parameters:
+      - $ref: "#/components/parameters/AdminTestId"
+    post:
+      operationId: reinstateTest
+      summary: Open a withdrawn test again.
+      description: |
+        Role moderator or admin, else 403. A withdrawn test becomes visible again and `content.test.restored.v1` is sent
+        once. A shared test that is not withdrawn answers 204 and sends nothing; any other test answers 404.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: The test is not withdrawn.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -3718,6 +4083,22 @@ components:
       schema:
         type: string
       description: The `next_cursor` of the previous page.
+    ReviewItemId:
+      name: item_id
+      in: path
+      required: true
+      description: Id of the review item.
+      schema:
+        type: string
+        format: uuid
+    AdminTestId:
+      name: test_id
+      in: path
+      required: true
+      description: Id of the test.
+      schema:
+        type: string
+        format: uuid
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST).
@@ -5666,6 +6047,345 @@ components:
                     Why the section is not an exam: `MISSING_QUESTIONS`, `MISSING_ANSWERS`, `MISSING_AUDIO`, or
                     `EMBEDDED_AUDIO` (a part has only an embedded video: it can be practised but never taken as an
                     exam). The client shows "Other" for an unknown value.
+    ReportReason:
+      type: string
+      enum:
+        - copyright
+        - wrong_answer
+        - wrong_content
+        - bad_audio
+        - other
+    ContentReportRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - target
+        - reason
+      properties:
+        target:
+          type: object
+          additionalProperties: false
+          required:
+            - type
+            - id
+          properties:
+            type:
+              type: string
+              enum:
+                - test
+                - question
+            id:
+              type: string
+              format: uuid
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        detail:
+          type: string
+          maxLength: 1000
+        suggested_accepted:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+    ContentReportCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - report_id
+      properties:
+        report_id:
+          type: string
+          format: uuid
+    ReviewQueuePage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next_cursor
+        - has_more
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewQueueItem"
+        next_cursor:
+          type:
+            - string
+            - "null"
+        has_more:
+          type: boolean
+    ReviewQueueItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - priority
+        - test_id
+        - test_title
+        - target_type
+        - target_id
+        - report_count
+        - reasons
+        - claimed_until
+        - claimed_by_me
+        - claimed_by_other
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - contribution
+            - report
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 4
+        test_id:
+          type: string
+          format: uuid
+        test_title:
+          type: string
+        target_type:
+          type: string
+          enum:
+            - test
+            - question
+        target_id:
+          type: string
+          format: uuid
+        report_count:
+          type: integer
+          minimum: 0
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportReason"
+        claimed_until:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: Set only while somebody holds a live claim.
+        claimed_by_me:
+          type: boolean
+        claimed_by_other:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    ReviewItemDetail:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - priority
+        - test_id
+        - test_title
+        - target_type
+        - target_id
+        - report_count
+        - reasons
+        - claimed_until
+        - claimed_by_me
+        - claimed_by_other
+        - created_at
+        - reports
+        - sections
+        - media
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - contribution
+            - report
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 4
+        test_id:
+          type: string
+          format: uuid
+        test_title:
+          type: string
+        target_type:
+          type: string
+          enum:
+            - test
+            - question
+        target_id:
+          type: string
+          format: uuid
+        report_count:
+          type: integer
+          minimum: 0
+        reasons:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportReason"
+        claimed_until:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: Set only while somebody holds a live claim.
+        claimed_by_me:
+          type: boolean
+        claimed_by_other:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        reports:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ReviewReport"
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewSection"
+        media:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewMedia"
+    ReviewReport:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+        - detail
+        - suggested_accepted
+        - created_at
+      properties:
+        reason:
+          $ref: "#/components/schemas/ReportReason"
+        detail:
+          type:
+            - string
+            - "null"
+        suggested_accepted:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+    ReviewSection:
+      type: object
+      additionalProperties: false
+      required:
+        - section_id
+        - skill
+        - version_id
+        - preview
+      properties:
+        section_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+          enum:
+            - listening
+            - reading
+            - writing
+            - speaking
+        version_id:
+          type: string
+          format: uuid
+        preview:
+          $ref: "#/components/schemas/SectionPreview"
+    ReviewMedia:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - label
+        - url
+        - expires_at
+      properties:
+        kind:
+          type: string
+          enum:
+            - page
+            - audio
+        label:
+          type: string
+          description: "`part-<n>` or `part-<n>-<position>` for audio, `page-<n>` for the n-th page of the original files, counted in reading order."
+        url:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    ReviewClaim:
+      type: object
+      additionalProperties: false
+      required:
+        - claimed_until
+      properties:
+        claimed_until:
+          type: string
+          format: date-time
+    ReviewDecisionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - approve
+            - approve_edited
+            - return
+            - reject
+        reason:
+          type: string
+          maxLength: 500
+        seen_version_ids:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            format: uuid
+    ReviewDecisionResult:
+      type: object
+      additionalProperties: false
+      required:
+        - item_id
+        - state
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+            - approved
+            - returned
+            - rejected
+    TakedownRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
     UpdateTestRequest:
       type: object
       additionalProperties: false
@@ -5674,6 +6394,11 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+        visibility:
+          type: string
+          enum:
+            - private
+            - contribute
         labels:
           type: object
           additionalProperties: false

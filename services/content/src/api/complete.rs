@@ -14,6 +14,7 @@ use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult, problems};
 use super::idempotent::{Call, Reply, run};
 use crate::app::AppState;
+use crate::domain::review::Visibility;
 use crate::store::Ctx;
 use crate::store::complete::{self, CompleteError};
 use crate::store::imports::ImportEnv;
@@ -24,6 +25,7 @@ impl From<CompleteError> for ApiError {
             CompleteError::NotFound => Self::not_found(),
             CompleteError::NotReady => problems::not_ready(),
             CompleteError::WarningsNotConfirmed => problems::warnings_not_confirmed(),
+            CompleteError::CopyrightBlocked => problems::copyright_blocked(),
             CompleteError::Database(error) => Self::from(error),
             CompleteError::Event(error) => Self::from(error),
         }
@@ -31,7 +33,7 @@ impl From<CompleteError> for ApiError {
 }
 
 struct Request {
-    visibility: &'static str,
+    visibility: Visibility,
     confirm_warnings: bool,
 }
 
@@ -50,15 +52,13 @@ fn parse_request(bytes: &[u8]) -> ApiResult<Request> {
             None
         }
     };
-    let visibility = match visibility.as_deref() {
-        Some("private") => Some("private"),
-        Some("contribute") => Some("contribute"),
-        Some(_) => {
+    let visibility = visibility.and_then(|text| {
+        let parsed = Visibility::parse(&text);
+        if parsed.is_none() {
             reader.invalid("visibility");
-            None
         }
-        None => None,
-    };
+        parsed
+    });
     reader.finish()?;
     match (visibility, confirm) {
         (Some(visibility), Some(confirm_warnings)) => Ok(Request {
@@ -92,9 +92,6 @@ pub async fn complete_import(
     run(&state, call, || async {
         complete::ensure_owned(&state.pool, owner, id).await?;
         let request = parse_request(&bytes)?;
-        if request.visibility == "contribute" {
-            return Err(problems::not_available("visibility"));
-        }
         let env = ImportEnv {
             ctx: Ctx {
                 now: state.clock.now(),

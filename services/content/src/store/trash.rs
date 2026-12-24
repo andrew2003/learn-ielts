@@ -6,6 +6,7 @@ use sqlx::{FromRow, PgPool};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
+use super::reviews;
 use crate::domain::library::TRASH_DAYS;
 
 const SWEEP_BATCH: i64 = 50;
@@ -30,28 +31,32 @@ pub struct TrashedRow {
     pub deleted_at: OffsetDateTime,
 }
 
-/// Puts a finished test of the owner in the trash. A test that is already there, one of somebody
-/// else and one that does not exist are all `NotFound`.
+/// Puts a finished test of the owner in the trash. It stops being offered and shared, so a
+/// restore never shares it again by itself. A test that is already there, one of somebody else
+/// and one that does not exist are all `NotFound`.
 pub async fn delete_test(
     pool: &PgPool,
     owner: Uuid,
     test_id: Uuid,
     now: OffsetDateTime,
 ) -> Result<(), TrashError> {
+    let mut tx = pool.begin().await?;
     let done = sqlx::query(
-        "UPDATE tests SET deleted_at = $3, updated_at = $3 \
+        "UPDATE tests SET deleted_at = $3, updated_at = $3, visibility = 'private', \
+             shared_at = NULL \
          WHERE id = $2 AND owner_id = $1 AND state = 'complete' AND deleted_at IS NULL",
     )
     .bind(owner)
     .bind(test_id)
     .bind(now)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
-    if done.rows_affected() == 1 {
-        Ok(())
-    } else {
-        Err(TrashError::NotFound)
+    if done.rows_affected() != 1 {
+        return Err(TrashError::NotFound);
     }
+    reviews::cancel_open(&mut tx, now, owner, test_id).await?;
+    tx.commit().await?;
+    Ok(())
 }
 
 /// The trashed tests of the owner that can still be restored, newest first.

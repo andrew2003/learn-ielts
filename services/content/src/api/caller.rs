@@ -4,9 +4,10 @@
 use std::sync::Arc;
 
 use axum::extract::FromRequestParts;
+use axum::http::StatusCode;
 use axum::http::request::Parts;
-use common::auth::{INTERNAL_AUTH_HEADER, InternalClaims};
-use common::problem::Problem;
+use common::auth::{INTERNAL_AUTH_HEADER, InternalClaims, Role};
+use common::problem::{Problem, code};
 use uuid::Uuid;
 
 use super::error::ApiError;
@@ -48,6 +49,38 @@ impl FromRequestParts<Arc<AppState>> for UserCaller {
             session_id,
             device_id,
         })
+    }
+}
+
+/// A signed-in moderator or administrator. Any other signed-in person gets `403`.
+#[derive(Debug, Clone, Copy)]
+pub struct StaffCaller {
+    pub user_id: Uuid,
+}
+
+impl FromRequestParts<Arc<AppState>> for StaffCaller {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &Arc<AppState>,
+    ) -> Result<Self, Self::Rejection> {
+        let claims = verified(parts, state)?;
+        let (user_id, _, _) = claims
+            .user()
+            .ok_or_else(|| ApiError::from(Problem::unauthenticated()))?;
+        let is_staff = claims
+            .roles
+            .iter()
+            .any(|role| matches!(role, Role::Moderator | Role::Admin));
+        if !is_staff {
+            return Err(ApiError::new(
+                StatusCode::FORBIDDEN,
+                code::FORBIDDEN,
+                "This is for moderators.",
+            ));
+        }
+        Ok(Self { user_id })
     }
 }
 

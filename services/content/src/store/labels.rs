@@ -10,11 +10,12 @@ use sqlx::{FromRow, PgPool, Postgres, Transaction};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use super::Ctx;
+use super::{Ctx, reviews};
 use crate::domain::labels::{
     Change, Classification, FIELD_ACCENT, FIELD_CONTEXT, FIELD_QUESTION_TYPE, FIELD_TOPIC, Label,
     TestUpdate, effective,
 };
+use crate::domain::review::Visibility;
 
 pub const SKILL_LISTENING: &str = "listening";
 
@@ -188,6 +189,8 @@ pub enum UpdateError {
     NotFound,
     #[error("the test was withdrawn")]
     Withdrawn,
+    #[error("the test may not be shared")]
+    CopyrightBlocked,
     #[error("a target does not exist")]
     UnknownTarget(Vec<FieldError>),
     #[error("database error: {0}")]
@@ -274,19 +277,19 @@ pub async fn update_test(
     test_id: Uuid,
     update: &TestUpdate,
 ) -> Result<(), UpdateError> {
-    let found: Option<Option<OffsetDateTime>> = sqlx::query_scalar(
-        "SELECT withdrawn_at FROM tests \
+    let found: Option<(Option<OffsetDateTime>, String)> = sqlx::query_as(
+        "SELECT withdrawn_at, visibility FROM tests \
          WHERE id = $2 AND owner_id = $1 AND state = 'complete' AND deleted_at IS NULL FOR UPDATE",
     )
     .bind(owner)
     .bind(test_id)
     .fetch_optional(&mut **tx)
     .await?;
-    match found {
+    let current = match found {
         None => return Err(UpdateError::NotFound),
-        Some(Some(_)) => return Err(UpdateError::Withdrawn),
-        Some(None) => {}
-    }
+        Some((Some(_), _)) => return Err(UpdateError::Withdrawn),
+        Some((None, visibility)) => Visibility::parse(&visibility).unwrap_or(Visibility::Private),
+    };
     if !update.parts.is_empty() || !update.groups.is_empty() {
         let targets: Vec<(i32, i32)> = sqlx::query_as(
             "SELECT g.part, g.first_question FROM sections s \
@@ -392,5 +395,42 @@ pub async fn update_test(
         .bind(ctx.now)
         .execute(&mut **tx)
         .await?;
+    change_visibility(tx, ctx, owner, test_id, current, update).await
+}
+
+/// Offers the test for review or takes it back. A test that is or becomes offered must still
+/// pass the copyright check, so a rename cannot slip a publisher in.
+async fn change_visibility(
+    tx: &mut Transaction<'_, Postgres>,
+    ctx: Ctx<'_>,
+    owner: Uuid,
+    test_id: Uuid,
+    current: Visibility,
+    update: &TestUpdate,
+) -> Result<(), UpdateError> {
+    let wanted = update.visibility.unwrap_or(current);
+    let needs_check = current != wanted || update.title.is_some();
+    if wanted == Visibility::Contribute
+        && needs_check
+        && reviews::copyright_blocked(tx, test_id).await?
+    {
+        return Err(UpdateError::CopyrightBlocked);
+    }
+    if current == wanted {
+        return Ok(());
+    }
+    sqlx::query(
+        "UPDATE tests SET visibility = $2, \
+             shared_at = CASE WHEN $2 = 'private' THEN NULL ELSE shared_at END \
+         WHERE id = $1",
+    )
+    .bind(test_id)
+    .bind(wanted.as_str())
+    .execute(&mut **tx)
+    .await?;
+    match wanted {
+        Visibility::Contribute => reviews::open_contribution(tx, ctx, owner, test_id).await?,
+        Visibility::Private => reviews::cancel_open(tx, ctx.now, owner, test_id).await?,
+    }
     Ok(())
 }

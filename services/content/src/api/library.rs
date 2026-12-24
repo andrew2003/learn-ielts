@@ -306,6 +306,7 @@ impl From<UpdateError> for ApiError {
         match error {
             UpdateError::NotFound => Self::not_found(),
             UpdateError::Withdrawn => problems::withdrawn(),
+            UpdateError::CopyrightBlocked => problems::copyright_blocked(),
             UpdateError::UnknownTarget(errors) => Self::from(Problem::validation(errors)),
             UpdateError::Database(error) => Self::from(error),
         }
@@ -347,7 +348,7 @@ pub async fn update_test(
     run(&state, call, || async {
         let id = parse_id(&test_id)?;
         library::get_test(&state.pool, user, id).await?;
-        let map = parse_object(&bytes, &["title", "labels"])?;
+        let map = parse_object(&bytes, &["title", "labels", "visibility"])?;
         let update = labels::parse_update(&map)
             .map_err(|errors| ApiError::from(Problem::validation(errors)))?;
         let ctx = Ctx {
@@ -442,7 +443,7 @@ pub async fn restore_test(
     run(&state, call, || async {
         let id = parse_id(&test_id)?;
         trash::restore_test(&state.pool, user, id, state.clock.now()).await?;
-        let row = library::get_test(&state.pool, user, id).await?;
+        let row = library::get_restored_test(&state.pool, user, id).await?;
         let mut items = summaries(&state, user, &[row]).await?;
         Ok(Reply::json(
             StatusCode::OK,

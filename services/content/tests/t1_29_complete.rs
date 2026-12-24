@@ -209,25 +209,12 @@ async fn f01_r11_complete_emits_one_event_exactly_once() {
 }
 
 #[tokio::test]
-async fn f01_r11_contribute_is_not_available_yet() {
+async fn f01_r11_a_bad_body_keeps_the_draft_and_contribute_completes_it() {
     let api = Api::with_memory().await;
     let owner = Caller::new();
     let (import, test_id, _) = draft_import(&api, owner, &TreeSpec::default()).await;
     let path = format!("/api/v1/imports/{import}/complete");
 
-    let contribute = api
-        .post_json(
-            owner,
-            &path,
-            &json!({"visibility": "contribute", "confirm_warnings": true}),
-        )
-        .await;
-    assert_eq!(contribute.status, 422, "{}", contribute.text());
-    assert_eq!(contribute.code(), "NOT_AVAILABLE");
-    assert_eq!(
-        contribute.json()["errors"],
-        json!([{"field": "visibility", "code": "NOT_AVAILABLE"}])
-    );
     for body in [
         json!({"visibility": "public", "confirm_warnings": true}),
         json!({"visibility": "private"}),
@@ -247,6 +234,17 @@ async fn f01_r11_contribute_is_not_available_yet() {
         ))
         .await;
     assert_eq!(nothing.status, 400, "the key is required");
+
+    let contribute = api
+        .post_json(
+            owner,
+            &path,
+            &json!({"visibility": "contribute", "confirm_warnings": true}),
+        )
+        .await;
+    assert_eq!(contribute.status, 200, "{}", contribute.text());
+    assert_eq!(test_state(&api, test_id).await, "complete");
+    assert_eq!(api.events(COMPLETED).await[0]["visibility"], "contribute");
 }
 
 #[tokio::test]

@@ -160,7 +160,29 @@ pub async fn list_tests(
 /// A finished test of the caller. A withdrawn one answers `Withdrawn`; every other test, and
 /// every test of somebody else, answers `NotFound`.
 pub async fn get_test(pool: &PgPool, caller: Uuid, test_id: Uuid) -> Result<TestRow, LibraryError> {
-    let found: Option<RawTestWithdrawn> = sqlx::query_as(
+    let row = own_test(pool, caller, test_id).await?;
+    if row.withdrawn_at.is_some() {
+        return Err(LibraryError::Withdrawn);
+    }
+    Ok(TestRow::from(row))
+}
+
+/// Like [`get_test`], but a withdrawn test is found too: its owner may take it out of the trash
+/// although its content stays hidden.
+pub async fn get_restored_test(
+    pool: &PgPool,
+    caller: Uuid,
+    test_id: Uuid,
+) -> Result<TestRow, LibraryError> {
+    own_test(pool, caller, test_id).await.map(TestRow::from)
+}
+
+async fn own_test(
+    pool: &PgPool,
+    caller: Uuid,
+    test_id: Uuid,
+) -> Result<RawTestWithdrawn, LibraryError> {
+    sqlx::query_as(
         "SELECT t.id, t.title, t.source_kind, t.trust, t.visibility, t.created_at, t.withdrawn_at \
          FROM tests t \
          WHERE t.id = $2 AND t.owner_id = $1 AND t.state = 'complete' AND t.deleted_at IS NULL",
@@ -168,19 +190,8 @@ pub async fn get_test(pool: &PgPool, caller: Uuid, test_id: Uuid) -> Result<Test
     .bind(caller)
     .bind(test_id)
     .fetch_optional(pool)
-    .await?;
-    let row = found.ok_or(LibraryError::NotFound)?;
-    if row.withdrawn_at.is_some() {
-        return Err(LibraryError::Withdrawn);
-    }
-    Ok(TestRow {
-        id: row.id,
-        title: row.title,
-        source: row.source_kind,
-        trust: row.trust,
-        visibility: row.visibility,
-        created_at: row.created_at,
-    })
+    .await?
+    .ok_or(LibraryError::NotFound)
 }
 
 /// The test and the skill of a section of the caller. A section of somebody else's test, a
@@ -230,6 +241,19 @@ struct RawTestWithdrawn {
     visibility: String,
     created_at: OffsetDateTime,
     withdrawn_at: Option<OffsetDateTime>,
+}
+
+impl From<RawTestWithdrawn> for TestRow {
+    fn from(row: RawTestWithdrawn) -> Self {
+        Self {
+            id: row.id,
+            title: row.title,
+            source: row.source_kind,
+            trust: row.trust,
+            visibility: row.visibility,
+            created_at: row.created_at,
+        }
+    }
 }
 
 #[derive(FromRow)]

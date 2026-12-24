@@ -17,6 +17,7 @@ use crate::config::{
     Config, DATABASE_URL_VAR, S3_ENDPOINT_VAR, host_of, is_loopback_url, resolve_s3,
 };
 use crate::domain::filetype::{Format, Kind};
+use crate::domain::review::Visibility;
 use crate::domain::tree::{
     AudioFile, Evidence, SectionContent, Sentence, Skill, Transcript, TranscriptSource,
 };
@@ -34,7 +35,7 @@ pub const EXIT_REFUSED: u8 = 2;
 
 pub const DEFAULT_TITLE: &str = "AI-written test 1";
 const SOURCE_KIND: &str = "user_upload";
-const VISIBILITY: &str = "private";
+const VISIBILITY: Visibility = Visibility::Private;
 const WAV_HEADER_BYTES: usize = 44;
 const USAGE: &str =
     "usage: content-seed --user-id <uuid> --fixture-dir <dir> --audio-dir <dir> [--title <text>]";

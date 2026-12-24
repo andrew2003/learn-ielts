@@ -341,7 +341,10 @@ export interface paths {
         put?: never;
         /**
          * Finish the import and make the tests.
-         * @description Visibility `contribute` is built in slice 5 and answers 422 with `errors[]` `{field: visibility, code: NOT_AVAILABLE}` until then. A record that is not the caller's answers 404, never 403.
+         * @description Visibility `contribute` offers the finished test for review and opens one item in the review queue. It answers 422
+         *     `COPYRIGHT_BLOCKED`, leaving the draft a draft, when the test comes from a book, is marked official, or a publisher
+         *     name is in its title, the title of its book or a file name (F01-R19). A record that is not the caller's answers
+         *     404, never 403.
          */
         post: operations["completeImport"];
         delete?: never;
@@ -442,8 +445,9 @@ export interface paths {
          *     person's own and no AI ever overwrites it: `null` clears it and the AI's label (if any) shows again. A code
          *     that is not on the list answers 422 `INVALID` with the field path; a part or group the test does not have
          *     answers 422 `UNKNOWN_TARGET`. Question types are accepted for the groups of a Listening section only for now.
-         *     Visibility cannot be changed here. A test that is not the caller's, a trashed one or a draft answers 404; a
-         *     withdrawn one 410.
+         *     `visibility` offers the test for review (`contribute`) or takes it back (`private`, which cancels the open review
+         *     items and ends sharing). A publisher name or a book source answers 422 `COPYRIGHT_BLOCKED` when the test is or
+         *     becomes `contribute`. A test that is not the caller's, a trashed one or a draft answers 404; a withdrawn one 410.
          */
         patch: operations["updateTest"];
         trace?: never;
@@ -482,6 +486,8 @@ export interface paths {
          * @description Within 30 days of the deletion. The test comes back with its labels and sections unchanged. A test that is
          *     unknown, not the caller's, not in the trash or older than 30 days answers 404. When the number of the test in
          *     its book was taken meanwhile it answers 409 `NUMBER_TAKEN` and stays in the trash.
+         *     A test withdrawn meanwhile leaves the trash and answers 200; it stays hidden, `GET` answers 410, until it is
+         *     reinstated.
          */
         post: operations["restoreTest"];
         delete?: never;
@@ -844,6 +850,176 @@ export interface paths {
         get: operations["getAnswerHistory"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a fault of a shared test.
+         * @description F14-R01. Only a shared, not withdrawn, not deleted test can be reported, or a question of one of its finished
+         *     versions. The caller's own test that is not shared answers 409 `NOT_SHARED`; any other test the caller cannot
+         *     report answers 404. Sending the same reason for the same target again while the report is open answers 200 with
+         *     the same id. A user may send 20 reports in any 24 hours. `suggested_accepted` is only for `wrong_answer`. A
+         *     report never hides the test by itself.
+         */
+        post: operations["createContentReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The open items of the review queue.
+         * @description Role moderator or admin, else 403. Ordered by priority (copyright reports first, then questions reported by three
+         *     or more people, then contributions, then the rest) and by age inside one priority. No reporter is ever named.
+         */
+        get: operations["listReviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/queue/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One open item with its content.
+         * @description Role moderator or admin, else 403. An item that was decided, cancelled or never existed answers 404. The sections
+         *     are the latest finished versions with the contributor's effective answers; the links to pages and audio expire.
+         */
+        get: operations["getReviewItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/queue/{item_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take an item for 15 minutes.
+         * @description Role moderator or admin, else 403. Claiming an item the caller already holds renews the claim. A live claim of
+         *     another moderator answers 409 `ALREADY_CLAIMED`; a decided or cancelled item 409 `ALREADY_DECIDED`.
+         */
+        post: operations["claimReviewItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/queue/{item_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve, return or reject an item.
+         * @description Role moderator or admin, else 403. The caller must hold the live claim (409 `NOT_CLAIMED`); a closed item answers
+         *     409 `ALREADY_DECIDED`. `return` and `reject` need a reason. A contribution also needs `seen_version_ids`, the ids
+         *     of the versions the moderator read; when the test has other finished versions now it answers 409
+         *     `CONTENT_CHANGED`. Approving a contribution marks the test as shared; returning or rejecting it makes it private.
+         *     A report takes `approve` (accepted) or `reject` only and never changes the test. `approve_edited` answers 422
+         *     `NOT_AVAILABLE`.
+         */
+        post: operations["decideReviewItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/tests/{test_id}/takedown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the test. */
+                test_id: components["parameters"]["AdminTestId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide a shared test after a complaint.
+         * @description F11-R03. Role moderator or admin, else 403. Only a shared test (else 404). The test is withdrawn for everybody,
+         *     its owner included (410 `WITHDRAWN`), and `content.test.withdrawn.v1` is sent once; taking it down again changes
+         *     nothing.
+         */
+        post: operations["takeDownTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/tests/{test_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the test. */
+                test_id: components["parameters"]["AdminTestId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a withdrawn test again.
+         * @description Role moderator or admin, else 403. A withdrawn test becomes visible again and `content.test.restored.v1` is sent
+         *     once. A shared test that is not withdrawn answers 204 and sends nothing; any other test answers 404.
+         */
+        post: operations["reinstateTest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1723,8 +1899,129 @@ export interface components {
                 reasons: string[];
             }[];
         };
+        /** @enum {string} */
+        ReportReason: "copyright" | "wrong_answer" | "wrong_content" | "bad_audio" | "other";
+        ContentReportRequest: {
+            target: {
+                /** @enum {string} */
+                type: "test" | "question";
+                /** Format: uuid */
+                id: string;
+            };
+            reason: components["schemas"]["ReportReason"];
+            detail?: string;
+            suggested_accepted?: string[];
+        };
+        ContentReportCreated: {
+            /** Format: uuid */
+            report_id: string;
+        };
+        ReviewQueuePage: {
+            items: components["schemas"]["ReviewQueueItem"][];
+            next_cursor: string | null;
+            has_more: boolean;
+        };
+        ReviewQueueItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "contribution" | "report";
+            priority: number;
+            /** Format: uuid */
+            test_id: string;
+            test_title: string;
+            /** @enum {string} */
+            target_type: "test" | "question";
+            /** Format: uuid */
+            target_id: string;
+            report_count: number;
+            reasons: components["schemas"]["ReportReason"][];
+            /**
+             * Format: date-time
+             * @description Set only while somebody holds a live claim.
+             */
+            claimed_until: string | null;
+            claimed_by_me: boolean;
+            claimed_by_other: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ReviewItemDetail: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "contribution" | "report";
+            priority: number;
+            /** Format: uuid */
+            test_id: string;
+            test_title: string;
+            /** @enum {string} */
+            target_type: "test" | "question";
+            /** Format: uuid */
+            target_id: string;
+            report_count: number;
+            reasons: components["schemas"]["ReportReason"][];
+            /**
+             * Format: date-time
+             * @description Set only while somebody holds a live claim.
+             */
+            claimed_until: string | null;
+            claimed_by_me: boolean;
+            claimed_by_other: boolean;
+            /** Format: date-time */
+            created_at: string;
+            reports: components["schemas"]["ReviewReport"][];
+            sections: components["schemas"]["ReviewSection"][];
+            media: components["schemas"]["ReviewMedia"][];
+        };
+        ReviewReport: {
+            reason: components["schemas"]["ReportReason"];
+            detail: string | null;
+            suggested_accepted: string[] | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ReviewSection: {
+            /** Format: uuid */
+            section_id: string;
+            /** @enum {string} */
+            skill: "listening" | "reading" | "writing" | "speaking";
+            /** Format: uuid */
+            version_id: string;
+            preview: components["schemas"]["SectionPreview"];
+        };
+        ReviewMedia: {
+            /** @enum {string} */
+            kind: "page" | "audio";
+            /** @description `part-<n>` or `part-<n>-<position>` for audio, `page-<n>` for the n-th page of the original files, counted in reading order. */
+            label: string;
+            url: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        ReviewClaim: {
+            /** Format: date-time */
+            claimed_until: string;
+        };
+        ReviewDecisionRequest: {
+            /** @enum {string} */
+            decision: "approve" | "approve_edited" | "return" | "reject";
+            reason?: string;
+            seen_version_ids?: string[];
+        };
+        ReviewDecisionResult: {
+            /** Format: uuid */
+            item_id: string;
+            /** @enum {string} */
+            state: "approved" | "returned" | "rejected";
+        };
+        TakedownRequest: {
+            reason: string;
+        };
         UpdateTestRequest: {
             title?: string;
+            /** @enum {string} */
+            visibility?: "private" | "contribute";
             labels?: {
                 /** @description A topic code; `null` clears the person's label. */
                 topic?: string | null;
@@ -2120,6 +2417,10 @@ export interface components {
         Limit: number;
         /** @description The `next_cursor` of the previous page. */
         Cursor: string;
+        /** @description Id of the review item. */
+        ReviewItemId: string;
+        /** @description Id of the test. */
+        AdminTestId: string;
     };
     requestBodies: never;
     headers: never;
@@ -5654,6 +5955,400 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createContentReport: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "target": {
+                 *         "type": "question",
+                 *         "id": "0192f2a0-0000-7000-8000-000000000009"
+                 *       },
+                 *       "reason": "wrong_answer",
+                 *       "detail": "The speaker says library.",
+                 *       "suggested_accepted": [
+                 *         "library"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ContentReportRequest"];
+            };
+        };
+        responses: {
+            /** @description This report is already open. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "report_id": "0192f2a0-0000-7000-8000-0000000000d1"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ContentReportCreated"];
+                };
+            };
+            /** @description The report was recorded. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "report_id": "0192f2a0-0000-7000-8000-0000000000d1"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ContentReportCreated"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description The caller's own test is not shared (code NOT_SHARED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listReviewQueue: {
+        parameters: {
+            query?: {
+                kind?: "contribution" | "report";
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description The `next_cursor` of the previous page. */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of the queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192f2a0-0000-7000-8000-0000000000e1",
+                     *           "kind": "report",
+                     *           "priority": 1,
+                     *           "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "test_title": "Test 1",
+                     *           "target_type": "test",
+                     *           "target_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *           "report_count": 2,
+                     *           "reasons": [
+                     *             "copyright"
+                     *           ],
+                     *           "claimed_until": null,
+                     *           "claimed_by_me": false,
+                     *           "claimed_by_other": false,
+                     *           "created_at": "2026-12-24T08:00:00Z"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReviewQueuePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getReviewItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192f2a0-0000-7000-8000-0000000000e1",
+                     *       "kind": "contribution",
+                     *       "priority": 3,
+                     *       "test_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "test_title": "Test 1",
+                     *       "target_type": "test",
+                     *       "target_id": "0192f2a0-0000-7000-8000-000000000002",
+                     *       "report_count": 0,
+                     *       "reasons": [],
+                     *       "claimed_until": null,
+                     *       "claimed_by_me": false,
+                     *       "claimed_by_other": false,
+                     *       "created_at": "2026-12-24T08:00:00Z",
+                     *       "reports": [],
+                     *       "sections": [
+                     *         {
+                     *           "section_id": "0192f2a0-0000-7000-8000-000000000003",
+                     *           "skill": "listening",
+                     *           "version_id": "0192f2a0-0000-7000-8000-000000000004",
+                     *           "preview": {
+                     *             "skill": "listening",
+                     *             "revision": 1,
+                     *             "parts": [],
+                     *             "questions": [],
+                     *             "warnings": []
+                     *           }
+                     *         }
+                     *       ],
+                     *       "media": [
+                     *         {
+                     *           "kind": "audio",
+                     *           "label": "part-1",
+                     *           "url": "http://127.0.0.1:19091/learn-ielts-uploads/uploads/a?signature=x",
+                     *           "expires_at": "2026-12-24T12:00:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReviewItemDetail"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    claimReviewItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The claim. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "claimed_until": "2026-12-24T08:15:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReviewClaim"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The item is taken or closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    decideReviewItem: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the review item. */
+                item_id: components["parameters"]["ReviewItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "decision": "return",
+                 *       "reason": "The answer key does not match the audio.",
+                 *       "seen_version_ids": [
+                 *         "0192f2a0-0000-7000-8000-000000000004"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["ReviewDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description The decision was recorded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "item_id": "0192f2a0-0000-7000-8000-0000000000e1",
+                     *       "state": "returned"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ReviewDecisionResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description The item cannot be decided now. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    takeDownTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the test. */
+                test_id: components["parameters"]["AdminTestId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "A rights holder complained."
+                 *     }
+                 */
+                "application/json": components["schemas"]["TakedownRequest"];
+            };
+        };
+        responses: {
+            /** @description The test is withdrawn. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    reinstateTest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description Id of the test. */
+                test_id: components["parameters"]["AdminTestId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test is not withdrawn. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
