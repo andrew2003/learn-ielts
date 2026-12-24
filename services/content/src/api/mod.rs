@@ -27,6 +27,8 @@ pub mod material;
 pub mod media;
 pub mod overrides;
 pub mod paging;
+pub mod reports;
+pub mod review_queue;
 pub mod sections;
 pub mod snapshots;
 pub mod transcript;
@@ -113,6 +115,34 @@ fn routes() -> Routes {
             post(library::restore_test),
         ),
         ("/api/v1/media/links", post(media::create_media_links)),
+        (
+            "/api/v1/content-reports",
+            post(reports::create_content_report),
+        ),
+        (
+            "/api/v1/admin/content/queue",
+            get(review_queue::list_review_queue),
+        ),
+        (
+            "/api/v1/admin/content/queue/{item_id}",
+            get(review_queue::get_review_item),
+        ),
+        (
+            "/api/v1/admin/content/queue/{item_id}/claim",
+            post(review_queue::claim_review_item),
+        ),
+        (
+            "/api/v1/admin/content/queue/{item_id}/decision",
+            post(review_queue::decide_review_item),
+        ),
+        (
+            "/api/v1/admin/content/tests/{test_id}/takedown",
+            post(review_queue::take_down_test),
+        ),
+        (
+            "/api/v1/admin/content/tests/{test_id}/restore",
+            post(review_queue::reinstate_test),
+        ),
         (
             "/api/v1/questions/{question_id}/answer-override",
             axum::routing::put(overrides::put_answer_override)

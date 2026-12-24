@@ -193,6 +193,14 @@ pub mod problems {
         )
     }
 
+    pub fn copyright_blocked() -> ApiError {
+        ApiError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "COPYRIGHT_BLOCKED",
+            "This content cannot be added.",
+        )
+    }
+
     pub fn not_available(field: &str) -> ApiError {
         ApiError::with_errors(
             StatusCode::UNPROCESSABLE_ENTITY,

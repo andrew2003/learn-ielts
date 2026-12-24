@@ -7,9 +7,11 @@ use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 use super::imports::{ImportEnv, emit};
+use super::reviews;
 use super::sections::current_test;
 use super::tree::{SaveError, load_section_version, lock_version};
 use crate::domain::preview::warnings;
+use crate::domain::review::Visibility;
 use crate::domain::tree::Skill;
 
 pub const COMPLETED_EVENT: &str = "content.test.completed.v1";
@@ -22,6 +24,8 @@ pub enum CompleteError {
     NotReady,
     #[error("the warnings are not confirmed")]
     WarningsNotConfirmed,
+    #[error("the test may not be shared")]
+    CopyrightBlocked,
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),
     #[error("cannot write the event: {0}")]
@@ -68,7 +72,7 @@ pub async fn complete(
     env: ImportEnv<'_>,
     owner: Uuid,
     import_id: Uuid,
-    visibility: &str,
+    visibility: Visibility,
     confirm_warnings: bool,
 ) -> Result<Vec<Uuid>, CompleteError> {
     let locked: Option<Uuid> = sqlx::query_scalar(
@@ -108,6 +112,10 @@ pub async fn complete(
     if rejected && !confirm_warnings {
         return Err(CompleteError::WarningsNotConfirmed);
     }
+    let is_offered = visibility == Visibility::Contribute;
+    if is_offered && reviews::copyright_blocked(tx, test_id).await? {
+        return Err(CompleteError::CopyrightBlocked);
+    }
     for (version_id, _) in &drafts {
         lock_version(tx, env.ctx, owner, *version_id).await?;
     }
@@ -122,10 +130,13 @@ pub async fn complete(
     )
     .bind(test_id)
     .bind(owner)
-    .bind(visibility)
+    .bind(visibility.as_str())
     .bind(env.ctx.now)
     .fetch_one(&mut **tx)
     .await?;
+    if is_offered {
+        reviews::open_contribution(tx, env.ctx, owner, test_id).await?;
+    }
     sqlx::query(
         "INSERT INTO test_originals (test_id, skill, position, file_id, pdf_page, printed_number) \
          SELECT $2, p.role, row_number() OVER (PARTITION BY p.role ORDER BY f.slot, p.pdf_page), \
@@ -180,7 +191,7 @@ pub async fn complete(
             "version_id": first_version,
             "skills": skills,
             "source_label": source_label,
-            "visibility": visibility,
+            "visibility": visibility.as_str(),
         }),
     )
     .await?;

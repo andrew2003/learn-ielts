@@ -520,6 +520,13 @@ const CONTENT_L1 = [
   "GET /internal/v1/transcripts/search",
   "GET /internal/v1/listening/parts",
   "GET /internal/v1/sections/{section_id}/keyword-source",
+  "POST /api/v1/content-reports",
+  "GET /api/v1/admin/content/queue",
+  "GET /api/v1/admin/content/queue/{item_id}",
+  "POST /api/v1/admin/content/queue/{item_id}/claim",
+  "POST /api/v1/admin/content/queue/{item_id}/decision",
+  "POST /api/v1/admin/content/tests/{test_id}/takedown",
+  "POST /api/v1/admin/content/tests/{test_id}/restore",
 ];
 
 const CONTENT_ERROR_CODES = [
@@ -650,7 +657,7 @@ describe("t1_23 content contract", () => {
 
     expect(found).toEqual([...CONTENT_L1].sort());
     const text = readSpec("content");
-    for (const left of ["/taxonomy", "/composites", "/content-reports", "/admin/"]) {
+    for (const left of ["/taxonomy", "/composites"]) {
       expect(text, left).not.toContain(left);
     }
   });

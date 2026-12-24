@@ -279,6 +279,27 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "PATCH /api/v1/guided-sessions/{session_id}",
     test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
   },
+  // Calls of moderators: any other signed-in person gets a `403`, whatever the id.
+  {
+    operation: "GET /api/v1/admin/content/queue/{item_id}",
+    test: "f14_r08_a_learner_gets_403_on_admin_content_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/content/queue/{item_id}/claim",
+    test: "f14_r08_a_learner_gets_403_on_admin_content_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/content/queue/{item_id}/decision",
+    test: "f14_r08_a_learner_gets_403_on_admin_content_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/content/tests/{test_id}/takedown",
+    test: "f14_r08_a_learner_gets_403_on_admin_content_calls",
+  },
+  {
+    operation: "POST /api/v1/admin/content/tests/{test_id}/restore",
+    test: "f14_r08_a_learner_gets_403_on_admin_content_calls",
+  },
   // Slice 5: nothing answers yet. `skill` is not a record id, but the guard counts every path parameter.
   { operation: "GET /api/v1/progress/skills/{skill}", deferred: "T-5-13" },
   { operation: "GET /api/v1/reports/{report_id}", deferred: "T-5-16" },

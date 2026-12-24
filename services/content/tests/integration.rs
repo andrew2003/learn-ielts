@@ -29,6 +29,7 @@ mod t2_41_ai_lessons;
 mod t2_44_done;
 mod t3_14_word_clips;
 mod t4_21_listening_parts;
+mod t5_25_reviews;
 
 /// Test files are not discovered on their own: each one is a module here or a target of the
 /// manifest, or it would never run.

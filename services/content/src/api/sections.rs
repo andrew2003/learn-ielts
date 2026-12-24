@@ -23,7 +23,7 @@ use crate::domain::tree::{Skill, variants_error};
 use crate::store::Ctx;
 use crate::store::sections::{self, EditRequest, SectionError};
 use crate::store::suggest;
-use crate::store::tree::load_section_version;
+use crate::store::tree::{SectionTree, load_section_version};
 
 const MAX_FLAG_CHARS: usize = 100;
 
@@ -61,6 +61,13 @@ async fn preview_reply(state: &AppState, owner: Uuid, version_id: Uuid) -> ApiRe
         .await?
         .filter(|tree| tree.head.state == crate::store::tree::VersionState::Draft)
         .ok_or_else(ApiError::not_found)?;
+    let body = preview_body(state, &tree).await?;
+    Ok(Reply::json(StatusCode::OK, body).with_header(header::ETAG, &etag(tree.head.revision)))
+}
+
+/// The preview of a version that the caller has already checked access to.
+pub(super) async fn preview_body(state: &AppState, tree: &SectionTree) -> ApiResult<Value> {
+    let version_id = tree.head.version_id;
     let ids = Ids {
         groups: &tree.group_ids,
         answer_groups: &tree.answer_group_ids,
@@ -77,11 +84,10 @@ async fn preview_reply(state: &AppState, owner: Uuid, version_id: Uuid) -> ApiRe
     view.warnings
         .extend(suggest::import_hints(&mut conn, version_id).await?);
     drop(conn);
-    let body = serde_json::to_value(&view).map_err(|error| {
+    serde_json::to_value(&view).map_err(|error| {
         tracing::error!(error = %error, "cannot write the preview");
         ApiError::from(Problem::internal())
-    })?;
-    Ok(Reply::json(StatusCode::OK, body).with_header(header::ETAG, &etag(tree.head.revision)))
+    })
 }
 
 pub async fn get_section(

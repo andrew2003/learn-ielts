@@ -282,10 +282,10 @@ async fn f01_r20_a_user_cannot_set_unknown_labels() {
             "INVALID",
         ),
         (
-            json!({"visibility": "contribute"}),
+            json!({"visibility": "public"}),
             422,
             "visibility",
-            "UNKNOWN_FIELD",
+            "INVALID",
         ),
     ];
     for (body, status, field, code) in cases {

@@ -6,6 +6,8 @@ use common::problem::FieldError;
 use common::taxonomy::{Accent, ListeningContext, QuestionType, Skill as ListSkill, Topic};
 use serde_json::{Map, Value};
 
+use super::review::Visibility;
+
 pub const FIELD_TOPIC: &str = "topic";
 pub const FIELD_CONTEXT: &str = "context";
 pub const FIELD_ACCENT: &str = "accent";
@@ -87,6 +89,7 @@ pub struct GroupChange {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TestUpdate {
     pub title: Option<String>,
+    pub visibility: Option<Visibility>,
     pub topic: Change<Topic>,
     pub parts: Vec<PartChange>,
     pub groups: Vec<GroupChange>,
@@ -155,8 +158,19 @@ pub fn parse_update(map: &Map<String, Value>) -> Result<TestUpdate, Vec<FieldErr
             None
         }
     };
+    let visibility = match map.get("visibility") {
+        None => None,
+        Some(value) => {
+            let parsed = value.as_str().and_then(Visibility::parse);
+            if parsed.is_none() {
+                errors.push(FieldError::new("visibility", "INVALID"));
+            }
+            parsed
+        }
+    };
     let mut update = TestUpdate {
         title,
+        visibility,
         topic: Change::Keep,
         parts: Vec::new(),
         groups: Vec::new(),

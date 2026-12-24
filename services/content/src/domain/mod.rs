@@ -20,6 +20,7 @@ pub mod pasted_text;
 pub mod playback;
 pub mod preview;
 pub mod problems;
+pub mod review;
 pub mod snapshot;
 pub mod stt_transcript;
 pub mod text;
