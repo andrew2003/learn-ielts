@@ -3,7 +3,7 @@
 //! the database does not know makes these queries fail: check it with [`is_zone`] first.
 
 use sqlx::PgConnection;
-use time::{Date, OffsetDateTime};
+use time::{Date, OffsetDateTime, Time};
 
 use super::StoreError;
 
@@ -26,6 +26,38 @@ pub async fn local_date(
     Ok(
         sqlx::query_scalar("SELECT (($1::timestamptz AT TIME ZONE $2))::date")
             .bind(at)
+            .bind(tz)
+            .fetch_one(conn)
+            .await?,
+    )
+}
+
+/// The clock time of an instant in the zone.
+pub async fn local_time(
+    conn: &mut PgConnection,
+    at: OffsetDateTime,
+    tz: &str,
+) -> Result<Time, StoreError> {
+    Ok(
+        sqlx::query_scalar("SELECT (($1::timestamptz AT TIME ZONE $2))::time")
+            .bind(at)
+            .bind(tz)
+            .fetch_one(conn)
+            .await?,
+    )
+}
+
+/// The instant of a clock time of a day in the zone.
+pub async fn instant(
+    conn: &mut PgConnection,
+    day: Date,
+    time: Time,
+    tz: &str,
+) -> Result<OffsetDateTime, StoreError> {
+    Ok(
+        sqlx::query_scalar("SELECT ($1::date + $2::time) AT TIME ZONE $3")
+            .bind(day)
+            .bind(time)
             .bind(tz)
             .fetch_one(conn)
             .await?,

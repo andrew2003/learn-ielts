@@ -17,9 +17,14 @@ use uuid::Uuid;
 use super::body::{FieldReader, parse_object, read_body};
 use super::caller::UserCaller;
 use super::error::{ApiError, ApiResult};
+use super::errors::store_error;
 use super::reply::{Reply, require_key};
 use crate::app::AppState;
+use crate::identity::profile;
+use crate::notify;
 use crate::store::activity::{NewInterval, insert};
+use crate::store::study_days;
+use crate::study;
 
 const MAX_ITEMS: usize = 100;
 const MAX_DEVICE_CHARS: usize = 100;
@@ -201,7 +206,14 @@ pub async fn record_activity(
     let mut duplicates = Vec::new();
     let mut rejected = Vec::new();
     let mut seen = HashSet::new();
+    let mut spans = Vec::new();
+    // Read before the transaction: no call to another service while the lock is held.
+    let profile = profile::for_user(&state, caller.user_id, now).await;
     let mut tx = state.pool.begin().await?;
+    study_days::lock(&mut tx, caller.user_id)
+        .await
+        .map_err(store_error)?;
+    let learner = study::learner(&mut tx, caller.user_id, &profile, now).await?;
     for interval in &items {
         if let Some(code) = refusal(interval, now) {
             rejected.push(json!({"op_id": interval.op_id, "code": code}));
@@ -211,7 +223,7 @@ pub async fn record_activity(
             duplicates.push(interval.op_id);
             continue;
         }
-        let stored = insert(&mut tx, caller.user_id, interval, now)
+        let stored = insert(&mut tx, caller.user_id, interval, &learner.tz, now)
             .await
             .map_err(|error| {
                 tracing::error!(error = %error, "cannot store the activity span");
@@ -240,6 +252,11 @@ pub async fn record_activity(
             )
             .await?;
         applied.push(interval.op_id);
+        spans.push((interval.from, interval.to));
+    }
+    if !spans.is_empty() {
+        study::refresh(&mut tx, caller.user_id, &learner, spans, now).await?;
+        notify::cancel_if_studied(&mut tx, caller.user_id, &learner, now).await?;
     }
     tx.commit().await?;
     Ok(Reply::json(

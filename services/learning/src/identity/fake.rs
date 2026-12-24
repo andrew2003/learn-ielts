@@ -51,6 +51,7 @@ impl FakeIdentity {
             days_per_week: 5,
             weakest_skill: None,
             exam_date: None,
+            reminder_time: None,
             current_band: Bands::default(),
             target_band: Bands::default(),
             chosen_minutes: true,

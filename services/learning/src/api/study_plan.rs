@@ -30,7 +30,7 @@ const SESSIONS: std::ops::RangeInclusive<i64> = 1..=14;
 const MINUTES: std::ops::RangeInclusive<i64> = 5..=240;
 
 /// The plan in force for the learner on their local day `today`.
-pub(super) async fn plan_of(
+pub(crate) async fn plan_of(
     conn: &mut PgConnection,
     user_id: Uuid,
     profile: &LearnerProfile,

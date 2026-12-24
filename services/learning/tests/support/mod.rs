@@ -8,6 +8,7 @@ pub mod daily;
 pub mod dictionary;
 pub mod grammar_files;
 pub mod grammar_sessions;
+pub mod study;
 pub mod vocab;
 pub mod xlsx;
 

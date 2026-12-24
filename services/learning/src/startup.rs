@@ -12,6 +12,7 @@ use sqlx::postgres::PgConnectOptions;
 use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::config::{Config, DATABASE_URL_VAR};
+use crate::events::contribution::{ContributionHandler, run_contribution_consumer};
 use crate::events::error_recorded::{ErrorRecordedHandler, run_error_word_consumer};
 use crate::events::graded::{GradedHandler, Source, run_graded_consumers};
 use crate::events::profile::{ProfileHandler, run_profile_consumer};
@@ -248,6 +249,41 @@ pub fn spawn_profile_consumer(
                         Ok(()) => return,
                         Err(error) => {
                             tracing::warn!(error = %error, "cannot listen to profile events");
+                        }
+                    }
+                }
+                Err(error) => {
+                    tracing::warn!(error = %error, "NATS is not reachable; not listening")
+                }
+            }
+            tokio::time::sleep(NATS_RETRY).await;
+        }
+    })
+}
+
+/// Listens to the review events of `content` until the process stops, so that a contributor
+/// is told. Connecting is retried every few seconds.
+pub fn spawn_contribution_consumer(
+    pool: PgPool,
+    nats_url: String,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdGenerator>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let context = EventContext {
+            clock: clock.clone(),
+            ids: ids.clone(),
+        };
+        let handler = ContributionHandler::new(clock, ids);
+        loop {
+            match async_nats::connect(&nats_url).await {
+                Ok(client) => {
+                    let jetstream = async_nats::jetstream::new(client);
+                    let run = run_contribution_consumer(&jetstream, &pool, &handler, &context);
+                    match run.await {
+                        Ok(()) => return,
+                        Err(error) => {
+                            tracing::warn!(error = %error, "cannot listen to review events");
                         }
                     }
                 }

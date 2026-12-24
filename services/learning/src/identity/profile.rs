@@ -3,7 +3,7 @@
 //! does not answer, the old copy is used; with no copy, the defaults. No value of a profile is
 //! logged.
 
-use time::{Date, Duration, OffsetDateTime};
+use time::{Date, Duration, OffsetDateTime, Time};
 use uuid::Uuid;
 
 use super::{Bands, IdentityError, Profile};
@@ -25,6 +25,7 @@ pub struct LearnerProfile {
     pub days_per_week: i32,
     pub weakest_skill: Option<String>,
     pub exam_date: Option<Date>,
+    pub reminder_time: Option<Time>,
     pub current_band: Bands,
     pub target_band: Bands,
     pub chosen_minutes: bool,
@@ -39,6 +40,7 @@ impl LearnerProfile {
             days_per_week: DEFAULT_DAYS,
             weakest_skill: None,
             exam_date: None,
+            reminder_time: None,
             current_band: Bands::default(),
             target_band: Bands::default(),
             chosen_minutes: false,
@@ -53,6 +55,7 @@ impl LearnerProfile {
             days_per_week: i32::from(profile.days_per_week),
             weakest_skill: profile.weakest_skill.clone(),
             exam_date: profile.exam_date,
+            reminder_time: profile.reminder_time,
             current_band: profile.current_band,
             target_band: profile.target_band,
             chosen_minutes: profile.chosen_minutes,
@@ -163,6 +166,7 @@ mod tests {
             days_per_week: 3,
             weakest_skill: Some("listening".to_owned()),
             exam_date: None,
+            reminder_time: None,
             current_band: Bands::default(),
             target_band: Bands::default(),
             chosen_minutes: true,
