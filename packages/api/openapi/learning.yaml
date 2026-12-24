@@ -5907,6 +5907,1655 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/overview:
+    get:
+      operationId: getProgressOverview
+      summary: Estimated bands, target, study minutes, calendar and the next thing to do.
+      description: F12-R01, F12-R03, F12-R06, F12-R07. A band is always an estimate.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressOverview"
+              example:
+                bands:
+                  - skill: listening
+                    available: true
+                    band:
+                      low: 5.0
+                      high: 6.0
+                    basis: provisional
+                    valid_exams: 1
+                    need_more: 1
+                  - skill: reading
+                    available: false
+                    band: null
+                    basis: none
+                    valid_exams: 0
+                    need_more: 2
+                  - skill: writing
+                    available: false
+                    band: null
+                    basis: none
+                    valid_exams: 0
+                    need_more: 2
+                  - skill: speaking
+                    available: false
+                    band: null
+                    basis: none
+                    valid_exams: 0
+                    need_more: 2
+                overall: null
+                overall_reason: NEEDS_FOUR_SKILLS
+                target_band: 6.5
+                exam_in_days: 86
+                week:
+                  minutes: 64
+                  goal_minutes: 150
+                  days:
+                    - date: "2026-12-21"
+                      minutes: 30
+                    - date: "2026-12-22"
+                      minutes: 22
+                    - date: "2026-12-23"
+                      minutes: 0
+                    - date: "2026-12-24"
+                      minutes: 12
+                    - date: "2026-12-25"
+                      minutes: 0
+                    - date: "2026-12-26"
+                      minutes: 0
+                    - date: "2026-12-27"
+                      minutes: 0
+                month:
+                  - date: "2026-12-21"
+                    minutes: 30
+                    goal_met: true
+                next_action:
+                  kind: vocab_review
+                  reason:
+                    code: REVIEW_DUE
+                    params:
+                      count: 18
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/skills/{skill}:
+    get:
+      operationId: getSkillProgress
+      summary: Band over time, accuracy and speed of one skill.
+      description: F12-R01, F12-R04.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: skill
+          in: path
+          required: true
+          description: The skill.
+          schema:
+            $ref: "#/components/schemas/Skill"
+        - name: range
+          in: query
+          required: false
+          description: Time span. Absent means `90d`.
+          schema:
+            type: string
+            enum:
+              - 30d
+              - 90d
+              - all
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillProgress"
+              example:
+                skill: listening
+                available: true
+                points:
+                  - at: "2026-12-24T08:30:00Z"
+                    attempt_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                    low: 5.0
+                    high: 6.0
+                    counted: true
+                    excluded: null
+                ai_points: []
+                markers: []
+                by_question_type:
+                  - question_type: form_completion
+                    answered: 10
+                    correct: 7
+                by_topic:
+                  - topic: travel
+                    answered: 10
+                    correct: 7
+                level:
+                  current: 2
+                  missing: []
+                median_seconds_per_question: 41.5
+                compare: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/grammar:
+    get:
+      operationId: getGrammarProgress
+      summary: Grammar mastery by level and topic.
+      description: F12-R05.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrammarProgress"
+              example:
+                levels:
+                  - level: 1
+                    not_started: 14
+                    learning: 1
+                    good_at_exercises: 0
+                    usable: 0
+                  - level: 2
+                    not_started: 14
+                    learning: 1
+                    good_at_exercises: 0
+                    usable: 0
+                  - level: 3
+                    not_started: 14
+                    learning: 1
+                    good_at_exercises: 0
+                    usable: 0
+                  - level: 4
+                    not_started: 14
+                    learning: 1
+                    good_at_exercises: 0
+                    usable: 0
+                topics:
+                  - topic_code: GR-1-01
+                    title:
+                      vi: null
+                      en: Present simple
+                    mastery: learning
+                    next_review_at: "2026-12-24T08:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/reports:
+    get:
+      operationId: listReports
+      summary: Weekly and monthly reports, newest first.
+      description: F12-R02.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReportSummary"
+                  next_cursor:
+                    type:
+                      - string
+                      - "null"
+              example:
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                    kind: weekly
+                    period_start: "2026-12-14"
+                    period_end: "2026-12-20"
+                    created_at: "2026-12-21T01:00:00Z"
+                next_cursor: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/reports/{report_id}:
+    get:
+      operationId: getReport
+      summary: One report.
+      description: F12-R02, F12-R09. A report that is not the caller's answers 404.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: report_id
+          in: path
+          required: true
+          description: The report.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+              example:
+                id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                kind: weekly
+                period_start: "2026-12-14"
+                period_end: "2026-12-20"
+                created_at: "2026-12-21T01:00:00Z"
+                minutes: 124
+                days_studied: 5
+                band_changes:
+                  - skill: listening
+                    from: null
+                    to:
+                      low: 5.0
+                      high: 6.0
+                top_errors:
+                  - pattern_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002
+                    code: ART-01
+                    count: 4
+                improvement: null
+                next_action:
+                  code: REVIEW_DUE
+                  params:
+                    count: 18
+                weeks: []
+                gap_to_target: 1.0
+                comment: null
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/progress/export:
+    get:
+      operationId: exportProgress
+      summary: Download the progress as CSV or PDF.
+      description: F12-R02.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: format
+          in: query
+          required: true
+          description: File format.
+          schema:
+            type: string
+            enum:
+              - csv
+              - pdf
+      responses:
+        "200":
+          description: The file, in the requested format.
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: "date,minutes
+
+                2026-12-21,30
+
+                "
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+              example: "%PDF-1.7"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/errors/export:
+    get:
+      operationId: exportErrors
+      summary: Download the error log as CSV or PDF.
+      description: F09-R04.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: format
+          in: query
+          required: true
+          description: File format.
+          schema:
+            type: string
+            enum:
+              - csv
+              - pdf
+      responses:
+        "200":
+          description: The file, in the requested format.
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: "date,skill,code,count
+
+                2026-12-21,listening,FORM_COMPLETION,2
+
+                "
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+              example: "%PDF-1.7"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/streak:
+    get:
+      operationId: getStreak
+      summary: Study streak, streak protections and the make-up day.
+      description: F15-R01. The server counts the streak; days follow the learner's time zone.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Streak"
+              example:
+                current: 6
+                longest: 21
+                today:
+                  minutes: 3
+                  counted: false
+                  goal_minutes: 30
+                  goal_met: false
+                protects_left: 1
+                makeup: null
+                days:
+                  - date: "2026-12-22"
+                    state: studied
+                  - date: "2026-12-23"
+                    state: protected
+                  - date: "2026-12-24"
+                    state: today
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/rewards:
+    get:
+      operationId: getRewards
+      summary: Points, badges and the weekly challenge.
+      description: F15-R02, F15-R07, F15-R08. When `enabled` is false the numbers are still returned
+        and the client hides them.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rewards"
+              example:
+                enabled: true
+                points_total: 340
+                points_today: 20
+                daily_cap: 100
+                badges:
+                  - code: STREAK_7
+                    earned_at: "2026-12-24T08:30:00Z"
+                  - code: STREAK_30
+                    earned_at: null
+                challenge:
+                  code: DICTATION_3
+                  done: 1
+                  target: 3
+                  week_start: "2026-12-21"
+                  options:
+                    - DICTATION_3
+                    - REVIEW_5
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    patch:
+      operationId: updateRewards
+      summary: Turn points and badges on or off.
+      description: F15-R02.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - enabled
+              properties:
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rewards"
+              example:
+                enabled: false
+                points_total: 340
+                points_today: 20
+                daily_cap: 100
+                badges:
+                  - code: STREAK_7
+                    earned_at: "2026-12-24T08:30:00Z"
+                  - code: STREAK_30
+                    earned_at: null
+                challenge:
+                  code: DICTATION_3
+                  done: 1
+                  target: 3
+                  week_start: "2026-12-21"
+                  options:
+                    - DICTATION_3
+                    - REVIEW_5
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/rewards/challenge:
+    put:
+      operationId: chooseWeeklyChallenge
+      summary: Choose this week's challenge.
+      description: F15-R08. `code` is one of `challenge.options`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  maxLength: 40
+            example:
+              code: DICTATION_3
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rewards"
+              example:
+                enabled: true
+                points_total: 340
+                points_today: 20
+                daily_cap: 100
+                badges:
+                  - code: STREAK_7
+                    earned_at: "2026-12-24T08:30:00Z"
+                  - code: STREAK_30
+                    earned_at: null
+                challenge:
+                  code: DICTATION_3
+                  done: 1
+                  target: 3
+                  week_start: "2026-12-21"
+                  options:
+                    - DICTATION_3
+                    - REVIEW_5
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/learning/streak-compensation:
+    post:
+      operationId: compensateStreak
+      summary: Give a day back to the streaks after a server failure.
+      description: F15-R01. Admin only. An absent `user_ids` means everyone.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - date
+                - reason
+              properties:
+                date:
+                  type: string
+                  format: date
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                user_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: string
+                    format: uuid
+            example:
+              date: "2026-12-23"
+              reason: Service outage in the evening
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - affected
+                properties:
+                  affected:
+                    type: integer
+                    minimum: 0
+              example:
+                affected: 12
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications:
+    get:
+      operationId: listNotifications
+      summary: The inbox, newest first, with the unread count.
+      description: F15-R03, F15-R09. The server sends codes and params, never sentences.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                  - unread
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notification"
+                  next_cursor:
+                    type:
+                      - string
+                      - "null"
+                  unread:
+                    type: integer
+                    minimum: 0
+              example:
+                items:
+                  - id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                    group: study
+                    kind: REVIEW_DUE
+                    params:
+                      count: 18
+                      minutes: 8
+                    target:
+                      screen: vocab_review
+                      id: null
+                    created_at: "2026-12-24T08:30:00Z"
+                    read_at: null
+                next_cursor: null
+                unread: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      summary: Mark notifications as read.
+      description: F15-R04. By id, or everything created up to `before`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required:
+                    - ids
+                  properties:
+                    ids:
+                      type: array
+                      minItems: 1
+                      maxItems: 100
+                      items:
+                        type: string
+                        format: uuid
+                - type: object
+                  additionalProperties: false
+                  required:
+                    - before
+                  properties:
+                    before:
+                      type: string
+                      format: date-time
+            example:
+              ids:
+                - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - unread
+                properties:
+                  unread:
+                    type: integer
+                    minimum: 0
+              example:
+                unread: 0
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/{notification_id}/snooze:
+    post:
+      operationId: snoozeNotification
+      summary: Remind again later.
+      description: F15-R12. A notification that is not the caller's answers 404.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          description: The notification.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Reminds again in 30 minutes, inside the daily limit.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/settings:
+    get:
+      operationId: getNotificationSettings
+      summary: Groups, quiet hours and channels.
+      description: "F15-R03, F15-R04, F15-R11. Server defaults: every group on every channel, quiet
+        hours 22:00-07:00, `report_email` false. The reminder time is in the identity settings."
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+              example:
+                groups:
+                  - group: study
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: result
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: content
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: account
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                quiet_start: "22:00"
+                quiet_end: 07:00
+                report_email: false
+                suggested_reminder_time: "21:00"
+                channel_order:
+                  - push
+                  - telegram
+                  - calendar
+                  - inbox
+                push:
+                  public_key: null
+                  subscriptions: 0
+                telegram:
+                  linked: false
+                calendar:
+                  active: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    put:
+      operationId: saveNotificationSettings
+      summary: Change groups, quiet hours or the report email.
+      description: F15-R04, F15-R10. Only the sent fields change; a sent group replaces that group.
+        Turning the `account` group off is 422.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettingsInput"
+            example:
+              quiet_start: "23:00"
+              report_email: true
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+              example:
+                groups:
+                  - group: study
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: result
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: content
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: account
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                quiet_start: "22:00"
+                quiet_end: 07:00
+                report_email: false
+                suggested_reminder_time: "21:00"
+                channel_order:
+                  - push
+                  - telegram
+                  - calendar
+                  - inbox
+                push:
+                  public_key: null
+                  subscriptions: 0
+                telegram:
+                  linked: false
+                calendar:
+                  active: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/push-subscriptions:
+    post:
+      operationId: addPushSubscription
+      summary: Register this browser for web push.
+      description: F15-R12.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - endpoint
+                - p256dh
+                - auth
+              properties:
+                endpoint:
+                  type: string
+                  format: uri
+                  pattern: ^https://
+                  maxLength: 2048
+                p256dh:
+                  type: string
+                  maxLength: 200
+                auth:
+                  type: string
+                  maxLength: 100
+                device_label:
+                  type: string
+                  maxLength: 60
+            example:
+              endpoint: https://push.example.test/send/abc123
+              p256dh: BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM
+              auth: tBHItJI5svbpez7KI4CCXg
+              device_label: Laptop
+      responses:
+        "204":
+          description: Saved. The same endpoint replaces the old subscription.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: removePushSubscription
+      summary: Stop web push for one endpoint.
+      description: F15-R04.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - endpoint
+              properties:
+                endpoint:
+                  type: string
+                  format: uri
+                  maxLength: 2048
+            example:
+              endpoint: https://push.example.test/send/abc123
+      responses:
+        "204":
+          description: Removed.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/channel-order:
+    put:
+      operationId: setChannelOrder
+      summary: Set which channel is tried first.
+      description:
+        F15-R17. Each reminder goes to one channel; the next one is tried after 30 minutes
+        without an opening.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - channels
+              properties:
+                channels:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  uniqueItems: true
+                  items:
+                    $ref: "#/components/schemas/Channel"
+            example:
+              channels:
+                - push
+                - telegram
+                - calendar
+                - inbox
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+              example:
+                groups:
+                  - group: study
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: result
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: content
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                  - group: account
+                    channels:
+                      inbox: true
+                      push: true
+                      telegram: true
+                      calendar: true
+                quiet_start: "22:00"
+                quiet_end: 07:00
+                report_email: false
+                suggested_reminder_time: "21:00"
+                channel_order:
+                  - push
+                  - telegram
+                  - calendar
+                  - inbox
+                push:
+                  public_key: null
+                  subscriptions: 0
+                telegram:
+                  linked: false
+                calendar:
+                  active: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/test:
+    post:
+      operationId: testNotification
+      summary: Send a test message on one channel.
+      description: F15-R11.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - channel
+              properties:
+                channel:
+                  $ref: "#/components/schemas/Channel"
+            example:
+              channel: push
+      responses:
+        "202":
+          description: The message is on its way.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - channel
+                properties:
+                  channel:
+                    $ref: "#/components/schemas/Channel"
+              example:
+                channel: push
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The channel is not set up (codes CHANNEL_NOT_CONNECTED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                CHANNEL_NOT_CONNECTED:
+                  value:
+                    type: about:blank
+                    title: Channel not connected
+                    status: 409
+                    code: CHANNEL_NOT_CONNECTED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/telegram-link:
+    post:
+      operationId: createTelegramLink
+      summary: Make a one-time link that connects Telegram.
+      description: F15-R14.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "201":
+          description: The link to open.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - deep_link
+                  - expires_at
+                properties:
+                  deep_link:
+                    type: string
+                    format: uri
+                  expires_at:
+                    type: string
+                    format: date-time
+              example:
+                deep_link: https://t.me/example_bot?start=abc123
+                expires_at: "2026-12-24T08:30:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: removeTelegramLink
+      summary: Disconnect Telegram.
+      description: F15-R14.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Disconnected.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/notifications/calendar-feed:
+    post:
+      operationId: createCalendarFeed
+      summary: Make the private calendar link.
+      description: F15-R15. The feed carries no study content.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "201":
+          description: The new link. The old one stops working.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                properties:
+                  url:
+                    type: string
+                    format: uri
+              example:
+                url: https://learn.example.test/calendar/abc123.ics
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: removeCalendarFeed
+      summary: Remove the calendar link.
+      description: F15-R15.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Removed.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/sync/changes:
+    post:
+      operationId: pushSyncChanges
+      summary: Send the changes made offline.
+      description: F13-R01, F13-R03. The same `op_id` again counts as a duplicate. A delete against
+        an edit keeps the edit and asks the learner. Word review events keep going to `/api/v1/sync/reviews`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - ops
+              properties:
+                ops:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items:
+                    $ref: "#/components/schemas/SyncOp"
+            example:
+              ops:
+                - op: card_create
+                  op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                  at: "2026-12-24T08:30:00Z"
+                  card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5005
+                  card:
+                    headword: itinerary
+                - op: grammar_answer
+                  op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002
+                  at: "2026-12-24T08:30:00Z"
+                  exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5006
+                  value: walks
+                - op: card_delete
+                  op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5003
+                  at: "2026-12-24T08:30:00Z"
+                  card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5004
+                  base_revision: 2
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResult"
+              example:
+                applied:
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002
+                  - 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5003
+                duplicates: []
+                conflicts: []
+                rejected: []
+                merged:
+                  - op_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001
+                    card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5005
+                    merged_into: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5007
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    get:
+      operationId: getSyncChanges
+      summary: What changed since a cursor.
+      description: F13-R01.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: "Opaque `next` of the last call, or `cursor` of the pack. Absent: from the start."
+          schema:
+            type: string
+            maxLength: 200
+        - name: limit
+          in: query
+          required: false
+          description: Most changes to return.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - changes
+                  - next
+                  - has_more
+                properties:
+                  changes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SyncChange"
+                  next:
+                    type: string
+                  has_more:
+                    type: boolean
+              example:
+                changes:
+                  - kind: card_deleted
+                    card_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5004
+                next: c2VxOjQz
+                has_more: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/sync/pack:
+    get:
+      operationId: getSyncPack
+      summary: Everything needed to study offline at level 1.
+      description:
+        F13-R02, F13-R03, F13-R11. Holds the accepted answers of the learner's own grammar
+        exercises, so they can be checked offline; the server grades again on sync. Refused while an
+        exam is open.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncPack"
+              example:
+                generated_at: "2026-12-24T08:30:00Z"
+                cursor: c2VxOjQy
+                cards: []
+                grammar:
+                  - topic_code: GR-1-01
+                    lesson:
+                      topic_code: GR-1-01
+                      version: 1
+                      level: 1
+                      title:
+                        vi: null
+                        en: Present simple
+                      origin: ai_checked
+                      examples:
+                        - sentence: The museum opens at nine.
+                          translation_vi: null
+                          from_your_work: false
+                      rule:
+                        vi: null
+                        en: Add -s to the verb after he, she and it.
+                      common_mistakes: []
+                      use_task:
+                        vi: null
+                        en: Write one sentence about your morning.
+                      sources: []
+                    exercises:
+                      - exercise_id: 0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002
+                        kind: fill_blank
+                        instruction:
+                          vi: null
+                          en: Fill the gap.
+                        text: She ___ (walk) to work.
+                        options: []
+                        pieces: []
+                        origin: ai_checked
+                        accepted:
+                          - walks
+                        explanation:
+                          vi: null
+                          en: Third person singular takes -s.
+                errors: []
+        "304":
+          description: The pack did not change.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: The request cannot be done now (codes EXAM_IN_PROGRESS).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                EXAM_IN_PROGRESS:
+                  value:
+                    type: about:blank
+                    title: Exam in progress
+                    status: 409
+                    code: EXAM_IN_PROGRESS
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -6138,6 +7787,13 @@ components:
       schema:
         type: string
         format: uuid
+    StepUp:
+      name: X-Step-Up
+      in: header
+      required: true
+      description: "`step_up_token` of `stepUp`, valid for 5 minutes."
+      schema:
+        type: string
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST).
@@ -6181,6 +7837,41 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: The caller may not do this (code FORBIDDEN).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            FORBIDDEN:
+              value:
+                type: about:blank
+                title: Not allowed
+                status: 403
+                code: FORBIDDEN
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+    StepUpForbidden:
+      description: The caller may not do this, or must confirm again (codes FORBIDDEN, STEP_UP_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            FORBIDDEN:
+              value:
+                type: about:blank
+                title: Not allowed
+                status: 403
+                code: FORBIDDEN
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+            STEP_UP_REQUIRED:
+              value:
+                type: about:blank
+                title: Confirm again to continue
+                status: 403
+                code: STEP_UP_REQUIRED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
   schemas:
     Problem:
       type: object
@@ -10650,3 +12341,1204 @@ components:
           format: uuid
         finished:
           type: boolean
+    SkillBand:
+      type: object
+      description:
+        F12-R01, F12-R06. A band is always an estimate and a range. There is no overall band
+        before all four skills exist.
+      required:
+        - skill
+        - available
+        - band
+        - basis
+        - valid_exams
+        - need_more
+      properties:
+        skill:
+          $ref: "#/components/schemas/Skill"
+        available:
+          type: boolean
+        band:
+          oneOf:
+            - type: object
+              required:
+                - low
+                - high
+              properties:
+                low:
+                  type: number
+                  minimum: 0
+                  maximum: 9
+                  multipleOf: 0.5
+                high:
+                  type: number
+                  minimum: 0
+                  maximum: 9
+                  multipleOf: 0.5
+            - type: "null"
+        basis:
+          type: string
+          enum:
+            - none
+            - provisional
+            - estimate
+        valid_exams:
+          type: integer
+          minimum: 0
+        need_more:
+          type: integer
+          minimum: 0
+    ProgressOverview:
+      type: object
+      required:
+        - bands
+        - overall
+        - overall_reason
+        - target_band
+        - exam_in_days
+        - week
+        - month
+        - next_action
+      properties:
+        bands:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/SkillBand"
+        overall:
+          type: "null"
+          description: Not given before four skills (F12-R06).
+        overall_reason:
+          type: string
+          description: "Open string. Known: NEEDS_FOUR_SKILLS."
+        target_band:
+          type:
+            - number
+            - "null"
+        exam_in_days:
+          type:
+            - integer
+            - "null"
+        week:
+          type: object
+          required:
+            - minutes
+            - goal_minutes
+            - days
+          properties:
+            minutes:
+              type: integer
+              minimum: 0
+            goal_minutes:
+              type: integer
+              minimum: 0
+            days:
+              type: array
+              minItems: 7
+              maxItems: 7
+              items:
+                type: object
+                required:
+                  - date
+                  - minutes
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  minutes:
+                    type: integer
+                    minimum: 0
+        month:
+          type: array
+          maxItems: 31
+          items:
+            type: object
+            required:
+              - date
+              - minutes
+              - goal_met
+            properties:
+              date:
+                type: string
+                format: date
+              minutes:
+                type: integer
+                minimum: 0
+              goal_met:
+                type: boolean
+        next_action:
+          oneOf:
+            - type: object
+              required:
+                - kind
+                - reason
+              properties:
+                kind:
+                  $ref: "#/components/schemas/DailyItemKind"
+                reason:
+                  $ref: "#/components/schemas/PlanReason"
+            - type: "null"
+    BandPoint:
+      type: object
+      required:
+        - at
+        - attempt_id
+        - low
+        - high
+        - counted
+        - excluded
+      properties:
+        at:
+          type: string
+          format: date-time
+        attempt_id:
+          type: string
+          format: uuid
+        low:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        high:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 9
+          multipleOf: 0.5
+        counted:
+          type: boolean
+        excluded:
+          type:
+            - string
+            - "null"
+          enum:
+            - interrupted
+            - poor_audio
+            - unverified
+            - ai_answers_unchecked
+            - retake
+            - incomplete
+            - null
+    AttemptScore:
+      type: object
+      required:
+        - attempt_id
+        - at
+        - correct
+        - total
+      properties:
+        attempt_id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        correct:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+    SkillProgress:
+      type: object
+      required:
+        - skill
+        - available
+        - points
+        - ai_points
+        - markers
+        - by_question_type
+        - by_topic
+        - level
+        - median_seconds_per_question
+        - compare
+      properties:
+        skill:
+          $ref: "#/components/schemas/Skill"
+        available:
+          type: boolean
+        points:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/BandPoint"
+        ai_points:
+          type: array
+          maxItems: 200
+          description: Tests made by AI, drawn apart.
+          items:
+            $ref: "#/components/schemas/BandPoint"
+        markers:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required:
+              - at
+              - kind
+            properties:
+              at:
+                type: string
+                format: date-time
+              kind:
+                type: string
+                enum:
+                  - model_changed
+                  - band_table_changed
+        by_question_type:
+          type: array
+          items:
+            type: object
+            required:
+              - question_type
+              - answered
+              - correct
+            properties:
+              question_type:
+                $ref: "#/components/schemas/QuestionTypeSlug"
+              answered:
+                type: integer
+                minimum: 0
+              correct:
+                type: integer
+                minimum: 0
+        by_topic:
+          type: array
+          items:
+            type: object
+            required:
+              - topic
+              - answered
+              - correct
+            properties:
+              topic:
+                type: string
+              answered:
+                type: integer
+                minimum: 0
+              correct:
+                type: integer
+                minimum: 0
+        level:
+          oneOf:
+            - type: object
+              required:
+                - current
+                - missing
+              properties:
+                current:
+                  type: integer
+                  minimum: 1
+                  maximum: 4
+                missing:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/PlanReason"
+            - type: "null"
+        median_seconds_per_question:
+          type:
+            - number
+            - "null"
+        compare:
+          oneOf:
+            - type: object
+              required:
+                - latest
+                - previous
+              properties:
+                latest:
+                  $ref: "#/components/schemas/AttemptScore"
+                previous:
+                  $ref: "#/components/schemas/AttemptScore"
+            - type: "null"
+    GrammarProgress:
+      type: object
+      required:
+        - levels
+        - topics
+      properties:
+        levels:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: object
+            required:
+              - level
+              - not_started
+              - learning
+              - good_at_exercises
+              - usable
+            properties:
+              level:
+                type: integer
+                minimum: 1
+                maximum: 4
+              not_started:
+                type: integer
+                minimum: 0
+              learning:
+                type: integer
+                minimum: 0
+              good_at_exercises:
+                type: integer
+                minimum: 0
+              usable:
+                type: integer
+                minimum: 0
+        topics:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - topic_code
+              - title
+              - mastery
+              - next_review_at
+            properties:
+              topic_code:
+                $ref: "#/components/schemas/TopicCode"
+              title:
+                $ref: "#/components/schemas/LocalizedText"
+              mastery:
+                $ref: "#/components/schemas/MasteryLevel"
+              next_review_at:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+    ReportSummary:
+      type: object
+      required:
+        - id
+        - kind
+        - period_start
+        - period_end
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - weekly
+            - monthly
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+    Report:
+      type: object
+      required:
+        - id
+        - kind
+        - period_start
+        - period_end
+        - created_at
+        - minutes
+        - days_studied
+        - band_changes
+        - top_errors
+        - improvement
+        - next_action
+        - weeks
+        - gap_to_target
+        - comment
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - weekly
+            - monthly
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+        minutes:
+          type: integer
+          minimum: 0
+        days_studied:
+          type: integer
+          minimum: 0
+        band_changes:
+          type: array
+          items:
+            type: object
+            required:
+              - skill
+              - from
+              - to
+            properties:
+              skill:
+                $ref: "#/components/schemas/Skill"
+              from:
+                oneOf:
+                  - type: object
+                    required:
+                      - low
+                      - high
+                    properties:
+                      low:
+                        type: number
+                        minimum: 0
+                        maximum: 9
+                        multipleOf: 0.5
+                      high:
+                        type: number
+                        minimum: 0
+                        maximum: 9
+                        multipleOf: 0.5
+                  - type: "null"
+              to:
+                oneOf:
+                  - type: object
+                    required:
+                      - low
+                      - high
+                    properties:
+                      low:
+                        type: number
+                        minimum: 0
+                        maximum: 9
+                        multipleOf: 0.5
+                      high:
+                        type: number
+                        minimum: 0
+                        maximum: 9
+                        multipleOf: 0.5
+                  - type: "null"
+        top_errors:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            required:
+              - pattern_id
+              - code
+              - count
+            properties:
+              pattern_id:
+                type: string
+                format: uuid
+              code:
+                $ref: "#/components/schemas/PatternCode"
+              count:
+                type: integer
+                minimum: 0
+        improvement:
+          oneOf:
+            - $ref: "#/components/schemas/PlanReason"
+            - type: "null"
+        next_action:
+          oneOf:
+            - $ref: "#/components/schemas/PlanReason"
+            - type: "null"
+        weeks:
+          type: array
+          maxItems: 6
+          description: Monthly reports only; empty for a weekly one.
+          items:
+            type: object
+            required:
+              - week_start
+              - minutes
+            properties:
+              week_start:
+                type: string
+                format: date
+              minutes:
+                type: integer
+                minimum: 0
+        gap_to_target:
+          type:
+            - number
+            - "null"
+        comment:
+          oneOf:
+            - type: object
+              description: F12-R09. Written by AI from the figures above; it adds no number.
+              required:
+                - text
+                - ai
+              properties:
+                text:
+                  type: string
+                ai:
+                  type: boolean
+                  const: true
+            - type: "null"
+    Streak:
+      type: object
+      required:
+        - current
+        - longest
+        - today
+        - protects_left
+        - makeup
+        - days
+      properties:
+        current:
+          type: integer
+          minimum: 0
+        longest:
+          type: integer
+          minimum: 0
+        today:
+          type: object
+          required:
+            - minutes
+            - counted
+            - goal_minutes
+            - goal_met
+          properties:
+            minutes:
+              type: integer
+              minimum: 0
+            counted:
+              type: boolean
+            goal_minutes:
+              type: integer
+              minimum: 0
+            goal_met:
+              type: boolean
+        protects_left:
+          type: integer
+          minimum: 0
+          maximum: 2
+        makeup:
+          oneOf:
+            - type: object
+              required:
+                - date
+                - minutes_required
+                - minutes_done
+                - expires_on
+              properties:
+                date:
+                  type: string
+                  format: date
+                minutes_required:
+                  type: integer
+                  minimum: 0
+                minutes_done:
+                  type: integer
+                  minimum: 0
+                expires_on:
+                  type: string
+                  format: date
+            - type: "null"
+        days:
+          type: array
+          maxItems: 42
+          items:
+            type: object
+            required:
+              - date
+              - state
+            properties:
+              date:
+                type: string
+                format: date
+              state:
+                type: string
+                enum:
+                  - studied
+                  - protected
+                  - made_up
+                  - missed
+                  - today
+    Rewards:
+      type: object
+      required:
+        - enabled
+        - points_total
+        - points_today
+        - daily_cap
+        - badges
+        - challenge
+      properties:
+        enabled:
+          type: boolean
+        points_total:
+          type: integer
+          minimum: 0
+        points_today:
+          type: integer
+          minimum: 0
+        daily_cap:
+          type: integer
+          minimum: 0
+        badges:
+          type: array
+          items:
+            type: object
+            required:
+              - code
+              - earned_at
+            properties:
+              code:
+                type: string
+              earned_at:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+        challenge:
+          oneOf:
+            - type: object
+              required:
+                - code
+                - done
+                - target
+                - week_start
+                - options
+              properties:
+                code:
+                  type: string
+                done:
+                  type: integer
+                  minimum: 0
+                target:
+                  type: integer
+                  minimum: 0
+                week_start:
+                  type: string
+                  format: date
+                options:
+                  type: array
+                  items:
+                    type: string
+            - type: "null"
+    NotificationGroup:
+      type: string
+      enum:
+        - study
+        - result
+        - content
+        - account
+    Channel:
+      type: string
+      description: Email is not a study channel (F15-R11).
+      enum:
+        - inbox
+        - push
+        - telegram
+        - calendar
+    Notification:
+      type: object
+      required:
+        - id
+        - group
+        - kind
+        - params
+        - target
+        - created_at
+        - read_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        group:
+          $ref: "#/components/schemas/NotificationGroup"
+        kind:
+          type: string
+          description:
+            "Open string. Known: REVIEW_DUE, STREAK_AT_RISK, RESULT_READY, CONTENT_REVIEWED,
+            NEW_CONTENT, REPORT_READY, ACCOUNT, AI_ACCOUNT_ALERT."
+        params:
+          type: object
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            minutes:
+              type: integer
+              minimum: 0
+            skill:
+              $ref: "#/components/schemas/Skill"
+            decision:
+              type: string
+            level:
+              type: string
+              description:
+                "`AI_ACCOUNT_ALERT` only. Open string. Known: warn70, warn90, exhausted, rejected,
+                no_standby."
+            provider:
+              type: string
+              description: "`AI_ACCOUNT_ALERT` only: the AI provider of the account."
+            on_standby:
+              type: boolean
+              description: "`AI_ACCOUNT_ALERT` only: whether the backup account is in use."
+        target:
+          type: object
+          required:
+            - screen
+            - id
+          properties:
+            screen:
+              type: string
+              enum:
+                - vocab_review
+                - grammar
+                - daily_session
+                - attempt_result
+                - test
+                - report
+                - settings
+                - admin_ai
+            id:
+              type:
+                - string
+                - "null"
+              format: uuid
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    NotificationGroupSetting:
+      type: object
+      additionalProperties: false
+      required:
+        - group
+        - channels
+      properties:
+        group:
+          $ref: "#/components/schemas/NotificationGroup"
+        channels:
+          type: object
+          additionalProperties: false
+          required:
+            - inbox
+            - push
+            - telegram
+            - calendar
+          properties:
+            inbox:
+              type: boolean
+            push:
+              type: boolean
+            telegram:
+              type: boolean
+            calendar:
+              type: boolean
+    NotificationSettings:
+      type: object
+      required:
+        - groups
+        - quiet_start
+        - quiet_end
+        - report_email
+        - channel_order
+        - push
+        - telegram
+        - calendar
+        - suggested_reminder_time
+      properties:
+        groups:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/NotificationGroupSetting"
+        quiet_start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        quiet_end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        report_email:
+          type: boolean
+        channel_order:
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+        push:
+          type: object
+          required:
+            - public_key
+            - subscriptions
+          properties:
+            public_key:
+              type:
+                - string
+                - "null"
+              description: VAPID key; null when web push is not set up on the server.
+            subscriptions:
+              type: integer
+              minimum: 0
+              description: Browsers registered.
+        telegram:
+          type: object
+          required:
+            - linked
+          properties:
+            linked:
+              type: boolean
+        calendar:
+          type: object
+          required:
+            - active
+          properties:
+            active:
+              type: boolean
+        suggested_reminder_time:
+          type:
+            - string
+            - "null"
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          description:
+            F15-R18. When the learner usually studies; null when there is nothing to suggest.
+            Accepting it saves `reminder_time` through the identity settings.
+    NotificationSettingsInput:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        groups:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/NotificationGroupSetting"
+        quiet_start:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        quiet_end:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        report_email:
+          type: boolean
+    SyncOp:
+      description: One change made offline; `op_id` makes it count once.
+      oneOf:
+        - $ref: "#/components/schemas/SyncCardCreate"
+        - $ref: "#/components/schemas/SyncCardEdit"
+        - $ref: "#/components/schemas/SyncCardDelete"
+        - $ref: "#/components/schemas/SyncGrammarAnswer"
+    SyncCardCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - op_id
+        - at
+        - card_id
+        - card
+      properties:
+        op:
+          type: string
+          const: card_create
+        op_id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        card_id:
+          type: string
+          format: uuid
+          description:
+            UUIDv7 chosen by the client; the new card takes it, so later ops of this or a later batch
+            may refer to it. An id already used by any record is rejected as `INVALID`.
+        card:
+          $ref: "#/components/schemas/CreateCardRequest"
+    SyncCardEdit:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - op_id
+        - at
+        - card_id
+        - edits
+      properties:
+        op:
+          type: string
+          const: card_edit
+        op_id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        card_id:
+          type: string
+          format: uuid
+        edits:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/CardEditOp"
+    SyncCardDelete:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - op_id
+        - at
+        - card_id
+        - base_revision
+      properties:
+        op:
+          type: string
+          const: card_delete
+        op_id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        card_id:
+          type: string
+          format: uuid
+        base_revision:
+          type: integer
+          minimum: 0
+    SyncGrammarAnswer:
+      type: object
+      additionalProperties: false
+      required:
+        - op
+        - op_id
+        - at
+        - exercise_id
+        - value
+      properties:
+        op:
+          type: string
+          const: grammar_answer
+        op_id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        exercise_id:
+          type: string
+          format: uuid
+        value:
+          $ref: "#/components/schemas/GrammarAnswerValue"
+    SyncResult:
+      type: object
+      description:
+        Every `op_id` sent is in exactly one of `applied`, `duplicates` and `rejected`. An op with a
+        conflict was processed, so it is in `applied`. For a duplicate, its `merged` and `conflicts`
+        entries are answered again, as the first answer may have been lost.
+      required:
+        - applied
+        - duplicates
+        - conflicts
+        - rejected
+        - merged
+      properties:
+        applied:
+          type: array
+          items:
+            type: string
+            format: uuid
+        duplicates:
+          type: array
+          items:
+            type: string
+            format: uuid
+        conflicts:
+          type: array
+          items:
+            type: object
+            required:
+              - op_id
+              - card_id
+              - kind
+              - fields
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              card_id:
+                type: string
+                format: uuid
+              kind:
+                type: string
+                enum:
+                  - field
+                  - deleted_but_edited
+              fields:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CardConflict"
+        rejected:
+          type: array
+          items:
+            type: object
+            required:
+              - op_id
+              - code
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              code:
+                type: string
+                enum:
+                  - FUTURE_TIME
+                  - NOT_FOUND
+                  - INVALID
+        merged:
+          type: array
+          description:
+            New cards whose meaning already had a card. Later `card_edit` ops that name `card_id`
+            apply to `merged_into`. A later `card_delete` that names it deletes nothing, because the
+            card learnt before stays; the op is in `applied`.
+          items:
+            type: object
+            required:
+              - op_id
+              - card_id
+              - merged_into
+            properties:
+              op_id:
+                type: string
+                format: uuid
+              card_id:
+                type: string
+                format: uuid
+              merged_into:
+                type: string
+                format: uuid
+    SyncChange:
+      oneOf:
+        - type: object
+          required:
+            - kind
+            - card
+          properties:
+            kind:
+              type: string
+              const: card_upserted
+            card:
+              $ref: "#/components/schemas/Card"
+        - type: object
+          required:
+            - kind
+            - card_id
+          properties:
+            kind:
+              type: string
+              const: card_deleted
+            card_id:
+              type: string
+              format: uuid
+    OfflineExercise:
+      type: object
+      description: An exercise with its answers, for practice without a network.
+      additionalProperties: false
+      required:
+        - exercise_id
+        - kind
+        - instruction
+        - text
+        - options
+        - pieces
+        - origin
+        - accepted
+        - explanation
+      properties:
+        exercise_id:
+          type: string
+          format: uuid
+        kind:
+          $ref: "#/components/schemas/ExerciseKind"
+        instruction:
+          $ref: "#/components/schemas/LocalizedText"
+        text:
+          type:
+            - string
+            - "null"
+        options:
+          type: array
+          description: Only for `choose_answer`, else empty.
+          items:
+            type: string
+        pieces:
+          type: array
+          description: Only for `reorder`, else empty.
+          items:
+            type: string
+        origin:
+          $ref: "#/components/schemas/ContentOrigin"
+        accepted:
+          type: array
+          items:
+            type: string
+        explanation:
+          oneOf:
+            - $ref: "#/components/schemas/LocalizedText"
+            - type: "null"
+    SyncPack:
+      type: object
+      required:
+        - generated_at
+        - cursor
+        - cards
+        - grammar
+        - errors
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        cursor:
+          type: string
+          description: Give it as `since` to `getSyncChanges`.
+        cards:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/Card"
+        grammar:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required:
+              - topic_code
+              - lesson
+              - exercises
+            properties:
+              topic_code:
+                $ref: "#/components/schemas/TopicCode"
+              lesson:
+                $ref: "#/components/schemas/GrammarLesson"
+              exercises:
+                type: array
+                maxItems: 40
+                items:
+                  $ref: "#/components/schemas/OfflineExercise"
+        errors:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/ErrorPatternDetail"

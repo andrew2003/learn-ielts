@@ -743,6 +743,930 @@ paths:
           $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/2fa:
+    get:
+      operationId: getTwoFactor
+      summary: Whether two-step sign-in is on, and whether this session passed it.
+      description: F14-R07. Staff only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - enabled
+                  - verified
+                properties:
+                  enabled:
+                    type: boolean
+                  verified:
+                    type: boolean
+              example:
+                enabled: true
+                verified: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/2fa/setup:
+    post:
+      operationId: setupTwoFactor
+      summary: Start two-step sign-in with an authenticator app.
+      description: F14-R07. Staff only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - otpauth_url
+                properties:
+                  otpauth_url:
+                    type: string
+                    format: uri
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Two-step sign-in is already on (code ALREADY_ENABLED).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ALREADY_ENABLED:
+                  value:
+                    type: about:blank
+                    title: Already enabled
+                    status: 409
+                    code: ALREADY_ENABLED
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/2fa/verify:
+    post:
+      operationId: verifyTwoFactor
+      summary: Check an authenticator code.
+      description: F14-R07. Staff only. The first success turns two-step sign-in on and returns the
+        recovery codes, shown once; later calls return an empty list.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+            example:
+              code: "000000"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - recovery_codes
+                properties:
+                  recovery_codes:
+                    type: array
+                    items:
+                      type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: The code is wrong (code TOTP_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TOTP_INVALID:
+                  value:
+                    type: about:blank
+                    title: The code is wrong
+                    status: 422
+                    code: TOTP_INVALID
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/2fa/recovery:
+    post:
+      operationId: recoverTwoFactor
+      summary: Use a recovery code instead of the authenticator.
+      description: F14-R07. Staff only. Each code works once.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - recovery_code
+              properties:
+                recovery_code:
+                  type: string
+                  maxLength: 40
+            example:
+              recovery_code: abcd-efgh-ijkl
+      responses:
+        "204":
+          description: The session passed two-step sign-in.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: The code is wrong (code TOTP_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TOTP_INVALID:
+                  value:
+                    type: about:blank
+                    title: The code is wrong
+                    status: 422
+                    code: TOTP_INVALID
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/auth/step-up:
+    post:
+      operationId: stepUp
+      summary: Confirm again before a dangerous action.
+      description: F14-R07. The token is valid for 5 minutes; send it as `X-Step-Up`.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  pattern: ^[0-9]{6}$
+            example:
+              code: "000000"
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - step_up_token
+                  - expires_at
+                properties:
+                  step_up_token:
+                    type: string
+                  expires_at:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          description: The code is wrong (code TOTP_INVALID).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                TOTP_INVALID:
+                  value:
+                    type: about:blank
+                    title: The code is wrong
+                    status: 422
+                    code: TOTP_INVALID
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users:
+    get:
+      operationId: listUsers
+      summary: Find and filter accounts.
+      description: F14-R06. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Part of the email or name.
+          schema:
+            type: string
+            maxLength: 100
+        - name: role
+          in: query
+          required: false
+          description: Only accounts with this role.
+          schema:
+            $ref: "#/components/schemas/Role"
+        - name: locked
+          in: query
+          required: false
+          description: Only locked or only unlocked accounts.
+          schema:
+            type: boolean
+        - name: group_id
+          in: query
+          required: false
+          description: Only members of this group.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          description: Opaque cursor of the previous page (`next_cursor`).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminUser"
+                  next_cursor:
+                    type:
+                      - string
+                      - "null"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users/{user_id}:
+    get:
+      operationId: getAdminUser
+      summary: One account.
+      description: F14-R06. Admin only. Carries no learning content.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users/{user_id}/lock:
+    post:
+      operationId: lockUser
+      summary: Lock an account.
+      description: F14-R06. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+            example:
+              reason: Shared account
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The last admin must stay (code LAST_ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                LAST_ADMIN:
+                  value:
+                    type: about:blank
+                    title: This is the last admin
+                    status: 409
+                    code: LAST_ADMIN
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users/{user_id}/unlock:
+    post:
+      operationId: unlockUser
+      summary: Unlock an account.
+      description: F14-R06. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+            example:
+              reason: Checked with the owner of the account
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users/{user_id}/roles:
+    put:
+      operationId: setUserRoles
+      summary: Replace the roles of an account.
+      description: F14-R08. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/StepUp"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - roles
+              properties:
+                roles:
+                  type: array
+                  minItems: 1
+                  maxItems: 3
+                  uniqueItems: true
+                  items:
+                    $ref: "#/components/schemas/Role"
+            example:
+              roles:
+                - learner
+                - moderator
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/StepUpForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The last admin must stay (code LAST_ADMIN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                LAST_ADMIN:
+                  value:
+                    type: about:blank
+                    title: This is the last admin
+                    status: 409
+                    code: LAST_ADMIN
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/users/{user_id}/groups:
+    put:
+      operationId: setUserGroups
+      summary: Replace the groups of an account.
+      description: F14-R08. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - groups
+              properties:
+                groups:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - group_id
+                      - expires_at
+                    properties:
+                      group_id:
+                        type: string
+                        format: uuid
+                      expires_at:
+                        type:
+                          - string
+                          - "null"
+                        format: date-time
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/groups:
+    get:
+      operationId: listGroups
+      summary: All entitlement groups.
+      description: F14-R08. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    maxItems: 100
+                    items:
+                      $ref: "#/components/schemas/Group"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    post:
+      operationId: createGroup
+      summary: Add a group.
+      description: F14-R08. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupInput"
+            example:
+              name: Beta
+              limits:
+                ai_jobs_per_day: 20
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Another group has this name (code NAME_TAKEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NAME_TAKEN:
+                  value:
+                    type: about:blank
+                    title: Name already used
+                    status: 409
+                    code: NAME_TAKEN
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/v1/admin/groups/{group_id}:
+    patch:
+      operationId: updateGroup
+      summary: Change a group.
+      description: F14-R08. Admin only. Only the sent fields change.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: group_id
+          in: path
+          required: true
+          description: The group.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupUpdate"
+            example:
+              limits:
+                storage_mb: 500
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Another group has this name (code NAME_TAKEN).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                NAME_TAKEN:
+                  value:
+                    type: about:blank
+                    title: Name already used
+                    status: 409
+                    code: NAME_TAKEN
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deleteGroup
+      summary: Remove a group that has no members.
+      description: F14-R08. Admin only.
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      parameters:
+        - name: group_id
+          in: path
+          required: true
+          description: The group.
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/WebRequest"
+      responses:
+        "204":
+          description: Removed.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The group has members (code GROUP_IN_USE).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                GROUP_IN_USE:
+                  value:
+                    type: about:blank
+                    title: The group is in use
+                    status: 409
+                    code: GROUP_IN_USE
+                    trace_id: 0af7651916cd43dd8448eb211c80319c
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /internal/v1/users/{user_id}/limits:
+    get:
+      operationId: getUserLimits
+      summary: Limits and flags of a user, for another service.
+      description: F14-R04. The amounts used are counted by the service that spends them.
+      security:
+        - serviceToken: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The user.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - user_id
+                  - limits
+                  - flags
+                properties:
+                  user_id:
+                    type: string
+                    format: uuid
+                  limits:
+                    $ref: "#/components/schemas/GroupLimits"
+                  flags:
+                    $ref: "#/components/schemas/GroupFlags"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
   securitySchemes:
     cookieAuth:
@@ -777,6 +1701,13 @@ components:
       schema:
         type: string
         enum: [ielts-web]
+    StepUp:
+      name: X-Step-Up
+      in: header
+      required: true
+      description: "`step_up_token` of `stepUp`, valid for 5 minutes."
+      schema:
+        type: string
   responses:
     BadRequest:
       description: The request is malformed (code BAD_REQUEST).
@@ -826,6 +1757,27 @@ components:
         application/problem+json:
           schema:
             $ref: "#/components/schemas/Problem"
+    StepUpForbidden:
+      description: The caller may not do this, or must confirm again (codes FORBIDDEN, STEP_UP_REQUIRED).
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            FORBIDDEN:
+              value:
+                type: about:blank
+                title: Not allowed
+                status: 403
+                code: FORBIDDEN
+                trace_id: 0af7651916cd43dd8448eb211c80319c
+            STEP_UP_REQUIRED:
+              value:
+                type: about:blank
+                title: Confirm again to continue
+                status: 403
+                code: STEP_UP_REQUIRED
+                trace_id: 0af7651916cd43dd8448eb211c80319c
   schemas:
     DeviceInfo:
       type: object
@@ -1267,3 +2219,216 @@ components:
           $ref: "#/components/schemas/Profile"
         settings:
           $ref: "#/components/schemas/Settings"
+    Role:
+      type: string
+      enum:
+        - learner
+        - moderator
+        - admin
+    AdminUser:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - display_name
+        - account_type
+        - roles
+        - groups
+        - locked
+        - created_at
+        - last_seen_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type:
+            - string
+            - "null"
+        account_type:
+          type: string
+          enum:
+            - learner
+            - staff
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+        groups:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - group_id
+              - name
+              - expires_at
+            properties:
+              group_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              expires_at:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+        locked:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AdminUserDetail:
+      type: object
+      description: "F14-R06. Account facts only: no essays, recordings or answers."
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - display_name
+        - account_type
+        - roles
+        - groups
+        - locked
+        - created_at
+        - last_seen_at
+        - devices
+        - two_factor_enabled
+        - locked_reason
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        display_name:
+          type:
+            - string
+            - "null"
+        account_type:
+          type: string
+          enum:
+            - learner
+            - staff
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+        groups:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - group_id
+              - name
+              - expires_at
+            properties:
+              group_id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              expires_at:
+                type:
+                  - string
+                  - "null"
+                format: date-time
+        locked:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        devices:
+          type: integer
+          minimum: 0
+        two_factor_enabled:
+          type: boolean
+        locked_reason:
+          type:
+            - string
+            - "null"
+    GroupLimits:
+      type: object
+      description: An absent limit is not set by this group.
+      additionalProperties: false
+      properties:
+        ai_jobs_per_day:
+          type: integer
+          minimum: 0
+        speaking_minutes_per_month:
+          type: integer
+          minimum: 0
+        storage_mb:
+          type: integer
+          minimum: 0
+    GroupFlags:
+      type: object
+      additionalProperties:
+        type: boolean
+    Group:
+      type: object
+      required:
+        - id
+        - name
+        - limits
+        - flags
+        - member_count
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        limits:
+          $ref: "#/components/schemas/GroupLimits"
+        flags:
+          $ref: "#/components/schemas/GroupFlags"
+        member_count:
+          type: integer
+          minimum: 0
+    GroupInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        limits:
+          $ref: "#/components/schemas/GroupLimits"
+        flags:
+          $ref: "#/components/schemas/GroupFlags"
+    GroupUpdate:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        limits:
+          $ref: "#/components/schemas/GroupLimits"
+        flags:
+          $ref: "#/components/schemas/GroupFlags"

@@ -279,4 +279,15 @@ export const ACCESS_ROWS: readonly AccessRow[] = [
     operation: "PATCH /api/v1/guided-sessions/{session_id}",
     test: "f08_r01_f10_r02_user_b_cannot_reach_user_a_study_records",
   },
+  // Slice 5: nothing answers yet. `skill` is not a record id, but the guard counts every path parameter.
+  { operation: "GET /api/v1/progress/skills/{skill}", deferred: "T-5-13" },
+  { operation: "GET /api/v1/reports/{report_id}", deferred: "T-5-16" },
+  { operation: "POST /api/v1/notifications/{notification_id}/snooze", deferred: "T-5-06" },
+  { operation: "GET /api/v1/admin/users/{user_id}", deferred: "T-5-22" },
+  { operation: "POST /api/v1/admin/users/{user_id}/lock", deferred: "T-5-22" },
+  { operation: "POST /api/v1/admin/users/{user_id}/unlock", deferred: "T-5-22" },
+  { operation: "PUT /api/v1/admin/users/{user_id}/roles", deferred: "T-5-22" },
+  { operation: "PUT /api/v1/admin/users/{user_id}/groups", deferred: "T-5-22" },
+  { operation: "PATCH /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
+  { operation: "DELETE /api/v1/admin/groups/{group_id}", deferred: "T-5-22" },
 ];

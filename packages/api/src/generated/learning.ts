@@ -1249,6 +1249,470 @@ export interface paths {
         patch: operations["updateGuidedSession"];
         trace?: never;
     };
+    "/api/v1/progress/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimated bands, target, study minutes, calendar and the next thing to do.
+         * @description F12-R01, F12-R03, F12-R06, F12-R07. A band is always an estimate.
+         */
+        get: operations["getProgressOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/skills/{skill}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Band over time, accuracy and speed of one skill.
+         * @description F12-R01, F12-R04.
+         */
+        get: operations["getSkillProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/grammar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Grammar mastery by level and topic.
+         * @description F12-R05.
+         */
+        get: operations["getGrammarProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Weekly and monthly reports, newest first.
+         * @description F12-R02.
+         */
+        get: operations["listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One report.
+         * @description F12-R02, F12-R09. A report that is not the caller's answers 404.
+         */
+        get: operations["getReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the progress as CSV or PDF.
+         * @description F12-R02.
+         */
+        get: operations["exportProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/errors/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download the error log as CSV or PDF.
+         * @description F09-R04.
+         */
+        get: operations["exportErrors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/streak": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Study streak, streak protections and the make-up day.
+         * @description F15-R01. The server counts the streak; days follow the learner's time zone.
+         */
+        get: operations["getStreak"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Points, badges and the weekly challenge.
+         * @description F15-R02, F15-R07, F15-R08. When `enabled` is false the numbers are still returned and the client hides them.
+         */
+        get: operations["getRewards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn points and badges on or off.
+         * @description F15-R02.
+         */
+        patch: operations["updateRewards"];
+        trace?: never;
+    };
+    "/api/v1/rewards/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose this week's challenge.
+         * @description F15-R08. `code` is one of `challenge.options`.
+         */
+        put: operations["chooseWeeklyChallenge"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/learning/streak-compensation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a day back to the streaks after a server failure.
+         * @description F15-R01. Admin only. An absent `user_ids` means everyone.
+         */
+        post: operations["compensateStreak"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The inbox, newest first, with the unread count.
+         * @description F15-R03, F15-R09. The server sends codes and params, never sentences.
+         */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark notifications as read.
+         * @description F15-R04. By id, or everything created up to `before`.
+         */
+        post: operations["markNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind again later.
+         * @description F15-R12. A notification that is not the caller's answers 404.
+         */
+        post: operations["snoozeNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Groups, quiet hours and channels.
+         * @description F15-R03, F15-R04, F15-R11. Server defaults: every group on every channel, quiet hours 22:00-07:00, `report_email` false. The reminder time is in the identity settings.
+         */
+        get: operations["getNotificationSettings"];
+        /**
+         * Change groups, quiet hours or the report email.
+         * @description F15-R04, F15-R10. Only the sent fields change; a sent group replaces that group. Turning the `account` group off is 422.
+         */
+        put: operations["saveNotificationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register this browser for web push.
+         * @description F15-R12.
+         */
+        post: operations["addPushSubscription"];
+        /**
+         * Stop web push for one endpoint.
+         * @description F15-R04.
+         */
+        delete: operations["removePushSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/channel-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set which channel is tried first.
+         * @description F15-R17. Each reminder goes to one channel; the next one is tried after 30 minutes without an opening.
+         */
+        put: operations["setChannelOrder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test message on one channel.
+         * @description F15-R11.
+         */
+        post: operations["testNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/telegram-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a one-time link that connects Telegram.
+         * @description F15-R14.
+         */
+        post: operations["createTelegramLink"];
+        /**
+         * Disconnect Telegram.
+         * @description F15-R14.
+         */
+        delete: operations["removeTelegramLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/calendar-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make the private calendar link.
+         * @description F15-R15. The feed carries no study content.
+         */
+        post: operations["createCalendarFeed"];
+        /**
+         * Remove the calendar link.
+         * @description F15-R15.
+         */
+        delete: operations["removeCalendarFeed"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What changed since a cursor.
+         * @description F13-R01.
+         */
+        get: operations["getSyncChanges"];
+        put?: never;
+        /**
+         * Send the changes made offline.
+         * @description F13-R01, F13-R03. The same `op_id` again counts as a duplicate. A delete against an edit keeps the edit and asks the learner. Word review events keep going to `/api/v1/sync/reviews`.
+         */
+        post: operations["pushSyncChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Everything needed to study offline at level 1.
+         * @description F13-R02, F13-R03, F13-R11. Holds the accepted answers of the learner's own grammar exercises, so they can be checked offline; the server grades again on sync. Refused while an exam is open.
+         */
+        get: operations["getSyncPack"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2739,6 +3203,403 @@ export interface components {
             attempt_id?: string;
             finished?: boolean;
         };
+        /** @description F12-R01, F12-R06. A band is always an estimate and a range. There is no overall band before all four skills exist. */
+        SkillBand: {
+            skill: components["schemas"]["Skill"];
+            available: boolean;
+            band: {
+                low: number;
+                high: number;
+            } | null;
+            /** @enum {string} */
+            basis: "none" | "provisional" | "estimate";
+            valid_exams: number;
+            need_more: number;
+        };
+        ProgressOverview: {
+            bands: components["schemas"]["SkillBand"][];
+            /** @description Not given before four skills (F12-R06). */
+            overall: null;
+            /** @description Open string. Known: NEEDS_FOUR_SKILLS. */
+            overall_reason: string;
+            target_band: number | null;
+            exam_in_days: number | null;
+            week: {
+                minutes: number;
+                goal_minutes: number;
+                days: {
+                    /** Format: date */
+                    date: string;
+                    minutes: number;
+                }[];
+            };
+            month: {
+                /** Format: date */
+                date: string;
+                minutes: number;
+                goal_met: boolean;
+            }[];
+            next_action: {
+                kind: components["schemas"]["DailyItemKind"];
+                reason: components["schemas"]["PlanReason"];
+            } | null;
+        };
+        BandPoint: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            attempt_id: string;
+            low: number | null;
+            high: number | null;
+            counted: boolean;
+            /** @enum {string|null} */
+            excluded: "interrupted" | "poor_audio" | "unverified" | "ai_answers_unchecked" | "retake" | "incomplete" | null;
+        };
+        AttemptScore: {
+            /** Format: uuid */
+            attempt_id: string;
+            /** Format: date-time */
+            at: string;
+            correct: number;
+            total: number;
+        };
+        SkillProgress: {
+            skill: components["schemas"]["Skill"];
+            available: boolean;
+            points: components["schemas"]["BandPoint"][];
+            /** @description Tests made by AI, drawn apart. */
+            ai_points: components["schemas"]["BandPoint"][];
+            markers: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                kind: "model_changed" | "band_table_changed";
+            }[];
+            by_question_type: {
+                question_type: components["schemas"]["QuestionTypeSlug"];
+                answered: number;
+                correct: number;
+            }[];
+            by_topic: {
+                topic: string;
+                answered: number;
+                correct: number;
+            }[];
+            level: {
+                current: number;
+                missing: components["schemas"]["PlanReason"][];
+            } | null;
+            median_seconds_per_question: number | null;
+            compare: {
+                latest: components["schemas"]["AttemptScore"];
+                previous: components["schemas"]["AttemptScore"];
+            } | null;
+        };
+        GrammarProgress: {
+            levels: {
+                level: number;
+                not_started: number;
+                learning: number;
+                good_at_exercises: number;
+                usable: number;
+            }[];
+            topics: {
+                topic_code: components["schemas"]["TopicCode"];
+                title: components["schemas"]["LocalizedText"];
+                mastery: components["schemas"]["MasteryLevel"];
+                /** Format: date-time */
+                next_review_at: string | null;
+            }[];
+        };
+        ReportSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "weekly" | "monthly";
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        Report: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "weekly" | "monthly";
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+            /** Format: date-time */
+            created_at: string;
+            minutes: number;
+            days_studied: number;
+            band_changes: {
+                skill: components["schemas"]["Skill"];
+                from: {
+                    low: number;
+                    high: number;
+                } | null;
+                to: {
+                    low: number;
+                    high: number;
+                } | null;
+            }[];
+            top_errors: {
+                /** Format: uuid */
+                pattern_id: string;
+                code: components["schemas"]["PatternCode"];
+                count: number;
+            }[];
+            improvement: components["schemas"]["PlanReason"] | null;
+            next_action: components["schemas"]["PlanReason"] | null;
+            /** @description Monthly reports only; empty for a weekly one. */
+            weeks: {
+                /** Format: date */
+                week_start: string;
+                minutes: number;
+            }[];
+            gap_to_target: number | null;
+            comment: {
+                text: string;
+                /** @constant */
+                ai: true;
+            } | null;
+        };
+        Streak: {
+            current: number;
+            longest: number;
+            today: {
+                minutes: number;
+                counted: boolean;
+                goal_minutes: number;
+                goal_met: boolean;
+            };
+            protects_left: number;
+            makeup: {
+                /** Format: date */
+                date: string;
+                minutes_required: number;
+                minutes_done: number;
+                /** Format: date */
+                expires_on: string;
+            } | null;
+            days: {
+                /** Format: date */
+                date: string;
+                /** @enum {string} */
+                state: "studied" | "protected" | "made_up" | "missed" | "today";
+            }[];
+        };
+        Rewards: {
+            enabled: boolean;
+            points_total: number;
+            points_today: number;
+            daily_cap: number;
+            badges: {
+                code: string;
+                /** Format: date-time */
+                earned_at: string | null;
+            }[];
+            challenge: {
+                code: string;
+                done: number;
+                target: number;
+                /** Format: date */
+                week_start: string;
+                options: string[];
+            } | null;
+        };
+        /** @enum {string} */
+        NotificationGroup: "study" | "result" | "content" | "account";
+        /**
+         * @description Email is not a study channel (F15-R11).
+         * @enum {string}
+         */
+        Channel: "inbox" | "push" | "telegram" | "calendar";
+        Notification: {
+            /** Format: uuid */
+            id: string;
+            group: components["schemas"]["NotificationGroup"];
+            /** @description Open string. Known: REVIEW_DUE, STREAK_AT_RISK, RESULT_READY, CONTENT_REVIEWED, NEW_CONTENT, REPORT_READY, ACCOUNT, AI_ACCOUNT_ALERT. */
+            kind: string;
+            params: {
+                count?: number;
+                minutes?: number;
+                skill?: components["schemas"]["Skill"];
+                decision?: string;
+                /** @description `AI_ACCOUNT_ALERT` only. Open string. Known: warn70, warn90, exhausted, rejected, no_standby. */
+                level?: string;
+                /** @description `AI_ACCOUNT_ALERT` only: the AI provider of the account. */
+                provider?: string;
+                /** @description `AI_ACCOUNT_ALERT` only: whether the backup account is in use. */
+                on_standby?: boolean;
+            };
+            target: {
+                /** @enum {string} */
+                screen: "vocab_review" | "grammar" | "daily_session" | "attempt_result" | "test" | "report" | "settings" | "admin_ai";
+                /** Format: uuid */
+                id: string | null;
+            };
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            read_at: string | null;
+        };
+        NotificationGroupSetting: {
+            group: components["schemas"]["NotificationGroup"];
+            channels: {
+                inbox: boolean;
+                push: boolean;
+                telegram: boolean;
+                calendar: boolean;
+            };
+        };
+        NotificationSettings: {
+            groups: components["schemas"]["NotificationGroupSetting"][];
+            quiet_start: string;
+            quiet_end: string;
+            report_email: boolean;
+            channel_order: components["schemas"]["Channel"][];
+            push: {
+                /** @description VAPID key; null when web push is not set up on the server. */
+                public_key: string | null;
+                /** @description Browsers registered. */
+                subscriptions: number;
+            };
+            telegram: {
+                linked: boolean;
+            };
+            calendar: {
+                active: boolean;
+            };
+            /** @description F15-R18. When the learner usually studies; null when there is nothing to suggest. Accepting it saves `reminder_time` through the identity settings. */
+            suggested_reminder_time: string | null;
+        };
+        NotificationSettingsInput: {
+            groups?: components["schemas"]["NotificationGroupSetting"][];
+            quiet_start?: string;
+            quiet_end?: string;
+            report_email?: boolean;
+        };
+        /** @description One change made offline; `op_id` makes it count once. */
+        SyncOp: components["schemas"]["SyncCardCreate"] | components["schemas"]["SyncCardEdit"] | components["schemas"]["SyncCardDelete"] | components["schemas"]["SyncGrammarAnswer"];
+        SyncCardCreate: {
+            /** @constant */
+            op: "card_create";
+            /** Format: uuid */
+            op_id: string;
+            /** Format: date-time */
+            at: string;
+            /**
+             * Format: uuid
+             * @description UUIDv7 chosen by the client; the new card takes it, so later ops of this or a later batch may refer to it. An id already used by any record is rejected as `INVALID`.
+             */
+            card_id: string;
+            card: components["schemas"]["CreateCardRequest"];
+        };
+        SyncCardEdit: {
+            /** @constant */
+            op: "card_edit";
+            /** Format: uuid */
+            op_id: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            card_id: string;
+            edits: components["schemas"]["CardEditOp"][];
+        };
+        SyncCardDelete: {
+            /** @constant */
+            op: "card_delete";
+            /** Format: uuid */
+            op_id: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            card_id: string;
+            base_revision: number;
+        };
+        SyncGrammarAnswer: {
+            /** @constant */
+            op: "grammar_answer";
+            /** Format: uuid */
+            op_id: string;
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            exercise_id: string;
+            value: components["schemas"]["GrammarAnswerValue"];
+        };
+        /** @description Every `op_id` sent is in exactly one of `applied`, `duplicates` and `rejected`. An op with a conflict was processed, so it is in `applied`. For a duplicate, its `merged` and `conflicts` entries are answered again, as the first answer may have been lost. */
+        SyncResult: {
+            applied: string[];
+            duplicates: string[];
+            conflicts: {
+                /** Format: uuid */
+                op_id: string;
+                /** Format: uuid */
+                card_id: string;
+                /** @enum {string} */
+                kind: "field" | "deleted_but_edited";
+                fields: components["schemas"]["CardConflict"][];
+            }[];
+            rejected: {
+                /** Format: uuid */
+                op_id: string;
+                /** @enum {string} */
+                code: "FUTURE_TIME" | "NOT_FOUND" | "INVALID";
+            }[];
+            /** @description New cards whose meaning already had a card. Later `card_edit` ops that name `card_id` apply to `merged_into`. A later `card_delete` that names it deletes nothing, because the card learnt before stays; the op is in `applied`. */
+            merged: {
+                /** Format: uuid */
+                op_id: string;
+                /** Format: uuid */
+                card_id: string;
+                /** Format: uuid */
+                merged_into: string;
+            }[];
+        };
+        SyncChange: {
+            /** @constant */
+            kind: "card_upserted";
+            card: components["schemas"]["Card"];
+        } | {
+            /** @constant */
+            kind: "card_deleted";
+            /** Format: uuid */
+            card_id: string;
+        };
+        /** @description An exercise with its answers, for practice without a network. */
+        OfflineExercise: {
+            /** Format: uuid */
+            exercise_id: string;
+            kind: components["schemas"]["ExerciseKind"];
+            instruction: components["schemas"]["LocalizedText"];
+            text: string | null;
+            /** @description Only for `choose_answer`, else empty. */
+            options: string[];
+            /** @description Only for `reorder`, else empty. */
+            pieces: string[];
+            origin: components["schemas"]["ContentOrigin"];
+            accepted: string[];
+            explanation: components["schemas"]["LocalizedText"] | null;
+        };
+        SyncPack: {
+            /** Format: date-time */
+            generated_at: string;
+            /** @description Give it as `since` to `getSyncChanges`. */
+            cursor: string;
+            cards: components["schemas"]["Card"][];
+            grammar: {
+                topic_code: components["schemas"]["TopicCode"];
+                lesson: components["schemas"]["GrammarLesson"];
+                exercises: components["schemas"]["OfflineExercise"][];
+            }[];
+            errors: components["schemas"]["ErrorPatternDetail"][];
+        };
     };
     responses: {
         /** @description The request is malformed (code BAD_REQUEST). */
@@ -2804,6 +3665,24 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The caller may not do this (code FORBIDDEN). */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The caller may not do this, or must confirm again (codes FORBIDDEN, STEP_UP_REQUIRED). */
+        StepUpForbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
     };
     parameters: {
         /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
@@ -2858,6 +3737,8 @@ export interface components {
         DailyItemId: string;
         /** @description The listening session. */
         GuidedSessionId: string;
+        /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+        StepUp: string;
     };
     requestBodies: never;
     headers: never;
@@ -9104,6 +9985,1733 @@ export interface operations {
                 };
             };
             422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getProgressOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "bands": [
+                     *         {
+                     *           "skill": "listening",
+                     *           "available": true,
+                     *           "band": {
+                     *             "low": 5,
+                     *             "high": 6
+                     *           },
+                     *           "basis": "provisional",
+                     *           "valid_exams": 1,
+                     *           "need_more": 1
+                     *         },
+                     *         {
+                     *           "skill": "reading",
+                     *           "available": false,
+                     *           "band": null,
+                     *           "basis": "none",
+                     *           "valid_exams": 0,
+                     *           "need_more": 2
+                     *         },
+                     *         {
+                     *           "skill": "writing",
+                     *           "available": false,
+                     *           "band": null,
+                     *           "basis": "none",
+                     *           "valid_exams": 0,
+                     *           "need_more": 2
+                     *         },
+                     *         {
+                     *           "skill": "speaking",
+                     *           "available": false,
+                     *           "band": null,
+                     *           "basis": "none",
+                     *           "valid_exams": 0,
+                     *           "need_more": 2
+                     *         }
+                     *       ],
+                     *       "overall": null,
+                     *       "overall_reason": "NEEDS_FOUR_SKILLS",
+                     *       "target_band": 6.5,
+                     *       "exam_in_days": 86,
+                     *       "week": {
+                     *         "minutes": 64,
+                     *         "goal_minutes": 150,
+                     *         "days": [
+                     *           {
+                     *             "date": "2026-12-21",
+                     *             "minutes": 30
+                     *           },
+                     *           {
+                     *             "date": "2026-12-22",
+                     *             "minutes": 22
+                     *           },
+                     *           {
+                     *             "date": "2026-12-23",
+                     *             "minutes": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-24",
+                     *             "minutes": 12
+                     *           },
+                     *           {
+                     *             "date": "2026-12-25",
+                     *             "minutes": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-26",
+                     *             "minutes": 0
+                     *           },
+                     *           {
+                     *             "date": "2026-12-27",
+                     *             "minutes": 0
+                     *           }
+                     *         ]
+                     *       },
+                     *       "month": [
+                     *         {
+                     *           "date": "2026-12-21",
+                     *           "minutes": 30,
+                     *           "goal_met": true
+                     *         }
+                     *       ],
+                     *       "next_action": {
+                     *         "kind": "vocab_review",
+                     *         "reason": {
+                     *           "code": "REVIEW_DUE",
+                     *           "params": {
+                     *             "count": 18
+                     *           }
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ProgressOverview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSkillProgress: {
+        parameters: {
+            query?: {
+                /** @description Time span. Absent means `90d`. */
+                range?: "30d" | "90d" | "all";
+            };
+            header?: never;
+            path: {
+                /** @description The skill. */
+                skill: components["schemas"]["Skill"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "skill": "listening",
+                     *       "available": true,
+                     *       "points": [
+                     *         {
+                     *           "at": "2026-12-24T08:30:00Z",
+                     *           "attempt_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *           "low": 5,
+                     *           "high": 6,
+                     *           "counted": true,
+                     *           "excluded": null
+                     *         }
+                     *       ],
+                     *       "ai_points": [],
+                     *       "markers": [],
+                     *       "by_question_type": [
+                     *         {
+                     *           "question_type": "form_completion",
+                     *           "answered": 10,
+                     *           "correct": 7
+                     *         }
+                     *       ],
+                     *       "by_topic": [
+                     *         {
+                     *           "topic": "travel",
+                     *           "answered": 10,
+                     *           "correct": 7
+                     *         }
+                     *       ],
+                     *       "level": {
+                     *         "current": 2,
+                     *         "missing": []
+                     *       },
+                     *       "median_seconds_per_question": 41.5,
+                     *       "compare": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SkillProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getGrammarProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "levels": [
+                     *         {
+                     *           "level": 1,
+                     *           "not_started": 14,
+                     *           "learning": 1,
+                     *           "good_at_exercises": 0,
+                     *           "usable": 0
+                     *         },
+                     *         {
+                     *           "level": 2,
+                     *           "not_started": 14,
+                     *           "learning": 1,
+                     *           "good_at_exercises": 0,
+                     *           "usable": 0
+                     *         },
+                     *         {
+                     *           "level": 3,
+                     *           "not_started": 14,
+                     *           "learning": 1,
+                     *           "good_at_exercises": 0,
+                     *           "usable": 0
+                     *         },
+                     *         {
+                     *           "level": 4,
+                     *           "not_started": 14,
+                     *           "learning": 1,
+                     *           "good_at_exercises": 0,
+                     *           "usable": 0
+                     *         }
+                     *       ],
+                     *       "topics": [
+                     *         {
+                     *           "topic_code": "GR-1-01",
+                     *           "title": {
+                     *             "vi": null,
+                     *             "en": "Present simple"
+                     *           },
+                     *           "mastery": "learning",
+                     *           "next_review_at": "2026-12-24T08:30:00Z"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["GrammarProgress"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listReports: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *           "kind": "weekly",
+                     *           "period_start": "2026-12-14",
+                     *           "period_end": "2026-12-20",
+                     *           "created_at": "2026-12-21T01:00:00Z"
+                     *         }
+                     *       ],
+                     *       "next_cursor": null
+                     *     }
+                     */
+                    "application/json": {
+                        items: components["schemas"]["ReportSummary"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The report. */
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *       "kind": "weekly",
+                     *       "period_start": "2026-12-14",
+                     *       "period_end": "2026-12-20",
+                     *       "created_at": "2026-12-21T01:00:00Z",
+                     *       "minutes": 124,
+                     *       "days_studied": 5,
+                     *       "band_changes": [
+                     *         {
+                     *           "skill": "listening",
+                     *           "from": null,
+                     *           "to": {
+                     *             "low": 5,
+                     *             "high": 6
+                     *           }
+                     *         }
+                     *       ],
+                     *       "top_errors": [
+                     *         {
+                     *           "pattern_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002",
+                     *           "code": "ART-01",
+                     *           "count": 4
+                     *         }
+                     *       ],
+                     *       "improvement": null,
+                     *       "next_action": {
+                     *         "code": "REVIEW_DUE",
+                     *         "params": {
+                     *           "count": 18
+                     *         }
+                     *       },
+                     *       "weeks": [],
+                     *       "gap_to_target": 1,
+                     *       "comment": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    exportProgress: {
+        parameters: {
+            query: {
+                /** @description File format. */
+                format: "csv" | "pdf";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file, in the requested format. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example date,minutes
+                     *     2026-12-21,30
+                     */
+                    "text/csv": string;
+                    /** @example %PDF-1.7 */
+                    "application/pdf": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    exportErrors: {
+        parameters: {
+            query: {
+                /** @description File format. */
+                format: "csv" | "pdf";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file, in the requested format. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example date,skill,code,count
+                     *     2026-12-21,listening,FORM_COMPLETION,2
+                     */
+                    "text/csv": string;
+                    /** @example %PDF-1.7 */
+                    "application/pdf": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getStreak: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "current": 6,
+                     *       "longest": 21,
+                     *       "today": {
+                     *         "minutes": 3,
+                     *         "counted": false,
+                     *         "goal_minutes": 30,
+                     *         "goal_met": false
+                     *       },
+                     *       "protects_left": 1,
+                     *       "makeup": null,
+                     *       "days": [
+                     *         {
+                     *           "date": "2026-12-22",
+                     *           "state": "studied"
+                     *         },
+                     *         {
+                     *           "date": "2026-12-23",
+                     *           "state": "protected"
+                     *         },
+                     *         {
+                     *           "date": "2026-12-24",
+                     *           "state": "today"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Streak"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getRewards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": true,
+                     *       "points_total": 340,
+                     *       "points_today": 20,
+                     *       "daily_cap": 100,
+                     *       "badges": [
+                     *         {
+                     *           "code": "STREAK_7",
+                     *           "earned_at": "2026-12-24T08:30:00Z"
+                     *         },
+                     *         {
+                     *           "code": "STREAK_30",
+                     *           "earned_at": null
+                     *         }
+                     *       ],
+                     *       "challenge": {
+                     *         "code": "DICTATION_3",
+                     *         "done": 1,
+                     *         "target": 3,
+                     *         "week_start": "2026-12-21",
+                     *         "options": [
+                     *           "DICTATION_3",
+                     *           "REVIEW_5"
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Rewards"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    updateRewards: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "enabled": false
+                 *     }
+                 */
+                "application/json": {
+                    enabled: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": false,
+                     *       "points_total": 340,
+                     *       "points_today": 20,
+                     *       "daily_cap": 100,
+                     *       "badges": [
+                     *         {
+                     *           "code": "STREAK_7",
+                     *           "earned_at": "2026-12-24T08:30:00Z"
+                     *         },
+                     *         {
+                     *           "code": "STREAK_30",
+                     *           "earned_at": null
+                     *         }
+                     *       ],
+                     *       "challenge": {
+                     *         "code": "DICTATION_3",
+                     *         "done": 1,
+                     *         "target": 3,
+                     *         "week_start": "2026-12-21",
+                     *         "options": [
+                     *           "DICTATION_3",
+                     *           "REVIEW_5"
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Rewards"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    chooseWeeklyChallenge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "code": "DICTATION_3"
+                 *     }
+                 */
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "enabled": true,
+                     *       "points_total": 340,
+                     *       "points_today": 20,
+                     *       "daily_cap": 100,
+                     *       "badges": [
+                     *         {
+                     *           "code": "STREAK_7",
+                     *           "earned_at": "2026-12-24T08:30:00Z"
+                     *         },
+                     *         {
+                     *           "code": "STREAK_30",
+                     *           "earned_at": null
+                     *         }
+                     *       ],
+                     *       "challenge": {
+                     *         "code": "DICTATION_3",
+                     *         "done": 1,
+                     *         "target": 3,
+                     *         "week_start": "2026-12-21",
+                     *         "options": [
+                     *           "DICTATION_3",
+                     *           "REVIEW_5"
+                     *         ]
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Rewards"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    compensateStreak: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `step_up_token` of `stepUp`, valid for 5 minutes. */
+                "X-Step-Up": components["parameters"]["StepUp"];
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "date": "2026-12-23",
+                 *       "reason": "Service outage in the evening"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: date */
+                    date: string;
+                    reason: string;
+                    user_ids?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "affected": 12
+                     *     }
+                     */
+                    "application/json": {
+                        affected: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["StepUpForbidden"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: {
+                /** @description Page size. */
+                limit?: components["parameters"]["Limit"];
+                /** @description Opaque cursor of the previous page (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "items": [
+                     *         {
+                     *           "id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *           "group": "study",
+                     *           "kind": "REVIEW_DUE",
+                     *           "params": {
+                     *             "count": 18,
+                     *             "minutes": 8
+                     *           },
+                     *           "target": {
+                     *             "screen": "vocab_review",
+                     *             "id": null
+                     *           },
+                     *           "created_at": "2026-12-24T08:30:00Z",
+                     *           "read_at": null
+                     *         }
+                     *       ],
+                     *       "next_cursor": null,
+                     *       "unread": 1
+                     *     }
+                     */
+                    "application/json": {
+                        items: components["schemas"]["Notification"][];
+                        next_cursor: string | null;
+                        unread: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    markNotificationsRead: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ids": [
+                 *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    ids: string[];
+                } | {
+                    /** Format: date-time */
+                    before: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "unread": 0
+                     *     }
+                     */
+                    "application/json": {
+                        unread: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    snoozeNotification: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path: {
+                /** @description The notification. */
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reminds again in 30 minutes, inside the daily limit. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getNotificationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "groups": [
+                     *         {
+                     *           "group": "study",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "result",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "content",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "account",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         }
+                     *       ],
+                     *       "quiet_start": "22:00",
+                     *       "quiet_end": "07:00",
+                     *       "report_email": false,
+                     *       "suggested_reminder_time": "21:00",
+                     *       "channel_order": [
+                     *         "push",
+                     *         "telegram",
+                     *         "calendar",
+                     *         "inbox"
+                     *       ],
+                     *       "push": {
+                     *         "public_key": null,
+                     *         "subscriptions": 0
+                     *       },
+                     *       "telegram": {
+                     *         "linked": false
+                     *       },
+                     *       "calendar": {
+                     *         "active": false
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    saveNotificationSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "quiet_start": "23:00",
+                 *       "report_email": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["NotificationSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "groups": [
+                     *         {
+                     *           "group": "study",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "result",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "content",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "account",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         }
+                     *       ],
+                     *       "quiet_start": "22:00",
+                     *       "quiet_end": "07:00",
+                     *       "report_email": false,
+                     *       "suggested_reminder_time": "21:00",
+                     *       "channel_order": [
+                     *         "push",
+                     *         "telegram",
+                     *         "calendar",
+                     *         "inbox"
+                     *       ],
+                     *       "push": {
+                     *         "public_key": null,
+                     *         "subscriptions": 0
+                     *       },
+                     *       "telegram": {
+                     *         "linked": false
+                     *       },
+                     *       "calendar": {
+                     *         "active": false
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    addPushSubscription: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "endpoint": "https://push.example.test/send/abc123",
+                 *       "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                 *       "auth": "tBHItJI5svbpez7KI4CCXg",
+                 *       "device_label": "Laptop"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                    p256dh: string;
+                    auth: string;
+                    device_label?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Saved. The same endpoint replaces the old subscription. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    removePushSubscription: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "endpoint": "https://push.example.test/send/abc123"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: uri */
+                    endpoint: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    setChannelOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "channels": [
+                 *         "push",
+                 *         "telegram",
+                 *         "calendar",
+                 *         "inbox"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    channels: components["schemas"]["Channel"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "groups": [
+                     *         {
+                     *           "group": "study",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "result",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "content",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         },
+                     *         {
+                     *           "group": "account",
+                     *           "channels": {
+                     *             "inbox": true,
+                     *             "push": true,
+                     *             "telegram": true,
+                     *             "calendar": true
+                     *           }
+                     *         }
+                     *       ],
+                     *       "quiet_start": "22:00",
+                     *       "quiet_end": "07:00",
+                     *       "report_email": false,
+                     *       "suggested_reminder_time": "21:00",
+                     *       "channel_order": [
+                     *         "push",
+                     *         "telegram",
+                     *         "calendar",
+                     *         "inbox"
+                     *       ],
+                     *       "push": {
+                     *         "public_key": null,
+                     *         "subscriptions": 0
+                     *       },
+                     *       "telegram": {
+                     *         "linked": false
+                     *       },
+                     *       "calendar": {
+                     *         "active": false
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["NotificationSettings"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    testNotification: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "channel": "push"
+                 *     }
+                 */
+                "application/json": {
+                    channel: components["schemas"]["Channel"];
+                };
+            };
+        };
+        responses: {
+            /** @description The message is on its way. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "channel": "push"
+                     *     }
+                     */
+                    "application/json": {
+                        channel: components["schemas"]["Channel"];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The channel is not set up (codes CHANNEL_NOT_CONNECTED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createTelegramLink: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link to open. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "deep_link": "https://t.me/example_bot?start=abc123",
+                     *       "expires_at": "2026-12-24T08:30:00Z"
+                     *     }
+                     */
+                    "application/json": {
+                        /** Format: uri */
+                        deep_link: string;
+                        /** Format: date-time */
+                        expires_at: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    removeTelegramLink: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    createCalendarFeed: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new link. The old one stops working. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "url": "https://learn.example.test/calendar/abc123.ics"
+                     *     }
+                     */
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    removeCalendarFeed: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSyncChanges: {
+        parameters: {
+            query?: {
+                /** @description Opaque `next` of the last call, or `cursor` of the pack. Absent: from the start. */
+                since?: string;
+                /** @description Most changes to return. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "changes": [
+                     *         {
+                     *           "kind": "card_deleted",
+                     *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5004"
+                     *         }
+                     *       ],
+                     *       "next": "c2VxOjQz",
+                     *       "has_more": false
+                     *     }
+                     */
+                    "application/json": {
+                        changes: components["schemas"]["SyncChange"][];
+                        next: string;
+                        has_more: boolean;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    pushSyncChanges: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUIDv7 chosen by the caller. Sending the same write again with the same key counts once. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Fixed value that the web app sends on every write; the gateway rejects a write without it. */
+                "X-Requested-With": components["parameters"]["WebRequest"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "ops": [
+                 *         {
+                 *           "op": "card_create",
+                 *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                 *           "at": "2026-12-24T08:30:00Z",
+                 *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5005",
+                 *           "card": {
+                 *             "headword": "itinerary"
+                 *           }
+                 *         },
+                 *         {
+                 *           "op": "grammar_answer",
+                 *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002",
+                 *           "at": "2026-12-24T08:30:00Z",
+                 *           "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5006",
+                 *           "value": "walks"
+                 *         },
+                 *         {
+                 *           "op": "card_delete",
+                 *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5003",
+                 *           "at": "2026-12-24T08:30:00Z",
+                 *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5004",
+                 *           "base_revision": 2
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    ops: components["schemas"]["SyncOp"][];
+                };
+            };
+        };
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "applied": [
+                     *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002",
+                     *         "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5003"
+                     *       ],
+                     *       "duplicates": [],
+                     *       "conflicts": [],
+                     *       "rejected": [],
+                     *       "merged": [
+                     *         {
+                     *           "op_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5001",
+                     *           "card_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5005",
+                     *           "merged_into": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5007"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SyncResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["Unprocessable"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getSyncPack: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-None-Match"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success. */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "generated_at": "2026-12-24T08:30:00Z",
+                     *       "cursor": "c2VxOjQy",
+                     *       "cards": [],
+                     *       "grammar": [
+                     *         {
+                     *           "topic_code": "GR-1-01",
+                     *           "lesson": {
+                     *             "topic_code": "GR-1-01",
+                     *             "version": 1,
+                     *             "level": 1,
+                     *             "title": {
+                     *               "vi": null,
+                     *               "en": "Present simple"
+                     *             },
+                     *             "origin": "ai_checked",
+                     *             "examples": [
+                     *               {
+                     *                 "sentence": "The museum opens at nine.",
+                     *                 "translation_vi": null,
+                     *                 "from_your_work": false
+                     *               }
+                     *             ],
+                     *             "rule": {
+                     *               "vi": null,
+                     *               "en": "Add -s to the verb after he, she and it."
+                     *             },
+                     *             "common_mistakes": [],
+                     *             "use_task": {
+                     *               "vi": null,
+                     *               "en": "Write one sentence about your morning."
+                     *             },
+                     *             "sources": []
+                     *           },
+                     *           "exercises": [
+                     *             {
+                     *               "exercise_id": "0192e1b4-2a6d-7c80-8f44-6b7a9c0d5002",
+                     *               "kind": "fill_blank",
+                     *               "instruction": {
+                     *                 "vi": null,
+                     *                 "en": "Fill the gap."
+                     *               },
+                     *               "text": "She ___ (walk) to work.",
+                     *               "options": [],
+                     *               "pieces": [],
+                     *               "origin": "ai_checked",
+                     *               "accepted": [
+                     *                 "walks"
+                     *               ],
+                     *               "explanation": {
+                     *                 "vi": null,
+                     *                 "en": "Third person singular takes -s."
+                     *               }
+                     *             }
+                     *           ]
+                     *         }
+                     *       ],
+                     *       "errors": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SyncPack"];
+                };
+            };
+            /** @description The pack did not change. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description The request cannot be done now (codes EXAM_IN_PROGRESS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["ServiceUnavailable"];
