@@ -336,6 +336,7 @@ pub fn detail_question(
         accepted: accepted.iter().map(|text| (*text).to_owned()).collect(),
         evidence: None,
         group: None,
+        topic: None,
     }
 }
 
@@ -372,6 +373,13 @@ pub fn attempt_detail(
         graded_at,
         flags: flags.iter().map(|flag| (*flag).to_owned()).collect(),
         questions,
+        submitted_at: None,
+        max: None,
+        band: None,
+        band_note: None,
+        band_table_version: None,
+        source_kind: None,
+        trust: None,
     }
 }
 

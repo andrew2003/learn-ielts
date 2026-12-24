@@ -2,6 +2,7 @@
 //! as one that does not exist.
 
 pub mod activity;
+pub mod attempt_progress;
 pub mod autofill;
 pub mod card_audio;
 pub mod cards;

@@ -26,6 +26,7 @@ async-nats.workspace = true
 fsrs.workspace = true
 unicode-normalization.workspace = true
 csv.workspace = true
+krilla.workspace = true
 calamine.workspace = true
 zip.workspace = true
 quick-xml = "=0.42.0"

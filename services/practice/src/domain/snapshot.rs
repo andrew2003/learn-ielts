@@ -23,6 +23,18 @@ pub struct PartInfo {
     pub part: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    /// Kept for the statistics of `learning`; never sent to the exam client.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub topic: Option<String>,
+}
+
+impl PartInfo {
+    pub fn for_client(&self) -> PartInfo {
+        PartInfo {
+            topic: None,
+            ..self.clone()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -121,6 +133,10 @@ pub struct Snapshot {
     pub test_id: Uuid,
     pub section_id: Uuid,
     pub skill: Skill,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trust: Option<String>,
     pub parts: Vec<PartInfo>,
     pub audio: Vec<Audio>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

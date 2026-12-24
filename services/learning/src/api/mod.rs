@@ -29,6 +29,7 @@ pub mod dictation;
 pub mod dictionary;
 pub mod error;
 pub mod errors;
+pub mod export;
 pub mod grammar;
 pub mod grammar_placement;
 pub mod grammar_reports;
@@ -142,6 +143,11 @@ fn routes() -> Routes {
         ),
         ("/api/v1/progress/collocations", get(collocations::progress)),
         ("/api/v1/progress/vocab", get(progress::vocab)),
+        ("/api/v1/progress/overview", get(progress::overview)),
+        ("/api/v1/progress/skills/{skill}", get(progress::skill)),
+        ("/api/v1/progress/grammar", get(progress::grammar_mastery)),
+        ("/api/v1/progress/export", get(export::progress)),
+        ("/api/v1/errors/export", get(export::errors)),
         (
             "/api/v1/errors/{error_id}/dispute",
             post(errors::dispute).delete(errors::withdraw_dispute),

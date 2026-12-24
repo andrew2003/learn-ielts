@@ -134,6 +134,32 @@ pub async fn pieces(
         .map_err(|error| StudyError::Store(error.into()))
 }
 
+/// One day of study as the overview shows it.
+#[derive(Debug, sqlx::FromRow)]
+pub struct DayTotal {
+    pub day: Date,
+    pub seconds: i32,
+    pub goal_met: bool,
+}
+
+/// The stored days from `first` to `last`, both included, oldest first.
+pub async fn between(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    first: Date,
+    last: Date,
+) -> Result<Vec<DayTotal>, StoreError> {
+    Ok(sqlx::query_as(
+        "SELECT day, seconds, goal_met_at IS NOT NULL AS goal_met FROM study_days \
+         WHERE user_id = $1 AND day BETWEEN $2 AND $3 ORDER BY day",
+    )
+    .bind(user_id)
+    .bind(first)
+    .bind(last)
+    .fetch_all(conn)
+    .await?)
+}
+
 /// The daily goal of a stored day.
 #[derive(Debug, Clone, Copy)]
 pub struct Goal {

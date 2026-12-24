@@ -3310,6 +3310,7 @@ export interface components {
             attempt_id: string;
             low: number | null;
             high: number | null;
+            /** @description True only for the exams the estimate averages now (at most the 3 newest valid ones of the last 60 days). A valid exam that is not used has `counted: false` and `excluded: null`. */
             counted: boolean;
             /** @enum {string|null} */
             excluded: "interrupted" | "poor_audio" | "unverified" | "ai_answers_unchecked" | "retake" | "incomplete" | null;
@@ -10479,8 +10480,8 @@ export interface operations {
                 };
                 content: {
                     /**
-                     * @example date,skill,code,count
-                     *     2026-12-21,listening,FORM_COMPLETION,2
+                     * @example date,skill,code,cause,count
+                     *     2026-12-21,listening,FORM_COMPLETION,SPELLING,2
                      */
                     "text/csv": string;
                     /** @example %PDF-1.7 */

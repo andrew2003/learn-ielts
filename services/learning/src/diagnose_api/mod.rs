@@ -333,6 +333,7 @@ mod tests {
                         id: Uuid::from_u128(77),
                         questions: vec![*a, *b],
                     }),
+                topic: None,
             })
             .collect();
         AttemptDetail {
@@ -347,6 +348,13 @@ mod tests {
             graded_at: OffsetDateTime::UNIX_EPOCH,
             flags: Vec::new(),
             questions,
+            submitted_at: None,
+            max: None,
+            band: None,
+            band_note: None,
+            band_table_version: None,
+            source_kind: None,
+            trust: None,
         }
     }
 

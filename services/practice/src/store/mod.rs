@@ -8,6 +8,7 @@ pub mod clock;
 pub mod error;
 pub mod events;
 pub mod grades;
+pub mod history;
 pub mod idempotency;
 pub mod regrades;
 pub mod reveals;
