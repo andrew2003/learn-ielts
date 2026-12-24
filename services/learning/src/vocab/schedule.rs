@@ -12,7 +12,7 @@ use super::{Game, Rating};
 /// A study day is the calendar day at UTC+07:00 (Vietnam has no summer time).
 pub const STUDY_UTC_OFFSET_MINUTES: i64 = 420;
 /// The version of the parameters a state was computed with. The parameters of version 1 are the
-/// FSRS-6 defaults with the retentions below and no fuzz.
+/// FSRS-6 defaults with the retentions below and no fuzz; later ones are fitted to a learner.
 pub const PARAMS_VERSION: i32 = 1;
 const DESIRED_RETENTION: f32 = 0.90;
 /// For what Vietnamese puts differently (F07-R24): it is asked again sooner.
@@ -96,6 +96,22 @@ impl Retention {
     }
 }
 
+/// The FSRS parameters of one learner, with their version.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Parameters {
+    pub version: i32,
+    pub values: Vec<f32>,
+}
+
+impl Default for Parameters {
+    fn default() -> Self {
+        Self {
+            version: PARAMS_VERSION,
+            values: FSRS6_DEFAULT_PARAMETERS.to_vec(),
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 #[error("the schedule cannot be computed")]
 pub struct ScheduleError;
@@ -107,6 +123,15 @@ pub fn replay(log: &[LogEntry]) -> Result<Option<State>, ScheduleError> {
 
 /// The same for a card with a retention of its own.
 pub fn replay_with(log: &[LogEntry], retention: Retention) -> Result<Option<State>, ScheduleError> {
+    replay_using(log, retention, &Parameters::default())
+}
+
+/// The same with the parameters of the learner.
+pub fn replay_using(
+    log: &[LogEntry],
+    retention: Retention,
+    parameters: &Parameters,
+) -> Result<Option<State>, ScheduleError> {
     let undone: HashSet<Uuid> = log
         .iter()
         .filter_map(|entry| match entry.op {
@@ -124,10 +149,17 @@ pub fn replay_with(log: &[LogEntry], retention: Retention) -> Result<Option<Stat
         .collect();
     reviews.sort_by_key(|(entry, _)| (entry.reviewed_at, entry.op_id));
 
-    let model = FSRS::new(&FSRS6_DEFAULT_PARAMETERS).map_err(|_| ScheduleError)?;
+    let model = FSRS::new(&parameters.values).map_err(|_| ScheduleError)?;
     let mut state = None;
     for (entry, rating) in reviews {
-        state = Some(apply(&model, state, entry, rating, retention)?);
+        state = Some(apply(
+            &model,
+            state,
+            entry,
+            rating,
+            retention,
+            parameters.version,
+        )?);
     }
     Ok(state)
 }
@@ -139,6 +171,7 @@ pub fn next_due(
     game: Game,
     at: OffsetDateTime,
     retention: Retention,
+    parameters: &Parameters,
 ) -> Result<[OffsetDateTime; 4], ScheduleError> {
     let mut log = log.to_vec();
     let mut due = [at; 4];
@@ -150,7 +183,7 @@ pub fn next_due(
             local_date: local_date(at),
             op: Op::Review { game, rating },
         });
-        if let Some(state) = replay_with(&log, retention)? {
+        if let Some(state) = replay_using(&log, retention, parameters)? {
             *due = state.due_at;
         }
         log.pop();
@@ -165,6 +198,7 @@ fn apply(
     entry: &LogEntry,
     rating: Rating,
     retention: Retention,
+    params_version: i32,
 ) -> Result<State, ScheduleError> {
     let day = entry.local_date;
     let forgot = rating == Rating::Again;
@@ -174,6 +208,7 @@ fn apply(
     if let Some(mut current) = state
         && day <= current.last_scheduled_day
     {
+        current.params_version = params_version;
         current.due_at = if forgot {
             entry.reviewed_at
         } else {
@@ -218,7 +253,7 @@ fn apply(
         reps: state.map_or(0, |state| state.reps) + 1,
         // A card that was never scheduled cannot be forgotten.
         lapses: state.map_or(0, |state| state.lapses + i32::from(forgot)),
-        params_version: PARAMS_VERSION,
+        params_version,
     })
 }
 

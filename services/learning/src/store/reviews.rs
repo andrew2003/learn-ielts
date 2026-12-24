@@ -5,15 +5,13 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use sqlx::postgres::PgRow;
 use sqlx::{PgConnection, Postgres, Row, Transaction};
-use time::{Date, Duration, OffsetDateTime};
+use time::{Date, OffsetDateTime};
 use uuid::Uuid;
 
-use super::StoreError;
-use crate::vocab::schedule::{self, LogEntry, Op, Retention};
+use super::{StoreError, fsrs_params, sync};
+use crate::sync::{CLOCK_LEEWAY, DeviceClock};
+use crate::vocab::schedule::{self, LogEntry, Op, Parameters, Retention};
 use crate::vocab::{Game, Memory, Rating};
-
-/// A device clock may run this far ahead.
-const FUTURE_LEEWAY: Duration = Duration::minutes(2);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewReview {
@@ -45,6 +43,29 @@ impl Item {
         match self {
             Self::Review(review) => review.op_id,
             Self::Undo(undo) => undo.op_id,
+        }
+    }
+
+    fn reviewed_at(&self) -> OffsetDateTime {
+        match self {
+            Self::Review(review) => review.reviewed_at,
+            Self::Undo(undo) => undo.reviewed_at,
+        }
+    }
+
+    /// The item with its time corrected, and the id of a merged card replaced by the card it
+    /// became.
+    fn resolved(&self, reviewed_at: OffsetDateTime, aliases: &HashMap<Uuid, Uuid>) -> Self {
+        match self {
+            Self::Review(review) => Self::Review(NewReview {
+                reviewed_at,
+                card_id: *aliases.get(&review.card_id).unwrap_or(&review.card_id),
+                ..review.clone()
+            }),
+            Self::Undo(undo) => Self::Undo(NewUndo {
+                reviewed_at,
+                ..undo.clone()
+            }),
         }
     }
 }
@@ -113,6 +134,36 @@ pub async fn record(
     items: &[Item],
     now: OffsetDateTime,
 ) -> Result<Outcome, StoreError> {
+    record_from(tx, user_id, items, DeviceClock::default(), now).await
+}
+
+/// The same for the items of a device whose clock is off by `clock`: their times are corrected,
+/// and the reported ones are kept next to them. A review may name the id a device gave to a card
+/// that was merged; it belongs to the card that stayed.
+pub async fn record_from(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    items: &[Item],
+    clock: DeviceClock,
+    now: OffsetDateTime,
+) -> Result<Outcome, StoreError> {
+    let reported: Vec<Option<OffsetDateTime>> = items
+        .iter()
+        .map(|item| clock.original(item.reviewed_at()))
+        .collect();
+    let card_ids: Vec<Uuid> = items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Review(review) => Some(review.card_id),
+            Item::Undo(_) => None,
+        })
+        .collect();
+    let aliases = sync::aliases(tx, user_id, &card_ids).await?;
+    let items: Vec<Item> = items
+        .iter()
+        .map(|item| item.resolved(clock.correct(item.reviewed_at()), &aliases))
+        .collect();
+    let items = items.as_slice();
     let verdicts = judge(tx, user_id, items, now).await?;
     let pairs: BTreeSet<Pair> = verdicts
         .iter()
@@ -126,10 +177,12 @@ pub async fn record(
     lock(tx, user_id, &pairs).await?;
 
     let mut outcome = Outcome::default();
-    for (item, verdict) in items.iter().zip(verdicts) {
+    let mut changed = HashSet::new();
+    for ((item, device_at), verdict) in items.iter().zip(reported).zip(verdicts) {
         match verdict {
             Verdict::Add(pair) => {
-                if insert(tx, user_id, item, pair, now).await? {
+                if insert(tx, user_id, item, pair, device_at, now).await? {
+                    changed.insert((pair.card_id, pair.memory));
                     outcome.applied.push(item.op_id());
                 } else {
                     outcome.duplicates.push(item.op_id());
@@ -140,13 +193,19 @@ pub async fn record(
         }
     }
     let higher = higher_retention(tx, user_id, &pairs).await?;
+    let parameters = fsrs_params::active(tx, user_id).await?;
     for pair in pairs {
         let retention = if higher.contains(&pair.card_id) {
             Retention::Higher
         } else {
             Retention::Usual
         };
-        let due_at = reschedule(tx, user_id, pair, retention).await?;
+        // A repeated op adds nothing: its date stays, also after new parameters were fitted.
+        let due_at = if changed.contains(&(pair.card_id, pair.memory)) {
+            reschedule(tx, user_id, pair, retention, &parameters).await?
+        } else {
+            stored_due(tx, user_id, pair).await?
+        };
         outcome.states.push(Touched {
             card_id: pair.card_id,
             memory: pair.memory,
@@ -239,7 +298,7 @@ impl<'a> Judge<'a> {
         } else {
             match item {
                 Item::Review(review) => {
-                    if review.reviewed_at > self.now + FUTURE_LEEWAY {
+                    if review.reviewed_at > self.now + CLOCK_LEEWAY {
                         Verdict::Reject(Rejection::FutureTime)
                     } else if !self.owned.contains(&review.card_id) {
                         Verdict::Reject(Rejection::UnknownCard)
@@ -251,7 +310,7 @@ impl<'a> Judge<'a> {
                     }
                 }
                 Item::Undo(undo) => {
-                    if undo.reviewed_at > self.now + FUTURE_LEEWAY {
+                    if undo.reviewed_at > self.now + CLOCK_LEEWAY {
                         Verdict::Reject(Rejection::FutureTime)
                     } else if undo.undo_op_id == undo.op_id {
                         Verdict::Reject(Rejection::UnknownOp)
@@ -339,6 +398,7 @@ async fn insert(
     user_id: Uuid,
     item: &Item,
     pair: Pair,
+    device_at: Option<OffsetDateTime>,
     now: OffsetDateTime,
 ) -> Result<bool, StoreError> {
     let (review, undone, reviewed_at) = match item {
@@ -348,8 +408,8 @@ async fn insert(
     let local_date: Date = schedule::local_date(reviewed_at);
     let added = sqlx::query(
         "INSERT INTO reviews (user_id, op_id, card_id, memory, game, rating, elapsed_ms, \
-         reviewed_at, local_date, undo_op_id, received_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) \
+         reviewed_at, local_date, undo_op_id, received_at, device_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) \
          ON CONFLICT (user_id, op_id) DO NOTHING",
     )
     .bind(user_id)
@@ -363,6 +423,7 @@ async fn insert(
     .bind(local_date)
     .bind(undone)
     .bind(now)
+    .bind(device_at)
     .execute(&mut **tx)
     .await?;
     Ok(added.rows_affected() == 1)
@@ -434,12 +495,29 @@ async fn higher_retention(
     .collect())
 }
 
+async fn stored_due(
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    pair: Pair,
+) -> Result<Option<OffsetDateTime>, StoreError> {
+    Ok(sqlx::query_scalar::<_, Option<OffsetDateTime>>(
+        "SELECT due_at FROM card_memories WHERE user_id = $1 AND card_id = $2 AND memory = $3",
+    )
+    .bind(user_id)
+    .bind(pair.card_id)
+    .bind(pair.memory.as_str())
+    .fetch_optional(&mut **tx)
+    .await?
+    .flatten())
+}
+
 /// Replays the whole log of one memory and stores the result; the new due date.
 async fn reschedule(
     tx: &mut Transaction<'_, Postgres>,
     user_id: Uuid,
     pair: Pair,
     retention: Retention,
+    parameters: &Parameters,
 ) -> Result<Option<OffsetDateTime>, StoreError> {
     let rows = sqlx::query(
         "SELECT op_id, reviewed_at, local_date, game, rating, undo_op_id FROM reviews \
@@ -451,7 +529,8 @@ async fn reschedule(
     .fetch_all(&mut **tx)
     .await?;
     let log = rows.iter().map(entry_of).collect::<Result<Vec<_>, _>>()?;
-    let state = schedule::replay_with(&log, retention).map_err(|_| StoreError::Corrupt)?;
+    let state =
+        schedule::replay_using(&log, retention, parameters).map_err(|_| StoreError::Corrupt)?;
     sqlx::query(
         "UPDATE card_memories SET stability = $4, stability_fast = $5, difficulty = $6, \
          due_at = $7, scheduled_due_at = $8, last_scheduled_day = $9, reps = $10, lapses = $11, \

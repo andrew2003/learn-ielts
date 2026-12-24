@@ -3,7 +3,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use common::error::StartupError;
-use common::events::{Outbox, SystemClock, UuidV7Generator};
+use common::events::{Clock, Outbox, SystemClock, UuidV7Generator};
 use std::time::Duration;
 
 use learning::ai_media::http::HttpAiMedia;
@@ -18,10 +18,65 @@ use learning::lock::ExamLock;
 use learning::practice::http::HttpPractice;
 use learning::practice::{self, Practice};
 use learning::speller::Speller;
+use learning::store::fsrs_params;
 use learning::{DEFAULT_PORT, SERVICE, startup};
+use uuid::Uuid;
+
+const USAGE: &str = "usage: learning [fsrs-rollback --user <uuid>]";
 
 fn main() -> ExitCode {
-    common::server::run_with(SERVICE, DEFAULT_PORT, start)
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => common::server::run_with(SERVICE, DEFAULT_PORT, start),
+        [command, flag, user] if command == "fsrs-rollback" && flag == "--user" => {
+            match Uuid::parse_str(user) {
+                Ok(user_id) => fsrs_rollback(user_id),
+                Err(_) => usage(),
+            }
+        }
+        _ => usage(),
+    }
+}
+
+fn usage() -> ExitCode {
+    eprintln!("{USAGE}");
+    ExitCode::from(2)
+}
+
+/// Takes the newest fitted schedule parameters of a learner away (F07-R03).
+fn fsrs_rollback(user_id: Uuid) -> ExitCode {
+    let done = tokio::runtime::Runtime::new()
+        .map_err(|error| error.to_string())
+        .and_then(|runtime| {
+            runtime.block_on(async {
+                let config = Config::from_env().map_err(|error| error.to_string())?;
+                let pool = startup::open_database(&config)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                let retired = fsrs_params::retire_newest(&pool, user_id, SystemClock.now())
+                    .await
+                    .map_err(|error| error.to_string())?;
+                let mut conn = pool.acquire().await.map_err(|error| error.to_string())?;
+                let active = fsrs_params::active(&mut conn, user_id)
+                    .await
+                    .map_err(|error| error.to_string())?;
+                Ok::<_, String>((retired, active.version))
+            })
+        });
+    match done {
+        Ok((Some(retired), active)) => {
+            println!("retired version {retired}; version {active} is used from the next review");
+            ExitCode::SUCCESS
+        }
+        Ok((None, _)) => {
+            println!("nothing to retire: the built-in parameters are in use");
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprintln!("rollback failed: {message}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
@@ -127,5 +182,6 @@ async fn start(bound: SocketAddr) -> Result<axum::Router, StartupError> {
     learning::suggestions::spawn(state.clone(), sweep);
     learning::sentence_checks::spawn(state.clone(), sweep);
     learning::notify::spawn(state.clone(), learning::notify::TICK_EVERY);
+    learning::fsrs_fit::spawn(state.clone(), learning::fsrs_fit::CHECK_EVERY);
     Ok(router(state))
 }

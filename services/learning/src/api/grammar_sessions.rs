@@ -645,11 +645,11 @@ async fn repeated_since(
         .any(|found| row.error_codes.contains(&found.code)))
 }
 
-fn level_text(level: Option<Mastery>) -> &'static str {
+pub(super) fn level_text(level: Option<Mastery>) -> &'static str {
     level.map_or("not_started", Mastery::as_str)
 }
 
-fn summary_json(
+pub(super) fn summary_json(
     (answered, correct): (i64, i64),
     before: &str,
     after: Option<Mastery>,
@@ -709,9 +709,57 @@ async fn finish_session(
     store::lock_topic(conn, user_id, topic)
         .await
         .map_err(store_error)?;
-    let (answered, correct) = store::counted_totals(conn, user_id, session.session_id)
+    let totals = store::counted_totals(conn, user_id, session.session_id)
         .await
         .map_err(store_error)?;
+    let result = RoundResult {
+        topic,
+        session_id: session.session_id,
+        kind,
+        answered: totals.0,
+        correct: totals.1,
+    };
+    let standing = apply_rules(conn, user_id, &result, tz, now).await?;
+    let before = standing.before;
+    let summary = summary_json(totals, before, standing.after, standing.next_review_at)?;
+    store::finish_session(conn, user_id, session.session_id, before, &summary, now)
+        .await
+        .map_err(store_error)
+}
+
+/// What a lesson or a review came to.
+pub(super) struct RoundResult<'a> {
+    pub topic: &'a str,
+    pub session_id: Uuid,
+    pub kind: Kind,
+    pub answered: i64,
+    pub correct: i64,
+}
+
+/// The learner's standing around a result.
+pub(super) struct Moved {
+    /// `not_started` when there was none.
+    pub before: &'static str,
+    pub after: Option<Mastery>,
+    pub next_review_at: Option<OffsetDateTime>,
+}
+
+/// Records the result of a lesson or a review finished at `now` and moves the standing on the
+/// topic by it. The caller holds the lock on the topic.
+pub(super) async fn apply_rules(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    result: &RoundResult<'_>,
+    tz: &str,
+    now: OffsetDateTime,
+) -> ApiResult<Moved> {
+    let RoundResult {
+        topic,
+        session_id,
+        kind,
+        answered,
+        correct,
+    } = *result;
     let current = grammar::mastery(conn, user_id, topic)
         .await
         .map_err(store_error)?;
@@ -722,7 +770,7 @@ async fn finish_session(
             .await
             .map_err(store_error)?;
         let result = NewResult {
-            result_id: session.session_id,
+            result_id: session_id,
             topic_code: topic,
             study_day: today,
             answered: i16::try_from(answered).map_err(|_| internal())?,
@@ -808,11 +856,11 @@ async fn finish_session(
             }
         }
     }
-    let before = level_text(current.as_ref().map(|row| row.level));
-    let summary = summary_json((answered, correct), before, after, next_review_at)?;
-    store::finish_session(conn, user_id, session.session_id, before, &summary, now)
-        .await
-        .map_err(store_error)
+    Ok(Moved {
+        before: level_text(current.as_ref().map(|row| row.level)),
+        after,
+        next_review_at,
+    })
 }
 
 async fn update(

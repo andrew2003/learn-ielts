@@ -61,7 +61,8 @@ pub async fn askable(
     Ok(kept)
 }
 
-/// Whether the exercise was served to the learner: in one of their sessions or their check.
+/// Whether the exercise was served to the learner: in one of their sessions or their check, or
+/// answered offline.
 pub async fn served(
     conn: &mut PgConnection,
     user_id: Uuid,
@@ -72,7 +73,8 @@ pub async fn served(
              JOIN grammar_sessions s ON s.session_id = se.session_id \
              WHERE s.user_id = $1 AND se.exercise_id = $2) \
          OR EXISTS (SELECT 1 FROM grammar_placements \
-             WHERE user_id = $1 AND $2 = ANY (question_ids))",
+             WHERE user_id = $1 AND $2 = ANY (question_ids)) \
+         OR EXISTS (SELECT 1 FROM grammar_answers WHERE user_id = $1 AND exercise_id = $2)",
     )
     .bind(user_id)
     .bind(exercise_id)

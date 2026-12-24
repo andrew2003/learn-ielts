@@ -612,7 +612,7 @@ export interface paths {
         put?: never;
         /**
          * Send a batch of reviews, also ones made offline.
-         * @description F07-R03, F07-R10, F07-R19, F13-R01. Reviews are only added, never changed; an undo adds a row. The schedule is recomputed from the log in `reviewed_at` order. A repeated `op_id` goes to `duplicates`. Rejected codes: FUTURE_TIME, UNKNOWN_CARD, UNKNOWN_OP. Never locked by an exam: offline reviews are not lost and only dates come back.
+         * @description F07-R03, F07-R10, F07-R19, F13-R01. Reviews are only added, never changed; an undo adds a row. The schedule is recomputed from the log in `reviewed_at` order. A repeated `op_id` goes to `duplicates`. A review may name the id a device gave to a card that `pushSyncChanges` merged: it counts for the card in `merged_into`, and `states` names that card. A card made offline is sent first: a review of a card the server does not have yet is UNKNOWN_CARD. Rejected codes: FUTURE_TIME, UNKNOWN_CARD, UNKNOWN_OP. Never locked by an exam: offline reviews are not lost and only dates come back.
          */
         post: operations["syncReviews"];
         delete?: never;
@@ -1684,7 +1684,7 @@ export interface paths {
         put?: never;
         /**
          * Send the changes made offline.
-         * @description F13-R01, F13-R03. The same `op_id` again counts as a duplicate. A delete against an edit keeps the edit and asks the learner. Word review events keep going to `/api/v1/sync/reviews`.
+         * @description F13-R01, F13-R03. The same `op_id` again counts as a duplicate. A delete against an edit keeps the edit and asks the learner. Word review events keep going to `/api/v1/sync/reviews`. Send the ops of one grammar topic in one call, so that a topic is reviewed with all the answers given for it. A call sent again with the same key and only another `sent_at` is the same call.
          */
         post: operations["pushSyncChanges"];
         delete?: never;
@@ -2469,7 +2469,13 @@ export interface components {
             /** Format: date-time */
             reviewed_at: string;
         };
+        /**
+         * Format: date-time
+         * @description The clock of the device at the moment of this send, set again for every attempt. When it differs from the clock of the server by more than two minutes, every `reviewed_at` or `at` of the call is moved by that difference before anything else is checked. Absent means the times are used as sent.
+         */
+        SentAt: string;
         SyncReviewsRequest: {
+            sent_at?: components["schemas"]["SentAt"];
             items: (components["schemas"]["ReviewInput"] | components["schemas"]["ReviewUndoInput"])[];
         };
         /** @description One answer per item: a wrong item never makes the others fail. */
@@ -11562,6 +11568,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
+                    sent_at?: components["schemas"]["SentAt"];
                     ops: components["schemas"]["SyncOp"][];
                 };
             };

@@ -1,6 +1,8 @@
 //! Making a card, shared by the quick add and the import of a list (F07-R01), and reading one
 //! back. Words, sentences and meanings are the learner's: never logged and never in an event.
 
+use std::collections::{BTreeMap, HashMap};
+
 use serde_json::Value;
 use sqlx::{PgConnection, Postgres, Transaction};
 use time::OffsetDateTime;
@@ -57,6 +59,18 @@ pub async fn save(
     request: &Request,
     entries: &[Merged],
 ) -> Result<Saved, SaveError> {
+    save_as(state, tx, user_id, state.ids.next_id(), request, entries).await
+}
+
+/// The same, where a new card takes `id`. The caller knows the id is free.
+pub async fn save_as(
+    state: &AppState,
+    tx: &mut Transaction<'_, Postgres>,
+    user_id: Uuid,
+    id: Uuid,
+    request: &Request,
+    entries: &[Merged],
+) -> Result<Saved, SaveError> {
     let now = state.clock.now();
     if let Some(deck_id) = request.deck_id
         && !store::lock_deck(tx, user_id, deck_id).await?
@@ -67,7 +81,7 @@ pub async fn save(
     let prepared = prepare(&request.draft, &entries).map_err(|_| SaveError::UnknownSense)?;
     let content = &prepared.content;
     let card = NewCard {
-        id: state.ids.next_id(),
+        id,
         user_id,
         headword: request.headword.clone(),
         sense_id: prepared.sense_id,
@@ -201,6 +215,32 @@ pub async fn read(
         .unwrap_or_default();
     let fields = store::fields_of(conn, user_id, card_id).await?;
     Ok(Some(view::card_json(&card, &memories, &contexts, &fields)))
+}
+
+/// The contract `Card` of each of these cards that is live, with a number of queries that does
+/// not grow with the cards.
+pub async fn read_many(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    card_ids: &[Uuid],
+) -> Result<HashMap<Uuid, Value>, StoreError> {
+    let cards = store::by_ids(conn, user_id, card_ids).await?;
+    let memories = store::memories_of(conn, user_id, card_ids).await?;
+    let contexts = store::contexts_of(conn, user_id, card_ids).await?;
+    let fields = store::fields_of_cards(conn, user_id, card_ids).await?;
+    let no_fields = BTreeMap::new();
+    Ok(cards
+        .iter()
+        .map(|(id, card)| {
+            let card = view::card_json(
+                card,
+                memories.get(id).map(Vec::as_slice).unwrap_or_default(),
+                contexts.get(id).map(Vec::as_slice).unwrap_or_default(),
+                fields.get(id).unwrap_or(&no_fields),
+            );
+            (*id, card)
+        })
+        .collect())
 }
 
 /// Puts a card in line for the background fill, unless it already is.

@@ -562,28 +562,40 @@ pub async fn fields_of(
     user_id: Uuid,
     card_id: Uuid,
 ) -> Result<BTreeMap<Field, FieldRow>, StoreError> {
+    Ok(fields_of_cards(conn, user_id, &[card_id])
+        .await?
+        .remove(&card_id)
+        .unwrap_or_default())
+}
+
+/// The field history of these cards.
+pub async fn fields_of_cards(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    card_ids: &[Uuid],
+) -> Result<HashMap<Uuid, BTreeMap<Field, FieldRow>>, StoreError> {
     let rows = sqlx::query(
-        "SELECT field, source, revision, previous FROM card_fields \
-         WHERE user_id = $1 AND card_id = $2",
+        "SELECT card_id, field, source, revision, previous FROM card_fields \
+         WHERE user_id = $1 AND card_id = ANY($2)",
     )
     .bind(user_id)
-    .bind(card_id)
+    .bind(card_ids)
     .fetch_all(conn)
     .await?;
-    rows.iter()
-        .map(|row| {
-            let field: String = row.try_get("field")?;
-            let source: String = row.try_get("source")?;
-            Ok((
-                Field::parse(&field).ok_or(StoreError::Corrupt)?,
-                FieldRow {
-                    source: Source::parse(&source).ok_or(StoreError::Corrupt)?,
-                    revision: row.try_get("revision")?,
-                    previous: row.try_get("previous")?,
-                },
-            ))
-        })
-        .collect()
+    let mut found: HashMap<Uuid, BTreeMap<Field, FieldRow>> = HashMap::new();
+    for row in rows {
+        let field: String = row.try_get("field")?;
+        let source: String = row.try_get("source")?;
+        found.entry(row.try_get("card_id")?).or_default().insert(
+            Field::parse(&field).ok_or(StoreError::Corrupt)?,
+            FieldRow {
+                source: Source::parse(&source).ok_or(StoreError::Corrupt)?,
+                revision: row.try_get("revision")?,
+                previous: row.try_get("previous")?,
+            },
+        );
+    }
+    Ok(found)
 }
 
 pub async fn put_field(
